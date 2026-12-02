@@ -19,16 +19,16 @@ import { DUR, EASE, EASE_IN, press } from "@/lib/motion-presets";
  *
  * One glass panel on the surface step (owner 2026-10-12: "clean dark
  * blurs", white glass in the light theme), a hairline and the pop shadow,
- * a large radius. Inside: a row of round chips for the quick actions, then
+ * the DS panel radius (20, WorldStreet DS 2026-12). Inside: a row of round chips for the quick actions, then
  * pill rows for the rest, destructive rows last and red. Everything paints
  * from theme tokens, so it follows dark, light and the user's ground.
  */
 export const haloPanel =
-	"rounded-[28px] bg-raised/75 [html[data-ws-theme=platform-light]_&]:bg-surface/90 p-4 shadow-pop backdrop-blur-2xl backdrop-saturate-150";
+	"rounded-2xl bg-surface/90 p-4 shadow-pop ring-1 ring-hairline backdrop-blur-2xl backdrop-saturate-150";
 
 /** The same glass for panels that own their own padding and shape. */
 export const haloGlass =
-	"bg-raised/75 [html[data-ws-theme=platform-light]_&]:bg-surface/90 shadow-pop backdrop-blur-2xl backdrop-saturate-150";
+	"bg-surface/90 shadow-pop ring-1 ring-hairline backdrop-blur-2xl backdrop-saturate-150";
 
 /** A round action: 52px circle, label beneath. */
 export function HaloChip({
