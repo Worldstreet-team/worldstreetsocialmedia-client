@@ -1102,7 +1102,7 @@ export default function Feed({
 			{/* Keyed by tab so switching timelines replays the rise (no stagger).
 			    The swipe hint translates this container, so the drag moves the
 			    timeline itself, not the composer above it. */}
-			<div key={tab} ref={swipeApi.bindContentRef} className={slideClass}>
+			<div key={tab} ref={swipeApi.bindContentRef} className={`pt-1 ${slideClass}`}>
 				{isPosting && <PostSkeleton />}
 				{visiblePosts.map((post, index) => (
 					<ImpressionSensor
@@ -1122,10 +1122,10 @@ export default function Feed({
 							cursorDepth: Math.floor(index / 10),
 							promoted: post.promoted,
 						}}
-						// A hairline between posts (owner 2026-09-28, comparing X:
-						// "these lines help your eye see things properly"). Rows,
-						// not cards: no fill, no radius, one rule under each.
-						className="animate-rise border-b border-hairline last:border-b-0"
+						// Cards now (WorldStreet DS redesign, 2026-12-02): each
+						// post is its own rounded block and PostCard pads the
+						// 8px between them, so no rule under each row.
+						className="animate-rise"
 						style={{
 							animationDelay: introPlayedRef.current
 								? "0ms"
@@ -1170,7 +1170,7 @@ export default function Feed({
 				{feedState.hasMore && !loading && tab === "foryou" && feedState.posts.length > 0 && (
 					<div ref={loadMoreRef} className="flex justify-center py-8">
 						{isFetchingMore ? (
-							<span className="h-9 flex items-center gap-2 font-sans text-[calc(13px*var(--ws-fs))] text-muted">
+							<span className="h-10 flex items-center gap-2 font-sans text-[calc(14px*var(--ws-fs))] text-muted">
 								<span className="w-4 h-4 rounded-full border-2 border-raised border-t-brand animate-spin" />
 								{t("feed.loading")}
 							</span>
@@ -1179,7 +1179,7 @@ export default function Feed({
 								{...press}
 								type="button"
 								onClick={loadMore}
-								className="h-9 px-4 rounded-pill border border-hairline bg-surface hover:bg-raised font-sans text-[calc(13px*var(--ws-fs))] font-medium text-primary transition-colors cursor-pointer"
+								className="h-10 px-5 rounded-pill border border-hairline bg-primary/5 hover:bg-primary/10 font-sans text-[calc(14px*var(--ws-fs))] font-medium text-primary transition-colors cursor-pointer"
 							>
 								{t("feed.loadmore")}
 							</motion.button>

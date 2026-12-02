@@ -103,7 +103,7 @@ export function PromoScene({
 	const className = clsx(
 		s.scene,
 		visible && !reduced && s.on,
-		"block h-[168px] w-[78%] shrink-0 snap-start cursor-pointer rounded-xl text-left no-underline!",
+		"block h-[168px] w-[78%] shrink-0 snap-start cursor-pointer rounded-2xl text-left no-underline!",
 	);
 
 	return href ? (

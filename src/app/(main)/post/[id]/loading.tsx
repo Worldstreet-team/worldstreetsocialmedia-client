@@ -8,8 +8,8 @@ import { PostSkeleton } from "@/components/feed/PostSkeleton";
 export default function PostLoading() {
 	return (
 		<div className="absolute inset-0 flex flex-col bg-page">
-			<div className="h-[57px] shrink-0 border-b border-hairline" />
-			<div className="p-4">
+			<div className="h-14 shrink-0" />
+			<div className="pt-1">
 				<PostSkeleton />
 			</div>
 		</div>

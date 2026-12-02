@@ -1007,7 +1007,7 @@ export const PostComposer = ({
 		// The composer is one card on the page (Figma 02, composer
 		// foundations): a DS wash with 20px corners, inset by the gutter
 		// the cards below it use.
-		<div className="relative px-3 py-2 sm:px-4 sm:py-3">
+		<div className="relative px-3 pt-2 pb-1">
 			<RecordVoiceSheet
 				open={recordOpen}
 				maxSeconds={audioLimit}

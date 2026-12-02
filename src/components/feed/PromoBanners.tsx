@@ -87,7 +87,7 @@ export function PromoBanners() {
 					target="_blank"
 					rel="noopener noreferrer"
 					aria-label={`Market Square. ${t("promo.market.cta")}`}
-					className="relative block h-[168px] w-[78%] shrink-0 snap-start cursor-pointer overflow-hidden rounded-xl bg-surface text-left shine-soft no-underline!"
+					className="relative block h-[168px] w-[78%] shrink-0 snap-start cursor-pointer overflow-hidden rounded-2xl bg-surface text-left shine-soft no-underline!"
 				>
 					<img
 						src="/images/promo/ambience-dark.webp"
@@ -101,14 +101,14 @@ export function PromoBanners() {
 						aria-hidden="true"
 						className="promo-amb promo-amb-light"
 					/>
-					<span className="relative flex h-full flex-col p-3.5">
+					<span className="relative flex h-full flex-col p-4">
 						<span className="flex flex-1 items-center justify-center pb-1">
 							<MarketSquareLockup
 								markClassName="h-[27px] w-auto"
 								wordClassName="font-display text-[calc(22px*var(--ws-fs))] font-semibold leading-none"
 							/>
 						</span>
-						<span className="mt-3 flex h-8 w-full items-center justify-center rounded-pill bg-primary font-sans text-[calc(12px*var(--ws-fs))] font-semibold text-page">
+						<span className="mt-3 flex h-9 w-full items-center justify-center rounded-pill bg-primary font-sans text-[calc(13px*var(--ws-fs))] font-semibold text-page">
 							{t("promo.market.cta")}
 						</span>
 					</span>

@@ -345,7 +345,7 @@ export function StoriesRail({ compact }: { compact?: boolean | "thumbs" } = {}) 
 			>
 				<span
 					className={clsx(
-						"relative block h-16 w-16 rounded-pill p-[3px]",
+						"relative block h-16 w-16 rounded-[18px] p-[3px]",
 							card &&
 								"sm:h-[152px] sm:w-[100px] sm:rounded-xl sm:p-0",
 						upload
@@ -356,7 +356,7 @@ export function StoriesRail({ compact }: { compact?: boolean | "thumbs" } = {}) 
 					)}
 				>
 					{upload && <UploadRing upload={upload} />}
-					<span className={clsx("relative block h-full w-full overflow-hidden rounded-pill bg-sunken", card && "sm:rounded-xl")}>
+					<span className={clsx("relative block h-full w-full overflow-hidden rounded-[15px] bg-sunken", card && "sm:rounded-xl")}>
 						{upload?.thumb ? (
 							// eslint-disable-next-line @next/next/no-img-element
 							<img
@@ -487,18 +487,21 @@ export function StoriesRail({ compact }: { compact?: boolean | "thumbs" } = {}) 
 					>
 						<span
 							className={clsx(
-								"relative block h-16 w-16 rounded-pill p-[3px]",
+								"relative block h-16 w-16 rounded-[18px]",
 							card &&
 								"sm:h-[152px] sm:w-[100px] sm:rounded-xl sm:p-0",
 								// The ring is the unseen state; live outranks it.
+								// Live wears the gradient band (Figma story
+								// avatar): gold into danger, a page-coloured
+								// gap inside it.
 								entry.isLive
-									? "ring-2 ring-danger"
+									? "bg-[linear-gradient(135deg,var(--color-brand),var(--color-danger))] p-1"
 									: entry.hasUnseen
-										? "ring-2 ring-brand"
-										: "ring-1 ring-hairline",
+										? "p-[3px] ring-2 ring-brand"
+										: "p-[3px] ring-1 ring-hairline",
 							)}
 						>
-							<span className={clsx("relative block h-full w-full overflow-hidden rounded-pill bg-sunken", card && "sm:rounded-xl")}>
+							<span className={clsx("relative block h-full w-full overflow-hidden bg-sunken", entry.isLive ? "rounded-[14px] ring-2 ring-page" : "rounded-[15px]", card && "sm:rounded-xl")}>
 								{cover?.type === "video" ? (
 									// eslint-disable-next-line jsx-a11y/media-has-caption
 									<video
@@ -536,7 +539,7 @@ export function StoriesRail({ compact }: { compact?: boolean | "thumbs" } = {}) 
 							</span>
 
 							{entry.isLive && (
-								<span className={clsx("absolute -bottom-1 left-1/2 -translate-x-1/2 rounded-[4px] bg-danger px-1.5 py-px font-sans text-[calc(9px*var(--ws-fs))] font-bold tracking-wide text-white", card && "sm:bottom-auto sm:left-auto sm:right-2 sm:top-2 sm:translate-x-0")}>
+								<span className={clsx("absolute -bottom-1.5 left-1/2 -translate-x-1/2 rounded-pill bg-danger px-2 py-px font-sans text-[calc(10px*var(--ws-fs))] font-semibold tracking-wide text-white ring-2 ring-page", card && "sm:bottom-auto sm:left-auto sm:right-2 sm:top-2 sm:translate-x-0")}>
 									{t("live.badge")}
 								</span>
 							)}
@@ -574,9 +577,9 @@ export function StoriesRail({ compact }: { compact?: boolean | "thumbs" } = {}) 
 					label={t("story.posting")}
 				>
 					<div className="flex items-center gap-3 pb-3">
-						<span className="relative block h-11 w-11 shrink-0 rounded-pill p-[3px]">
+						<span className="relative block h-11 w-11 shrink-0 rounded-[13px] p-[3px]">
 							<UploadRing upload={upload} />
-							<span className="relative block h-full w-full overflow-hidden rounded-pill bg-sunken">
+							<span className="relative block h-full w-full overflow-hidden rounded-[10px] bg-sunken">
 								{upload.thumb ? (
 									// eslint-disable-next-line @next/next/no-img-element
 									<img src={upload.thumb} alt="" className="absolute inset-0 h-full w-full object-cover" />
@@ -589,7 +592,7 @@ export function StoriesRail({ compact }: { compact?: boolean | "thumbs" } = {}) 
 							<span className="block truncate font-sans text-[calc(14px*var(--ws-fs))] font-semibold text-primary">
 								{upload.status === "failed" ? t("story.notPosted") : t("story.posting")}
 							</span>
-							<span className="block truncate font-sans text-[calc(12px*var(--ws-fs))] text-subtle tabular-nums">
+							<span className="block truncate font-sans text-[calc(13px*var(--ws-fs))] text-muted tabular-nums">
 								{upload.status === "failed"
 									? upload.message
 									: upload.total > 1
@@ -662,27 +665,30 @@ export function StoriesRail({ compact }: { compact?: boolean | "thumbs" } = {}) 
  * stacking on them.
  */
 function UploadRing({ upload }: { upload: StoryUpload }) {
-	const r = 30;
-	const c = 2 * Math.PI * r;
 	const done = upload.status === "done";
 	const failed = upload.status === "failed";
+	// The tile is a rounded square now (Figma story avatar), so the ring is
+	// the same shape: pathLength 1 lets the dash run as a plain fraction.
 	return (
 		<svg
 			aria-hidden="true"
 			role="presentation"
 			viewBox="0 0 64 64"
-			className="pointer-events-none absolute inset-0 h-full w-full -rotate-90"
+			className="pointer-events-none absolute inset-0 h-full w-full"
 		>
-			<circle cx="32" cy="32" r={r} fill="none" strokeWidth="3" className="stroke-hairline" />
-			<circle
-				cx="32"
-				cy="32"
-				r={r}
+			<rect x="1.5" y="1.5" width="61" height="61" rx="16.5" fill="none" strokeWidth="3" className="stroke-hairline" />
+			<rect
+				x="1.5"
+				y="1.5"
+				width="61"
+				height="61"
+				rx="16.5"
 				fill="none"
 				strokeWidth="3"
 				strokeLinecap="round"
-				strokeDasharray={c}
-				strokeDashoffset={failed || done ? 0 : c * (1 - upload.pct)}
+				pathLength={1}
+				strokeDasharray={1}
+				strokeDashoffset={failed || done ? 0 : 1 - upload.pct}
 				className={clsx(
 					"transition-[stroke-dashoffset] duration-300 ease-out",
 					failed ? "stroke-danger" : "stroke-brand",

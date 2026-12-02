@@ -80,9 +80,11 @@ export default function Home() {
 	return (
 		<>
 			{/* Sticky inside the group scroller: the tabs pin under the fixed
-			    rail while posts scroll beneath them. */}
+			    rail while posts scroll beneath them. No hairline under it: the
+			    gold pill marks the timeline and the cards carry their own
+			    edges (WorldStreet DS redesign). */}
 			<header
-				className="sticky top-0 z-sticky h-12 border-b border-hairline bg-page/75 backdrop-blur-xl backdrop-saturate-150 animate-rise"
+				className="sticky top-0 z-sticky h-14 bg-page/80 backdrop-blur-xl backdrop-saturate-150 animate-rise"
 				style={{ animationDelay: "70ms" }}
 			>
 				<h1 className="sr-only">Home</h1>

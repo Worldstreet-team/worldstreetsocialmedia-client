@@ -268,25 +268,23 @@ export default function PostPageScreen({
 	if (loading) {
 		return (
 			<div className="flex min-h-0 flex-1 flex-col">
-				<header className="shrink-0 bg-page border-b border-hairline px-4 py-2 flex items-center gap-6">
+				<header className="shrink-0 bg-page px-3 py-2 flex items-center gap-3">
 					<motion.button
 						{...press}
-						className="rounded-pill h-11 w-11 sm:h-9 sm:w-9 shrink-0 hover:bg-raised flex items-center justify-center transition-colors cursor-pointer text-primary"
+						className="rounded-pill size-10 shrink-0 bg-primary/5 ring-1 ring-inset ring-hairline hover:bg-primary/10 flex items-center justify-center transition-colors cursor-pointer text-primary"
 						type="button"
 						aria-label="Go back"
 						onClick={() => (onBack ? onBack() : goBack("/"))}
 					>
 						<ArrowLeft className="w-5 h-5" />
 					</motion.button>
-					<h1 className="font-display text-lg font-semibold leading-5 text-primary">
+					<h1 className="font-display text-[calc(20px*var(--ws-fs))] font-semibold leading-tight text-primary">
 						{t("post.title")}
 					</h1>
 				</header>
-				<div className="min-h-0 flex-1 overflow-y-auto">
-					<div className="p-4">
-						<PostSkeleton />
-					</div>
-					<div className="p-4">
+				<div className="min-h-0 flex-1 overflow-y-auto pt-1">
+					<PostSkeleton />
+					<div className="pt-2">
 						<PostSkeleton />
 						<PostSkeleton />
 					</div>
@@ -331,16 +329,16 @@ export default function PostPageScreen({
 		// 2026-09-29: "it hangs at the top"). The phone tab bar is hidden on
 		// a post, so only the home indicator is cleared.
 		<div className="flex min-h-0 flex-1 flex-col">
-			<header className="shrink-0 bg-page border-b border-hairline px-2 sm:px-4 py-2 flex items-center gap-2 sm:gap-6">
+			<header className="shrink-0 bg-page px-3 py-2 flex items-center gap-3">
 				<motion.button
 					{...press}
-					className="rounded-pill h-11 w-11 sm:h-9 sm:w-9 shrink-0 hover:bg-raised flex items-center justify-center transition-colors cursor-pointer text-primary"
+					className="rounded-pill size-10 shrink-0 bg-primary/5 ring-1 ring-inset ring-hairline hover:bg-primary/10 flex items-center justify-center transition-colors cursor-pointer text-primary"
 					type="button"
 					onClick={() => (onBack ? onBack() : goBack("/"))}
 				>
 					<ArrowLeft className="w-5 h-5" />
 				</motion.button>
-				<h1 className="font-display text-lg font-semibold leading-5 text-primary">
+				<h1 className="font-display text-[calc(20px*var(--ws-fs))] font-semibold leading-tight text-primary">
 					{t("post.title")}
 				</h1>
 			</header>
@@ -366,7 +364,7 @@ export default function PostPageScreen({
 					</motion.div>
 					<span
 						aria-hidden
-						className="absolute left-[38px] bottom-0 h-4 w-0.5 translate-y-full bg-hairline"
+						className="absolute left-[51px] bottom-1 h-2 w-0.5 translate-y-full rounded-pill bg-hairline"
 					/>
 				</div>
 			)}
@@ -377,7 +375,7 @@ export default function PostPageScreen({
 
 			<div id="comments" className="scroll-mt-16" />
 
-			<div className="flex flex-1 flex-col">
+			<div className="flex flex-1 flex-col pb-3">
 				<AnimatePresence>
 					{isAddingComment && (
 						<motion.div
@@ -396,11 +394,11 @@ export default function PostPageScreen({
 					// The Instagram lead line (owner pick A + C, 2026-09-28).
 					// Shown while the replies load too, with the count the card
 					// already carried, so nothing below the post jumps.
-					<div className="flex items-baseline justify-between px-4 pb-1 pt-3">
-						<h2 className="font-sans text-[calc(13px*var(--ws-fs))] font-semibold text-primary">
+					<div className="flex items-baseline justify-between px-5 pb-2 pt-4">
+						<h2 className="font-sans text-[calc(15px*var(--ws-fs))] font-semibold text-primary">
 							Comments
 						</h2>
-						<span className="font-sans text-[calc(13px*var(--ws-fs))] tabular-nums text-subtle">
+						<span className="font-sans text-[calc(13px*var(--ws-fs))] tabular-nums text-muted">
 							{formatCompact(Math.max(post.stats.replies ?? 0, comments.length))}
 						</span>
 					</div>
@@ -417,7 +415,7 @@ export default function PostPageScreen({
 					</div>
 				)}
 				{commentsFailed && comments.length === 0 && (
-					<div className="flex items-center justify-center gap-3 px-4 py-10 font-sans text-[calc(14px*var(--ws-fs))] text-muted">
+					<div className="mx-3 my-1 flex items-center justify-center gap-3 rounded-2xl bg-sunken px-4 py-8 font-sans text-[calc(14px*var(--ws-fs))] text-muted">
 						<span>Couldn't load the replies.</span>
 						<button
 							type="button"
@@ -463,7 +461,7 @@ export default function PostPageScreen({
 							key="no-comments"
 							{...reveal(0)}
 							exit={swap.exit}
-							className="p-12 text-center text-muted font-sans text-sm"
+							className="mx-3 my-1 rounded-2xl bg-sunken px-6 py-10 text-center text-muted font-sans text-[calc(14px*var(--ws-fs))]"
 						>
 							No comments yet. Be the first to reply!
 						</motion.div>
@@ -573,11 +571,11 @@ function ReplyThread({
 						setOpen(true);
 						if (items === null) void load();
 					}}
-					// Lines up with the row's text column: 16px gutter, 36px
-					// avatar, 12px gap.
-					className="-mt-1 flex h-9 cursor-pointer items-center gap-2.5 pl-16 font-sans text-[calc(13px*var(--ws-fs))] font-semibold text-muted transition-colors hover:text-primary"
+					// Lines up with the reply card's text edge: the 12px slot
+					// gutter plus the card's 14px padding.
+					className="flex h-9 cursor-pointer items-center gap-2.5 pl-[26px] font-sans text-[calc(13px*var(--ws-fs))] font-semibold text-muted transition-colors hover:text-primary"
 				>
-					<span aria-hidden className="h-px w-6 bg-subtle" />
+					<span aria-hidden className="h-px w-6 bg-hairline" />
 					{failed
 						? "Couldn't load the replies. Try again"
 						: open
@@ -590,7 +588,7 @@ function ReplyThread({
 				<div
 					role="status"
 					aria-label="Loading replies"
-					className={nested ? undefined : "pl-12"}
+					className={nested ? undefined : "pl-6"}
 				>
 					{Array.from({ length: Math.min(n, 3) }, (_, i) => (
 						<ReplySkeleton key={i} i={i + 1} />
@@ -605,7 +603,7 @@ function ReplyThread({
 						className={clsx(!settled && "overflow-hidden")}
 						onAnimationComplete={() => setSettled(true)}
 					>
-						<div className={nested ? undefined : "pl-12"}>
+						<div className={nested ? undefined : "pl-6"}>
 							{items.map((c, i) => (
 								<ReplyThread
 									key={c.id}

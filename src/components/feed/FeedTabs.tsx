@@ -10,7 +10,7 @@ import { feedTabAtom } from "@/store/ui.atom";
 import { getCommunitiesAction } from "@/lib/community.actions";
 import { useT } from "@/i18n/client";
 import { SafeAvatar } from "@/components/ui/SafeAvatar";
-import { staggerItem, staggerParentFast } from "@/lib/motion-presets";
+import { snappySpring, staggerItem, staggerParentFast } from "@/lib/motion-presets";
 
 /* Once per app session. The chips arrive after a fetch that every visit to
    the feed repeats; they cascade the first time and are simply there after. */
@@ -69,27 +69,28 @@ export function FeedTabs() {
 		{ key: "newest" as const, label: t("feed.tab.newest") },
 	];
 
-	// X's grammar (owner 2026-10-16): plain words, the active one bold with a
-	// short brand bar under it, a hairline under the row. After the
-	// timelines come the communities you have JOINED, by name and picture,
-	// and a small + at the end to go and find more.
+	// The Figma feed switcher (WorldStreet DS, 2026-12-02): plain words, the
+	// selected timeline on a gold pill with dark ink that slides between
+	// them. After the timelines come the communities you have JOINED, as
+	// neutral wash pills with their picture, and a round + at the end to go
+	// and find more.
 	const tabCls =
-		"relative flex h-full shrink-0 items-center gap-2 px-4 font-sans text-[calc(15px*var(--ws-fs))] whitespace-nowrap transition-colors";
-	const bar = (
+		"relative flex h-9 shrink-0 items-center gap-2 rounded-pill px-4 font-sans text-[calc(15px*var(--ws-fs))] whitespace-nowrap transition-colors";
+	const pill = (
 		<motion.span
-			layoutId="feed-tab-bar"
-			transition={{ type: "spring", stiffness: 520, damping: 42 }}
+			layoutId="feed-tab-pill"
+			transition={snappySpring}
 			aria-hidden
-			className="absolute inset-x-0 bottom-0 mx-auto h-[3px] w-7 rounded-pill bg-brand"
+			className="absolute inset-0 rounded-pill bg-brand"
 		/>
 	);
 
 	return (
-		<div className="flex h-full w-full items-stretch">
+		<div className="flex h-full w-full items-center">
 			<div
 				role="tablist"
 				aria-label="Timeline"
-				className="flex min-w-0 flex-1 items-stretch overflow-x-auto pl-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+				className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto pl-3 pr-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
 			>
 				{TABS.map((x) => {
 					const on = tab === x.key;
@@ -102,11 +103,11 @@ export function FeedTabs() {
 							onClick={() => setTab(x.key)}
 							className={clsx(
 								tabCls,
-								on ? "font-bold text-primary" : "cursor-pointer font-medium text-muted hover:text-primary",
+								on ? "font-semibold text-brand-on" : "cursor-pointer font-medium text-muted hover:text-primary",
 							)}
 						>
-							{x.label}
-							{on && bar}
+							{on && pill}
+							<span className="relative">{x.label}</span>
 						</button>
 					);
 				})}
@@ -121,9 +122,9 @@ export function FeedTabs() {
 						<motion.div key={c.id} variants={staggerItem} className="flex shrink-0">
 							<Link
 								href={`/communities/${c.slug}`}
-								className={clsx(tabCls, "font-medium text-muted hover:text-primary")}
+								className={clsx(tabCls, "bg-primary/5 pl-1.5 pr-3.5 font-medium text-muted hover:bg-primary/10 hover:text-primary")}
 							>
-								<span className="relative flex h-[18px] w-[18px] shrink-0 items-center justify-center overflow-hidden rounded-[6px] bg-raised">
+								<span className="relative flex size-6 shrink-0 items-center justify-center overflow-hidden rounded-pill bg-raised">
 									{c.avatar ? (
 										<SafeAvatar src={c.avatar} className="object-cover" />
 									) : (
@@ -141,13 +142,13 @@ export function FeedTabs() {
 
 			{/* Pin another feed: for now, find a community to join; joined
 			    ones appear in the row above. */}
-			<div className="flex shrink-0 items-center px-2">
+			<div className="flex shrink-0 items-center pl-1 pr-3">
 				<Link
 					href="/communities?tab=explore"
 					aria-label={t("nav.communities")}
-					className="flex h-7 w-7 items-center justify-center rounded-pill bg-primary/[0.07] text-muted transition-colors hover:bg-primary/[0.12] hover:text-primary"
+					className="flex size-9 items-center justify-center rounded-pill bg-primary/5 text-muted ring-1 ring-inset ring-hairline transition-colors hover:bg-primary/10 hover:text-primary"
 				>
-					<Plus size={14} weight="bold" />
+					<Plus size={18} />
 				</Link>
 			</div>
 		</div>
