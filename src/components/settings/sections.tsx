@@ -264,7 +264,7 @@ export const SEARCH_INDEX: SearchItem[] = [
 	I("Underline links", "underline links", "display", "accessibility"),
 	I("Reduce transparency", "transparency frosted glass solid blur", "display", "accessibility"),
 	I("Theme", "theme dark light mode appearance", "display", "appearance"),
-	I("Colour", "colour color palette accent brand tide cobalt iris orchid sunset heritage mono", "display", "appearance"),
+	I("Colour", "colour color palette accent brand gold tide cyan cobalt iris orchid sunset mono", "display", "appearance"),
 	I("Ground", "ground background surface lagoon midnight black graphite grey dune warm sand", "display", "appearance"),
 	I("Language", "language locale english spanish french portuguese german", "display", "appearance"),
 	I("Install the app", "install app pwa home screen", "display", "appearance"),

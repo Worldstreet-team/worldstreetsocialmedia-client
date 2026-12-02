@@ -1,0 +1,238 @@
+/*
+ * WorldStreet Design System, WorldStreet brand skin (adopted 2026-12-02).
+ *
+ * Source: https://worldstreet-design-system.vercel.app/ , the
+ * `[data-brand=worldstreet]` block of its stylesheet (a local copy of that
+ * CSS lives in design-ref/ds/, git-ignored). Values are copied, not
+ * re-derived. The redesign brief also draws on the WORLDSTREET-BRANCH Figma
+ * file, whose variables agree: color/bg/canvas #0C0A09,
+ * color/surface/default #1C1917, color/border/default #FAFAF9 at 12%.
+ *
+ * This file declares the DS's own `--cx-*` vocabulary so redesigned
+ * components can speak it directly (washes, lit hairlines, the shadow
+ * ladder, control heights, springs). The app's `--ws-*` tokens, which every
+ * Tailwind utility reads, are mapped onto these values in globals.css
+ * (the `html[data-ws-theme]` ground block); a palette or ground the person
+ * picks in Settings still overrides those `--ws-*` tokens as before.
+ *
+ * Selectors are `html[data-ws-theme=...]` for the same reason as the ground
+ * block: a bare attribute selector is folded by the CSS optimiser when the
+ * token file already carries it in a group.
+ */
+
+/* ── Dark (the default) ─────────────────────────────────────────────── */
+html[data-ws-theme="platform"] {
+	color-scheme: dark;
+	--cx-fg-rgb: 250, 250, 249;
+	--cx-bg: #0c0a09;
+	--cx-elevated: #1c1917;
+	--cx-overlay: #000000b8;
+	--cx-text: #fafaf9;
+	--cx-text-2: #f0f0f0;
+	--cx-text-muted: #a8a29e;
+	--cx-on-primary: #1c1917;
+
+	--cx-gold: #eab308;
+	--cx-gold-hi: #facc15;
+	--cx-gold-lo: #ca8a04;
+	--cx-gold-deep: #a16207;
+	--cx-gold-pale: #fde68a;
+	--cx-ember: var(--cx-gold);
+	--cx-ember-text: var(--cx-gold);
+	--cx-ember-press: var(--cx-gold-lo);
+	--cx-accent-rgb: 234, 179, 8;
+	--cx-brand-wash: #eab30829;
+	--cx-halo: #facc1552;
+	--cx-glow-cta: 0 8px 32px -6px #eab30899;
+
+	--cx-gain: #10b981;
+	--cx-gain-wash: #10b98124;
+	--cx-loss: #ef4444;
+	--cx-loss-wash: #ef44441f;
+	--cx-loss-border: #ef444466;
+	--cx-warning: #f59e0b;
+	--cx-warning-wash: #f59e0b1f;
+
+	--cx-focus-border: #fde68a99;
+	--cx-focus-halo: 0 0 0 3px #eab30840;
+	--cx-focus-ring: 0 0 0 2px #0c0a09, 0 0 0 4px #fde68a;
+	--cx-shadow-tint: 0, 0, 0;
+	--cx-shadow-alpha: 1;
+	--cx-thumb-shadow: 0 2px 8px #00000059;
+	--cx-lit-opacity: 0.25;
+	--cx-wash-opacity: 0.08;
+}
+
+/* ── Light ──────────────────────────────────────────────────────────── */
+html[data-ws-theme="platform-light"] {
+	color-scheme: light;
+	--cx-fg-rgb: 10, 10, 10;
+	--cx-bg: #ffffff;
+	--cx-elevated: #ffffff;
+	--cx-overlay: #140c0873;
+	--cx-text: #0a0a0a;
+	--cx-text-2: #3d3a38;
+	--cx-text-muted: #78716c;
+	--cx-on-primary: #1c1917;
+
+	--cx-gold: #efbe04;
+	--cx-gold-hi: #facc15;
+	--cx-gold-lo: #ca8a04;
+	--cx-gold-deep: #a16207;
+	--cx-gold-pale: #fde68a;
+	--cx-ember: var(--cx-gold);
+	--cx-ember-text: var(--cx-gold-deep);
+	--cx-ember-press: var(--cx-gold-lo);
+	--cx-accent-rgb: 234, 179, 8;
+	--cx-brand-wash: #ca8a041f;
+	--cx-halo: #facc153d;
+	--cx-glow-cta: 0 8px 32px -6px #eab30899;
+
+	--cx-gain: #047857;
+	--cx-gain-wash: #0478571a;
+	--cx-loss: #b91c1c;
+	--cx-loss-wash: #b91c1c14;
+	--cx-loss-border: #b91c1c59;
+	--cx-warning: #b45309;
+	--cx-warning-wash: #f59e0b29;
+
+	/* The DS's brand block keeps its pale-gold focus border in light mode,
+	   which nearly vanishes on white; the deep gold reads. */
+	--cx-focus-border: #ca8a048c;
+	--cx-focus-halo: 0 0 0 3px #eab30840;
+	--cx-focus-ring: 0 0 0 2px #ffffff, 0 0 0 4px #ca8a04;
+	--cx-shadow-tint: 40, 20, 10;
+	--cx-shadow-alpha: 0.28;
+	--cx-thumb-shadow: 0 1px 4px #28140a40;
+	--cx-lit-opacity: 0.14;
+	--cx-wash-opacity: 0.07;
+}
+
+/* ── Shared: derived from the per-mode values above ─────────────────── */
+html[data-ws-theme] {
+	--cx-primary: var(--cx-ember);
+	/* Washes: the ink at a few percent. Cards rest on --cx-surface; hover
+	   and pressed steps are -2 and -3. */
+	--cx-surface: rgba(var(--cx-fg-rgb), 0.04);
+	--cx-surface-2: rgba(var(--cx-fg-rgb), 0.06);
+	--cx-surface-3: rgba(var(--cx-fg-rgb), 0.1);
+	--cx-row-hover: rgba(var(--cx-fg-rgb), 0.03);
+	--cx-hairline: rgba(var(--cx-fg-rgb), 0.1);
+	--cx-text-3: rgba(var(--cx-fg-rgb), 0.5);
+	--cx-text-disabled: rgba(var(--cx-fg-rgb), 0.35);
+	--cx-info-wash: rgba(var(--cx-fg-rgb), 0.08);
+	--cx-lit: rgb(var(--cx-fg-rgb));
+	--cx-field: rgba(var(--cx-fg-rgb), 0.04);
+	--cx-field-hover: rgba(var(--cx-fg-rgb), 0.07);
+	--cx-field-border: rgba(var(--cx-fg-rgb), 0.12);
+	--cx-skel-a: rgba(var(--cx-fg-rgb), 0.05);
+	--cx-skel-b: rgba(var(--cx-fg-rgb), 0.1);
+	--cx-wash: linear-gradient(124deg, #eab308 0%, #eab3084d 100%);
+
+	/* Elevation: only floating things get a shadow. md = nav / popover,
+	   lg = menu / toast, xl = modal / drawer. Each carries an inset
+	   hairline so a floating surface has an edge on any ground. */
+	--cx-shadow-sm:
+		0 0.6px 1.57px -1.5px #0000002b, 0 2.29px 5.95px -3px #00000024,
+		0 10px 26px -4.5px #00000005;
+	--cx-shadow-md:
+		0 8px 24px -8px rgba(var(--cx-shadow-tint), calc(0.6 * var(--cx-shadow-alpha))),
+		inset 0 0 0 1px var(--cx-hairline);
+	--cx-shadow-lg:
+		0 16px 40px -12px rgba(var(--cx-shadow-tint), calc(0.8 * var(--cx-shadow-alpha))),
+		inset 0 0 0 1px var(--cx-hairline);
+	--cx-shadow-xl:
+		0 32px 80px -20px rgba(var(--cx-shadow-tint), calc(0.9 * var(--cx-shadow-alpha))),
+		inset 0 0 0 1px var(--cx-hairline);
+
+	/* Type */
+	--cx-font: var(--font-manrope), "Manrope", "Noto Sans", system-ui, sans-serif;
+	--cx-font-features: "blwf" on, "cv09" on, "cv03" on, "cv04" on, "cv11" on;
+
+	/* Space, radius, controls (px, the DS scale) */
+	--cx-s-1: 4px;
+	--cx-s-2: 8px;
+	--cx-s-3: 12px;
+	--cx-s-4: 16px;
+	--cx-s-5: 20px;
+	--cx-s-6: 24px;
+	--cx-s-7: 32px;
+	--cx-s-8: 40px;
+	--cx-s-9: 48px;
+	--cx-s-10: 64px;
+	--cx-card-pad: 24px;
+	--cx-r-xs: 6px;
+	--cx-r-sm: 8px;
+	--cx-r-icon: 12px;
+	--cx-r-md: 16px;
+	--cx-r-card: 20px;
+	--cx-r-lg: 30px;
+	--cx-r-pill: 100px;
+	--cx-control-h: 48px;
+	--cx-control-h-sm: 36px;
+	--cx-control-h-lg: 56px;
+	--cx-touch: 44px;
+	--cx-blur-nav: blur(16px);
+	--cx-blur-glass: blur(20px);
+
+	/* Motion. Springs are linear() curves; browsers without linear()
+	   ignore a declaration that uses them, so pair each with --cx-ease. */
+	--cx-ease: cubic-bezier(0.22, 1, 0.36, 1);
+	--cx-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+	--cx-dur-fast: 0.14s;
+	--cx-dur: 0.24s;
+	--cx-dur-slow: 0.6s;
+	--cx-dur-reveal: 0.9s;
+	--cx-stagger: 60ms;
+	--cx-rise: 24px;
+	--cx-spring-snappy: linear(0, 0.0616, 0.1912, 0.3374, 0.4751, 0.594, 0.6916, 0.7689, 0.8288, 0.8743, 0.9084, 0.9337, 0.9523, 0.9658, 0.9756, 0.9826, 0.9877, 0.9913, 0.9939, 0.9957, 0.997, 0.9979, 0.9985, 0.999, 0.9993, 0.9995, 0.9997, 0.9998, 0.9998, 0.9999, 1);
+	--cx-spring: linear(0, 0.0265, 0.0902, 0.1734, 0.2642, 0.3554, 0.4422, 0.5221, 0.594, 0.6575, 0.7127, 0.7603, 0.8009, 0.8352, 0.8641, 0.8883, 0.9084, 0.9251, 0.9389, 0.9503, 0.9596, 0.9672, 0.9734, 0.9785, 0.9826, 0.986, 0.9887, 0.9909, 0.9927, 0.9941, 0.9953, 0.9962, 0.997, 0.9976, 0.9981, 0.9985, 1);
+}
+
+/* ── Primitives the DS defines as classes ───────────────────────────── */
+
+/* Corner-lit hairline: the DS card edge. A 1px ring of the ink, masked so
+   it only shows at the top-left and bottom-right corners. Needs a
+   positioned host; the ring inherits the host's radius. */
+@utility lit {
+	position: relative;
+	&::after {
+		content: "";
+		position: absolute;
+		inset: 0;
+		border-radius: inherit;
+		pointer-events: none;
+		border: 1px solid var(--cx-lit);
+		opacity: var(--cx-lit-opacity);
+		-webkit-mask: linear-gradient(320deg, #000 16%, #0000 20%);
+		mask: linear-gradient(320deg, #000 16%, #0000 20%);
+	}
+}
+
+/* The DS card: soft wash on the page, 20px corners, corner-lit edge. On
+   paper the wash alone is too faint, so it also takes a hairline (the DS
+   does the same for its light theme). */
+@utility ws-card {
+	position: relative;
+	border-radius: var(--cx-r-card);
+	background: var(--cx-surface);
+	&::after {
+		content: "";
+		position: absolute;
+		inset: 0;
+		border-radius: inherit;
+		pointer-events: none;
+		border: 1px solid var(--cx-lit);
+		opacity: var(--cx-lit-opacity);
+		-webkit-mask: linear-gradient(320deg, #000 16%, #0000 20%);
+		mask: linear-gradient(320deg, #000 16%, #0000 20%);
+	}
+	[data-ws-theme="platform-light"] & {
+		box-shadow: inset 0 0 0 1px var(--cx-hairline);
+	}
+}
+
+/* The primary button's hover: a gold glow, never a scale. */
+@utility glow-cta {
+	box-shadow: var(--cx-glow-cta);
+}

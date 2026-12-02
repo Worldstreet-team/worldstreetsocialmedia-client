@@ -7,8 +7,8 @@
  * "how WorldSpace looks", orthogonal to the palette (the brand colour, see
  * palettes.ts), to light and dark, and to a chat's own theme.
  *
- * Lagoon is the default and carries NO attribute: its values are the base
- * blocks in globals.css. Every other ground is `<html data-ws-ground="id">`
+ * The default (id "lagoon", labelled Stone since 2026-12-02) carries NO
+ * attribute: its values are the base blocks in globals.css. Every other ground is `<html data-ws-ground="id">`
  * with one block per mode in src/styles/ws-grounds.css.
  *
  * A ground block may set ONLY the bg-* steps and the primary and muted ink.
@@ -19,7 +19,7 @@
  * The values here draw the swatches in Settings; change both together.
  */
 
-export type GroundId = "lagoon" | "midnight" | "graphite" | "dune";
+export type GroundId = "lagoon" | "slate" | "midnight" | "graphite" | "dune";
 
 export const DEFAULT_GROUND: GroundId = "lagoon";
 
@@ -32,10 +32,20 @@ export const GROUNDS: {
 	dark: Swatch;
 	light: Swatch;
 }[] = [
+	// The id "lagoon" is the DEFAULT slot, kept because it is what saved
+	// accounts hold; since the WorldStreet DS (2026-12-02) it draws stone,
+	// the DS's ground. The former blue-slate Lagoon is the opt-in "slate".
 	{
 		id: "lagoon",
-		label: "Lagoon",
-		blurb: "Soft blue-slate. The house ground.",
+		label: "Stone",
+		blurb: "WorldStreet stone. The house ground.",
+		dark: { page: "#0C0A09", surface: "#1C1917", raised: "#242221", ink: "#FAFAF9" },
+		light: { page: "#FFFFFF", surface: "#FFFFFF", raised: "#F0F0F0", ink: "#0A0A0A" },
+	},
+	{
+		id: "slate",
+		label: "Slate",
+		blurb: "Soft blue-slate. The former WorldSpace ground.",
 		dark: { page: "#0B0F14", surface: "#121821", raised: "#1C2533", ink: "#F3F7FB" },
 		light: { page: "#F3F6F9", surface: "#FFFFFF", raised: "#EAF0F5", ink: "#0E1722" },
 	},

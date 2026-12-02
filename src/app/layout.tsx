@@ -42,41 +42,18 @@ import { MessageCountSync } from "@/components/providers/MessageCountSync";
 import { BmCountSync } from "@/components/providers/BmCountSync";
 import { EngagementSync } from "@/components/providers/EngagementSync";
 
-import {
-    Instrument_Sans,
-    Instrument_Serif,
-    JetBrains_Mono,
-    Poppins,
-    Public_Sans,
-} from "next/font/google";
+import { Instrument_Serif, JetBrains_Mono, Manrope } from "next/font/google";
 
-// Design system type pairing for platform apps: Poppins for display, Public
-// Sans for UI. These feed --ws-font-display / --ws-font-ui in ws-tokens.css.
-// Weights per design-system/02-typography.md:
-// Poppins 600/700/800 (Display/H2, H1, Display) · Public Sans 400/500/600/700.
-const publicSans = Public_Sans({
+// The WorldStreet design system's one face (adopted 2026-12-02): Manrope for
+// display and UI alike; headings take their weight from size. It replaces
+// Poppins (display), Instrument Sans (UI) and Public Sans (fallback). It
+// feeds --ws-font-display / --ws-font-ui (globals.css) and --cx-font
+// (ws-ds.css). Self-hosted through next/font, so it is the same face on
+// every device, and a variable font, so one file covers 200 to 800.
+const manrope = Manrope({
     subsets: ["latin"],
-    weight: ["400", "500", "600", "700"],
-    variable: "--font-public-sans",
-});
-
-// The app's reading face (owner 2026-09-22). It was named nowhere and
-// shipped nowhere: the UI token fell through to Public Sans, and on a phone
-// where that failed to apply people saw their handset's own font. Loaded
-// through next/font so the files are SELF-HOSTED with the build, which is
-// what makes it the same face on every device instead of "whatever the
-// phone has". A variable font, so one file covers 400 to 700.
-const instrumentSans = Instrument_Sans({
-    subsets: ["latin"],
-    weight: ["400", "500", "600", "700"],
-    variable: "--font-instrument-sans",
+    variable: "--font-manrope",
     display: "swap",
-});
-
-const poppins = Poppins({
-    subsets: ["latin"],
-    weight: ["600", "700", "800"],
-    variable: "--font-poppins",
 });
 
 // The editorial voice. It is a story face, but the feed's stories rail
@@ -107,7 +84,7 @@ export const viewport: Viewport = {
     width: "device-width",
     initialScale: 1,
     // Browser chrome (mobile address bar, PWA title bar) matches the page.
-    themeColor: "#000000",
+    themeColor: "#0C0A09",
     // The on-screen keyboard RESIZES the layout viewport instead of floating
     // over it. Without this, a chat composer pinned to 100dvh sits underneath
     // the keyboard on Android — you type into a field you cannot see.
@@ -219,7 +196,7 @@ export default async function RootLayout({
                 lang={locale}
                 data-ws-theme="platform"
                 suppressHydrationWarning
-                className={`${instrumentSans.variable} ${publicSans.variable} ${poppins.variable} ${instrumentSerif.variable} ${jetbrainsMono.variable}`}
+                className={`${manrope.variable} ${instrumentSerif.variable} ${jetbrainsMono.variable}`}
             >
                 <body
                     className={`antialiased`}

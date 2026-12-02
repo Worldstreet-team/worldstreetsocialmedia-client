@@ -42,8 +42,9 @@
 
 /* ── curves ───────────────────────────────────────────────────────────── */
 
-/** The house curve: quick away, long settle. Default for almost everything. */
-export const EASE = [0.2, 0, 0, 1] as const;
+/** The house curve, the WorldStreet DS's --cx-ease (2026-12-02): quick away,
+ *  long settle. Default for almost everything. */
+export const EASE = [0.22, 1, 0.36, 1] as const;
 /** Expo out: a harder launch and a longer glide, for things that travel. */
 export const EASE_OUT_EXPO = [0.16, 1, 0.3, 1] as const;
 /** About 10% overshoot, for small things that LAND: reactions, ticks,
@@ -59,7 +60,11 @@ export const EASE_SHEET = [0.32, 0.72, 0, 1] as const;
 /** Symmetric, for loops and things that go there and back. */
 export const EASE_IN_OUT = [0.65, 0, 0.35, 1] as const;
 
-export const DUR = { fast: 0.12, base: 0.2, slow: 0.32, travel: 0.5 } as const;
+/** WorldStreet DS durations: fast = hover (140ms), base = state (240ms),
+ *  travel = reveal (600ms). `slow` is the one value the DS does not name:
+ *  sheets and modals that cross half the screen, a beat longer than a state
+ *  change so the distance does not read as a jump. */
+export const DUR = { fast: 0.14, base: 0.24, slow: 0.32, travel: 0.6 } as const;
 
 /* ── menu: a popover unfolding from the corner nearest its trigger ────── */
 
