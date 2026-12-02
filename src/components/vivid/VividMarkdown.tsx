@@ -42,7 +42,7 @@ function inline(text: string, key: string): ReactNode[] {
 			out.push(<TeX key={k} tex={math.slice(2, -2)} display={false} />);
 		} else if (code) {
 			out.push(
-				<code key={k} className="rounded-[5px] bg-primary/[0.07] px-1.5 py-px font-mono text-[0.88em] text-primary">
+				<code key={k} className="rounded-sm bg-primary/5 ring-1 ring-inset ring-hairline px-1.5 py-px font-mono text-[0.88em] text-primary">
 					{code.slice(1, -1)}
 				</code>,
 			);
@@ -117,7 +117,7 @@ function Cite({ n }: { n: number }) {
 			type="button"
 			onClick={() => cite.ask(n)}
 			aria-label={`Source ${n}`}
-			className="mx-0.5 inline-flex h-[18px] min-w-[18px] -translate-y-px cursor-pointer items-center justify-center rounded-pill bg-primary/[0.08] px-1 align-middle font-sans text-[11px] font-semibold text-muted tabular-nums transition-colors hover:bg-primary/15 hover:text-primary"
+			className="mx-0.5 inline-flex h-[18px] min-w-[18px] -translate-y-px cursor-pointer items-center justify-center rounded-pill bg-primary/10 px-1 align-middle font-sans text-[11px] font-medium text-muted tabular-nums transition-colors hover:bg-primary/15 hover:text-primary"
 		>
 			{n}
 		</button>
@@ -307,7 +307,7 @@ export function VividMarkdown({ text, className }: { text: string; className?: s
 						);
 					case "code":
 						return (
-							<pre key={k} className="overflow-x-auto rounded-[10px] bg-primary/[0.05] px-3.5 py-3 font-mono text-[calc(13px*var(--ws-fs))] leading-relaxed text-primary">
+							<pre key={k} className="overflow-x-auto rounded-lg bg-primary/5 ring-1 ring-inset ring-hairline px-3.5 py-3 font-mono text-[calc(13px*var(--ws-fs))] leading-relaxed text-primary">
 								<code>{b.text}</code>
 							</pre>
 						);
@@ -317,13 +317,13 @@ export function VividMarkdown({ text, className }: { text: string; className?: s
 						return <TeX key={k} tex={b.tex} display />;
 					case "table":
 						return (
-							<div key={k} className="overflow-x-auto rounded-[10px] ring-1 ring-primary/[0.08]">
+							<div key={k} className="overflow-x-auto rounded-lg ring-1 ring-inset ring-hairline">
 								<table className="w-full border-collapse text-left text-[calc(14px*var(--ws-fs))]">
 									<thead>
 										<tr>
 											{b.head.map((c, j) => (
 												// biome-ignore lint/suspicious/noArrayIndexKey: table cells are positional
-												<th key={j} className="bg-primary/[0.04] px-3 py-2 font-semibold text-primary">
+												<th key={j} className="bg-primary/5 px-3 py-2 font-medium text-primary">
 													{inline(c, `${k}h${j}`)}
 												</th>
 											))}

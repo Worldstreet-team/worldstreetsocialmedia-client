@@ -568,7 +568,7 @@ export function QuickStarts({
 					type="button"
 					variants={staggerItem}
 					onClick={() => (s.ask ? void chat.send(s.ask) : chat.fillComposer(s.fill ?? ""))}
-					className="flex h-10 shrink-0 cursor-pointer items-center gap-2 rounded-pill bg-primary/5 px-4 font-sans text-[calc(13.5px*var(--ws-fs))] font-medium text-primary transition-colors hover:bg-primary/10"
+					className="flex h-10 shrink-0 cursor-pointer items-center gap-2 rounded-pill bg-primary/5 px-4 font-sans text-[calc(13.5px*var(--ws-fs))] font-medium text-primary/85 ring-1 ring-inset ring-hairline transition-colors hover:bg-primary/10 hover:text-primary"
 				>
 					<s.icon size={17} className="text-muted" />
 					{s.label}
@@ -590,16 +590,16 @@ export function VividWindow() {
 		// sits in the middle of it (owner 2026-10-16: "take over the side rail,
 		// just it in the middle").
 		<div className="relative mx-auto flex min-h-dvh w-full max-w-[780px] flex-col pb-nav md:pb-0">
-			<header className="sticky top-0 z-sticky flex h-14 shrink-0 items-center gap-1 bg-page px-2 sm:px-3">
-				<IconButton label="Your chats" onClick={() => setHistoryOpen(true)}>
+			<header className="sticky top-0 z-sticky flex h-16 shrink-0 items-center gap-1 bg-page px-3 sm:px-4">
+				<IconButton label="Your chats" onClick={() => setHistoryOpen(true)} className={HEADER_BTN}>
 					<I.IconHistory size={20} />
 				</IconButton>
-				<div className="flex items-center gap-2 pl-1">
+				<div className="flex items-center gap-2 pl-2">
 					<VividOrb size={22} speed={chat.busy ? 1.6 : 0.6} />
-					<h1 className="font-display text-[calc(16px*var(--ws-fs))] font-semibold text-primary">Vivid</h1>
+					<h1 className="font-display text-[calc(18px*var(--ws-fs))] font-semibold tracking-[-0.01em] text-primary">Vivid</h1>
 				</div>
 				<span className="flex-1" />
-				<IconButton label="New chat" onClick={chat.newChat} disabled={empty}>
+				<IconButton label="New chat" onClick={chat.newChat} disabled={empty} className={HEADER_BTN}>
 					<I.IconCompose size={20} />
 				</IconButton>
 			</header>
@@ -609,7 +609,7 @@ export function VividWindow() {
 					{/* Three dots split into Vivid's mark, gather on the ring she
 					    thinks with, write a hello, then fold back (owner 2026-10-16). */}
 					<VividIntro className="h-[112px] w-[168px]" />
-					<h2 className="font-display text-[calc(28px*var(--ws-fs))] font-medium tracking-[-0.015em] text-balance text-primary">
+					<h2 className="font-display text-[calc(30px*var(--ws-fs))] font-medium tracking-[-0.02em] text-balance text-primary">
 						{greeting}
 					</h2>
 				</div>
@@ -684,17 +684,17 @@ export function PlanBar({ url }: { url: string }) {
 			initial={{ opacity: 0, y: 6 }}
 			animate={{ opacity: 1, y: 0, transition: { duration: DUR.slow, ease: EASE_OUT_EXPO } }}
 			exit={{ opacity: 0, transition: { duration: DUR.fast } }}
-			className="mb-2 flex items-center gap-3 rounded-[18px] bg-primary/5 py-2 pr-2 pl-4"
+			className="mb-2 flex items-center gap-3 rounded-xl bg-primary/5 py-2 pr-2 pl-4 ring-1 ring-inset ring-hairline"
 		>
-			<I.IconSpark size={16} className="shrink-0 text-primary" />
+			<I.IconSpark size={16} className="shrink-0 text-gold" />
 			<p className="min-w-0 flex-1 font-sans text-[calc(13px*var(--ws-fs))] leading-snug text-muted">
-				<span className="font-semibold text-primary">Preview.</span> The WorldStreet Vivid plan lets Vivid look things up and act for you.
+				<span className="font-medium text-primary">Preview.</span> The WorldStreet Vivid plan lets Vivid look things up and act for you.
 			</p>
 			<a
 				href={url}
 				target="_blank"
 				rel="noopener noreferrer"
-				className="flex h-9 shrink-0 items-center gap-1 rounded-pill bg-primary px-3.5 font-sans text-[calc(13px*var(--ws-fs))] font-semibold text-page"
+				className="flex h-9 shrink-0 items-center gap-1 rounded-pill bg-brand px-3.5 font-sans text-[calc(13px*var(--ws-fs))] font-medium text-brand-on transition-[background-color,box-shadow] hover:bg-brand-active hover:glow-cta active:translate-y-px"
 			>
 				Subscribe
 				<I.IconArrowOut size={14} strokeWidth={2} />
@@ -702,6 +702,9 @@ export function PlanBar({ url }: { url: string }) {
 		</motion.div>
 	);
 }
+
+/** The header's DS icon button: a 40px circle on the wash with a hairline rim. */
+export const HEADER_BTN = "bg-primary/5 text-primary ring-1 ring-inset ring-hairline hover:bg-primary/10";
 
 export function IconButton({
 	label,
@@ -800,8 +803,8 @@ export function Composer({
 				if (dropped.length) onAddFiles?.(dropped);
 			}}
 			className={clsx(
-				"flex flex-col rounded-[26px] bg-surface ring-1 transition-shadow focus-within:ring-primary/[0.16]",
-				dragging ? "ring-2 ring-[color:var(--ws-brand-primary)]" : "ring-primary/[0.08]",
+				"flex flex-col rounded-2xl bg-surface shadow-nav ring-1 ring-inset transition-shadow focus-within:ring-[color:var(--cx-focus-border)] focus-within:[box-shadow:var(--cx-focus-halo)]",
+				dragging ? "ring-2 ring-[color:var(--ws-brand-primary)]" : "ring-hairline",
 				hero ? "px-5 pt-4 pb-3" : "px-4 pt-3 pb-2.5",
 			)}
 		>
@@ -834,7 +837,7 @@ export function Composer({
 				aria-label="Message Vivid"
 				placeholder={hero ? "Ask Vivid anything" : "Ask a follow-up"}
 				className={clsx(
-					"w-full resize-none bg-transparent font-sans text-primary outline-none placeholder:text-subtle",
+					"w-full resize-none bg-transparent font-sans text-primary outline-none placeholder:text-muted",
 					hero ? "min-h-[48px] text-[calc(17px*var(--ws-fs))] leading-relaxed" : "min-h-[26px] text-base sm:text-[calc(15.5px*var(--ws-fs))]",
 				)}
 			/>
@@ -846,7 +849,7 @@ export function Composer({
 							onClick={() => pickRef.current?.click()}
 							aria-label="Attach files"
 							title="Attach files: PDF, Word, text, LaTeX, CSV, pictures, audio"
-							className="-ml-2 flex h-9 w-9 cursor-pointer items-center justify-center rounded-pill text-muted transition-colors hover:bg-primary/5 hover:text-primary"
+							className="-ml-1 flex h-9 w-9 cursor-pointer items-center justify-center rounded-pill bg-primary/5 text-primary/85 ring-1 ring-inset ring-hairline transition-colors hover:bg-primary/10 hover:text-primary"
 						>
 							<I.IconPaperclip size={18} />
 						</button>
@@ -874,7 +877,7 @@ export function Composer({
 					onClick={onWeb}
 					className={clsx(
 						"flex h-9 cursor-pointer items-center gap-2 rounded-pill pr-2 pl-2.5 font-sans text-[calc(13px*var(--ws-fs))] font-medium transition-colors hover:bg-primary/5",
-						!attach && "-ml-2",
+						attach ? "ml-1" : "-ml-1",
 						web ? "text-primary" : "text-muted hover:text-primary",
 					)}
 				>
@@ -903,7 +906,7 @@ export function Composer({
 							type="button"
 							onClick={onVoice}
 							aria-label="Talk to Vivid"
-							className="flex h-10 cursor-pointer items-center gap-1.5 rounded-pill bg-primary pr-4 pl-3.5 font-sans text-[calc(13.5px*var(--ws-fs))] font-semibold text-page"
+							className="flex h-10 cursor-pointer items-center gap-1.5 rounded-pill bg-primary pr-4 pl-3.5 font-sans text-[calc(13.5px*var(--ws-fs))] font-medium text-page transition-opacity hover:opacity-90"
 						>
 							<I.IconVoice size={18} strokeWidth={2.1} />
 							Talk
@@ -954,8 +957,8 @@ function FileChip({ file: f, onRemove }: { file: PendingFile; onRemove: () => vo
 						? fileLabel(f.file)
 						: "Ready";
 	return (
-		<div className="relative flex h-14 w-[220px] shrink-0 items-center gap-2.5 rounded-[14px] bg-primary/5 pr-10 pl-1.5">
-			<span className="relative flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-[10px] bg-raised text-muted">
+		<div className="relative flex h-14 w-[220px] shrink-0 items-center gap-2.5 rounded-lg bg-primary/5 pr-10 pl-1.5 ring-1 ring-inset ring-hairline">
+			<span className="relative flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-md bg-raised text-muted">
 				{f.preview ? (
 					// biome-ignore lint/performance/noImgElement: a local object URL
 					<img src={f.preview} alt="" className="h-full w-full object-cover" />
@@ -971,7 +974,7 @@ function FileChip({ file: f, onRemove }: { file: PendingFile; onRemove: () => vo
 				)}
 			</span>
 			<span className="flex min-w-0 flex-col">
-				<span className="truncate font-sans text-[calc(13px*var(--ws-fs))] font-semibold text-primary">{f.name}</span>
+				<span className="truncate font-sans text-[calc(13px*var(--ws-fs))] font-medium text-primary">{f.name}</span>
 				<span
 					className={clsx(
 						"truncate font-sans text-[calc(12px*var(--ws-fs))] tabular-nums",
@@ -998,7 +1001,7 @@ function FileScanCard({ files, scanning }: { files: (VividFile & { preview?: str
 	const pics = files.filter((f) => f.kind === "image");
 	const docs = files.filter((f) => f.kind !== "image");
 	return (
-		<div className="relative w-[min(320px,84%)] overflow-hidden rounded-[20px] bg-surface ring-1 ring-primary/[0.08]">
+		<div className="relative w-[min(320px,84%)] overflow-hidden rounded-2xl bg-surface ring-1 ring-inset ring-hairline">
 			{pics.length > 0 && (
 				<div className={clsx("grid gap-0.5", pics.length > 1 ? "grid-cols-2" : "grid-cols-1")}>
 					{pics.slice(0, 4).map((p) =>
@@ -1017,11 +1020,11 @@ function FileScanCard({ files, scanning }: { files: (VividFile & { preview?: str
 				<div className="flex flex-col divide-y divide-hairline">
 					{docs.map((d) => (
 						<div key={d.id} className="flex items-center gap-3 px-3.5 py-3">
-							<span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-primary/[0.07] text-primary">
+							<span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/5 text-primary ring-1 ring-inset ring-hairline">
 								{d.kind === "audio" ? <I.IconWave size={19} /> : <I.IconFile size={19} />}
 							</span>
 							<span className="flex min-w-0 flex-col">
-								<span className="truncate font-sans text-[calc(14px*var(--ws-fs))] font-semibold text-primary">{d.name}</span>
+								<span className="truncate font-sans text-[calc(14px*var(--ws-fs))] font-medium text-primary">{d.name}</span>
 								<span className="font-sans text-[calc(12.5px*var(--ws-fs))] text-muted">{fileLabel(d)}</span>
 							</span>
 						</div>
@@ -1043,7 +1046,7 @@ export function UserTurn({ turn, scanning = false }: { turn: Turn; scanning?: bo
 			{turn.post && <PostScanCard post={turn.post} scanning={scanning} />}
 			{turn.files && turn.files.length > 0 && <FileScanCard files={turn.files} scanning={scanning && !turn.post} />}
 			{turn.text && (
-				<p className="max-w-[82%] whitespace-pre-wrap break-words rounded-[22px] bg-raised px-4 py-2.5 font-sans text-[calc(15.5px*var(--ws-fs))] leading-relaxed text-primary">
+				<p className="max-w-[82%] whitespace-pre-wrap break-words rounded-2xl rounded-br-md bg-brand px-4 py-2.5 font-sans text-[calc(15.5px*var(--ws-fs))] leading-relaxed text-brand-on">
 					{turn.text}
 				</p>
 			)}
@@ -1180,7 +1183,7 @@ function FollowUps({ items, onAsk }: { items: string[]; onAsk: (q: string) => vo
 			exit={{ opacity: 0, transition: { duration: DUR.fast } }}
 			className="flex flex-col gap-2"
 		>
-			<span className="font-sans text-[calc(13px*var(--ws-fs))] font-semibold text-primary">Ask next</span>
+			<span className="font-sans text-[calc(13px*var(--ws-fs))] font-medium text-primary">Ask next</span>
 			<ul
 				aria-label="Ask next"
 				className="-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden"
@@ -1190,7 +1193,7 @@ function FollowUps({ items, onAsk }: { items: string[]; onAsk: (q: string) => vo
 						<button
 							type="button"
 							onClick={() => onAsk(q)}
-							className="flex min-h-[40px] max-w-[78vw] cursor-pointer items-center gap-2 rounded-pill bg-primary/5 py-2 pr-4 pl-3 text-left font-sans text-[calc(14px*var(--ws-fs))] leading-snug text-primary transition-colors hover:bg-primary/10 active:bg-primary/10 sm:max-w-full"
+							className="flex min-h-[40px] max-w-[78vw] cursor-pointer items-center gap-2 rounded-pill bg-primary/5 py-2 pr-4 pl-3 text-left font-sans text-[calc(14px*var(--ws-fs))] leading-snug text-primary/85 ring-1 ring-inset ring-hairline transition-colors hover:bg-primary/10 hover:text-primary active:bg-primary/10 sm:max-w-full"
 						>
 							<I.IconFollowUp size={16} className="shrink-0 text-muted" />
 							<span className="min-w-0 truncate sm:whitespace-normal">{q}</span>
@@ -1262,7 +1265,7 @@ function Steps({ steps, running }: { steps: Step[]; running: boolean }) {
 					{names.slice(0, 3).map((n) => {
 						const Ico = toolIcon(n);
 						return (
-							<span key={n} className="flex h-6 w-6 items-center justify-center rounded-full bg-page ring-1 ring-primary/10">
+							<span key={n} className="flex h-6 w-6 items-center justify-center rounded-full bg-surface ring-1 ring-hairline">
 								<Ico size={13} strokeWidth={2} />
 							</span>
 						);
@@ -1326,14 +1329,14 @@ function ErrorNote({
 }) {
 	const blocked = ["limit", "unavailable"].includes(error.code ?? "");
 	return (
-		<div className="flex items-center gap-3 rounded-[16px] bg-danger/[0.08] px-4 py-3">
+		<div className="flex items-center gap-3 rounded-xl bg-danger/[0.08] px-4 py-3 ring-1 ring-inset ring-danger/20">
 			<p className="min-w-0 flex-1 font-sans text-[calc(14px*var(--ws-fs))] text-primary">{error.message}</p>
 			{error.code === "limit" && subscribeUrl && (
 				<a
 					href={subscribeUrl}
 					target="_blank"
 					rel="noopener noreferrer"
-					className="flex h-9 shrink-0 items-center rounded-pill bg-primary px-4 font-sans text-[calc(13px*var(--ws-fs))] font-semibold text-page"
+					className="flex h-9 shrink-0 items-center rounded-pill bg-brand px-4 font-sans text-[calc(13px*var(--ws-fs))] font-medium text-brand-on transition-[background-color,box-shadow] hover:bg-brand-active hover:glow-cta"
 				>
 					Subscribe
 				</a>
@@ -1342,7 +1345,7 @@ function ErrorNote({
 				<button
 					type="button"
 					onClick={onRetry}
-					className="h-9 shrink-0 cursor-pointer rounded-pill bg-primary/[0.08] px-3.5 font-sans text-[calc(13px*var(--ws-fs))] font-semibold text-primary hover:bg-primary/[0.12]"
+					className="h-9 shrink-0 cursor-pointer rounded-pill bg-primary/5 px-3.5 font-sans text-[calc(13px*var(--ws-fs))] font-medium text-primary ring-1 ring-inset ring-hairline transition-colors hover:bg-primary/10"
 				>
 					Try again
 				</button>
@@ -1353,7 +1356,7 @@ function ErrorNote({
 
 /* ── cards ──────────────────────────────────────────────────────────────── */
 
-const cardBox = "overflow-hidden rounded-[18px] bg-surface ring-1 ring-primary/[0.06]";
+const cardBox = "overflow-hidden rounded-2xl bg-surface ring-1 ring-inset ring-hairline";
 
 function Person({ p, size = 40 }: { p: { username: string; name: string; avatar: string | null; isVerified?: boolean }; size?: number }) {
 	return (
@@ -1527,21 +1530,21 @@ function DraftCard({ card, past }: { card: Extract<VividCard, { kind: "confirm" 
 				{pv.poll?.options && pv.poll.options.length > 0 && (
 					<div className="flex flex-col gap-1.5">
 						{pv.poll.options.map((o) => (
-							<span key={o} className="rounded-[10px] px-3 py-2 font-sans text-[calc(14px*var(--ws-fs))] text-primary ring-1 ring-primary/[0.12]">
+							<span key={o} className="rounded-lg bg-primary/5 px-3 py-2 font-sans text-[calc(14px*var(--ws-fs))] text-primary ring-1 ring-inset ring-hairline">
 								{o}
 							</span>
 						))}
 					</div>
 				)}
 				{pv.post && (
-					<div className="rounded-[12px] px-3.5 py-2.5 ring-1 ring-primary/[0.1]">
+					<div className="rounded-lg bg-primary/5 px-3.5 py-2.5 ring-1 ring-inset ring-hairline">
 						{pv.post.author && <p className="font-sans text-[calc(13px*var(--ws-fs))] font-semibold text-primary">@{pv.post.author}</p>}
 						<p className="line-clamp-3 font-sans text-[calc(13.5px*var(--ws-fs))] text-muted">{pv.post.text}</p>
 					</div>
 				)}
 				{card.tool === "start_meeting" && pv.group && (
 					<div className="flex items-center gap-3">
-						<span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/[0.07] text-primary">
+						<span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/5 text-primary ring-1 ring-inset ring-hairline">
 							<I.IconVideo size={19} />
 						</span>
 						<span className="flex min-w-0 flex-col">
@@ -1555,7 +1558,7 @@ function DraftCard({ card, past }: { card: Extract<VividCard, { kind: "confirm" 
 				)}
 				{pv.title && card.tool === "schedule_space" && (
 					<div className="flex items-center gap-3">
-						<span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/[0.07] text-primary">
+						<span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/5 text-primary ring-1 ring-inset ring-hairline">
 							<I.IconSpace size={19} />
 						</span>
 						<span className="flex min-w-0 flex-col">
@@ -1599,7 +1602,7 @@ function DraftCard({ card, past }: { card: Extract<VividCard, { kind: "confirm" 
 							{...press}
 							disabled={state === "busy"}
 							onClick={() => void settle("confirm")}
-							className="flex h-10 cursor-pointer items-center gap-2 rounded-pill bg-primary px-5 font-sans text-[calc(14px*var(--ws-fs))] font-semibold text-page disabled:opacity-60"
+							className="flex h-10 cursor-pointer items-center gap-2 rounded-pill bg-primary px-5 font-sans text-[calc(14px*var(--ws-fs))] font-medium text-page transition-opacity hover:opacity-90 active:translate-y-px disabled:opacity-60"
 						>
 							{state === "busy" && <Spinner />}
 							{card.verb || "Confirm"}
@@ -1608,7 +1611,7 @@ function DraftCard({ card, past }: { card: Extract<VividCard, { kind: "confirm" 
 							type="button"
 							disabled={state === "busy"}
 							onClick={() => void settle("cancel")}
-							className="h-10 cursor-pointer rounded-pill px-4 font-sans text-[calc(14px*var(--ws-fs))] font-semibold text-muted transition-colors hover:bg-primary/5 hover:text-primary disabled:opacity-60"
+							className="h-10 cursor-pointer rounded-pill bg-primary/5 px-4 font-sans text-[calc(14px*var(--ws-fs))] font-medium text-primary/85 ring-1 ring-inset ring-hairline transition-colors hover:bg-primary/10 hover:text-primary disabled:opacity-60"
 						>
 							Cancel
 						</button>
@@ -1651,7 +1654,7 @@ function OpenCard({ card, streaming }: { card: LiveCard & { kind: "open" }; stre
 
 	return (
 		<div className={clsx(cardBox, "flex items-center gap-3 px-3.5 py-3")}>
-			<span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/[0.07] text-primary">
+			<span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/5 text-primary ring-1 ring-inset ring-hairline">
 				<Ico size={19} />
 			</span>
 			<span className="flex min-w-0 flex-1 flex-col">
@@ -1673,7 +1676,7 @@ function OpenCard({ card, streaming }: { card: LiveCard & { kind: "open" }; stre
 							type="button"
 							{...press}
 							onClick={() => void go()}
-							className="h-10 shrink-0 cursor-pointer rounded-pill bg-primary/[0.08] px-4 font-sans text-[calc(13.5px*var(--ws-fs))] font-semibold text-primary hover:bg-primary/[0.12]"
+							className="h-10 shrink-0 cursor-pointer rounded-pill bg-primary/5 px-4 font-sans text-[calc(13.5px*var(--ws-fs))] font-medium text-primary ring-1 ring-inset ring-hairline transition-colors hover:bg-primary/10"
 						>
 							Apply
 						</motion.button>
@@ -1690,7 +1693,7 @@ function OpenCard({ card, streaming }: { card: LiveCard & { kind: "open" }; stre
 							undo();
 							setUndone(true);
 						}}
-						className="h-10 shrink-0 cursor-pointer rounded-pill bg-primary/[0.08] px-4 font-sans text-[calc(13.5px*var(--ws-fs))] font-semibold text-primary hover:bg-primary/[0.12]"
+						className="h-10 shrink-0 cursor-pointer rounded-pill bg-primary/5 px-4 font-sans text-[calc(13.5px*var(--ws-fs))] font-medium text-primary ring-1 ring-inset ring-hairline transition-colors hover:bg-primary/10"
 					>
 						{undone ? "Redo" : "Undo"}
 					</motion.button>
@@ -1700,7 +1703,7 @@ function OpenCard({ card, streaming }: { card: LiveCard & { kind: "open" }; stre
 					type="button"
 					{...press}
 					onClick={() => void go()}
-					className="h-10 shrink-0 cursor-pointer rounded-pill bg-primary/[0.08] px-4 font-sans text-[calc(13.5px*var(--ws-fs))] font-semibold text-primary hover:bg-primary/[0.12]"
+					className="h-10 shrink-0 cursor-pointer rounded-pill bg-primary/5 px-4 font-sans text-[calc(13.5px*var(--ws-fs))] font-medium text-primary ring-1 ring-inset ring-hairline transition-colors hover:bg-primary/10"
 				>
 					Open
 				</motion.button>
@@ -1737,7 +1740,7 @@ function MeetingCard({ meeting: m }: { meeting: import("@/lib/vivid.client").Viv
 						<li key={i} className="flex items-start gap-2.5 font-sans text-[calc(14px*var(--ws-fs))] text-primary">
 							<span
 								className={clsx(
-									"mt-[3px] flex h-4 w-4 shrink-0 items-center justify-center rounded-[5px] ring-1",
+									"mt-[3px] flex h-4 w-4 shrink-0 items-center justify-center rounded-sm ring-1",
 									a.done ? "bg-primary text-page ring-primary" : "ring-primary/30",
 								)}
 							>
@@ -1764,7 +1767,7 @@ function MeetingCard({ meeting: m }: { meeting: import("@/lib/vivid.client").Viv
 					href={m.url}
 					target="_blank"
 					rel="noopener noreferrer"
-					className="flex h-9 items-center gap-1.5 rounded-pill bg-primary/[0.07] px-3.5 font-sans text-[calc(13px*var(--ws-fs))] font-semibold text-primary hover:bg-primary/[0.12]"
+					className="flex h-9 items-center gap-1.5 rounded-pill bg-primary/5 px-3.5 font-sans text-[calc(13px*var(--ws-fs))] font-medium text-primary ring-1 ring-inset ring-hairline transition-colors hover:bg-primary/10"
 				>
 					Open notes
 					<I.IconArrowOut size={14} strokeWidth={2} />
@@ -1822,7 +1825,7 @@ export function HistorySheet({
 									<button
 										type="button"
 										onClick={() => void load()}
-										className="h-9 cursor-pointer rounded-pill bg-primary/[0.08] px-4 font-sans text-[calc(13px*var(--ws-fs))] font-semibold text-primary"
+										className="h-9 cursor-pointer rounded-pill bg-primary/5 px-4 font-sans text-[calc(13px*var(--ws-fs))] font-medium text-primary ring-1 ring-inset ring-hairline transition-colors hover:bg-primary/10"
 									>
 										Try again
 									</button>
@@ -1831,8 +1834,8 @@ export function HistorySheet({
 								<div className="flex flex-col gap-1 px-2 py-1">
 									{[0, 1, 2, 3, 4].map((i) => (
 										<div key={i} className="flex h-14 flex-col justify-center gap-2 px-2">
-											<span className="skeleton h-3.5 rounded-[4px]" style={{ width: `${62 - i * 7}%` }} />
-											<span className="skeleton h-2.5 w-16 rounded-[4px]" />
+											<span className="skeleton h-3.5 rounded-sm" style={{ width: `${62 - i * 7}%` }} />
+											<span className="skeleton h-2.5 w-16 rounded-sm" />
 										</div>
 									))}
 								</div>
@@ -1846,8 +1849,8 @@ export function HistorySheet({
 												type="button"
 												onClick={() => onOpen(r)}
 												className={clsx(
-													"flex min-w-0 flex-1 cursor-pointer flex-col items-start gap-0.5 rounded-[12px] px-3 py-2.5 text-left transition-colors hover:bg-primary/5",
-													r._id === current && "bg-primary/[0.07]",
+													"flex min-w-0 flex-1 cursor-pointer flex-col items-start gap-0.5 rounded-lg px-3 py-2.5 text-left transition-colors hover:bg-primary/5",
+													r._id === current && "bg-primary/10",
 												)}
 											>
 												<span className="w-full truncate font-sans text-[calc(14.5px*var(--ws-fs))] font-medium text-primary">
@@ -1984,7 +1987,7 @@ export function VoiceMode({ onClose, send }: { onClose: () => void; send: (t: st
 		>
 			<div className="flex h-16 shrink-0 items-center justify-between px-4 pt-safe">
 				<span className="font-sans text-[calc(13px*var(--ws-fs))] font-semibold text-muted">Talk to Vivid</span>
-				<IconButton label="Close" onClick={onClose} className="bg-primary/[0.07] text-primary">
+				<IconButton label="Close" onClick={onClose} className={HEADER_BTN}>
 					<I.IconClose size={18} />
 				</IconButton>
 			</div>
@@ -2002,7 +2005,7 @@ export function VoiceMode({ onClose, send }: { onClose: () => void; send: (t: st
 			</div>
 			<div className="flex shrink-0 items-start justify-center gap-10 px-8 pb-[calc(40px+var(--ws-safe-bottom))]">
 				<button type="button" onClick={() => setMuted((m) => !m)} className="flex cursor-pointer flex-col items-center gap-2">
-					<span className="flex h-16 w-16 items-center justify-center rounded-pill bg-primary/[0.08] text-primary">
+					<span className="flex h-16 w-16 items-center justify-center rounded-pill bg-primary/5 text-primary ring-1 ring-inset ring-hairline">
 						{muted ? <I.IconMicOff size={24} /> : <I.IconMic size={24} />}
 					</span>
 					<span className="font-sans text-[calc(12px*var(--ws-fs))] text-muted">{muted ? "Unmute" : "Mute"}</span>

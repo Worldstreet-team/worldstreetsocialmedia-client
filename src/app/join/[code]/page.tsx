@@ -71,35 +71,37 @@ export default function JoinByLinkPage({ params }: { params: Promise<{ code: str
 	};
 
 	return (
-		<main id="main-content" className="mx-auto flex min-h-[70dvh] w-full max-w-[440px] flex-col items-center justify-center px-6 py-10 text-center animate-rise">
+		<main id="main-content" className="mx-auto flex min-h-[70dvh] w-full max-w-[440px] flex-col justify-center px-4 py-10 animate-rise">
+			{/* The invite as a DS card: the surface step, 20px corners, the corner-lit edge. */}
+			<div className="ws-card flex flex-col items-center px-6 py-8 text-center">
 			{preview === null ? (
 				<Loader2 className="h-6 w-6 animate-spin text-muted" />
 			) : preview === "missing" ? (
 				<>
-					<span className="flex h-20 w-20 items-center justify-center rounded-pill bg-raised">
+					<span className="flex h-20 w-20 items-center justify-center rounded-pill bg-primary/5 ring-1 ring-inset ring-hairline">
 						<Users className="h-8 w-8 text-muted" />
 					</span>
-					<h1 className="mt-4 font-display text-[calc(20px*var(--ws-fs))] font-semibold text-primary">
+					<h1 className="mt-4 font-display text-[calc(22px*var(--ws-fs))] font-semibold tracking-[-0.01em] text-primary">
 						That link doesn't work
 					</h1>
-					<p className="mt-1 font-sans text-[calc(14px*var(--ws-fs))] text-muted">
+					<p className="mt-1 font-sans text-[calc(15px*var(--ws-fs))] text-muted">
 						Ask whoever sent it for a new one.
 					</p>
 				</>
 			) : (
 				<>
-					<span className="relative flex h-20 w-20 items-center justify-center overflow-hidden rounded-pill bg-raised">
+					<span className="relative flex h-20 w-20 items-center justify-center overflow-hidden rounded-pill bg-raised ring-1 ring-inset ring-hairline">
 						{preview.avatar ? <SafeAvatar src={preview.avatar} eager /> : <Users className="h-8 w-8 text-muted" />}
 					</span>
-					<h1 className="mt-4 font-display text-[calc(22px*var(--ws-fs))] font-semibold text-primary">
+					<h1 className="mt-4 font-display text-[calc(22px*var(--ws-fs))] font-semibold tracking-[-0.01em] text-primary">
 						{preview.name ?? "Group"}
 					</h1>
-					<p className="mt-1 font-sans text-[calc(14px*var(--ws-fs))] text-muted">
+					<p className="mt-1 font-sans text-[calc(14px*var(--ws-fs))] tabular-nums text-muted">
 						{preview.memberCount} {preview.memberCount === 1 ? "member" : "members"}
 						{preview.approval ? " · admins approve who joins" : ""}
 					</p>
 					{preview.description && (
-						<p className="mt-3 max-w-[360px] whitespace-pre-wrap break-words font-sans text-[calc(14px*var(--ws-fs))] text-primary">
+						<p className="mt-3 max-w-[360px] whitespace-pre-wrap break-words font-sans text-[calc(15px*var(--ws-fs))] leading-relaxed text-primary/85">
 							{preview.description}
 						</p>
 					)}
@@ -109,13 +111,13 @@ export default function JoinByLinkPage({ params }: { params: Promise<{ code: str
 								{preview.faces.map((f) => (
 									<span
 										key={f._id}
-										className="relative h-8 w-8 overflow-hidden rounded-pill bg-raised ring-2 ring-page"
+										className="relative h-8 w-8 overflow-hidden rounded-pill bg-raised ring-2 ring-surface"
 									>
 										<SafeAvatar src={f.avatar} eager />
 									</span>
 								))}
 							</span>
-							<span className="font-sans text-[calc(12.5px*var(--ws-fs))] text-muted">
+							<span className="font-sans text-[calc(13px*var(--ws-fs))] text-muted">
 								{preview.faces.map((f) => f.firstName || f.username).join(", ")}
 								{preview.memberCount > preview.faces.length ? " and others" : ""}
 							</span>
@@ -126,16 +128,16 @@ export default function JoinByLinkPage({ params }: { params: Promise<{ code: str
 							<button
 								type="button"
 								onClick={() => router.replace(`/messages/${preview.id}`)}
-								className="flex h-11 w-full cursor-pointer items-center justify-center rounded-pill bg-brand font-sans text-[calc(14px*var(--ws-fs))] font-semibold text-brand-on"
+								className="flex h-12 w-full cursor-pointer items-center justify-center rounded-pill bg-brand font-sans text-[calc(15px*var(--ws-fs))] font-medium text-brand-on transition-[background-color,box-shadow] hover:bg-brand-active hover:glow-cta active:translate-y-px"
 							>
 								Open the group
 							</button>
 						) : requested ? (
-							<p className="rounded-xl bg-primary/5 px-4 py-3 font-sans text-[calc(14px*var(--ws-fs))] text-primary">
+							<p className="rounded-xl bg-primary/5 px-4 py-3 font-sans text-[calc(14px*var(--ws-fs))] text-primary ring-1 ring-inset ring-hairline">
 								Your request is in. An admin will let you in.
 							</p>
 						) : !preview.open ? (
-							<p className="rounded-xl bg-primary/5 px-4 py-3 font-sans text-[calc(14px*var(--ws-fs))] text-muted">
+							<p className="rounded-xl bg-primary/5 px-4 py-3 font-sans text-[calc(14px*var(--ws-fs))] text-muted ring-1 ring-inset ring-hairline">
 								{WHY[preview.why ?? "NOT_FOUND"]}
 							</p>
 						) : (
@@ -143,7 +145,7 @@ export default function JoinByLinkPage({ params }: { params: Promise<{ code: str
 								type="button"
 								onClick={() => void join()}
 								disabled={busy}
-								className="flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-pill bg-brand font-sans text-[calc(14px*var(--ws-fs))] font-semibold text-brand-on disabled:opacity-50"
+								className="flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-pill bg-brand font-sans text-[calc(15px*var(--ws-fs))] font-medium text-brand-on transition-[background-color,box-shadow] hover:bg-brand-active hover:glow-cta active:translate-y-px disabled:opacity-50 disabled:hover:shadow-none"
 							>
 								{busy && <Loader2 className="h-4 w-4 animate-spin" />}
 								{preview.approval ? "Ask to join" : "Join group"}
@@ -152,6 +154,7 @@ export default function JoinByLinkPage({ params }: { params: Promise<{ code: str
 					</div>
 				</>
 			)}
+			</div>
 		</main>
 	);
 }

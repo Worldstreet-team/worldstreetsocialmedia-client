@@ -164,7 +164,7 @@ export function WeatherWidget({ data, title, live }: Props<R>) {
 							const p = num(h.popPct);
 							return (
 								// biome-ignore lint/suspicious/noArrayIndexKey: hours in order
-								<li key={i} className={clsx("flex w-[54px] flex-col items-center gap-1.5 rounded-[13px] py-2.5", i === 0 && "bg-[var(--vivid-well)]")}>
+								<li key={i} className={clsx("flex w-[54px] flex-col items-center gap-1.5 rounded-lg py-2.5", i === 0 && "bg-[var(--vivid-well)]")}>
 									<span className={clsx(T.label, i === 0 && "font-semibold text-primary")}>{i === 0 ? "Now" : hourOf(str(h.t))}</span>
 									<k.Icon weight="duotone" className="size-6 text-primary" />
 									<span className={clsx(T.strong, "tabular-nums")}>{deg(num(h.temp))}</span>
