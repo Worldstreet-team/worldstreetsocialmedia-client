@@ -186,7 +186,7 @@ export function ProductSwitcher({
 					ref={panel}
 					role="dialog"
 					aria-modal="true"
-					aria-label="Switch product"
+					aria-label={t("nav.switchProduct")}
 					onKeyDown={onKeyDown}
 					initial={reduced ? { opacity: 0 } : sheet ? { y: "100%" } : { opacity: 0, y: -6, scale: 0.98 }}
 					animate={
@@ -235,7 +235,7 @@ export function ProductSwitcher({
 								Hub
 							</span>
 							<span className="truncate font-sans text-[calc(13px*var(--ws-fs))] text-muted">
-								Your WorldStreet home
+								{t("products.hubCaption")}
 							</span>
 						</span>
 						<ArrowRight size={20} className="shrink-0 text-primary" aria-hidden />

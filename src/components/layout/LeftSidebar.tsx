@@ -217,8 +217,8 @@ export function LeftSidebar() {
 					onClick={() => setProductsOpen((v) => !v)}
 					aria-haspopup="dialog"
 					aria-expanded={productsOpen}
-					aria-label={collapsed ? "WorldSpace, switch product" : undefined}
-					title={collapsed ? "Switch product" : undefined}
+					aria-label={collapsed ? t("nav.switchProductLabel") : undefined}
+					title={collapsed ? t("nav.switchProduct") : undefined}
 					className={clsx(
 						"flex min-w-0 cursor-pointer items-center rounded-xl transition-colors hover:bg-primary/5",
 						collapsed ? "h-10 w-10 justify-center" : "h-10 gap-2 pl-1 pr-2",
@@ -253,8 +253,8 @@ export function LeftSidebar() {
 					<button
 						type="button"
 						onClick={() => setCollapsed(true)}
-						aria-label="Collapse sidebar"
-						title="Collapse sidebar"
+						aria-label={t("nav.collapseSidebar")}
+						title={t("nav.collapseSidebar")}
 						className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-pill text-muted transition-colors hover:bg-primary/5 hover:text-primary"
 					>
 						<List size={20} />
@@ -287,7 +287,7 @@ export function LeftSidebar() {
 			</motion.button>
 
 			<nav
-				aria-label="Main"
+				aria-label={t("nav.main")}
 				className={clsx(
 					"mt-4 flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto no-scrollbar",
 					collapsed && "items-center",
@@ -299,7 +299,7 @@ export function LeftSidebar() {
 					<div aria-hidden className="my-2 h-px w-6 shrink-0 bg-hairline" />
 				) : (
 					<p className="px-3 pb-1 pt-4 font-sans text-[calc(13px*var(--ws-fs))] font-medium text-muted select-none">
-						Your WorldSpace
+						{t("nav.yourWorldSpace")}
 					</p>
 				)}
 
@@ -388,8 +388,8 @@ export function LeftSidebar() {
 					<button
 						type="button"
 						onClick={() => setCollapsed(false)}
-						aria-label="Expand sidebar"
-						title="Expand sidebar"
+						aria-label={t("nav.expandSidebar")}
+						title={t("nav.expandSidebar")}
 						className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl text-primary transition-colors hover:bg-primary/5"
 					>
 						<List size={20} />
@@ -404,8 +404,8 @@ export function LeftSidebar() {
 						href={HUB_URL}
 						target="_blank"
 						rel="noopener noreferrer"
-						aria-label="WorldStreet, back to the Hub"
-						title="Back to the Hub"
+						aria-label={t("nav.backToHubLabel")}
+						title={t("nav.backToHub")}
 						className="mt-2 flex h-10 w-10 items-center justify-center rounded-xl"
 					>
 						<WorldStreetTile size={40} />
@@ -423,7 +423,7 @@ export function LeftSidebar() {
 								WorldStreet
 							</span>
 							<span className="truncate font-sans text-[calc(12.5px*var(--ws-fs))] text-muted">
-								Back to the Hub
+								{t("nav.backToHub")}
 							</span>
 						</span>
 						<ArrowRight

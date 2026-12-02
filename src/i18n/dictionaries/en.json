@@ -953,5 +953,14 @@
   "fab.postSub": "Words, photos, a poll or something to sell",
   "fab.storySub": "Gone in 24 hours",
   "fab.liveSub": "Video, straight to your followers",
-  "fab.spaceSub": "A live audio room"
+  "fab.spaceSub": "A live audio room",
+  "nav.yourWorldSpace": "Your WorldSpace",
+  "nav.backToHub": "Back to the Hub",
+  "nav.backToHubLabel": "WorldStreet, back to the Hub",
+  "nav.switchProduct": "Switch product",
+  "nav.switchProductLabel": "WorldSpace, switch product",
+  "nav.collapseSidebar": "Collapse sidebar",
+  "nav.expandSidebar": "Expand sidebar",
+  "nav.main": "Main",
+  "products.hubCaption": "Your WorldStreet home"
 }

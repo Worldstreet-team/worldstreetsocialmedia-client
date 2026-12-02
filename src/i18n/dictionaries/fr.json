@@ -832,5 +832,14 @@
   "fab.postSub": "Texte, photos, un sondage ou quelque chose à vendre",
   "fab.storySub": "Disparaît en 24 heures",
   "fab.liveSub": "Vidéo, en direct pour vos abonnés",
-  "fab.spaceSub": "Un salon audio en direct"
+  "fab.spaceSub": "Un salon audio en direct",
+  "nav.yourWorldSpace": "Votre WorldSpace",
+  "nav.backToHub": "Retour au Hub",
+  "nav.backToHubLabel": "WorldStreet, retour au Hub",
+  "nav.switchProduct": "Changer de produit",
+  "nav.switchProductLabel": "WorldSpace, changer de produit",
+  "nav.collapseSidebar": "Réduire la barre latérale",
+  "nav.expandSidebar": "Développer la barre latérale",
+  "nav.main": "Principal",
+  "products.hubCaption": "Votre accueil WorldStreet"
 }

@@ -832,5 +832,14 @@
   "fab.postSub": "Texto, fotos, una encuesta o algo para vender",
   "fab.storySub": "Desaparece en 24 horas",
   "fab.liveSub": "Video, directo a tus seguidores",
-  "fab.spaceSub": "Una sala de audio en vivo"
+  "fab.spaceSub": "Una sala de audio en vivo",
+  "nav.yourWorldSpace": "Tu WorldSpace",
+  "nav.backToHub": "Volver al Hub",
+  "nav.backToHubLabel": "WorldStreet, volver al Hub",
+  "nav.switchProduct": "Cambiar de producto",
+  "nav.switchProductLabel": "WorldSpace, cambiar de producto",
+  "nav.collapseSidebar": "Contraer barra lateral",
+  "nav.expandSidebar": "Expandir barra lateral",
+  "nav.main": "Principal",
+  "products.hubCaption": "Tu inicio en WorldStreet"
 }
