@@ -39,7 +39,7 @@ const ECOSYSTEM_CHIPS = [
 ];
 
 const Kbd = ({ children }: { children: React.ReactNode }) => (
-  <kbd className="inline-flex h-7 items-center rounded-md bg-primary/10 px-2 font-sans text-[calc(11px*var(--ws-fs))] font-semibold text-primary">
+  <kbd className="inline-flex h-7 items-center rounded-md bg-primary/5 px-2 font-sans text-[calc(12px*var(--ws-fs))] font-medium text-primary ring-1 ring-inset ring-hairline">
     {children}
   </kbd>
 );
@@ -91,10 +91,10 @@ const ALL_STEPS = [
       <div className="flex items-center gap-2.5">
         {ECOSYSTEM_CHIPS.map(({ icon: Icon, label }) => (
           <div key={label} className="flex flex-col items-center gap-1.5">
-            <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10">
+            <span className="flex h-12 w-12 items-center justify-center rounded-pill bg-primary/5 ring-1 ring-inset ring-hairline">
               <Icon className="h-5 w-5 text-primary" strokeWidth={2} />
             </span>
-            <span className="font-sans text-[calc(10px*var(--ws-fs))] text-muted">{label}</span>
+            <span className="font-sans text-[calc(12px*var(--ws-fs))] text-muted">{label}</span>
           </div>
         ))}
       </div>
@@ -225,7 +225,7 @@ export function WelcomeTour() {
               type="button"
               onClick={dismiss}
               aria-label="Skip tour"
-              className="absolute right-3 top-3 z-10 flex h-9 w-9 items-center justify-center rounded-pill bg-page/50 text-primary backdrop-blur-md transition-colors hover:bg-page/70"
+              className="absolute right-3 top-3 z-10 flex h-9 w-9 items-center justify-center rounded-pill bg-page/50 text-primary ring-1 ring-inset ring-hairline backdrop-blur-md transition-colors hover:bg-page/70"
             >
               <X size={16} weight="bold" />
             </button>
@@ -256,7 +256,7 @@ export function WelcomeTour() {
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: DUR.base, ease: EASE }}
             >
-              <h2 className="font-display font-semibold text-xl text-primary mb-2">
+              <h2 className="mb-2 font-display text-[calc(22px*var(--ws-fs))] font-semibold leading-tight tracking-[-0.01em] text-primary">
                 {current.title}
               </h2>
               <p className="font-sans text-[calc(15px*var(--ws-fs))] leading-relaxed text-muted">
@@ -304,7 +304,7 @@ export function WelcomeTour() {
                 <button
                   type="button"
                   onClick={() => setStep((s) => s - 1)}
-                  className="h-11 sm:h-9 cursor-pointer rounded-pill bg-primary/10 px-4 font-sans text-[calc(13px*var(--ws-fs))] font-semibold text-primary transition-colors hover:bg-primary/[0.16]"
+                  className="h-11 sm:h-10 cursor-pointer rounded-pill bg-raised px-4 font-sans text-[calc(14px*var(--ws-fs))] font-medium text-primary ring-1 ring-inset ring-hairline transition-colors hover:bg-chip"
                 >
                   Back
                 </button>
@@ -315,7 +315,7 @@ export function WelcomeTour() {
                   isLast ? finish(true) : setStep((s) => s + 1)
                 }
                 {...press}
-                className="h-11 sm:h-9 px-[18px] rounded-pill font-sans text-[calc(13px*var(--ws-fs))] font-semibold bg-brand text-brand-on hover:bg-brand-active transition-colors cursor-pointer whitespace-nowrap"
+                className="h-11 sm:h-10 px-5 rounded-pill font-sans text-[calc(14px*var(--ws-fs))] font-medium bg-brand text-brand-on hover:bg-brand-active hover:glow-cta active:translate-y-px transition-[background-color,box-shadow] cursor-pointer whitespace-nowrap"
             >
                 {isLast ? "Start posting" : "Next"}
               </motion.button>

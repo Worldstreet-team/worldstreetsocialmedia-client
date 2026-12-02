@@ -157,9 +157,9 @@ export default function MediaModal({
 									onClick={handlePrev}
 									aria-label="Previous item"
 									{...press}
-									className="w-12 h-12 flex items-center justify-center text-muted hover:text-primary bg-surface/80 hover:bg-raised rounded-pill transition-colors cursor-pointer"
+									className="w-12 h-12 flex items-center justify-center text-primary bg-surface/70 hover:bg-raised/90 ring-1 ring-inset ring-hairline backdrop-blur-md rounded-pill transition-colors cursor-pointer"
 								>
-									<ChevronLeft className="w-8 h-8" />
+									<ChevronLeft className="w-6 h-6" />
 								</motion.button>
 							</div>
 							<div className="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 z-10">
@@ -168,9 +168,9 @@ export default function MediaModal({
 									onClick={handleNext}
 									aria-label="Next item"
 									{...press}
-									className="w-12 h-12 flex items-center justify-center text-muted hover:text-primary bg-surface/80 hover:bg-raised rounded-pill transition-colors cursor-pointer"
+									className="w-12 h-12 flex items-center justify-center text-primary bg-surface/70 hover:bg-raised/90 ring-1 ring-inset ring-hairline backdrop-blur-md rounded-pill transition-colors cursor-pointer"
 								>
-									<ChevronRight className="w-8 h-8" />
+									<ChevronRight className="w-6 h-6" />
 								</motion.button>
 							</div>
 						</>
@@ -247,7 +247,7 @@ export default function MediaModal({
 
 						{/* Counter */}
 						{media.length > 1 && (
-							<div className="absolute bottom-6 left-1/2 -translate-x-1/2 overflow-hidden bg-raised text-primary px-3 py-1 rounded-pill text-[calc(13px*var(--ws-fs))] font-medium font-sans tabular-nums">
+							<div className="absolute bottom-6 left-1/2 -translate-x-1/2 overflow-hidden bg-raised/90 text-primary ring-1 ring-inset ring-hairline px-3 py-1 rounded-pill text-[calc(13px*var(--ws-fs))] font-medium font-sans tabular-nums">
 								{/* Only the index rolls; the total stands still. */}
 								<span className="relative inline-flex">
 									<AnimatePresence mode="popLayout" initial={false}>

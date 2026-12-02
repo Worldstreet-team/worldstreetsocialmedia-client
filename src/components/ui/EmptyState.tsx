@@ -28,16 +28,18 @@ export function EmptyState({
 	action,
 }: EmptyStateProps) {
 	return (
-		<div className="flex animate-pop flex-col items-center gap-3 px-6 py-8 text-center">
-			<div className="flex h-16 w-16 items-center justify-center rounded-pill bg-raised">
+		<div className="flex animate-pop flex-col items-center gap-3 px-6 py-10 text-center">
+			{/* The DS hero chip: a 64px circle on the ink wash with a hairline
+			    rim, the glyph in muted ink. */}
+			<div className="mb-1 flex h-16 w-16 items-center justify-center rounded-pill bg-primary/5 ring-1 ring-inset ring-hairline">
 				<Icon className="h-[26px] w-[26px] text-muted" strokeWidth={2} />
 			</div>
 
-			<h2 className="font-sans text-base font-semibold text-primary">
+			<h2 className="font-sans text-[calc(18px*var(--ws-fs))] font-semibold tracking-[-0.01em] text-primary">
 				{title}
 			</h2>
 
-			<p className="max-w-[36ch] font-sans text-[calc(13px*var(--ws-fs))] leading-relaxed text-muted">
+			<p className="max-w-[36ch] font-sans text-[calc(14px*var(--ws-fs))] leading-relaxed text-muted">
 				{caption}
 			</p>
 
@@ -45,7 +47,7 @@ export function EmptyState({
 				<button
 					type="button"
 					onClick={action.onClick}
-					className="mt-1 h-9 rounded-pill bg-brand px-[18px] font-sans text-[calc(13px*var(--ws-fs))] font-semibold text-brand-on transition-colors hover:bg-brand-active cursor-pointer"
+					className="mt-2 h-10 cursor-pointer rounded-pill bg-brand px-5 font-sans text-[calc(15px*var(--ws-fs))] font-medium text-brand-on transition-[background-color,box-shadow] hover:bg-brand-active hover:glow-cta active:translate-y-px"
 				>
 					{action.label}
 				</button>

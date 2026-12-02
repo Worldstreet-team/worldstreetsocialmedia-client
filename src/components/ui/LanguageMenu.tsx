@@ -70,9 +70,9 @@ export function LanguageMenu({
 				type="button"
 				onClick={onToggle}
 				aria-expanded={expanded}
-				className="w-full text-left px-3.5 py-2.5 hover:bg-raised text-sm text-primary font-sans font-medium flex items-center gap-2.5 transition-colors cursor-pointer"
+				className="w-full text-left px-3.5 py-2.5 hover:bg-primary/5 text-sm text-primary font-sans font-medium flex items-center gap-2.5 transition-colors cursor-pointer"
 			>
-				<Globe size={16} />
+				<Globe size={18} />
 				<span className="flex-1">{t("nav.language")}</span>
 				<span className="text-muted text-[calc(13px*var(--ws-fs))]">
 					{LANGUAGE_NAMES[current]}
@@ -113,7 +113,7 @@ export function LanguageMenu({
 										"w-full text-left pl-11 pr-3.5 py-2 text-sm font-sans flex items-center gap-2 transition-colors cursor-pointer",
 										active
 											? "text-gold font-semibold"
-											: "text-muted hover:bg-raised hover:text-primary",
+											: "text-muted hover:bg-primary/5 hover:text-primary",
 									)}
 								>
 									<span className="flex-1">{LANGUAGE_NAMES[locale]}</span>

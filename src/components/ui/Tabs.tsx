@@ -29,9 +29,10 @@ export interface TabItem<K extends string = string> {
 /**
  * THE tab control.
  *
- * Two looks, one control. `pill` (the default): chips with a sliding fill.
+ * Two looks, one control. `pill` (the default): the WorldStreet DS segmented
+ * look, chips with a sliding surface-3 fill and hairline rim.
  * `line`: Home's own row (FeedTabs, owner 2026-10-16, X's grammar), plain
- * words, the active one bold with a short brand bar sliding under it (the
+ * words, the active one semibold with a 2px ink underline sliding under it (the
  * hairline under the row is the page's: a header border, or `className`).
  * Communities wears `line` so it reads as one tab
  * system with Home (owner 2026-10-16: "use one tab system for the
@@ -151,7 +152,7 @@ export function Tabs<K extends string>({
 			aria-hidden
 			onClick={() => nudge(dir)}
 			className={clsx(
-				"absolute top-1/2 z-[1] hidden size-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-pill bg-surface text-primary ring-1 ring-hairline transition-colors hover:bg-raised [@media(pointer:fine)]:flex",
+				"absolute top-1/2 z-[1] hidden size-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-pill bg-raised text-primary ring-1 ring-inset ring-hairline shadow-nav transition-colors hover:bg-chip [@media(pointer:fine)]:flex",
 				dir < 0 ? "left-0" : "right-0",
 			)}
 		>
@@ -190,17 +191,17 @@ export function Tabs<K extends string>({
 						onClick={() => onChange(key)}
 						className={clsx(
 							variant === "line"
-								? "relative flex h-full min-h-[46px] shrink-0 items-center gap-2 whitespace-nowrap px-4 font-sans text-[calc(15px*var(--ws-fs))] transition-colors"
+								? "relative flex h-full min-h-[48px] shrink-0 items-center gap-2 whitespace-nowrap px-4 font-sans text-[calc(15px*var(--ws-fs))] transition-colors"
 								: size === "lg"
 									? "relative flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-pill px-4 font-sans text-[calc(15px*var(--ws-fs))] transition-colors"
-									: "relative flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-pill px-3.5 font-sans text-[calc(13.5px*var(--ws-fs))] transition-colors",
+									: "relative flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-pill px-4 font-sans text-[calc(14px*var(--ws-fs))] transition-colors",
 							variant === "line"
 								? active
-									? "font-bold text-primary"
+									? "font-semibold text-primary"
 									: "cursor-pointer font-medium text-muted hover:text-primary"
 								: active
 									? "font-semibold text-primary"
-									: "cursor-pointer font-medium text-muted hover:bg-raised/50 hover:text-primary",
+									: "cursor-pointer font-medium text-muted hover:bg-primary/5 hover:text-primary",
 						)}
 					>
 						{active && (
@@ -210,8 +211,8 @@ export function Tabs<K extends string>({
 								transition={thumbSpring}
 								className={
 									variant === "line"
-										? "absolute inset-x-0 bottom-0 mx-auto h-[3px] w-7 rounded-pill bg-brand"
-										: "absolute inset-0 rounded-pill bg-raised"
+										? "absolute inset-x-4 bottom-0 h-[2px] rounded-pill bg-primary"
+										: "absolute inset-0 rounded-pill bg-primary/10 ring-1 ring-inset ring-hairline"
 								}
 							/>
 						)}

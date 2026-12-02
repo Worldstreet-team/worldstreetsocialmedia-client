@@ -293,8 +293,8 @@ export function CommandPalette() {
             label="Command menu"
             className="max-w-[560px]"
           >
-            <div className="flex h-13 shrink-0 items-center gap-3 border-b border-hairline px-4">
-              <Search className="h-4 w-4 shrink-0 text-subtle" />
+            <div className="flex h-14 shrink-0 items-center gap-3 border-b border-hairline px-5">
+              <Search className="h-[18px] w-[18px] shrink-0 text-muted" />
               <input
                 // biome-ignore lint/a11y/noAutofocus: focus belongs in the palette the moment it opens
                 autoFocus
@@ -307,19 +307,19 @@ export function CommandPalette() {
                 onKeyDown={onInputKeyDown}
                 placeholder="Search WorldStreet pages and actions…"
                 // text-base below sm so focusing it doesn't zoom iOS Safari.
-                className="min-w-0 flex-1 bg-transparent font-sans text-base text-primary outline-none placeholder:text-subtle sm:text-sm"
+                className="min-w-0 flex-1 bg-transparent font-sans text-base text-primary outline-none placeholder:text-muted sm:text-[15px]"
               />
-              <kbd className="hidden h-5 items-center rounded-sm bg-chip px-1.5 font-sans text-[calc(10px*var(--ws-fs))] text-muted sm:flex">
+              <kbd className="hidden h-6 items-center rounded-sm bg-primary/5 px-2 font-sans text-[calc(11px*var(--ws-fs))] font-medium text-muted ring-1 ring-inset ring-hairline sm:flex">
                 esc
               </kbd>
             </div>
 
             <div
               ref={listRef}
-              className="flex-1 min-h-0 max-h-[360px] overflow-y-auto overscroll-contain py-2"
+              className="flex-1 min-h-0 max-h-[360px] overflow-y-auto overscroll-contain p-1.5"
             >
               {items.length === 0 && (
-                <p className="px-4 py-6 text-center font-sans text-sm text-muted">
+                <p className="px-4 py-8 text-center font-sans text-[calc(14px*var(--ws-fs))] text-muted">
                   Nothing matches. Try a page name like Explore.
                 </p>
               )}
@@ -329,8 +329,9 @@ export function CommandPalette() {
                 if (groupItems.length === 0) return null;
                 return (
                   <div key={group}>
-                    {/* UI/Label: Public Sans Medium 11, uppercase, +1 tracking. */}
-                    <p className="glass-eyebrow px-4 pt-2.5 pb-1 font-sans">
+                    {/* A section label is a word, not signage: sentence
+                        case, 12px medium, muted. */}
+                    <p className="px-3 pt-3 pb-1.5 font-sans text-[calc(12px*var(--ws-fs))] font-medium text-muted">
                       {group}
                     </p>
                     {groupItems.map((item) => {
@@ -343,25 +344,25 @@ export function CommandPalette() {
                           data-index={index}
                           onClick={item.run}
                           onMouseEnter={() => setActiveIndex(index)}
-                          className={`w-full flex items-center gap-3 px-4 h-12 sm:h-11 font-sans text-sm font-medium text-left transition-colors cursor-pointer ${
+                          className={`w-full flex items-center gap-3 rounded-[10px] px-3 h-12 sm:h-11 font-sans text-[calc(15px*var(--ws-fs))] font-medium text-left transition-colors cursor-pointer ${
                             active
-                              ? "bg-chip text-primary"
-                              : "text-muted"
+                              ? "bg-primary/5 text-primary"
+                              : "text-primary/85"
                           }`}
                         >
                           {item.icon ? (
-                            <item.icon className="w-4 h-4 shrink-0" />
+                            <item.icon className="h-[18px] w-[18px] shrink-0 text-muted" />
                           ) : item.image !== undefined ? (
                             // SafeAvatar, not a hand-rolled Image: it carries
                             // the default-picture fallback and skips the
                             // optimizer (which 415s on some Clerk avatars).
                             // `!== undefined` so an account with no picture
                             // still gets a circle instead of a blank gap.
-                            <span className="relative h-4 w-4 shrink-0 overflow-hidden rounded-pill bg-raised">
+                            <span className="relative h-[18px] w-[18px] shrink-0 overflow-hidden rounded-pill bg-raised">
                               <SafeAvatar src={item.image} eager />
                             </span>
                           ) : (
-                            <span className="w-4 shrink-0" />
+                            <span className="w-[18px] shrink-0" />
                           )}
                           <span className="truncate">{item.label}</span>
                         </button>
@@ -374,7 +375,7 @@ export function CommandPalette() {
 
             {/* Keyboard legend is meaningless on a touch device and it's the
                 first thing to cost vertical room there. */}
-            <div className="hidden h-9 shrink-0 items-center gap-4 border-t border-hairline px-4 font-sans text-[calc(11px*var(--ws-fs))] text-subtle sm:flex">
+            <div className="hidden h-10 shrink-0 items-center gap-4 border-t border-hairline px-5 font-sans text-[calc(13px*var(--ws-fs))] text-subtle sm:flex">
               <span>↑↓ navigate</span>
               <span>↵ open</span>
               <span>esc close</span>

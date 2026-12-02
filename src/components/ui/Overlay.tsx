@@ -34,12 +34,13 @@ import {
  *   `text-subtle` — never `glass-ink`, which is fixed white and vanishes on
  *   the light panel.
  * - **Chips inside are tints**, not another glass layer.
- * - Radius is `rounded-2xl`. This is the sanctioned exception to the tight
- *   radius ladder; glass surfaces are their own family.
+ * - Radius is `rounded-2xl` (20, the WorldStreet DS modal/sheet radius);
+ *   phone sheets round their top corners only. Depth is the DS sheet shadow
+ *   plus a hairline rim, never a border colour of its own.
  */
 
 export const overlayPanelClass =
-	"glass-frost backdrop-blur-2xl backdrop-saturate-150 overflow-hidden flex flex-col";
+	"glass-frost backdrop-blur-2xl backdrop-saturate-150 shadow-sheet ring-1 ring-hairline overflow-hidden flex flex-col";
 
 /** Same box, no glass fill — for callers that own their ground. */
 export const overlayPanelBare = "overflow-hidden flex flex-col";
@@ -373,14 +374,12 @@ export function OverlayPanel({
 				ground === "solid" &&
 					clsx(
 						// Glass since 2026-10-12 (owner: "clean dark blurs",
-						// white in the light theme): the surface step at 80%
-						// over a strong backdrop blur, so it follows the theme.
-						// The raised step reads as lighter glass over the dimmed
-						// page (owner 2026-10-16, matching the Messages designs).
-						"bg-raised/75 [html[data-ws-theme=platform-light]_&]:bg-surface/90 shadow-pop backdrop-blur-2xl backdrop-saturate-150",
-						variant === "center"
-							? "!rounded-[28px]"
-							: "!rounded-t-[28px] sm:!rounded-[28px]",
+						// white in the light theme). WorldStreet DS (2026-12):
+						// the surface step as strong glass (the Figma's
+						// glass/surface-strong) over a strong backdrop blur, a
+						// hairline rim and the DS sheet shadow, on the same 20px
+						// corners as every other panel.
+						"bg-surface/90 shadow-sheet ring-1 ring-hairline backdrop-blur-2xl backdrop-saturate-150",
 					),
 				className,
 			)}
@@ -390,7 +389,7 @@ export function OverlayPanel({
 			{variant !== "center" && (
 				<span
 					aria-hidden
-					className="mx-auto mt-2 h-1 w-9 shrink-0 rounded-pill bg-primary/25 sm:hidden"
+					className="mx-auto mt-2.5 h-1 w-10 shrink-0 rounded-pill bg-primary/20 sm:hidden"
 				/>
 			)}
 			{children}
@@ -415,12 +414,12 @@ export function OverlayHeader({
 	children?: React.ReactNode;
 }) {
 	return (
-		<div className="flex h-12 shrink-0 items-center gap-2 px-4">
+		<div className="flex h-14 shrink-0 items-center gap-2 px-4">
 			{children ?? (
-				<h2 className="flex-1 truncate font-sans text-[calc(14px*var(--ws-fs))] font-semibold text-primary">
+				<h2 className="flex-1 truncate font-sans text-[calc(16px*var(--ws-fs))] font-semibold tracking-[-0.005em] text-primary">
 					{title}
 					{count != null && (
-						<span className="relative ml-1.5 inline-block font-normal tabular-nums text-subtle">
+						<span className="relative ml-1.5 inline-block font-normal tabular-nums text-muted">
 							{/* A list shrinking or growing rolls its number. Not on
 							    open: the panel's own entrance is the event then. */}
 							<AnimatePresence mode="popLayout" initial={false}>
@@ -446,10 +445,12 @@ export function OverlayHeader({
 				aria-label={closeLabel}
 				{...press}
 				/* A tint, not another blur — nesting backdrop-filter inside a
-				   blurred panel blurs the panel's own fill. */
-				className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-pill bg-chip text-muted transition-colors hover:text-primary"
+				   blurred panel blurs the panel's own fill. The DS secondary
+				   icon button at sm: 32px circle, wash fill, hairline ring,
+				   16px glyph; touch screens extend it to a 44px hit area. */
+				className="relative flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-pill bg-primary/5 text-muted ring-1 ring-inset ring-hairline transition-colors before:absolute before:-inset-1.5 before:content-[''] hover:bg-primary/10 hover:text-primary"
 			>
-				<X size={14} weight="bold" />
+				<X size={16} />
 			</motion.button>
 		</div>
 	);
