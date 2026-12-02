@@ -1,3 +1,4 @@
+import type { IconWeight } from "@phosphor-icons/react";
 import {
 	BadgeCheck,
 	Ban,
@@ -43,7 +44,12 @@ export interface SectionDef {
 	hint: string;
 	/** The line under the page title when the section is open. */
 	caption: string;
-	icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
+	/** `weight` lets the rail draw the open section's glyph filled. */
+	icon: React.ComponentType<{
+		className?: string;
+		strokeWidth?: number;
+		weight?: IconWeight;
+	}>;
 }
 
 export const SECTIONS: SectionDef[] = [

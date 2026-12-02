@@ -74,8 +74,14 @@ export function PaletteSetting() {
 			hint={customOn ? "From your picture." : `${active.label}. ${active.blurb}`}
 		>
 			{/* The dot is 16px; the button around it is the 40px target. They
-			    overlap by a hair (-mx-1) so seven fit a phone row. */}
-			<div role="radiogroup" aria-label="App colour" className="-mr-3 flex">
+			    overlap by a hair (-mx-1) so seven fit a phone row. Inside the
+			    group card a phone row is narrower than all eleven, so the dots
+			    wrap to a second line rather than run past the card's edge. */}
+			<div
+				role="radiogroup"
+				aria-label="App colour"
+				className="-mr-3 flex max-w-[60vw] flex-wrap justify-end lg:max-w-none"
+			>
 				{PALETTES.map((p) => {
 					const on = p.id === current;
 					const sw = p[mode];
@@ -88,10 +94,11 @@ export function PaletteSetting() {
 							aria-label={`${p.label}. ${p.blurb}`}
 							title={p.label}
 							whileTap={{ scale: 0.92 }}
-							onClick={() => {
+							onClick={(e) => {
 								if (on) return;
-								withThemeTransition(() =>
-									setPrefs({ appearance: { palette: p.id } }),
+								withThemeTransition(
+									() => setPrefs({ appearance: { palette: p.id } }),
+									e,
 								);
 							}}
 							className="relative -mx-1 flex size-10 cursor-pointer items-center justify-center rounded-pill"

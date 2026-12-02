@@ -108,15 +108,15 @@ export function UsernameSetting() {
 	return (
 		// The Inspector row, with a field where a dropdown would sit: name,
 		// the handle and its verdict, Save at the right edge.
-		<div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-4 gap-y-2 border-b border-t border-hairline py-2.5">
-			<span className="flex h-10 items-center font-sans text-[calc(13.5px*var(--ws-fs))] font-medium text-primary">
+		<div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-4 gap-y-2.5 border-b border-t border-hairline py-3">
+			<span className="flex h-10 items-center font-sans text-[calc(15px*var(--ws-fs))] font-medium text-primary">
 				Username
 			</span>
 			<button
 				type="button"
 				onClick={save}
 				disabled={!canSave}
-				className="col-start-2 row-start-1 h-10 shrink-0 cursor-pointer rounded-pill bg-primary px-4 font-sans text-[calc(13px*var(--ws-fs))] font-semibold text-page transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+				className="col-start-2 row-start-1 h-10 shrink-0 cursor-pointer rounded-pill bg-primary px-5 font-sans text-[calc(13.5px*var(--ws-fs))] font-semibold text-page transition-opacity hover:opacity-90 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-40"
 			>
 				{/* inline-block: a transform does nothing on an inline box. */}
 				<AnimatePresence mode="wait" initial={false}>
@@ -130,8 +130,14 @@ export function UsernameSetting() {
 				</AnimatePresence>
 			</button>
 			<div className="col-span-2 min-w-0">
-			<div className="flex h-10 items-center gap-2 rounded-pill bg-primary/5 px-4 transition-colors focus-within:bg-primary/10">
-				<span className="font-sans text-[calc(14px*var(--ws-fs))] text-subtle">@</span>
+			<div
+				className={`flex h-12 items-center gap-2 rounded-xl border bg-[var(--cx-field)] px-4 transition-[border-color,box-shadow] focus-within:shadow-[var(--cx-focus-halo)] ${
+					state === "taken" || state === "invalid"
+						? "border-danger/60"
+						: "border-[var(--cx-field-border)] focus-within:border-[var(--cx-focus-border)]"
+				}`}
+			>
+				<span className="font-sans text-[calc(15px*var(--ws-fs))] text-muted">@</span>
 				<input
 					value={trimmed}
 					onChange={(e) => setValue(e.target.value)}
@@ -143,10 +149,10 @@ export function UsernameSetting() {
 					autoCorrect="off"
 					maxLength={20}
 					aria-label="Username"
-					className="min-w-0 flex-1 bg-transparent font-sans text-[calc(14px*var(--ws-fs))] text-primary outline-none placeholder:text-subtle"
+					className="min-w-0 flex-1 bg-transparent font-sans text-[calc(15px*var(--ws-fs))] text-primary outline-none placeholder:text-muted"
 				/>
 				{state === "checking" && (
-					<LoaderCircle className="h-4 w-4 shrink-0 animate-spin text-subtle" />
+					<LoaderCircle className="h-4 w-4 shrink-0 animate-spin text-muted" />
 				)}
 				{/* The verdict lands; it does not leave. Entrance only, no
 				    presence: the next keystroke cuts straight back to the
@@ -185,7 +191,7 @@ export function UsernameSetting() {
 							: false
 					}
 					animate={swap.animate}
-					className={`mt-1.5 font-sans text-[calc(12px*var(--ws-fs))] ${
+					className={`mt-2 font-sans text-[calc(13px*var(--ws-fs))] ${
 						hint.tone === "danger"
 							? "text-danger"
 							: hint.tone === "success"
@@ -196,7 +202,7 @@ export function UsernameSetting() {
 					{hint.text}
 				</motion.p>
 			)}
-			<p className="mt-1 font-sans text-[calc(12px*var(--ws-fs))] text-subtle">
+			<p className="mt-1 font-sans text-[calc(13px*var(--ws-fs))] leading-snug text-muted">
 				You can change this again 30 days after a change. Your old handle
 				becomes free for someone else to take.
 			</p>

@@ -60,13 +60,13 @@ export function SettingsOverview({ variant = "page" }: { variant?: "page" | "hub
 					title="You"
 					caption="The account every setting on this screen belongs to. Your password, email address and sign-in methods are managed by your WorldStreet account."
 				>
-					<div className="flex items-center gap-3.5 border-b border-t border-hairline py-3">
+					<div className="flex items-center gap-3.5 py-4">
 						<span className="relative h-12 w-12 shrink-0 overflow-hidden rounded-pill bg-sunken">
 							<SafeAvatar src={user?.avatar} />
 						</span>
 						<div className="min-w-0 flex-1">
 							<div className="flex items-center gap-1.5">
-								<span className="truncate font-display text-[calc(16px*var(--ws-fs))] font-semibold text-primary">
+								<span className="truncate font-display text-[calc(17px*var(--ws-fs))] font-semibold text-primary">
 									{name}
 								</span>
 								<UserBadges
@@ -123,7 +123,7 @@ export function SettingsOverview({ variant = "page" }: { variant?: "page" | "hub
 						["dark", "Dark"],
 						["light", "Light"],
 					]}
-					onPick={(v) => withThemeTransition(() => setTheme(v))}
+					onPick={(v, e) => withThemeTransition(() => setTheme(v), e)}
 				/>
 				<SelectRow
 					label="Text size"

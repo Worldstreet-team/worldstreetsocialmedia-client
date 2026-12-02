@@ -76,7 +76,7 @@ export function MutedWords() {
 	};
 
 	return (
-		<div className="flex flex-col gap-3 border-t border-hairline py-3">
+		<div className="flex flex-col gap-3 border-t border-hairline py-4">
 			<form
 				onSubmit={(e) => {
 					e.preventDefault();
@@ -92,12 +92,12 @@ export function MutedWords() {
 					disabled={words === null}
 					placeholder="Add a word, phrase or #hashtag"
 					aria-label="Add a muted word"
-					className="h-10 min-w-0 flex-1 rounded-pill bg-primary/5 px-4 font-sans text-[calc(14px*var(--ws-fs))] text-primary transition-colors placeholder:text-subtle focus:bg-primary/10 focus:outline-none"
+					className="h-11 min-w-0 flex-1 rounded-xl border border-[var(--cx-field-border)] bg-[var(--cx-field)] px-4 font-sans text-[calc(15px*var(--ws-fs))] text-primary transition-[border-color,box-shadow] placeholder:text-muted focus:border-[var(--cx-focus-border)] focus:shadow-[var(--cx-focus-halo)] focus:outline-none"
 				/>
 				<button
 					type="submit"
 					disabled={!draft.trim() || words === null}
-					className="flex h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-pill bg-brand px-4 font-sans text-[calc(13px*var(--ws-fs))] font-semibold text-brand-on transition-opacity hover:opacity-90 disabled:cursor-default disabled:opacity-40"
+					className="flex h-11 shrink-0 cursor-pointer items-center gap-1.5 rounded-pill bg-brand px-5 font-sans text-[calc(14px*var(--ws-fs))] font-semibold text-brand-on transition-[box-shadow,opacity] hover:glow-cta active:translate-y-px disabled:cursor-default disabled:opacity-40 disabled:shadow-none"
 				>
 					<Plus size={14} weight="bold" aria-hidden />
 					Mute
@@ -106,12 +106,12 @@ export function MutedWords() {
 
 			{words === null ? (
 				<div className="flex gap-2">
-					<Skeleton className="h-8 w-20 rounded-pill" />
-					<Skeleton className="h-8 w-28 rounded-pill" />
-					<Skeleton className="h-8 w-16 rounded-pill" />
+					<Skeleton className="h-9 w-20 rounded-pill" />
+					<Skeleton className="h-9 w-28 rounded-pill" />
+					<Skeleton className="h-9 w-16 rounded-pill" />
 				</div>
 			) : words.length === 0 ? (
-				<p className="font-sans text-[calc(13px*var(--ws-fs))] text-subtle">
+				<p className="font-sans text-[calc(13px*var(--ws-fs))] leading-snug text-muted">
 					Nothing muted yet. Whole words only, in any case: muting “eth” leaves “method”
 					alone.
 				</p>
@@ -120,13 +120,13 @@ export function MutedWords() {
 					<AnimatePresence initial={false}>
 						{words.map((w) => (
 							<motion.li key={w} layout {...pop}>
-								<span className="flex h-8 items-center gap-1 rounded-pill bg-primary/5 pl-3 pr-1 font-sans text-[calc(13px*var(--ws-fs))] font-medium text-primary">
+								<span className="flex h-9 items-center gap-1 rounded-pill border border-hairline bg-primary/5 pl-3.5 pr-1 font-sans text-[calc(14px*var(--ws-fs))] font-medium text-primary">
 									{w}
 									<button
 										type="button"
 										onClick={() => remove(w)}
 										aria-label={`Unmute “${w}”`}
-										className="flex h-6 w-6 cursor-pointer items-center justify-center rounded-pill text-subtle transition-colors hover:bg-primary/10 hover:text-primary"
+										className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-pill text-muted transition-colors hover:bg-primary/10 hover:text-primary"
 									>
 										<X size={12} weight="bold" aria-hidden />
 									</button>
@@ -137,7 +137,7 @@ export function MutedWords() {
 				</ul>
 			)}
 			{words && words.length > 0 && (
-				<span className="font-sans text-[calc(12px*var(--ws-fs))] tabular-nums text-subtle">
+				<span className="font-sans text-[calc(13px*var(--ws-fs))] tabular-nums text-subtle">
 					{words.length} of {MAX_WORDS}
 				</span>
 			)}

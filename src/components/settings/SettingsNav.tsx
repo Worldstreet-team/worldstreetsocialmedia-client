@@ -30,7 +30,8 @@ import { SettingsHub } from "./SettingsHub";
  * Flat on the page: the title and the master search, then the map. The map
  * is Overview and the sections under five labels (Activity, Privacy,
  * Content, App, Account), each a bare glyph and a name, the open one on a
- * sliding pressed wash. Only the OPEN section folds out its groups: with
+ * sliding pressed wash with its glyph filled in brand ink (the WorldSpace
+ * web sidebar's row, 2026-12-02 redesign). Only the OPEN section folds out its groups: with
  * every section open by default the rail ran to some twenty-two rows and
  * needed per-account carets to get short again. `prefs.advanced
  * .collapsedSettings` is no longer read.
@@ -64,7 +65,7 @@ export function SettingsNav({
 	const moved = useTourSeen(MESSAGES_MOVED_KEY);
 
 	const subRow =
-		"flex h-8 w-full cursor-pointer items-center rounded-[8px] px-2.5 text-left font-sans text-[calc(13.5px*var(--ws-fs))] transition-colors";
+		"flex h-9 w-full cursor-pointer items-center rounded-[10px] px-2.5 text-left font-sans text-[calc(14px*var(--ws-fs))] transition-colors";
 
 	const hrefOf = (r: { section: SectionId; group: string }) =>
 		`/settings/${r.section}#group-${r.group}`;
@@ -73,7 +74,7 @@ export function SettingsNav({
 
 	const row = (on: boolean) =>
 		clsx(
-			"relative flex min-h-[40px] items-center gap-3 rounded-xl px-3 transition-colors",
+			"relative flex min-h-[44px] items-center gap-3 rounded-xl px-3 transition-colors",
 			!on && "hover:bg-primary/5",
 		);
 
@@ -84,22 +85,21 @@ export function SettingsNav({
 			<div className="flex flex-col gap-4">
 				<div className="flex items-center gap-3 px-2">
 					<div className="min-w-0 flex-1">
-						<h1 className="font-display text-[calc(26px*var(--ws-fs))] font-semibold tracking-tight text-primary">
+						<h1 className="font-display text-[calc(24px*var(--ws-fs))] font-semibold tracking-tight text-primary">
 							{t("settings.title")}
 						</h1>
 						<p className="truncate font-sans text-[calc(13px*var(--ws-fs))] text-muted lg:hidden">
 							{name} · @{user?.username}
 						</p>
 					</div>
-					<span className="relative h-10 w-10 shrink-0 overflow-hidden rounded-pill bg-sunken lg:hidden">
+					<span className="relative h-10 w-10 shrink-0 overflow-hidden rounded-pill bg-sunken ring-1 ring-hairline lg:hidden">
 						<SafeAvatar src={user?.avatar} />
 					</span>
 				</div>
 				<label className="relative block">
 					<MagnifyingGlass
-						size={16}
-						weight="bold"
-						className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-subtle"
+						size={18}
+						className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted"
 					/>
 					<input
 						ref={inputRef}
@@ -129,7 +129,7 @@ export function SettingsNav({
 						aria-autocomplete="list"
 						placeholder={t("settings.search.placeholder")}
 						aria-label={t("settings.search.placeholder")}
-						className="h-10 w-full rounded-pill bg-primary/5 pl-10 pr-10 font-sans text-[calc(14px*var(--ws-fs))] text-primary transition-colors placeholder:text-subtle focus:bg-primary/10 focus:outline-none"
+						className="h-11 w-full rounded-pill border border-[var(--cx-field-border)] bg-[var(--cx-field)] pl-11 pr-11 font-sans text-[calc(15px*var(--ws-fs))] text-primary transition-[background-color,border-color,box-shadow] placeholder:text-muted hover:bg-[var(--cx-field-hover)] focus:border-[var(--cx-focus-border)] focus:shadow-[var(--cx-focus-halo)] focus:outline-none"
 					/>
 					{searching && (
 						<button
@@ -139,7 +139,7 @@ export function SettingsNav({
 								setQuery("");
 								inputRef.current?.focus();
 							}}
-							className="absolute right-0 top-1/2 flex h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-pill text-muted transition-colors hover:text-primary"
+							className="absolute right-0.5 top-1/2 flex h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-pill text-muted transition-colors hover:text-primary"
 						>
 							<X size={14} weight="bold" />
 						</button>
@@ -161,7 +161,7 @@ export function SettingsNav({
 				{searching ? (
 					<div id="settings-search-results" role="listbox" aria-label="Search results">
 						{results.length === 0 ? (
-							<p className="px-3 py-8 text-center font-sans text-[calc(13px*var(--ws-fs))] text-muted">
+							<p className="px-3 py-8 text-center font-sans text-[calc(14px*var(--ws-fs))] text-muted">
 								{t("settings.search.empty")}
 							</p>
 						) : (
@@ -179,21 +179,21 @@ export function SettingsNav({
 												onClick={() => setQuery("")}
 												onMouseEnter={() => setCursor(i)}
 												className={clsx(
-													"flex min-h-[42px] items-center gap-2.5 rounded-[10px] px-2.5 transition-colors",
+													"flex min-h-[48px] items-center gap-3 rounded-xl px-3 transition-colors",
 													i === cursor ? "bg-primary/10" : "hover:bg-primary/5",
 												)}
 											>
 												{Icon && (
 													<Icon
-														className="h-[18px] w-[18px] shrink-0 text-muted"
+														className="h-5 w-5 shrink-0 text-muted"
 														strokeWidth={2}
 													/>
 												)}
 												<span className="flex min-w-0 flex-col">
-													<span className="truncate font-sans text-[calc(14px*var(--ws-fs))] font-medium text-primary">
+													<span className="truncate font-sans text-[calc(15px*var(--ws-fs))] font-medium text-primary">
 														{r.label}
 													</span>
-													<span className="truncate font-sans text-[calc(12.5px*var(--ws-fs))] text-muted">
+													<span className="truncate font-sans text-[calc(13px*var(--ws-fs))] text-muted">
 														{sec ? t(sec.labelKey) : ""}
 														{group ? ` · ${group.label}` : ""}
 													</span>
@@ -231,15 +231,15 @@ export function SettingsNav({
 								)}
 								<LayoutGrid
 									className={clsx(
-										"relative h-[18px] w-[18px] shrink-0",
-										activeId ? "text-muted" : "text-brand",
+										"relative h-5 w-5 shrink-0",
+										activeId ? "text-primary/85" : "text-gold",
 									)}
-									strokeWidth={activeId ? 2 : 2.5}
+									weight={activeId ? "regular" : "fill"}
 								/>
 								<span
 									className={clsx(
-										"relative truncate font-sans text-[calc(14.5px*var(--ws-fs))] text-primary",
-										activeId ? "font-medium" : "font-semibold",
+										"relative truncate font-sans text-[calc(15px*var(--ws-fs))] text-primary",
+										activeId ? "font-normal" : "font-medium",
 									)}
 								>
 									Overview
@@ -248,7 +248,7 @@ export function SettingsNav({
 						</motion.div>
 						{CATEGORIES.map((cat) => (
 							<motion.div key={cat.label} variants={staggerItem} className="flex flex-col gap-px">
-								<span className="px-3 pb-1.5 pt-5 font-sans text-[calc(11.5px*var(--ws-fs))] font-semibold uppercase tracking-[0.1em] text-subtle">
+								<span className="px-3 pb-1 pt-5 font-sans text-[calc(13px*var(--ws-fs))] font-medium text-muted">
 									{cat.label}
 								</span>
 								{cat.ids.map((id) => {
@@ -278,21 +278,21 @@ export function SettingsNav({
 												)}
 												<Icon
 													className={clsx(
-														"relative h-[18px] w-[18px] shrink-0 transition-colors",
-														active ? "text-brand" : "text-muted",
+														"relative h-5 w-5 shrink-0 transition-colors",
+														active ? "text-gold" : "text-primary/85",
 													)}
-													strokeWidth={active ? 2.5 : 2}
+													weight={active ? "fill" : "regular"}
 												/>
 												<span
 													className={clsx(
-														"relative min-w-0 flex-1 truncate py-1 font-sans text-[calc(14.5px*var(--ws-fs))] text-primary",
-														active ? "font-semibold" : "font-medium",
+														"relative min-w-0 flex-1 truncate py-1 font-sans text-[calc(15px*var(--ws-fs))] text-primary",
+														active ? "font-medium" : "font-normal",
 													)}
 												>
 													{t(labelKey)}
 												</span>
 												{isNew && (
-													<span className="relative shrink-0 rounded-pill bg-brand/10 px-2 py-0.5 font-sans text-[calc(11px*var(--ws-fs))] font-semibold text-brand">
+													<span className="relative shrink-0 rounded-pill bg-brand px-2 py-0.5 font-sans text-[calc(11.5px*var(--ws-fs))] font-semibold text-brand-on">
 														New
 													</span>
 												)}
@@ -303,7 +303,7 @@ export function SettingsNav({
 											<AnimatePresence initial={false}>
 												{active && subs.length > 1 && (
 													<motion.div key="subs" {...collapse} className="overflow-hidden">
-														<ul className="mb-1.5 ml-[21px] mt-0.5 flex flex-col border-l border-hairline pl-3">
+														<ul className="mb-1.5 ml-[21px] mt-1 flex flex-col border-l border-hairline pl-3">
 															{subs.map((g) => {
 																const on = g.id === activeGroup;
 																return (
@@ -323,8 +323,8 @@ export function SettingsNav({
 																			className={clsx(
 																				subRow,
 																				on
-																					? "font-semibold text-primary"
-																					: "text-subtle hover:bg-primary/5 hover:text-primary",
+																					? "font-medium text-primary"
+																					: "text-muted hover:bg-primary/5 hover:text-primary",
 																			)}
 																		>
 																			{g.label}

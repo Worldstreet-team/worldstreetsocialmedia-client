@@ -58,9 +58,9 @@ export function MutedAccounts() {
 
 	if (users === null) {
 		return (
-			<div className="flex flex-col gap-2 py-3">
+			<div className="flex flex-col">
 				{[0, 1, 2].map((i) => (
-					<div key={i} className="flex items-center gap-3">
+					<div key={i} className="flex min-h-[60px] items-center gap-3 border-b border-hairline py-2.5 last:border-b-0">
 						<Skeleton className="h-10 w-10 rounded-full" />
 						<div className="flex flex-1 flex-col gap-1.5">
 							<Skeleton className="h-3 w-32" />
@@ -107,18 +107,18 @@ export function MutedAccounts() {
 						exit={collapse.exit}
 						className="overflow-hidden"
 					>
-					<div className="flex min-h-[56px] items-center gap-3 border-b border-hairline py-2">
+					<div className="flex min-h-[60px] items-center gap-3 border-b border-hairline py-2.5">
 						<Link
 							href={`/profile/${user.username}`}
 							className="flex min-w-0 flex-1 items-center gap-3"
 						>
 							{/* SafeAvatar renders with `fill`, so it needs a
 							    positioned box to fill. */}
-							<span className="relative h-9 w-9 shrink-0 overflow-hidden rounded-full bg-sunken">
+							<span className="relative h-10 w-10 shrink-0 overflow-hidden rounded-pill bg-sunken">
 								<SafeAvatar src={user.avatar || DEFAULT_AVATAR} />
 							</span>
 							<span className="flex min-w-0 flex-col">
-								<span className="truncate font-sans text-sm font-semibold text-primary">
+								<span className="truncate font-sans text-[calc(15px*var(--ws-fs))] font-medium text-primary">
 									{name}
 								</span>
 								<span className="truncate font-sans text-[calc(13px*var(--ws-fs))] text-muted">
@@ -130,7 +130,7 @@ export function MutedAccounts() {
 							type="button"
 							onClick={() => unmute(user)}
 							disabled={busyId === user._id}
-							className="h-10 shrink-0 cursor-pointer rounded-pill bg-primary/5 px-4 font-sans text-[calc(13px*var(--ws-fs))] font-semibold text-primary transition-colors hover:bg-primary/10 disabled:opacity-50"
+							className="h-10 shrink-0 cursor-pointer rounded-pill border border-hairline bg-primary/5 px-4 font-sans text-[calc(13.5px*var(--ws-fs))] font-medium text-primary transition-colors hover:bg-primary/10 active:translate-y-px disabled:opacity-50"
 						>
 							{busyId === user._id ? "Unmuting…" : "Unmute"}
 						</button>

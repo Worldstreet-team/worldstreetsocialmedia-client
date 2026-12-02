@@ -312,32 +312,32 @@ export default function SettingsPage() {
 				    put while the groups scroll under it. */}
 				<header
 					data-settings-header
-					className="sticky top-0 z-sticky bg-page/85 px-2 backdrop-blur-xl md:px-6 lg:px-12"
+					className="sticky top-0 z-sticky border-b border-hairline bg-page px-2 md:px-6 lg:px-12"
 				>
-					<div className="flex h-14 items-center gap-2">
+					<div className="flex h-16 items-center gap-2">
 						<Link
 							href="/settings"
 							aria-label="Back to settings"
-							className="flex h-10 w-10 shrink-0 items-center justify-center rounded-pill text-muted transition-colors hover:bg-primary/5 hover:text-primary lg:hidden"
+							className="flex h-10 w-10 shrink-0 items-center justify-center rounded-pill bg-primary/5 text-primary ring-1 ring-inset ring-hairline transition-colors hover:bg-primary/10 lg:hidden"
 						>
-							<ArrowLeft className="h-5 w-5" strokeWidth={2.5} />
+							<ArrowLeft className="h-5 w-5" />
 						</Link>
 						<nav
 							aria-label="Breadcrumb"
-							className="flex min-w-0 flex-1 items-center gap-1.5 font-sans text-[calc(14px*var(--ws-fs))]"
+							className="flex min-w-0 flex-1 items-center gap-1.5 pl-1 font-sans text-[calc(15px*var(--ws-fs))] lg:pl-0"
 						>
 							<Link
 								href="/settings"
-								className="hidden shrink-0 text-subtle transition-colors hover:text-primary lg:inline"
+								className="hidden shrink-0 text-muted transition-colors hover:text-primary lg:inline"
 							>
 								{t("settings.title")}
 							</Link>
 							<ChevronRight
 								aria-hidden
-								className="hidden h-3.5 w-3.5 shrink-0 text-subtle lg:block"
+								className="hidden h-4 w-4 shrink-0 text-subtle lg:block"
 								strokeWidth={2.25}
 							/>
-							<span aria-current="page" className="truncate font-semibold text-primary">
+							<span aria-current="page" className="truncate font-medium text-primary">
 								{valid ? t(activeDef.labelKey) : "Overview"}
 							</span>
 						</nav>
@@ -347,11 +347,11 @@ export default function SettingsPage() {
 
 				<div
 					ref={detailRef}
-					className="flex w-full max-w-[880px] flex-col gap-8 px-4 pt-2 md:px-6 lg:px-12"
+					className="flex w-full max-w-[880px] flex-col gap-7 px-4 pt-6 md:px-6 lg:px-12 lg:pt-8"
 				>
 					{valid && (
 						<motion.div {...reveal(0)}>
-							<h1 className="font-display text-[calc(26px*var(--ws-fs))] font-semibold tracking-tight text-primary lg:text-[calc(30px*var(--ws-fs))]">
+							<h1 className="font-display text-[calc(24px*var(--ws-fs))] font-semibold tracking-tight text-primary lg:text-[calc(28px*var(--ws-fs))]">
 								{t(activeDef.labelKey)}
 							</h1>
 							<p className="mt-2 max-w-[62ch] font-sans text-[calc(15px*var(--ws-fs))] leading-relaxed text-muted">
@@ -391,17 +391,17 @@ export default function SettingsPage() {
 										key="moved"
 										{...reveal(0)}
 										exit={{ opacity: 0, height: 0, marginBottom: -32 }}
-										className="flex items-center gap-3 overflow-hidden rounded-2xl bg-brand/10 px-4 py-3"
+										className="flex items-center gap-3 overflow-hidden rounded-2xl border border-hairline bg-[var(--cx-surface)] px-4 py-3"
 									>
-										<Info className="h-[17px] w-[17px] shrink-0 text-brand" strokeWidth={2.25} />
-										<p className="min-w-0 flex-1 font-sans text-[calc(13.5px*var(--ws-fs))] leading-snug text-primary">
+										<Info className="h-5 w-5 shrink-0 text-gold" />
+										<p className="min-w-0 flex-1 font-sans text-[calc(14px*var(--ws-fs))] leading-snug text-primary/85">
 											Chat settings used to be split across Safety, Data &amp; feed
 											and Notifications. They&apos;re all here now.
 										</p>
 										<button
 											type="button"
 											onClick={moved.markSeen}
-											className="shrink-0 cursor-pointer font-sans text-[calc(13.5px*var(--ws-fs))] font-semibold text-brand"
+											className="h-9 shrink-0 cursor-pointer rounded-pill border border-hairline bg-primary/5 px-3.5 font-sans text-[calc(13.5px*var(--ws-fs))] font-medium text-primary transition-colors hover:bg-primary/10 active:translate-y-px"
 										>
 											Got it
 										</button>
@@ -469,8 +469,8 @@ export default function SettingsPage() {
 								<div className="py-4">
 									<InterestPicker selected={interests} onToggle={toggleInterest} />
 								</div>
-								<div className="flex min-h-[52px] items-center justify-between gap-3 border-y border-hairline py-1.5">
-									<span className="font-sans text-[calc(13px*var(--ws-fs))] tabular-nums text-muted">
+								<div className="flex min-h-[60px] items-center justify-between gap-3 border-y border-hairline py-2.5">
+									<span className="font-sans text-[calc(14px*var(--ws-fs))] tabular-nums text-muted">
 										{countBefore}
 										<span className="relative inline-flex overflow-hidden align-bottom">
 											<AnimatePresence mode="popLayout" initial={false}>
@@ -490,7 +490,7 @@ export default function SettingsPage() {
 										{...press}
 										onClick={saveTopics}
 										disabled={!dirty || savingTopics}
-										className="h-10 cursor-pointer rounded-pill bg-brand px-5 font-sans text-[calc(13px*var(--ws-fs))] font-semibold text-brand-on transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+										className="h-11 cursor-pointer rounded-pill bg-brand px-6 font-sans text-[calc(14px*var(--ws-fs))] font-semibold text-brand-on transition-[box-shadow,opacity] hover:glow-cta disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none"
 									>
 										<AnimatePresence mode="wait" initial={false}>
 											<motion.span
@@ -532,7 +532,7 @@ export default function SettingsPage() {
 										["dark", t("settings.display.dark")],
 										["light", t("settings.display.light")],
 									]}
-									onPick={(v) => withThemeTransition(() => setTheme(v))}
+									onPick={(v, e) => withThemeTransition(() => setTheme(v), e)}
 								/>
 
 								<GroundSetting />
@@ -560,13 +560,13 @@ export default function SettingsPage() {
 						<>
 							{/* Identity: gives the page a subject rather than
 							    opening on a bare label/value list. */}
-							<motion.div {...reveal(0)} className="flex items-center gap-3.5">
-								<span className="relative h-14 w-14 shrink-0 overflow-hidden rounded-pill bg-sunken">
+							<motion.div {...reveal(0)} className="flex items-center gap-4 rounded-2xl border border-hairline bg-[var(--cx-surface)] p-4">
+								<span className="relative h-14 w-14 shrink-0 overflow-hidden rounded-pill bg-sunken ring-1 ring-hairline">
 									<SafeAvatar src={user?.avatar} />
 								</span>
 								<div className="min-w-0">
 									<div className="flex items-center gap-1.5">
-										<span className="truncate font-display text-[calc(17px*var(--ws-fs))] font-semibold text-primary">
+										<span className="truncate font-display text-[calc(18px*var(--ws-fs))] font-semibold text-primary">
 											{[user?.firstName, user?.lastName]
 												.filter(Boolean)
 												.join(" ") || user?.username}
@@ -578,7 +578,7 @@ export default function SettingsPage() {
 											size={16}
 										/>
 									</div>
-									<span className="block truncate font-sans text-[calc(13px*var(--ws-fs))] text-muted">
+									<span className="block truncate font-sans text-[calc(14px*var(--ws-fs))] text-muted">
 										@{user?.username}
 									</span>
 								</div>
@@ -639,7 +639,7 @@ export default function SettingsPage() {
 									type="button"
 									{...press}
 									onClick={() => setPremiumOpen(true)}
-									className="h-10 cursor-pointer rounded-pill bg-brand px-5 font-sans text-[calc(13px*var(--ws-fs))] font-semibold text-brand-on transition-opacity hover:opacity-90"
+									className="h-10 cursor-pointer rounded-pill bg-brand px-5 font-sans text-[calc(13.5px*var(--ws-fs))] font-semibold text-brand-on transition-shadow hover:glow-cta"
 								>
 									{subState?.subscription
 										? t("premium.manageTitle")
@@ -655,7 +655,7 @@ export default function SettingsPage() {
 }
 
 /**
- * A settings group: a small uppercase heading over its rows (the kit lives
+ * A settings group: a sentence-case label over its card of rows (the kit lives
  * in settings/inspector.tsx). This adds the first-open rise.
  */
 function Section({

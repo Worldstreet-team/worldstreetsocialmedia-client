@@ -36,7 +36,7 @@ export function SaveStatus({ className }: { className?: string }) {
 					key={saveState}
 					{...swap}
 					className={clsx(
-						"flex h-[30px] items-center gap-1.5 rounded-pill px-3 font-sans text-[calc(12.5px*var(--ws-fs))] font-medium",
+						"flex h-8 items-center gap-1.5 rounded-pill px-3 font-sans text-[calc(13px*var(--ws-fs))] font-medium",
 						look.tone,
 					)}
 				>
