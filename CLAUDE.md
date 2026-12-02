@@ -75,6 +75,68 @@ The gateway **verifies that JWT against a specific Clerk instance**. Consequence
 frontend-only auth mocking cannot produce real data — the Clerk keys must match
 the instance the backend trusts. There is no offline/fixture mode in this repo.
 
+## WorldStreet DS redesign (2026-12-02) — READ FIRST, it overrides older look rules below
+
+The whole client was re-skinned to the parent platform's design system
+(https://worldstreet-design-system.vercel.app/, WorldStreet skin) and the
+WORLDSTREET-BRANCH Figma (Greatness). Visual only: every behaviour, route,
+action, atom and prefs key was kept. Where a rule further down this file
+contradicts this section (black ground, Lagoon/cyan default, Poppins /
+Instrument Sans, "radii are tight", "never rounded-2xl", "only two shadows",
+"cards get no shadow", flat settings groups, circle stories), THIS section
+wins. Architecture, behaviour, a11y and
+performance notes below still hold.
+
+- **Default look is stone + gold in both modes.** The saved ids `tide`
+  (palette) and `lagoon` (ground) are still the defaults, so no account
+  migration was needed; they now DRAW gold (`#EAB308` dark / `#EFBE04`
+  light, ink `#1C1917`) and stone (page `#0C0A09`, surface `#1C1917`,
+  raised `#242221`; light: paper `#FFFFFF`, ink `#0A0A0A`). The former
+  house cyan is the opt-in palette `cyan` (labelled Tide); the former
+  Lagoon ground is the opt-in `slate`. `heritage` was removed and
+  normalises to the default. Values: `globals.css` html[data-ws-theme]
+  blocks, `ws-palettes.css`, `ws-grounds.css`, `data/palettes.ts`,
+  `data/grounds.ts`, and the auth bridge page in `proxy.ts`.
+- **`src/styles/ws-ds.css`** carries the DS `--cx-*` vocabulary (washes,
+  hairline, field, focus border/halo, shadows sm–xl, radii, control
+  heights, motion, `linear()` springs) plus the `ws-card` (wash + 20px +
+  corner-lit edge), `lit` and `glow-cta` utilities. Use tokens; never the
+  hexes.
+- **Font: Manrope only** (next/font in `layout.tsx` → `--font-manrope`);
+  headings take weight from size (500–600, never bold), body 400.
+- **Radii:** `rounded-sm` 6, `md` 8, `lg` 12, `xl` 16, `2xl` 20 (cards,
+  sheets, modals), `3xl` 30, `pill`. Menus 16 with 10px rows.
+- **Shadows** map to the DS: `shadow-card` sm, `shadow-nav` md,
+  `shadow-pop` lg (menus, popovers), `shadow-sheet` xl (sheets, modals).
+- **Motion:** `EASE` is the DS curve `cubic-bezier(.22,1,.36,1)`;
+  durations 140/240/600ms (`motion-presets.ts`, `--ws-motion-*`).
+- **Theme switch is the DS circle reveal:** `withThemeTransition(apply,
+  event)` grows the new theme from the click point (View Transitions,
+  `--vt-x/y/r`, `ws-theme-reveal`). Always pass the click event.
+- **Shell (desktop):** 264px `LeftSidebar` (folds to a 72px rail, saved as
+  `prefs.advanced.sidebarCollapsed`), 64px `WebTopBar` (title, search,
+  bell popover, account menu), `ProductSwitcher` (replaces the products
+  dial; the old ProductsOrbit/ProductsWheel/EcosystemSheet files are kept
+  on purpose, never delete them), "Back to the Hub" →
+  `https://www.worldstreetgold.com`. Right rail kept as `ws-card` sections.
+  Phone: floating pill tab bar, gold + beside it, Figma side drawer.
+  Messages keeps its own layout (no top bar) until the owner decides.
+- **Language of components:** posts are rounded-20 cards on `bg-sunken`
+  with wash action pills (like stays `text-danger`); one gold primary per
+  view, repeated actions (Follow, Join) are neutral pills; chips select
+  gold or `bg-primary/10`; DS fields are 48px, radius 16, `--cx-field` +
+  focus border/halo; settings groups are hairline cards; stories are
+  rounded squares with a gold-to-red live ring; toasts are the Figma pill
+  with the tone disc on the right; sticky headers are solid, never blurred.
+  Labels are sentence case; uppercase survives only on badges.
+- **Creator glass stays fixed dark** over media (MediaEditor, VideoEditor,
+  StoryStudio, StoryViewer, StoryPaywall, CallSurface, PremiumSheet,
+  app/live, the voice room). Creator Studio follows the theme (owner
+  2026-10-16), flat, no borders, no gradients.
+- **Reference pack** (git-ignored, local only): `design-ref/REDESIGN-BRIEF.md`,
+  `design-ref/FIGMA-SPEC.md`, `design-ref/figma/**` (655 captures; the Figma
+  is view-only and the MCP cannot read it), `design-ref/ds/` (DS CSS).
+
 ## Design system
 
 **Read `<workspace>/design-system/` first** — six markdown files that are the
