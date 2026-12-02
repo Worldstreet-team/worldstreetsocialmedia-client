@@ -88,81 +88,81 @@ export function WeeklyVoteCard() {
 	else standing = { title: "Not on the board yet", line: "Votes this week put a post here" };
 
 	return (
-		<section className="px-1">
-			<Link href="/votes" className="flex items-center gap-2 px-2">
-				<span className="flex size-5 shrink-0 items-center justify-center text-brand">
+		<section className="ws-card px-1 py-3">
+			<Link href="/votes" className="flex min-h-7 items-center gap-2 px-3">
+				<span className="flex size-5 shrink-0 items-center justify-center text-gold">
 					<VoteBox open={open} ballotKey={ballot} size={17} />
 				</span>
-				<span className="font-sans text-[calc(14px*var(--ws-fs))] font-semibold text-primary">Weekly vote</span>
-				<span className="ml-auto truncate font-sans text-[calc(12px*var(--ws-fs))] tabular-nums text-muted">
+				<span className="font-sans text-[calc(15px*var(--ws-fs))] font-semibold tracking-[-0.01em] text-primary">Weekly vote</span>
+				<span className="ml-auto truncate font-sans text-[calc(12.5px*var(--ws-fs))] tabular-nums text-muted">
 					{left === null ? "" : left > 0 ? `${leftText(left)} left · up to $200` : "Closed · winner incoming"}
 				</span>
 			</Link>
 
 			{board === null ? (
-				<div className="mt-2.5 flex flex-col gap-3 rounded-[18px] bg-primary/[0.05] p-3.5">
+				<div className="mx-2 mt-2.5 flex flex-col gap-3 rounded-xl bg-primary/5 p-3.5">
 					<span className="skeleton h-9 w-40 rounded-pill" />
-					<span className="skeleton h-3.5 w-full rounded-[4px]" />
-					<span className="skeleton h-3.5 w-3/4 rounded-[4px]" />
+					<span className="skeleton h-3.5 w-full rounded-sm" />
+					<span className="skeleton h-3.5 w-3/4 rounded-sm" />
 				</div>
 			) : leader ? (
 				<Link
 					href={`/post/${leader.post.id}`}
-					className="mt-2.5 flex flex-col gap-2.5 rounded-[18px] bg-primary/[0.05] p-3.5 transition-colors hover:bg-primary/[0.08]"
+					className="mx-2 mt-2.5 flex flex-col gap-2.5 rounded-xl bg-primary/5 p-3.5 transition-colors hover:bg-primary/10"
 				>
 					<span className="flex min-w-0 items-center gap-2.5">
-						<span className="relative h-9 w-9 shrink-0 overflow-hidden rounded-pill bg-raised">
+						<span className="relative h-10 w-10 shrink-0 overflow-hidden rounded-pill bg-raised">
 							<SafeAvatar src={leader.author.avatar} />
 						</span>
 						<span className="flex min-w-0 flex-1 flex-col">
 							<span className="flex min-w-0 items-center gap-1">
-								<span className="truncate font-sans text-[calc(14px*var(--ws-fs))] font-semibold text-primary">
+								<span className="truncate font-sans text-[calc(14px*var(--ws-fs))] font-medium text-primary">
 									{leader.author.name}
 								</span>
 								<UserBadges isVerified={leader.author.isVerified} verification={leader.author.verification} size={12} />
 							</span>
-							<span className="truncate font-sans text-[calc(12px*var(--ws-fs))] text-muted">
+							<span className="truncate font-sans text-[calc(13px*var(--ws-fs))] text-muted">
 								Leading · @{leader.author.username}
 							</span>
 						</span>
-						<span className="shrink-0 rounded-pill bg-primary/[0.08] px-2 py-0.5 font-sans text-[calc(11.5px*var(--ws-fs))] font-bold tabular-nums text-primary">
+						<span className="shrink-0 rounded-pill bg-primary/10 px-2 py-0.5 font-sans text-[calc(12px*var(--ws-fs))] font-semibold tabular-nums text-gold">
 							#1
 						</span>
 					</span>
 					{leader.post.content && (
-						<span className="line-clamp-2 font-sans text-[calc(14px*var(--ws-fs))] leading-snug text-primary">
+						<span className="line-clamp-2 font-sans text-[calc(14px*var(--ws-fs))] leading-snug text-primary/85">
 							{leader.post.content}
 						</span>
 					)}
 					<span className="flex items-baseline justify-between gap-2">
 						<span className="flex items-baseline gap-1.5">
-							<span className="font-display text-[calc(20px*var(--ws-fs))] font-semibold tabular-nums text-primary">
+							<span className="font-display text-[calc(20px*var(--ws-fs))] font-medium tabular-nums text-primary">
 								{n(leader.votes)}
 							</span>
-							<span className="font-sans text-[calc(12px*var(--ws-fs))] text-muted">votes</span>
+							<span className="font-sans text-[calc(13px*var(--ws-fs))] text-muted">votes</span>
 						</span>
 						{second && (
-							<span className="font-sans text-[calc(12px*var(--ws-fs))] tabular-nums text-muted">
+							<span className="font-sans text-[calc(12.5px*var(--ws-fs))] tabular-nums text-muted">
 								{n(leader.votes - second.votes)} ahead of #2
 							</span>
 						)}
 					</span>
 				</Link>
 			) : (
-				<p className="mt-2.5 rounded-[18px] bg-primary/[0.05] p-3.5 font-sans text-[calc(13.5px*var(--ws-fs))] text-muted">
+				<p className="mx-2 mt-2.5 rounded-xl bg-primary/5 p-3.5 font-sans text-[calc(14px*var(--ws-fs))] text-muted">
 					No votes yet this week. The first one leads.
 				</p>
 			)}
 
-			<div className="mt-3 flex items-center gap-3 px-2">
+			<div className="mt-3 flex items-center gap-3 px-3">
 				<span className="flex min-w-0 flex-1 flex-col">
-					<span className="truncate font-sans text-[calc(14px*var(--ws-fs))] font-semibold text-primary">{standing.title}</span>
-					<span className="truncate font-sans text-[calc(12px*var(--ws-fs))] tabular-nums text-muted">{standing.line}</span>
+					<span className="truncate font-sans text-[calc(14px*var(--ws-fs))] font-medium text-primary">{standing.title}</span>
+					<span className="truncate font-sans text-[calc(13px*var(--ws-fs))] tabular-nums text-muted">{standing.line}</span>
 				</span>
 				<motion.span {...press} className="shrink-0">
 					<Link
 						href="/votes"
-						className="flex h-9 items-center rounded-pill bg-brand px-4 font-sans text-[calc(13px*var(--ws-fs))] font-semibold text-brand-on transition-colors hover:bg-brand-active"
+						className="flex h-9 items-center rounded-pill bg-primary px-4 font-sans text-[calc(13.5px*var(--ws-fs))] font-medium text-page transition-colors hover:bg-primary/90"
 					>
 						{cycle?.freeAvailable === false ? "Vote" : "Vote free"}
 					</Link>

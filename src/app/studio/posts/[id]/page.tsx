@@ -19,15 +19,15 @@ export default function StudioPostDrilldown({
 
 	return (
 		<div>
-			<div className="mb-4 flex items-center gap-2">
+			<div className="mb-5 flex items-center gap-3">
 				<Link
 					href="/studio/posts"
 					aria-label={t("studio.back")}
-					className="flex h-9 w-9 shrink-0 items-center justify-center rounded-pill bg-primary/[0.06] glass-ink-dim transition-colors hover:glass-ink hover:bg-primary/[0.1]"
+					className="flex h-10 w-10 shrink-0 items-center justify-center rounded-pill border border-hairline glass-ink transition-colors hover:bg-primary/5"
 				>
-					<ArrowLeft size={16} />
+					<ArrowLeft size={20} />
 				</Link>
-				<h1 className="max-w-[48ch] truncate font-sans text-[calc(15px*var(--ws-fs))] font-semibold glass-ink">
+				<h1 className="max-w-[48ch] truncate font-display text-[calc(18px*var(--ws-fs))] font-semibold glass-ink">
 					{title || t("studio.mediaPost")}
 				</h1>
 			</div>

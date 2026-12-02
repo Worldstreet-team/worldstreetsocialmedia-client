@@ -338,7 +338,7 @@ export function PremiumSheet() {
               type="button"
               onClick={() => setOpen(false)}
               aria-label={t("common.cancel")}
-              className="absolute right-4 top-4 z-10 flex h-9 w-9 cursor-pointer items-center justify-center rounded-pill glass-tile text-muted transition-colors hover:text-primary"
+              className="absolute right-4 top-4 z-10 flex h-10 w-10 cursor-pointer items-center justify-center rounded-pill glass-tile text-muted transition-colors hover:text-primary"
             >
               <X size={15} weight="bold" />
             </button>
@@ -355,16 +355,16 @@ export function PremiumSheet() {
                 <VerifiedIcon size={{ width: "44", height: "44" }} tier={tier} />
               </motion.span>
               <span
-                className="mt-4 font-sans text-[calc(11px*var(--ws-fs))] font-bold uppercase tracking-[0.16em]"
+                className="mt-4 font-sans text-[calc(11px*var(--ws-fs))] font-semibold uppercase tracking-[0.12em]"
                 style={{ color: metal.hex }}
               >
                 {t("premium.eyebrow")}
               </span>
-              <h2 className="mt-2 font-display text-[calc(28px*var(--ws-fs))] font-semibold leading-[1.1] tracking-[-0.02em]">
+              <h2 className="mt-2 font-display text-[calc(28px*var(--ws-fs))] font-semibold leading-[1.15] tracking-[-0.01em]">
                 {live ? t("premium.manageTitle") : t("premium.title")}
               </h2>
               {!live && (
-                <p className="mt-2.5 max-w-[34ch] font-sans text-[calc(14px*var(--ws-fs))] leading-relaxed text-muted">
+                <p className="mt-2.5 max-w-[34ch] font-sans text-[calc(15px*var(--ws-fs))] leading-relaxed text-muted">
                   {t("premium.pitch")}
                 </p>
               )}
@@ -374,18 +374,18 @@ export function PremiumSheet() {
           {loading ? (
             <div className="flex flex-col gap-2.5 px-6 py-6">
               {[0, 1, 2, 3].map((i) => (
-                <div key={i} className="h-12 rounded-xl bg-raised animate-pulse" />
+                <div key={i} className="skeleton h-12 rounded-xl" />
               ))}
             </div>
           ) : (
             <>
               {/* status card, only while a subscription is live */}
               {live && (
-                <motion.div {...reveal()} className="mx-6 mt-2 rounded-xl glass-tile p-4">
+                <motion.div {...reveal()} className="mx-6 mt-2 rounded-2xl glass-tile p-4">
                   <div className="flex items-center justify-between gap-3">
                     <span
                       className={clsx(
-                        "flex h-6 items-center gap-1.5 rounded-pill px-2.5 font-sans text-[calc(11px*var(--ws-fs))] font-bold uppercase tracking-wide",
+                        "flex h-6 items-center gap-1.5 rounded-pill px-2.5 font-sans text-[calc(11px*var(--ws-fs))] font-semibold uppercase tracking-[0.04em]",
                         sub!.status === "past_due"
                           ? "bg-danger/15 text-danger"
                           : "",
@@ -403,7 +403,7 @@ export function PremiumSheet() {
                         ? t("premium.pastDue")
                         : t("premium.active")}
                     </span>
-                    <span className="font-sans text-[calc(12.5px*var(--ws-fs))] tabular-nums text-muted">
+                    <span className="font-sans text-[calc(13px*var(--ws-fs))] tabular-nums text-muted">
                       {(sub!.cancelAtPeriodEnd
                         ? t("premium.keeps")
                         : t("premium.renews")
@@ -411,12 +411,12 @@ export function PremiumSheet() {
                     </span>
                   </div>
                   {sub!.cancelAtPeriodEnd && (
-                    <p className="mt-2.5 font-sans text-[calc(12.5px*var(--ws-fs))] leading-relaxed text-subtle">
+                    <p className="mt-2.5 font-sans text-[calc(13px*var(--ws-fs))] leading-relaxed text-muted">
                       {t("premium.canceledNote")}
                     </p>
                   )}
                   {sub!.status === "past_due" && (
-                    <p className="mt-2.5 font-sans text-[calc(12.5px*var(--ws-fs))] leading-relaxed text-subtle">
+                    <p className="mt-2.5 font-sans text-[calc(13px*var(--ws-fs))] leading-relaxed text-muted">
                       {t("premium.pastDueNote")}
                     </p>
                   )}
@@ -442,14 +442,14 @@ export function PremiumSheet() {
                     exit={staggerItem.exit}
                     className="flex items-center gap-3.5 rounded-xl px-2.5 py-2.5"
                   >
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl glass-tile ">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-pill glass-tile">
                       {perk.icon}
                     </span>
                     <span className="min-w-0">
-                      <span className="block font-sans text-[calc(14px*var(--ws-fs))] font-semibold leading-snug">
+                      <span className="block font-sans text-[calc(15px*var(--ws-fs))] font-medium leading-snug">
                         {perk.title}
                       </span>
-                      <span className="block font-sans text-[calc(12.5px*var(--ws-fs))] leading-snug text-muted">
+                      <span className="mt-0.5 block font-sans text-[calc(13px*var(--ws-fs))] leading-snug text-muted">
                         {perk.sub}
                       </span>
                     </span>
@@ -474,8 +474,8 @@ export function PremiumSheet() {
                           onClick={() => setTier(rung.id)}
                           aria-pressed={on}
                           className={clsx(
-                            "relative flex-1 cursor-pointer rounded-xl px-2 pb-3 pt-3.5 text-center",
-                            on ? "" : "glass-tile ",
+                            "relative flex-1 cursor-pointer rounded-2xl px-2 pb-3 pt-3.5 text-center",
+                            on ? "" : "glass-tile",
                           )}
                         >
                           {/* One metal ring that slides between rungs. It wears
@@ -489,7 +489,7 @@ export function PremiumSheet() {
                               // should ride down with its rung, not chase it.
                               layoutDependency={tier}
                               transition={thumbSpring}
-                              className="absolute inset-0 rounded-xl"
+                              className="absolute inset-0 rounded-2xl"
                               style={{
                                 background: `rgb(${m.rgb} / 0.13)`,
                                 boxShadow: `inset 0 0 0 1.5px rgb(${m.rgb} / 0.55)`,
@@ -499,7 +499,7 @@ export function PremiumSheet() {
                           {/* The summit rung carries the crowd's pick. */}
                           {rung.id === "gold" && (
                             <span
-                              className="absolute -top-2 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-pill px-2 py-0.5 font-sans text-[calc(9px*var(--ws-fs))] font-bold uppercase tracking-[0.08em] text-[#0c0a09]"
+                              className="absolute -top-2 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-pill px-2 py-0.5 font-sans text-[calc(9.5px*var(--ws-fs))] font-semibold uppercase tracking-[0.06em] text-[#1c1917]"
                               style={{ background: METALS.gold.hex }}
                             >
                               {t("premium.tier.popular")}
@@ -510,11 +510,11 @@ export function PremiumSheet() {
                               size={{ width: "13", height: "13" }}
                               tier={rung.id}
                             />
-                            <span className="font-sans text-[calc(12.5px*var(--ws-fs))] font-semibold text-primary">
+                            <span className="font-sans text-[calc(13.5px*var(--ws-fs))] font-medium text-primary">
                               {t(`premium.tier.${rung.id}`)}
                             </span>
                           </span>
-                          <span className="relative mt-1 block font-sans text-[calc(12.5px*var(--ws-fs))] tabular-nums text-muted">
+                          <span className="relative mt-1 block font-sans text-[calc(13px*var(--ws-fs))] tabular-nums text-muted">
                             ${(rung.priceUsdMinor / 100).toFixed(0)}
                           </span>
                         </button>
@@ -547,14 +547,14 @@ export function PremiumSheet() {
                 <AnimatePresence initial={false}>
                   {error && (
                     <motion.div key="error" {...collapse} className="overflow-hidden">
-                      <p className="pb-3 text-center font-sans text-[calc(12.5px*var(--ws-fs))] leading-relaxed text-danger">
+                      <p className="pb-3 text-center font-sans text-[calc(13px*var(--ws-fs))] leading-relaxed text-danger">
                         {error}
                       </p>
                     </motion.div>
                   )}
                 </AnimatePresence>
                 {!live && state && !state.available && !error && (
-                  <p className="mb-3 text-center font-sans text-[calc(12.5px*var(--ws-fs))] leading-relaxed text-subtle">
+                  <p className="mb-3 text-center font-sans text-[calc(13px*var(--ws-fs))] leading-relaxed text-muted">
                     {t("premium.unavailable")}
                   </p>
                 )}
@@ -566,7 +566,7 @@ export function PremiumSheet() {
                         type="button"
                         onClick={subscribe}
                         disabled={busy}
-                        className="flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-pill bg-brand font-sans text-[calc(14px*var(--ws-fs))] font-semibold text-brand-on transition-opacity hover:opacity-90 disabled:opacity-50"
+                        className="flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-pill bg-brand font-sans text-[calc(15px*var(--ws-fs))] font-semibold text-brand-on transition-[background-color,box-shadow] hover:bg-brand-active hover:glow-cta active:translate-y-px disabled:opacity-50"
                       >
                         {busy && (
                           <span className="h-3.5 w-3.5 animate-spin rounded-pill border-2 border-current/30 border-t-current" />
@@ -581,7 +581,7 @@ export function PremiumSheet() {
                         type="button"
                         onClick={cancel}
                         disabled={busy}
-                        className="h-10 w-full cursor-pointer rounded-pill font-sans text-[calc(13px*var(--ws-fs))] font-semibold text-muted transition-colors hover:bg-raised hover:text-primary disabled:opacity-50"
+                        className="h-11 w-full cursor-pointer rounded-pill border border-hairline font-sans text-[calc(14px*var(--ws-fs))] font-medium text-muted transition-colors hover:bg-primary/5 hover:text-primary disabled:opacity-50"
                       >
                         {t("premium.cancel")}
                       </button>
@@ -594,10 +594,10 @@ export function PremiumSheet() {
                     disabled={busy || !state?.available}
                     {...press}
                     className={clsx(
-                      "flex h-11 w-full items-center justify-center gap-2 rounded-pill font-sans text-[calc(14px*var(--ws-fs))] font-semibold transition-colors",
+                      "flex h-12 w-full items-center justify-center gap-2 rounded-pill font-sans text-[calc(15px*var(--ws-fs))] font-semibold transition-[background-color,box-shadow]",
                       busy || !state?.available
                         ? "cursor-not-allowed bg-raised text-subtle"
-                        : "cursor-pointer bg-brand text-brand-on hover:opacity-90",
+                        : "cursor-pointer bg-brand text-brand-on hover:bg-brand-active hover:glow-cta",
                     )}
                   >
                     {busy && (
@@ -615,7 +615,7 @@ export function PremiumSheet() {
                   </motion.button>
                 )}
 
-                <p className="mt-3 text-center font-sans text-[calc(11.5px*var(--ws-fs))] text-subtle">
+                <p className="mt-3 text-center font-sans text-[calc(13px*var(--ws-fs))] text-subtle">
                   {t("premium.billedFromWallet")}
                 </p>
               </div>

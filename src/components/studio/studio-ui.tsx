@@ -28,7 +28,12 @@ export const fmt = (n: number) => {
 };
 
 /** The card fill. One string so every surface stays on the same step. */
-export const CARD = "rounded-[24px] bg-primary/[0.04]";
+export const CARD = "rounded-2xl bg-surface";
+
+/** A section label: sentence case, the DS label weight. Replaces the old
+ *  10px uppercase tracked eyebrow, which read as signage. */
+export const LABEL =
+	"font-sans text-[calc(13px*var(--ws-fs))] font-medium glass-ink-dim";
 
 /** A bento cell on the overview's 12-col grid; spans apply at xl only. */
 export function Cell({
@@ -69,8 +74,8 @@ export function CellHead({
 	action?: React.ReactNode;
 }) {
 	return (
-		<div className="flex items-center justify-between gap-3 px-5 pt-4 pb-1">
-			<span className="glass-eyebrow font-sans">{label}</span>
+		<div className="flex items-center justify-between gap-3 px-5 pt-5 pb-1">
+			<span className={LABEL}>{label}</span>
 			{action}
 		</div>
 	);
@@ -103,7 +108,7 @@ export function DeltaChip({
 				initial={pop.initial}
 				animate={pop.animate}
 				className={clsx(
-					"inline-flex items-center gap-0.5 rounded-pill px-1.5 py-0.5 font-sans text-[calc(11px*var(--ws-fs))] font-semibold tabular-nums",
+					"inline-flex items-center gap-0.5 rounded-pill px-2 py-0.5 font-sans text-[calc(12px*var(--ws-fs))] font-medium tabular-nums",
 					up ? "bg-success/10 text-success" : "bg-danger/10 text-danger",
 				)}
 			>
@@ -116,7 +121,7 @@ export function DeltaChip({
 				{suffix}
 			</motion.span>
 			{caption && (
-				<span className="font-sans text-[calc(11px*var(--ws-fs))] glass-ink-faint">{caption}</span>
+				<span className="font-sans text-[calc(12px*var(--ws-fs))] glass-ink-dim">{caption}</span>
 			)}
 		</span>
 	);
@@ -148,13 +153,13 @@ export function StatCard({
 	return (
 		<div className="flex h-full flex-col px-5 py-5">
 			<div className="flex items-center gap-2.5">
-				<span className="flex h-9 w-9 items-center justify-center rounded-pill bg-brand/[0.12] text-brand">
-					<Icon size={15} weight="bold" />
+				<span className="flex h-9 w-9 items-center justify-center rounded-pill bg-primary/5 text-gold">
+					<Icon size={18} />
 				</span>
-				<span className="glass-eyebrow font-sans">{label}</span>
+				<span className={LABEL}>{label}</span>
 			</div>
 			<div className="mt-3 flex items-end justify-between gap-3">
-				<span className="relative font-display text-[calc(32px*var(--ws-fs))] font-semibold leading-none tracking-tight glass-ink tabular-nums">
+				<span className="relative font-display text-[calc(32px*var(--ws-fs))] font-medium leading-none tracking-tight glass-ink tabular-nums">
 					{/* The number rolls when the window changes; initial={false}
 					    keeps first paint still. */}
 					<AnimatePresence mode="popLayout" initial={false}>
@@ -173,7 +178,7 @@ export function StatCard({
 						caption={deltaCaption}
 					/>
 				) : sub ? (
-					<span className="font-sans text-[calc(11px*var(--ws-fs))] glass-ink-faint">{sub}</span>
+					<span className="font-sans text-[calc(12px*var(--ws-fs))] glass-ink-dim">{sub}</span>
 				) : null}
 			</div>
 		</div>
@@ -194,16 +199,16 @@ export function MetricRow({
 	return (
 		<div className="flex items-baseline justify-between gap-3 py-2.5 last:border-0">
 			<span className="min-w-0">
-				<span className="block font-sans text-[calc(13px*var(--ws-fs))] glass-ink-dim">
+				<span className="block font-sans text-[calc(14px*var(--ws-fs))] glass-ink-dim">
 					{label}
 				</span>
 				{hint && (
-					<span className="mt-0.5 block font-sans text-[calc(11px*var(--ws-fs))] glass-ink-faint">
+					<span className="mt-0.5 block font-sans text-[calc(12px*var(--ws-fs))] glass-ink-dim opacity-80">
 						{hint}
 					</span>
 				)}
 			</span>
-			<span className="relative shrink-0 font-sans text-[calc(15px*var(--ws-fs))] font-semibold glass-ink tabular-nums">
+			<span className="relative shrink-0 font-sans text-[calc(15px*var(--ws-fs))] font-medium glass-ink tabular-nums">
 				<AnimatePresence mode="popLayout" initial={false}>
 					<motion.span key={value} {...swap} className="inline-block">
 						{value}
@@ -225,7 +230,7 @@ export function WindowSwitch({
 	// Per instance: the overview and a post drilldown can both be on screen.
 	const thumbId = useId();
 	return (
-		<div className="flex items-center gap-0.5 rounded-pill bg-primary/[0.05] p-1">
+		<div className="flex h-10 items-center gap-0.5 rounded-pill border border-hairline bg-[var(--cx-surface)] p-[3px]">
 			{[7, 28, 90].map((d) => (
 				<button
 					key={d}
@@ -233,15 +238,15 @@ export function WindowSwitch({
 					onClick={() => onChange(d)}
 					aria-pressed={value === d}
 					className={clsx(
-						"relative h-8 rounded-pill px-3.5 font-sans text-[calc(12.5px*var(--ws-fs))] font-semibold tabular-nums transition-colors cursor-pointer",
-						value === d ? "text-brand-on" : "glass-ink-dim hover:glass-ink",
+						"relative h-full cursor-pointer rounded-pill px-3.5 font-sans text-[calc(13.5px*var(--ws-fs))] font-medium tabular-nums transition-colors",
+						value === d ? "glass-ink" : "glass-ink-dim hover:glass-ink",
 					)}
 				>
 					{value === d && (
 						<motion.span
 							layoutId={`${thumbId}-window`}
 							transition={thumbSpring}
-							className="absolute inset-0 rounded-pill bg-brand"
+							className="absolute inset-0 rounded-pill bg-[var(--cx-surface-3)]"
 						/>
 					)}
 					<span className="relative">{d}d</span>
@@ -254,7 +259,7 @@ export function WindowSwitch({
 /** Empty note inside a card — quiet, centred. */
 export function CellEmpty({ children }: { children: React.ReactNode }) {
 	return (
-		<p className="px-5 py-10 text-center font-sans text-[calc(13px*var(--ws-fs))] glass-ink-faint">
+		<p className="px-5 py-10 text-center font-sans text-[calc(14px*var(--ws-fs))] glass-ink-dim">
 			{children}
 		</p>
 	);
@@ -276,11 +281,11 @@ export function PageHead({
 	return (
 		<div className="mb-4 flex flex-wrap items-end justify-between gap-3">
 			<div className="min-w-0">
-				<h1 className="font-display text-[calc(22px*var(--ws-fs))] font-semibold tracking-tight glass-ink">
+				<h1 className="font-display text-[calc(22px*var(--ws-fs))] font-semibold glass-ink">
 					{title}
 				</h1>
 				{caption && (
-					<p className="mt-1 max-w-[68ch] font-sans text-[calc(13px*var(--ws-fs))] glass-ink-dim">
+					<p className="mt-1 max-w-[68ch] font-sans text-[calc(14px*var(--ws-fs))] glass-ink-dim">
 						{caption}
 					</p>
 				)}

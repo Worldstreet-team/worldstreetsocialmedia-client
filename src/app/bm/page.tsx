@@ -531,16 +531,16 @@ export default function BmPage() {
 				)}
 			>
 				<header className="flex h-16 shrink-0 items-center justify-between px-5 pt-2">
-					<h1 className="font-display text-[calc(22px*var(--ws-fs))] font-semibold tracking-[-0.01em]">
+					<h1 className="font-display text-[calc(22px*var(--ws-fs))] font-semibold">
 						Business
 					</h1>
 					<motion.button
 						{...press}
 						type="button"
 						onClick={() => setComposerOpen(true)}
-						className="flex h-[38px] items-center gap-1.5 rounded-pill bg-brand px-4 font-sans text-[calc(13px*var(--ws-fs))] font-semibold text-brand-on transition-colors hover:bg-brand-active cursor-pointer"
+						className="flex h-10 items-center gap-1.5 rounded-pill bg-brand px-4 font-sans text-[calc(14px*var(--ws-fs))] font-semibold text-brand-on transition-[background-color,box-shadow] hover:bg-brand-active hover:glow-cta cursor-pointer"
 					>
-						<Plus size={14} weight="bold" />
+						<Plus size={16} weight="bold" />
 						New booking
 					</motion.button>
 				</header>
@@ -548,7 +548,7 @@ export default function BmPage() {
 				{/* Deals | Requests as one segmented switch with a solid active
 				    side (Business v2). */}
 				<div className="flex flex-col gap-3 px-4 pb-3">
-					<div role="tablist" aria-label="Business sections" className="flex h-10 gap-1 rounded-pill bg-primary/[0.05] p-1">
+					<div role="tablist" aria-label="Business sections" className="flex h-10 gap-0.5 rounded-pill border border-hairline bg-[var(--cx-surface)] p-[3px]">
 						{(
 							[
 								["deals", "Deals", 0],
@@ -562,8 +562,8 @@ export default function BmPage() {
 								aria-selected={pane === key}
 								onClick={() => setPane(key)}
 								className={clsx(
-									"relative flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-pill font-sans text-[calc(13.5px*var(--ws-fs))] font-semibold transition-colors",
-									pane === key ? "text-brand-on" : "text-muted hover:text-primary",
+									"relative flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-pill font-sans text-[calc(13.5px*var(--ws-fs))] font-medium transition-colors",
+									pane === key ? "text-primary" : "text-muted hover:text-primary",
 								)}
 							>
 								{pane === key && (
@@ -571,12 +571,12 @@ export default function BmPage() {
 										layoutId="bm-seg"
 										transition={thumbSpring}
 										aria-hidden
-										className="absolute inset-0 rounded-pill bg-brand"
+										className="absolute inset-0 rounded-pill bg-[var(--cx-surface-3)]"
 									/>
 								)}
 								<span className="relative">{label}</span>
 								{count > 0 && (
-									<span className="relative rounded-pill bg-gold px-1.5 font-sans text-[calc(11px*var(--ws-fs))] font-bold tabular-nums text-[#2A1E05]">
+									<span className="relative min-w-5 rounded-pill bg-brand px-1.5 font-sans text-[calc(11.5px*var(--ws-fs))] font-semibold tabular-nums text-brand-on">
 										{count}
 									</span>
 								)}
@@ -612,7 +612,7 @@ export default function BmPage() {
 						<div className="flex flex-col gap-3 p-4">
 							{[0, 1, 2].map((i) => (
 								<div key={i} className="flex items-center gap-3">
-									<div className="skeleton h-11 w-11 shrink-0 rounded-pill" />
+									<div className="skeleton h-12 w-12 shrink-0 rounded-pill" />
 									<div className="flex-1 space-y-2">
 										<div className="skeleton h-3 w-2/5 rounded" />
 										<div className="skeleton h-3 w-4/5 rounded" />
@@ -650,8 +650,8 @@ export default function BmPage() {
 										onClick={() => setActiveId(t._id)}
 										aria-current={active ? "true" : undefined}
 										className={clsx(
-											"group relative mb-0.5 flex w-full cursor-pointer items-center gap-3 rounded-[18px] px-3 py-2.5 text-left transition-colors",
-											active ? "bg-primary/[0.08]" : "hover:bg-primary/[0.04]",
+											"group relative mb-0.5 flex w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors",
+											active ? "bg-primary/10" : "hover:bg-primary/5",
 										)}
 									>
 										{/* Active marker is a rail, same as Messages: a
@@ -668,13 +668,13 @@ export default function BmPage() {
 											<span className="flex items-baseline justify-between gap-2">
 												<span
 													className={clsx(
-														"truncate font-sans text-[calc(14.5px*var(--ws-fs))] text-primary",
-														t.unread ? "font-bold" : "font-semibold",
+														"truncate font-sans text-[calc(15px*var(--ws-fs))] text-primary",
+														t.unread ? "font-semibold" : "font-medium",
 													)}
 												>
 													{other?.firstName || other?.username}
 												</span>
-												<span className="shrink-0 font-sans text-[calc(11.5px*var(--ws-fs))] text-subtle tabular-nums">
+												<span className="shrink-0 font-sans text-[calc(12px*var(--ws-fs))] text-muted tabular-nums">
 													{formatTimeAgo(t.lastMessageAt)}
 												</span>
 											</span>
@@ -689,7 +689,7 @@ export default function BmPage() {
 															{...pop}
 															aria-hidden
 															className={clsx(
-																"h-1.5 w-1.5 shrink-0 rounded-pill",
+																"h-2 w-2 shrink-0 rounded-pill",
 																myMove ? "bg-gold" : "bg-brand",
 															)}
 														/>
@@ -697,7 +697,7 @@ export default function BmPage() {
 												</AnimatePresence>
 												<span
 													className={clsx(
-														"truncate font-sans text-[calc(13px*var(--ws-fs))]",
+														"truncate font-sans text-[calc(14px*var(--ws-fs))]",
 														myMove || t.unread
 															? "font-medium text-primary"
 															: "text-muted",
@@ -710,7 +710,7 @@ export default function BmPage() {
 											</span>
 										</span>
 										{b && (
-											<span className={clsx("flex shrink-0 items-center gap-1.5 font-sans text-[calc(12px*var(--ws-fs))] font-semibold capitalize", STATUS_TEXT[b.status])}>
+											<span className={clsx("flex shrink-0 items-center gap-1.5 font-sans text-[calc(12.5px*var(--ws-fs))] font-medium capitalize", STATUS_TEXT[b.status])}>
 												<span aria-hidden className={clsx("h-1.5 w-1.5 rounded-pill", STATUS_DOT[b.status])} />
 												{b.status}
 											</span>
@@ -804,7 +804,7 @@ function RequestQueue({
 	}, [requests.length]);
 	if (requests.length === 0) {
 		return (
-			<div className="px-6 py-10 text-center font-sans text-[calc(13px*var(--ws-fs))] text-subtle">
+			<div className="px-6 py-10 text-center font-sans text-[calc(14px*var(--ws-fs))] text-muted">
 				No pending requests — offers land here, biggest first.
 			</div>
 		);
@@ -837,9 +837,9 @@ function RequestQueue({
 			{/* The aggregate is the celebrity's signal: what is this queue
 			    WORTH, before reading a single row. */}
 			<div className="flex items-center justify-between px-4 pb-2 pt-1">
-				<span className="font-sans text-[calc(12px*var(--ws-fs))] text-subtle tabular-nums">
+				<span className="font-sans text-[calc(13px*var(--ws-fs))] text-muted tabular-nums">
 					{requests.length} request{requests.length === 1 ? "" : "s"} ·{" "}
-					<span className="font-semibold text-gold">
+					<span className="font-medium text-gold">
 						<Roll id={totalOffered}>{usd(totalOffered)}</Roll> offered
 					</span>
 				</span>
@@ -848,7 +848,7 @@ function RequestQueue({
 						type="button"
 						disabled={busy}
 						onClick={onDeclineAll}
-						className="cursor-pointer font-sans text-[calc(12px*var(--ws-fs))] font-medium text-muted transition-colors hover:text-danger disabled:opacity-50"
+						className="cursor-pointer font-sans text-[calc(13px*var(--ws-fs))] font-medium text-muted transition-colors hover:text-danger disabled:opacity-50"
 					>
 						Decline all
 					</button>
@@ -867,7 +867,7 @@ function RequestQueue({
 								// own its variants and drop out of the cascade. A decided row
 								// leaves; it used to vanish.
 								exit={staggerItem.exit}
-								className="group flex items-center gap-3 px-4 py-3 transition-colors hover:bg-surface"
+								className="group flex items-center gap-3 rounded-xl px-3 py-3 transition-colors hover:bg-primary/5"
 							>
 								<button
 									type="button"
@@ -879,14 +879,14 @@ function RequestQueue({
 									</span>
 									<span className="min-w-0 flex-1">
 										<span className="flex items-baseline justify-between gap-2">
-											<span className="truncate font-sans text-[calc(14px*var(--ws-fs))] font-semibold text-primary">
+											<span className="truncate font-sans text-[calc(15px*var(--ws-fs))] font-medium text-primary">
 												{adv.firstName || adv.username}
 											</span>
-											<span className="shrink-0 font-display text-[calc(15px*var(--ws-fs))] font-semibold text-primary tabular-nums">
+											<span className="shrink-0 font-sans text-[calc(15px*var(--ws-fs))] font-medium text-primary tabular-nums">
 												{usd(r.agreedUsdMinor)}
 											</span>
 										</span>
-										<span className="mt-0.5 block truncate font-sans text-[calc(12.5px*var(--ws-fs))] text-muted tabular-nums">
+										<span className="mt-0.5 block truncate font-sans text-[calc(13px*var(--ws-fs))] text-muted tabular-nums">
 											{r.format} · {r.durationDays}d ·{" "}
 											{new Date(r.startAt).toLocaleDateString(undefined, {
 												month: "short",
@@ -912,7 +912,7 @@ function RequestQueue({
 										type="button"
 										disabled={busy}
 										onClick={() => onAct(r._id, "accept")}
-										className="h-8 cursor-pointer rounded-pill bg-brand px-3 font-sans text-[calc(12px*var(--ws-fs))] font-semibold text-brand-on transition-colors hover:bg-brand-active disabled:opacity-50"
+										className="h-9 cursor-pointer rounded-pill bg-primary px-3.5 font-sans text-[calc(13px*var(--ws-fs))] font-medium text-page transition-colors hover:bg-primary/90 disabled:opacity-50"
 									>
 										Accept
 									</motion.button>
@@ -922,9 +922,9 @@ function RequestQueue({
 										disabled={busy}
 										onClick={() => onAct(r._id, "decline")}
 										aria-label="Decline"
-										className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-pill bg-raised text-muted transition-colors hover:bg-chip hover:text-danger disabled:opacity-50"
+										className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-pill bg-primary/5 text-muted ring-1 ring-inset ring-hairline transition-colors hover:bg-danger/10 hover:text-danger disabled:opacity-50"
 									>
-										<X size={13} weight="bold" />
+										<X size={15} weight="bold" />
 									</motion.button>
 								</div>
 							</motion.div>
@@ -936,7 +936,7 @@ function RequestQueue({
 				<button
 					type="button"
 					onClick={() => setVisible((v) => v + 60)}
-					className="mx-4 my-3 h-10 w-[calc(100%-2rem)] cursor-pointer rounded-pill bg-raised font-sans text-[calc(13px*var(--ws-fs))] font-medium text-muted transition-colors hover:bg-chip hover:text-primary"
+					className="mx-4 my-3 h-10 w-[calc(100%-2rem)] cursor-pointer rounded-pill border border-hairline font-sans text-[calc(14px*var(--ws-fs))] font-medium text-primary transition-colors hover:bg-primary/5"
 				>
 					Show {Math.min(60, requests.length - visible)} more of{" "}
 					{requests.length - visible}
@@ -994,7 +994,7 @@ function CampaignStatsSheet({
 						variants={staggerParent}
 						initial="hidden"
 						animate="show"
-						className="grid grid-cols-3 gap-1.5"
+						className="grid grid-cols-3 gap-2"
 					>
 						{[
 							["Views", views.toLocaleString()],
@@ -1004,18 +1004,18 @@ function CampaignStatsSheet({
 							<motion.div
 								key={label}
 								variants={staggerItem}
-								className="rounded-[10px] bg-sunken px-3 py-2.5"
+								className="rounded-xl bg-primary/5 px-3.5 py-3"
 							>
-								<p className="font-display text-[calc(18px*var(--ws-fs))] font-semibold text-primary tabular-nums">
+								<p className="font-display text-[calc(20px*var(--ws-fs))] font-medium text-primary tabular-nums">
 									{value}
 								</p>
-								<p className="font-sans text-[calc(11px*var(--ws-fs))] text-subtle">{label}</p>
+								<p className="mt-0.5 font-sans text-[calc(13px*var(--ws-fs))] text-muted">{label}</p>
 							</motion.div>
 						))}
 					</motion.div>
 
-					<div className="mt-3 rounded-[10px] bg-sunken px-3 py-2.5">
-						<div className="flex items-baseline justify-between font-sans text-[calc(12px*var(--ws-fs))]">
+					<div className="mt-3 rounded-xl bg-primary/5 px-3.5 py-3">
+						<div className="flex items-baseline justify-between font-sans text-[calc(13px*var(--ws-fs))]">
 							<span className="text-muted tabular-nums">
 								{b.daysServed}/{b.durationDays} days served
 							</span>
@@ -1023,7 +1023,7 @@ function CampaignStatsSheet({
 								{fmtDay(b.startAt)} – {fmtDay(b.endAt)}
 							</span>
 						</div>
-						<div className="mt-2 h-1 overflow-hidden rounded-pill bg-raised">
+						<div className="mt-2 h-1.5 overflow-hidden rounded-pill bg-primary/10">
 							<div
 								className="h-full rounded-pill bg-gold transition-[width]"
 								style={{ width: `${pct}%` }}
@@ -1031,7 +1031,7 @@ function CampaignStatsSheet({
 						</div>
 					</div>
 
-					<div className="mt-3 overflow-hidden rounded-[10px] bg-sunken">
+					<div className="mt-3 overflow-hidden rounded-xl bg-primary/5">
 						<StatRow label="Deal value" value={usd(b.agreedUsdMinor)} />
 						<StatRow label="Settled" value={usd(b.settledUsdMinor)} />
 						{role === "creator" ? (
@@ -1071,7 +1071,7 @@ function StatRow({
 	tone?: "success";
 }) {
 	return (
-		<div className="flex items-center justify-between border-b border-hairline/60 px-3.5 py-2 font-sans text-[calc(12.5px*var(--ws-fs))] last:border-b-0">
+		<div className="flex items-center justify-between border-b border-hairline px-3.5 py-2.5 font-sans text-[calc(14px*var(--ws-fs))] last:border-b-0">
 			<span className="text-muted">{label}</span>
 			<span
 				className={clsx(
@@ -1159,29 +1159,29 @@ function ThreadView({
 
 	return (
 		<>
-			{/* header: who you are dealing with — same bar Messages wears */}
-			<div className="mx-2 mt-[max(8px,var(--ws-safe-top))] flex h-14 shrink-0 items-center justify-between gap-1 rounded-pill bg-primary/[0.05] px-1.5 md:mx-6 md:mt-4 md:h-16 md:gap-2 md:px-3">
+			{/* header: who you are dealing with — same hairline bar Messages wears */}
+			<div className="flex min-h-16 shrink-0 items-center justify-between gap-1 border-b border-hairline px-2 pb-2 pt-[max(8px,var(--ws-safe-top))] md:gap-2 md:px-6 md:pt-2">
 				<div className="flex min-w-0 items-center gap-2 md:gap-3">
 					<button
 						type="button"
 						onClick={onBack}
-						className="md:hidden flex h-10 w-10 shrink-0 items-center justify-center rounded-pill text-primary transition-colors hover:bg-primary/[0.06] cursor-pointer"
+						className="md:hidden flex h-10 w-10 shrink-0 items-center justify-center rounded-pill bg-primary/5 text-primary ring-1 ring-inset ring-hairline transition-colors hover:bg-primary/10 cursor-pointer"
 						aria-label="Back to deals"
 					>
 						<CaretLeft size={20} />
 					</button>
 					<Link
 						href={`/profile/${other?.username}`}
-						className="flex min-w-0 items-center gap-2 rounded-pill py-1 pl-1 pr-3 transition-colors hover:bg-primary/[0.05] md:gap-3"
+						className="flex min-w-0 items-center gap-2 rounded-pill py-1 pl-1 pr-3 transition-colors hover:bg-primary/5 md:gap-3"
 					>
 						<span className="relative block h-10 w-10 shrink-0 overflow-hidden rounded-pill bg-raised">
 							<SafeAvatar src={other?.avatar} />
 						</span>
 						<span className="min-w-0">
-							<span className="block truncate font-sans text-sm font-semibold text-primary">
+							<span className="block truncate font-sans text-[calc(15px*var(--ws-fs))] font-medium text-primary">
 								{other?.firstName || other?.username}
 							</span>
-							<span className="block truncate font-sans text-xs text-muted">
+							<span className="block truncate font-sans text-[calc(13px*var(--ws-fs))] text-muted">
 								@{other?.username}
 							</span>
 						</span>
@@ -1195,7 +1195,7 @@ function ThreadView({
 						id={b.status}
 						wait
 						className={clsx(
-							"px-2 font-sans text-[calc(12.5px*var(--ws-fs))] font-semibold capitalize",
+							"px-2 font-sans text-[calc(13px*var(--ws-fs))] font-medium capitalize",
 							STATUS_TEXT[b.status],
 						)}
 					>
@@ -1212,23 +1212,23 @@ function ThreadView({
 				<motion.div
 					key={thread._id}
 					{...reveal(0)}
-					className="rounded-[24px] bg-primary/[0.05] p-3.5 md:rounded-[26px] md:p-5"
+					className="rounded-2xl bg-surface p-4 md:p-5"
 				>
 				<div className="flex items-center gap-3">
-					<span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-pill bg-brand/[0.12] text-brand md:h-11 md:w-11">
+					<span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-pill bg-primary/5 text-gold md:h-11 md:w-11">
 						{b.format === "video" ? (
-							<VideoCamera size={18} weight="fill" />
+							<VideoCamera size={20} />
 						) : b.format === "audio" ? (
-							<SpeakerHigh size={18} weight="fill" />
+							<SpeakerHigh size={20} />
 						) : (
-							<ImageSquare size={18} weight="fill" />
+							<ImageSquare size={20} />
 						)}
 					</span>
 					<div className="min-w-0 flex-1">
-						<p className="font-sans text-[calc(15px*var(--ws-fs))] font-semibold capitalize text-primary md:text-[calc(16px*var(--ws-fs))]">
+						<p className="font-sans text-[calc(15px*var(--ws-fs))] font-medium capitalize text-primary md:text-[calc(16px*var(--ws-fs))]">
 							{b.format} campaign
 						</p>
-						<p className="font-sans text-[calc(12.5px*var(--ws-fs))] text-muted tabular-nums">
+						<p className="mt-0.5 font-sans text-[calc(13px*var(--ws-fs))] text-muted tabular-nums">
 							{b.durationDays} day{b.durationDays === 1 ? "" : "s"} · starts{" "}
 							{new Date(b.startAt).toLocaleDateString(undefined, {
 								month: "short",
@@ -1236,7 +1236,7 @@ function ThreadView({
 							})}
 						</p>
 					</div>
-					<span className="shrink-0 font-display text-[calc(22px*var(--ws-fs))] font-semibold text-primary tabular-nums md:text-[calc(26px*var(--ws-fs))]">
+					<span className="shrink-0 font-display text-[calc(22px*var(--ws-fs))] font-medium text-primary tabular-nums md:text-[calc(26px*var(--ws-fs))]">
 						{/* A counter-offer moves the price: the other side's
 						    action, so the number rolls. */}
 						<Roll id={b.agreedUsdMinor}>{usd(b.agreedUsdMinor)}</Roll>
@@ -1247,9 +1247,9 @@ function ThreadView({
 							aria-label="Campaign analytics"
 							title="Campaign analytics"
 							onClick={() => setStatsOpen(true)}
-							className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-pill bg-primary/[0.08] text-primary transition-colors hover:bg-primary/[0.13]"
+							className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-pill bg-primary/5 text-primary ring-1 ring-inset ring-hairline transition-colors hover:bg-primary/10"
 						>
-							<ChartBar size={15} weight="fill" />
+							<ChartBar size={18} />
 						</button>
 					)}
 				</div>
@@ -1257,13 +1257,13 @@ function ThreadView({
 				{/* Days served, as a bar under the terms (Business v2). */}
 				{["accepted", "live", "paused", "completed"].includes(b.status) && b.durationDays > 0 && (
 					<div className="mt-4">
-						<div className="mb-1.5 flex justify-between font-sans text-[calc(12px*var(--ws-fs))] tabular-nums text-muted">
+						<div className="mb-1.5 flex justify-between font-sans text-[calc(13px*var(--ws-fs))] tabular-nums text-muted">
 							<span>
 								Day {b.daysServed} of {b.durationDays}
 							</span>
 							<span>{usd(b.settledUsdMinor)} settled</span>
 						</div>
-						<div className="h-1 overflow-hidden rounded-pill bg-primary/[0.08]">
+						<div className="h-1.5 overflow-hidden rounded-pill bg-primary/10">
 							<motion.div
 								className="h-full rounded-pill bg-brand"
 								initial={{ width: 0 }}
@@ -1294,12 +1294,12 @@ function ThreadView({
 						variants={staggerParent}
 						initial="hidden"
 						animate="show"
-						className="mt-2.5 flex flex-wrap items-center gap-1.5 font-sans text-[calc(11.5px*var(--ws-fs))] tabular-nums"
+						className="mt-3 flex flex-wrap items-center gap-1.5 font-sans text-[calc(12.5px*var(--ws-fs))] tabular-nums"
 					>
 						{role === "creator" && (
 							<motion.span
 								variants={staggerPop}
-								className="rounded-pill bg-success/10 px-2 py-0.5 text-success"
+								className="rounded-pill bg-success/10 px-2.5 py-1 font-medium text-success"
 							>
 								{usd(b.creatorPaidUsdMinor)} earned
 							</motion.span>
@@ -1307,7 +1307,7 @@ function ThreadView({
 						{(b.impressions ?? 0) > 0 && (
 							<motion.span
 								variants={staggerPop}
-								className="rounded-pill bg-primary/[0.06] px-2 py-0.5 text-muted"
+								className="rounded-pill bg-primary/5 px-2.5 py-1 text-muted"
 							>
 								{(b.impressions ?? 0).toLocaleString()} views ·{" "}
 								{(b.clicks ?? 0).toLocaleString()} clicks
@@ -1340,7 +1340,7 @@ function ThreadView({
 										type="button"
 										disabled={busy}
 										onClick={() => onAct(b._id, "accept")}
-										className="h-11 w-full rounded-pill bg-brand px-5 font-sans text-[calc(14px*var(--ws-fs))] font-semibold text-brand-on transition-colors hover:bg-brand-active disabled:opacity-50 cursor-pointer"
+										className="h-11 w-full rounded-pill bg-brand px-5 font-sans text-[calc(15px*var(--ws-fs))] font-semibold text-brand-on tabular-nums transition-[background-color,box-shadow] hover:bg-brand-active hover:glow-cta disabled:opacity-50 cursor-pointer"
 									>
 										Accept · {usd(b.agreedUsdMinor)}
 									</motion.button>
@@ -1351,7 +1351,7 @@ function ThreadView({
 										type="button"
 										disabled={busy}
 										onClick={() => onAct(b._id, "decline")}
-										className="h-11 rounded-pill px-4 font-sans text-[calc(14px*var(--ws-fs))] font-medium text-danger transition-colors hover:bg-danger/10 disabled:opacity-50 cursor-pointer"
+										className="h-11 rounded-pill border border-hairline px-5 font-sans text-[calc(15px*var(--ws-fs))] font-medium text-danger transition-colors hover:bg-danger/10 disabled:opacity-50 cursor-pointer"
 									>
 										Decline
 									</motion.button>
@@ -1365,7 +1365,7 @@ function ThreadView({
 									type="button"
 									disabled={busy}
 									onClick={() => setCounterOpen((v) => !v)}
-									className="h-11 rounded-pill bg-primary/[0.08] px-5 font-sans text-[calc(14px*var(--ws-fs))] font-semibold text-primary transition-colors hover:bg-primary/[0.13] disabled:opacity-50 cursor-pointer"
+									className="h-11 rounded-pill border border-hairline px-5 font-sans text-[calc(15px*var(--ws-fs))] font-medium text-primary transition-colors hover:bg-primary/5 disabled:opacity-50 cursor-pointer"
 								>
 									Counter
 								</motion.button>
@@ -1374,7 +1374,7 @@ function ThreadView({
 						{!myTurn && b.status === "requested" && (
 							<motion.span
 								variants={staggerItem}
-								className="font-sans text-[calc(12.5px*var(--ws-fs))] text-subtle"
+								className="font-sans text-[calc(13px*var(--ws-fs))] text-muted"
 							>
 								Waiting on the {b.awaitingActionFrom} to respond
 							</motion.span>
@@ -1386,7 +1386,7 @@ function ThreadView({
 									type="button"
 									disabled={busy}
 									onClick={() => onAct(b._id, "cancel")}
-									className="h-9 rounded-pill px-3.5 font-sans text-[calc(12.5px*var(--ws-fs))] font-medium text-danger transition-colors hover:bg-danger/10 disabled:opacity-50 cursor-pointer"
+									className="h-10 rounded-pill px-4 font-sans text-[calc(14px*var(--ws-fs))] font-medium text-danger transition-colors hover:bg-danger/10 disabled:opacity-50 cursor-pointer"
 								>
 									End campaign
 								</motion.button>
@@ -1398,12 +1398,12 @@ function ThreadView({
 				<AnimatePresence initial={false}>
 					{counterOpen && b.status === "requested" && (
 						<motion.div key="counter" {...collapse} className="overflow-hidden">
-							<div className="mt-2.5 flex items-end gap-2 rounded-xl bg-sunken p-3">
+							<div className="mt-3 flex items-end gap-2 rounded-xl bg-primary/5 p-3">
 								<label className="flex-1">
-									<span className="mb-1 block font-sans text-[calc(10.5px*var(--ws-fs))] font-semibold uppercase tracking-wide text-subtle">
+									<span className="mb-1.5 block font-sans text-[calc(13px*var(--ws-fs))] font-medium text-muted">
 										Total price
 									</span>
-									<span className="flex h-10 items-center rounded-lg bg-page/60 pl-3 font-sans text-[calc(14px*var(--ws-fs))] text-subtle transition-colors focus-within:bg-page">
+									<span className="flex h-11 items-center rounded-xl border border-[var(--cx-field-border)] bg-[var(--cx-field)] pl-3.5 font-sans text-[calc(15px*var(--ws-fs))] text-muted transition-[border-color,box-shadow] focus-within:border-[var(--cx-focus-border)] focus-within:shadow-[var(--cx-focus-halo)]">
 										$
 										<input
 											type="text"
@@ -1416,12 +1416,12 @@ function ThreadView({
 														.replace(/(\..*)\./g, "$1"),
 												)
 											}
-											className="h-10 w-full bg-transparent px-2 font-sans text-[calc(14px*var(--ws-fs))] text-primary outline-none tabular-nums"
+											className="h-full w-full bg-transparent px-2 font-sans text-[calc(15px*var(--ws-fs))] text-primary outline-none tabular-nums"
 										/>
 									</span>
 								</label>
 								<label className="w-24">
-									<span className="mb-1 block font-sans text-[calc(10.5px*var(--ws-fs))] font-semibold uppercase tracking-wide text-subtle">
+									<span className="mb-1.5 block font-sans text-[calc(13px*var(--ws-fs))] font-medium text-muted">
 										Days
 									</span>
 									<input
@@ -1431,7 +1431,7 @@ function ThreadView({
 										onChange={(e) =>
 											setCDays(e.target.value.replace(/[^0-9]/g, ""))
 										}
-										className="h-10 w-full rounded-lg bg-page/60 px-3 font-sans text-[calc(14px*var(--ws-fs))] text-primary outline-none tabular-nums transition-colors focus:bg-page"
+										className="h-11 w-full rounded-xl border border-[var(--cx-field-border)] bg-[var(--cx-field)] px-3.5 font-sans text-[calc(15px*var(--ws-fs))] text-primary outline-none tabular-nums transition-[border-color,box-shadow] focus:border-[var(--cx-focus-border)] focus:shadow-[var(--cx-focus-halo)]"
 									/>
 								</label>
 								<button
@@ -1444,7 +1444,7 @@ function ThreadView({
 										setCounterOpen(false);
 										onCounter(b._id, { priceUsdMinor: price, days });
 									}}
-									className="h-10 shrink-0 rounded-pill bg-primary px-4 font-sans text-[calc(13px*var(--ws-fs))] font-semibold text-page transition-colors hover:opacity-90 disabled:opacity-50 cursor-pointer"
+									className="h-11 shrink-0 rounded-pill bg-primary px-5 font-sans text-[calc(14px*var(--ws-fs))] font-medium text-page transition-colors hover:bg-primary/90 disabled:opacity-50 cursor-pointer"
 								>
 									Send offer
 								</button>
@@ -1462,11 +1462,11 @@ function ThreadView({
 				    with the card, when the room changes. */}
 				{settledPeriods.length > 0 && (
 					<motion.div {...collapse} className="overflow-hidden">
-						<div className="mt-3 overflow-hidden rounded-[16px] bg-primary/[0.04] py-1">
+						<div className="mt-3 overflow-hidden rounded-xl bg-primary/5 py-1">
 							{settledPeriods.map((per) => (
 								<div
 									key={per.index}
-									className="flex items-center justify-between gap-3 px-3.5 py-2 font-sans text-[calc(12.5px*var(--ws-fs))]"
+									className="flex items-center justify-between gap-3 border-b border-hairline px-3.5 py-2.5 font-sans text-[calc(13px*var(--ws-fs))] last:border-b-0"
 								>
 									<span className="text-muted">
 										{new Date(per.startAt).toISOString().slice(5, 10)} –{" "}
@@ -1490,7 +1490,7 @@ function ThreadView({
 					</motion.div>
 				)}
 				{heldPeriod && (
-					<p className="mt-2 font-sans text-[calc(12px*var(--ws-fs))] text-subtle tabular-nums">
+					<p className="mt-2 font-sans text-[calc(13px*var(--ws-fs))] text-muted tabular-nums">
 						{usd(heldPeriod.amountUsdMinor)} held in escrow for the current
 						period
 					</p>
@@ -1501,7 +1501,7 @@ function ThreadView({
 						type="button"
 						onClick={() => setDetailsOpen((v) => !v)}
 						aria-expanded={detailsOpen}
-						className="mt-3 flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-pill py-1.5 font-sans text-[calc(12.5px*var(--ws-fs))] font-semibold text-muted transition-colors hover:text-primary md:hidden"
+						className="mt-3 flex h-10 w-full cursor-pointer items-center justify-center gap-1.5 rounded-pill font-sans text-[calc(13.5px*var(--ws-fs))] font-medium text-muted transition-colors hover:bg-primary/5 hover:text-primary md:hidden"
 					>
 						{detailsOpen ? "Hide details" : "Details"}
 						<CaretLeft size={12} weight="bold" className={clsx("transition-transform", detailsOpen ? "rotate-90" : "-rotate-90")} />
@@ -1532,7 +1532,7 @@ function ThreadView({
 							new Date(m.createdAt).toDateString();
 					const divider = newDay ? (
 						<div className="flex justify-center py-2">
-							<span className="rounded-pill bg-primary/[0.05] px-3 py-1 font-sans text-[calc(11px*var(--ws-fs))] font-semibold text-muted">
+							<span className="rounded-pill bg-primary/5 px-3 py-1 font-sans text-[calc(12px*var(--ws-fs))] font-medium text-muted">
 								{dayLabel(m.createdAt)}
 							</span>
 						</div>
@@ -1551,7 +1551,7 @@ function ThreadView({
 									animate={reveal(0).animate}
 									className="my-2 flex justify-center"
 								>
-									<span className="max-w-[85%] rounded-[16px] bg-primary/[0.05] px-3.5 py-2 text-center font-sans text-[calc(12px*var(--ws-fs))] leading-relaxed text-muted">
+									<span className="max-w-[85%] rounded-xl bg-primary/5 px-3.5 py-2 text-center font-sans text-[calc(13px*var(--ws-fs))] leading-relaxed text-muted">
 										{m.content}
 									</span>
 								</motion.div>
@@ -1575,11 +1575,11 @@ function ThreadView({
 							>
 								<span
 									className={clsx(
-										"max-w-[78%] rounded-[20px] px-3.5 py-2 font-sans text-[calc(14.5px*var(--ws-fs))] leading-relaxed",
-										// The sender bubble is solid tide, as in Messages.
+										"max-w-[78%] rounded-2xl px-3.5 py-2 font-sans text-[calc(15px*var(--ws-fs))] leading-relaxed",
+										// The sender bubble takes the brand colour, as in Messages.
 										mine
-											? "bg-[#087A94] text-white"
-											: "bg-primary/[0.08] text-primary",
+											? "bg-brand text-brand-on"
+											: "bg-raised text-primary",
 									)}
 								>
 									{m.content}
@@ -1594,7 +1594,7 @@ function ThreadView({
 			{/* composer: ONE pill with the send inside — a row of loose parts
 			    reads as a toolbar; a composer is one object (Messages rule). */}
 			<div className="shrink-0 px-2 pt-2 pb-[max(10px,var(--ws-safe-bottom))] md:px-6 md:pb-4">
-				<div className="flex min-w-0 items-end gap-1 rounded-[26px] bg-primary/[0.05] py-1.5 pl-4 pr-1.5 transition-colors focus-within:bg-primary/[0.08]">
+				<div className="flex min-w-0 items-end gap-1 rounded-[28px] bg-primary/5 py-1.5 pl-4 pr-1.5 ring-1 ring-inset ring-hairline transition-colors focus-within:bg-primary/10">
 					<textarea
 						value={draft}
 						onChange={(e) => setDraft(e.target.value)}
@@ -1607,7 +1607,7 @@ function ThreadView({
 						placeholder="Write to the other party…"
 						rows={1}
 						// text-base: sub-16px is the iOS zoom-on-focus trigger.
-						className="max-h-[100px] min-w-0 flex-1 resize-none border-none bg-transparent py-2 text-base text-primary outline-none placeholder:text-subtle"
+						className="max-h-[100px] min-w-0 flex-1 resize-none border-none bg-transparent py-2 text-base text-primary outline-none placeholder:text-muted"
 						style={{ minHeight: "24px" }}
 					/>
 					<motion.button
@@ -1616,9 +1616,9 @@ function ThreadView({
 						onClick={onSend}
 						disabled={!draft.trim()}
 						aria-label="Send"
-						className="mb-0.5 flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-pill bg-brand text-brand-on transition-colors hover:bg-brand-active disabled:opacity-40"
+						className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-pill bg-brand text-brand-on transition-colors hover:bg-brand-active disabled:opacity-40"
 					>
-						<PaperPlaneRight size={16} weight="fill" />
+						<PaperPlaneRight size={18} weight="fill" />
 					</motion.button>
 				</div>
 			</div>
@@ -1635,7 +1635,7 @@ function ThreadView({
  *  bordered version read as a form in an app whose own composer says it has
  *  no bordered cards anywhere. */
 const FIELD =
-	"h-11 w-full rounded-lg bg-sunken px-3.5 font-sans text-[calc(14px*var(--ws-fs))] text-primary placeholder:text-subtle outline-none transition-colors focus:bg-raised";
+	"h-12 w-full rounded-xl border border-[var(--cx-field-border)] bg-[var(--cx-field)] px-4 font-sans text-[calc(15px*var(--ws-fs))] text-primary placeholder:text-subtle outline-none transition-[border-color,box-shadow] focus:border-[var(--cx-focus-border)] focus:shadow-[var(--cx-focus-halo)]";
 
 const ACCEPT: Record<"image" | "video" | "audio", string> = {
 	image: "image/*",
@@ -1785,7 +1785,7 @@ function NewBookingSheet({
 	};
 
 	const label = (text: string) => (
-		<span className="mb-1.5 block font-sans text-[calc(11px*var(--ws-fs))] font-semibold uppercase tracking-[0.1em] text-subtle">
+		<span className="mb-2 block font-sans text-[calc(14px*var(--ws-fs))] font-medium text-primary/85">
 			{text}
 		</span>
 	);
@@ -1820,7 +1820,7 @@ function NewBookingSheet({
 							}}
 						/>
 						{!mediaUrl && (
-							<p className="rounded-lg bg-sunken px-3.5 py-2.5 font-sans text-[calc(12.5px*var(--ws-fs))] text-muted">
+							<p className="rounded-xl bg-primary/5 px-4 py-3 font-sans text-[calc(13.5px*var(--ws-fs))] leading-relaxed text-muted">
 								No creative attached — the creator will see the request
 								without a preview and the slot will say "creative
 								pending" until one is agreed in the thread.
@@ -1830,7 +1830,7 @@ function NewBookingSheet({
 							variants={staggerParent}
 							initial="hidden"
 							animate="show"
-							className="overflow-hidden rounded-xl bg-sunken/60"
+							className="overflow-hidden rounded-xl bg-primary/5"
 						>
 							{[
 								["Creator", `@${handle}`],
@@ -1846,9 +1846,9 @@ function NewBookingSheet({
 								<motion.div
 									key={k}
 									variants={staggerItem}
-									className="flex items-center justify-between border-b border-hairline/60 px-3.5 py-2.5 font-sans text-[calc(13px*var(--ws-fs))] last:border-b-0"
+									className="flex items-center justify-between border-b border-hairline px-4 py-3 font-sans text-[calc(14px*var(--ws-fs))] last:border-b-0"
 								>
-									<span className="text-subtle">{k}</span>
+									<span className="text-muted">{k}</span>
 									<span className="font-medium capitalize text-primary tabular-nums">
 										{v}
 									</span>
@@ -1859,7 +1859,7 @@ function NewBookingSheet({
 							<button
 								type="button"
 								onClick={() => setStep("form")}
-								className="h-12 flex-1 cursor-pointer rounded-pill bg-raised font-sans text-[calc(14px*var(--ws-fs))] font-medium text-primary transition-colors hover:bg-chip"
+								className="h-12 flex-1 cursor-pointer rounded-pill border border-hairline font-sans text-[calc(15px*var(--ws-fs))] font-medium text-primary transition-colors hover:bg-primary/5"
 							>
 								Back
 							</button>
@@ -1867,7 +1867,7 @@ function NewBookingSheet({
 								type="button"
 								disabled={sending}
 								onClick={submit}
-								className="h-12 flex-[2] cursor-pointer rounded-pill bg-brand font-sans text-[calc(14.5px*var(--ws-fs))] font-semibold text-brand-on transition-colors hover:opacity-90 disabled:opacity-50"
+								className="h-12 flex-[2] cursor-pointer rounded-pill bg-brand font-sans text-[calc(15px*var(--ws-fs))] font-semibold text-brand-on tabular-nums transition-[background-color,box-shadow] hover:bg-brand-active hover:glow-cta disabled:opacity-50"
 							>
 								<Roll id={sending ? "sending" : "send"} wait>
 									{sending
@@ -1904,13 +1904,13 @@ function NewBookingSheet({
 									type="button"
 									onClick={() => setFormat(f)}
 									className={clsx(
-										"h-10 flex-1 rounded-pill font-sans text-[calc(13px*var(--ws-fs))] font-medium capitalize transition-colors cursor-pointer",
+										"h-10 flex-1 rounded-pill font-sans text-[calc(14px*var(--ws-fs))] font-medium capitalize transition-colors cursor-pointer",
 										// Only the selected pill is positioned, so its
 										// thumb paints over the pills it crosses whichever
 										// way it travels.
 										format === f
 											? "relative text-page"
-											: "bg-sunken text-muted hover:bg-raised hover:text-primary",
+											: "bg-primary/5 text-muted ring-1 ring-inset ring-hairline hover:bg-primary/10 hover:text-primary",
 									)}
 								>
 									{format === f && (
@@ -1939,7 +1939,7 @@ function NewBookingSheet({
 								<motion.div
 									key="creative"
 									{...swap}
-									className="relative overflow-hidden rounded-xl bg-sunken"
+									className="relative overflow-hidden rounded-xl bg-primary/5"
 								>
 									{format === "image" && (
 										// eslint-disable-next-line @next/next/no-img-element
@@ -1967,7 +1967,7 @@ function NewBookingSheet({
 										type="button"
 										onClick={() => setMediaUrl("")}
 										aria-label="Remove creative"
-										className="absolute right-2 top-2 flex h-8 w-8 cursor-pointer items-center justify-center rounded-pill bg-page/85 text-primary transition-colors hover:bg-page"
+										className="absolute right-2 top-2 flex h-9 w-9 cursor-pointer items-center justify-center rounded-pill bg-page/85 text-primary ring-1 ring-inset ring-hairline transition-colors hover:bg-page"
 									>
 										<X size={14} weight="bold" />
 									</button>
@@ -1978,15 +1978,15 @@ function NewBookingSheet({
 										type="button"
 										onClick={() => mediaInputRef.current?.click()}
 										disabled={uploading === "media"}
-										className="flex h-28 w-full cursor-pointer flex-col items-center justify-center gap-1.5 rounded-xl bg-sunken transition-colors hover:bg-raised disabled:opacity-60"
+										className="flex h-28 w-full cursor-pointer flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-[var(--cx-field-border)] bg-[var(--cx-field)] transition-colors hover:bg-primary/5 disabled:opacity-60"
 									>
-										<UploadSimple size={20} className="text-muted" />
-										<span className="font-sans text-[calc(13px*var(--ws-fs))] font-medium text-muted tabular-nums">
+										<UploadSimple size={22} className="text-muted" />
+										<span className="font-sans text-[calc(14px*var(--ws-fs))] font-medium text-primary tabular-nums">
 											{uploading === "media"
 												? `Uploading… ${uploadPct}%`
 												: `Upload ${format === "audio" ? "audio" : format}`}
 										</span>
-										<span className="font-sans text-[calc(11px*var(--ws-fs))] text-subtle">
+										<span className="font-sans text-[calc(13px*var(--ws-fs))] text-subtle">
 											up to 50MB
 										</span>
 									</button>
@@ -2019,7 +2019,7 @@ function NewBookingSheet({
 								<div className="pb-4">
 									{label("Cover image")}
 									{coverUrl ? (
-										<div className="relative h-24 w-40 overflow-hidden rounded-xl bg-sunken">
+										<div className="relative h-24 w-40 overflow-hidden rounded-xl bg-primary/5">
 											{/* eslint-disable-next-line @next/next/no-img-element */}
 											<img
 												src={coverUrl}
@@ -2040,7 +2040,7 @@ function NewBookingSheet({
 											type="button"
 											onClick={() => coverInputRef.current?.click()}
 											disabled={uploading === "cover"}
-											className="flex h-16 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-sunken font-sans text-[calc(13px*var(--ws-fs))] font-medium text-muted transition-colors hover:bg-raised disabled:opacity-60"
+											className="flex h-16 w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-[var(--cx-field-border)] bg-[var(--cx-field)] font-sans text-[calc(14px*var(--ws-fs))] font-medium text-muted transition-colors hover:bg-primary/5 disabled:opacity-60"
 										>
 											<UploadSimple size={16} />
 											{uploading === "cover"
@@ -2066,8 +2066,8 @@ function NewBookingSheet({
 
 					<div>
 						{label("Click-through link")}
-						<div className="flex items-center overflow-hidden rounded-lg bg-sunken transition-colors focus-within:bg-raised">
-							<span className="shrink-0 select-none pl-3.5 font-sans text-[calc(14px*var(--ws-fs))] text-subtle">
+						<div className="flex items-center overflow-hidden rounded-xl border border-[var(--cx-field-border)] bg-[var(--cx-field)] transition-[border-color,box-shadow] focus-within:border-[var(--cx-focus-border)] focus-within:shadow-[var(--cx-focus-halo)]">
+							<span className="shrink-0 select-none pl-4 font-sans text-[calc(15px*var(--ws-fs))] text-subtle">
 								https://
 							</span>
 							<input
@@ -2077,7 +2077,7 @@ function NewBookingSheet({
 								}
 								placeholder="your-site.com"
 								inputMode="url"
-								className="h-11 w-full bg-transparent pr-3.5 pl-0.5 font-sans text-[calc(14px*var(--ws-fs))] text-primary outline-none placeholder:text-subtle"
+								className="h-12 w-full bg-transparent pr-4 pl-0.5 font-sans text-[calc(15px*var(--ws-fs))] text-primary outline-none placeholder:text-subtle"
 							/>
 						</div>
 					</div>
@@ -2110,7 +2110,7 @@ function NewBookingSheet({
 							rows={2}
 							className={clsx(
 								FIELD,
-								"h-auto resize-none py-2.5 leading-relaxed",
+								"h-auto resize-none py-3 leading-relaxed",
 							)}
 						/>
 					</div>
@@ -2121,12 +2121,12 @@ function NewBookingSheet({
 							!handle || uploading !== null || !(Number(days) >= 1)
 						}
 						onClick={() => setStep("preview")}
-						className="h-12 shrink-0 cursor-pointer rounded-pill bg-brand font-sans text-[calc(14.5px*var(--ws-fs))] font-semibold text-brand-on transition-colors hover:opacity-90 disabled:opacity-50"
+						className="h-12 shrink-0 cursor-pointer rounded-pill bg-brand font-sans text-[calc(15px*var(--ws-fs))] font-semibold text-brand-on transition-[background-color,box-shadow] hover:bg-brand-active hover:glow-cta disabled:opacity-50 disabled:hover:bg-brand disabled:hover:shadow-none"
 					>
 						Preview request
 					</button>
 					{rate === null && handle && (
-						<p className="text-center font-sans text-[calc(12px*var(--ws-fs))] text-subtle">
+						<p className="text-center font-sans text-[calc(13px*var(--ws-fs))] text-muted">
 							No {format} rate published for @{handle} — the request may be
 							refused.
 						</p>

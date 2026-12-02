@@ -142,8 +142,8 @@ export default function StudioLive() {
 			/>
 
 			{/* composer */}
-			<section className="rounded-2xl bg-primary/[0.04] p-4">
-				<h2 className="glass-eyebrow mb-3 font-sans">{t("studio.live.new")}</h2>
+			<section className="rounded-2xl bg-surface p-5">
+				<h2 className="mb-3 font-sans text-[calc(13px*var(--ws-fs))] font-medium glass-ink-dim">{t("studio.live.new")}</h2>
 
 				<div className="grid gap-2.5 md:grid-cols-[1.2fr_1fr_1fr]">
 					<input
@@ -151,7 +151,7 @@ export default function StudioLive() {
 						onChange={(e) => setName(e.target.value)}
 						placeholder={t("studio.live.name")}
 						maxLength={60}
-						className="h-10 rounded-lg bg-primary/[0.06] px-3.5 font-sans text-base outline-none glass-ink placeholder:text-primary/35 focus:bg-primary/[0.1] sm:text-sm"
+						className="h-12 rounded-xl border border-[var(--cx-field-border)] bg-[var(--cx-field)] px-4 font-sans text-base outline-none glass-ink transition-[background-color,border-color,box-shadow] placeholder:text-subtle focus:border-[var(--cx-focus-border)] focus:shadow-[var(--cx-focus-halo)] sm:text-[calc(15px*var(--ws-fs))]"
 					/>
 					<GlassSelect
 						label={t("studio.live.vertical")}
@@ -169,7 +169,7 @@ export default function StudioLive() {
 
 				<div className="mt-3 flex flex-wrap items-center gap-3">
 					{/* capture source */}
-					<div className="flex items-center gap-0.5 rounded-pill bg-primary/[0.05] p-0.5">
+					<div className="flex h-10 items-center gap-0.5 rounded-pill border border-hairline bg-[var(--cx-surface)] p-[3px]">
 						{SOURCES.map(({ id, label, Icon }) => (
 							<button
 								key={id}
@@ -177,10 +177,10 @@ export default function StudioLive() {
 								onClick={() => setSource(id)}
 								aria-pressed={source === id}
 								className={clsx(
-									"relative flex h-8 cursor-pointer items-center rounded-pill px-3 font-sans text-[calc(12px*var(--ws-fs))] font-semibold transition-colors",
+									"relative flex h-full cursor-pointer items-center rounded-pill px-3.5 font-sans text-[calc(13.5px*var(--ws-fs))] font-medium transition-colors",
 									source === id
-										? "text-page"
-										: "glass-ink-faint hover:glass-ink",
+										? "glass-ink"
+										: "glass-ink-dim hover:glass-ink",
 								)}
 							>
 								{/* The fill is one shared thumb, so it slides between
@@ -189,11 +189,11 @@ export default function StudioLive() {
 									<motion.span
 										layoutId="studio-live-source"
 										transition={thumbSpring}
-										className="absolute inset-0 rounded-pill bg-primary"
+										className="absolute inset-0 rounded-pill bg-[var(--cx-surface-3)]"
 									/>
 								)}
 								<span className="relative flex items-center gap-1.5">
-									<Icon size={13} weight="bold" />
+									<Icon size={15} />
 									{label}
 								</span>
 							</button>
@@ -207,10 +207,10 @@ export default function StudioLive() {
 						onClick={() => setNotify((v) => !v)}
 						aria-pressed={notify}
 						className={clsx(
-							"flex h-8 cursor-pointer items-center gap-1.5 rounded-pill px-3 font-sans text-[calc(12px*var(--ws-fs))] font-semibold transition-colors",
+							"flex h-10 cursor-pointer items-center gap-1.5 rounded-pill border px-4 font-sans text-[calc(13.5px*var(--ws-fs))] font-medium transition-colors",
 							notify
-								? "bg-brand/15 text-brand"
-								: "bg-primary/[0.05] glass-ink-faint hover:glass-ink",
+								? "border-transparent bg-primary/10 glass-ink"
+								: "border-hairline glass-ink-dim hover:bg-primary/5 hover:glass-ink",
 						)}
 					>
 						{/* Their own toggle, so the glyph may land with a pop. */}
@@ -218,9 +218,9 @@ export default function StudioLive() {
 							<AnimatePresence mode="popLayout" initial={false}>
 								<motion.span key={notify ? "on" : "off"} {...pop} className="flex">
 									{notify ? (
-										<Bell size={13} weight="fill" />
+										<Bell size={15} weight="fill" className="text-gold" />
 									) : (
-										<BellSlash size={13} weight="bold" />
+										<BellSlash size={15} />
 									)}
 								</motion.span>
 							</AnimatePresence>
@@ -233,7 +233,7 @@ export default function StudioLive() {
 						type="button"
 						onClick={create}
 						disabled={!name.trim() || saving}
-						className="ml-auto h-9 cursor-pointer rounded-pill bg-primary px-4 font-sans text-[calc(13px*var(--ws-fs))] font-semibold text-page transition-colors hover:bg-primary/90 disabled:opacity-40"
+						className="ml-auto h-10 cursor-pointer rounded-pill bg-brand px-5 font-sans text-[calc(14px*var(--ws-fs))] font-semibold text-brand-on transition-[background-color,box-shadow] hover:bg-brand-active hover:glow-cta disabled:opacity-40 disabled:hover:bg-brand disabled:hover:shadow-none"
 					>
 						{t("studio.live.save")}
 					</motion.button>
@@ -246,19 +246,19 @@ export default function StudioLive() {
 					{[1, 2].map((i) => (
 						<div
 							key={i}
-							className="h-[68px] animate-pulse rounded-[24px] bg-primary/[0.04]"
+							className="skeleton h-[72px] rounded-2xl"
 						/>
 					))}
 				</div>
 			) : presets.length === 0 ? (
 				<motion.div
 					{...reveal(0)}
-					className="mt-3 rounded-2xl bg-primary/[0.04] p-10 text-center"
+					className="mt-3 rounded-2xl bg-surface p-10 text-center"
 				>
-					<span className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-pill bg-primary/[0.07] glass-ink-faint">
+					<span className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-pill bg-primary/5 glass-ink-dim">
 						<Broadcast size={22} />
 					</span>
-					<p className="font-sans text-sm glass-ink-dim">
+					<p className="font-sans text-[calc(14px*var(--ws-fs))] glass-ink-dim">
 						{t("studio.live.empty")}
 					</p>
 				</motion.div>
@@ -283,25 +283,25 @@ export default function StudioLive() {
 								// A short list, so the rows below may glide up on delete.
 								layout="position"
 								transition={{ layout: snappySpring }}
-								className="flex items-center gap-3 rounded-2xl bg-primary/[0.04] px-4 py-3.5"
+								className="flex items-center gap-3 rounded-2xl bg-surface px-4 py-3.5"
 							>
 								<span
 									className={clsx(
-										"flex h-10 w-10 shrink-0 items-center justify-center rounded-xl",
+										"flex h-10 w-10 shrink-0 items-center justify-center rounded-pill",
 										p.isDefault
-											? "bg-brand text-page"
-											: "bg-primary/[0.06] glass-ink-dim",
+											? "bg-primary/10 text-gold"
+											: "bg-primary/5 glass-ink-dim",
 									)}
 								>
 									{p.source === "obs" ? (
-										<Monitor size={17} weight="bold" />
+										<Monitor size={20} />
 									) : (
-										<VideoCamera size={17} weight="bold" />
+										<VideoCamera size={20} />
 									)}
 								</span>
 
 								<div className="min-w-0 flex-1">
-									<p className="flex items-center gap-2 font-sans text-[calc(14.5px*var(--ws-fs))] font-semibold glass-ink">
+									<p className="flex items-center gap-2 font-sans text-[calc(15px*var(--ws-fs))] font-medium glass-ink">
 										<span className="truncate">{p.name}</span>
 										{/* initial={false}: it pops when they star a preset,
 										    not on every load. */}
@@ -310,7 +310,7 @@ export default function StudioLive() {
 												<motion.span
 													key="default"
 													{...pop}
-													className="shrink-0 rounded-pill bg-brand/15 px-2 py-0.5 text-[calc(10px*var(--ws-fs))] font-bold uppercase tracking-[0.06em] text-brand"
+													className="shrink-0 rounded-pill bg-primary/10 px-2 py-0.5 font-sans text-[calc(10.5px*var(--ws-fs))] font-semibold uppercase tracking-[0.04em] text-gold"
 												>
 													{t("studio.live.default")}
 												</motion.span>
@@ -318,7 +318,7 @@ export default function StudioLive() {
 										</AnimatePresence>
 									</p>
 									{/* Every attribute the preset will hand the sheet. */}
-									<p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 font-sans text-[calc(12px*var(--ws-fs))] glass-ink-faint">
+									<p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 font-sans text-[calc(13px*var(--ws-fs))] glass-ink-dim">
 										<span>{categoryLabel(p.category)}</span>
 										<span aria-hidden>·</span>
 										<span>
@@ -329,9 +329,9 @@ export default function StudioLive() {
 										<span aria-hidden>·</span>
 										<span className="flex items-center gap-1">
 											{p.notifyFollowers ? (
-												<Bell size={11} weight="fill" />
+												<Bell size={13} weight="fill" />
 											) : (
-												<BellSlash size={11} weight="bold" />
+												<BellSlash size={13} />
 											)}
 											{p.notifyFollowers
 												? t("studio.live.notifyOn")
@@ -350,9 +350,9 @@ export default function StudioLive() {
 										}}
 										aria-label={t("studio.live.makeDefault")}
 										title={t("studio.live.makeDefault")}
-										className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-pill glass-ink-faint transition-colors hover:bg-brand/10 hover:text-brand"
+										className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-pill glass-ink-dim transition-colors hover:bg-primary/5 hover:text-gold"
 									>
-										<Star size={17} />
+										<Star size={20} />
 									</motion.button>
 								)}
 								<motion.button
@@ -363,9 +363,9 @@ export default function StudioLive() {
 										await load();
 									}}
 									aria-label={t("studio.live.delete")}
-									className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-pill glass-ink-faint transition-colors hover:bg-danger/10 hover:text-danger"
+									className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-pill glass-ink-dim transition-colors hover:bg-danger/10 hover:text-danger"
 								>
-									<Trash size={17} />
+									<Trash size={20} />
 								</motion.button>
 							</motion.div>
 						))}

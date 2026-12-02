@@ -76,15 +76,15 @@ export function VotesScreen() {
 					type="button"
 					onClick={() => goBack("/")}
 					aria-label="Back"
-					className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-pill text-muted transition-colors hover:bg-raised hover:text-primary"
+					className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-pill border border-hairline text-primary transition-colors hover:bg-primary/5"
 				>
-					<ArrowLeft size={19} />
+					<ArrowLeft size={20} />
 				</button>
 				<div>
-					<h1 className="font-display text-lg font-semibold leading-5 text-primary">
+					<h1 className="font-display text-[calc(20px*var(--ws-fs))] font-semibold leading-tight text-primary">
 						The Weekly Vote
 					</h1>
-					<p className="font-sans text-[calc(12px*var(--ws-fs))] text-subtle">
+					<p className="mt-0.5 font-sans text-[calc(13px*var(--ws-fs))] text-muted">
 						Most-voted post wins · paid every Friday night
 					</p>
 				</div>
@@ -92,7 +92,7 @@ export function VotesScreen() {
 
 			<div className="animate-rise flex flex-col items-center gap-2 px-4 pb-6 pt-4 text-center">
 				<VoteCountdown size="lg" />
-				<p className="shine-pill inline-block rounded-pill px-4 py-2 font-sans text-[calc(13px*var(--ws-fs))] font-semibold text-gold">
+				<p className="shine-pill inline-block rounded-pill px-4 py-2 font-sans text-[calc(13px*var(--ws-fs))] font-medium text-gold">
 					Ends Friday 11:59 PM · winner paid by tick — Bronze $50 · Silver
 					$100 · Gold $200
 				</p>
@@ -101,7 +101,7 @@ export function VotesScreen() {
 			{board === null ? (
 				<div className="flex flex-col gap-3 px-4">
 					{[0, 1, 2].map((i) => (
-						<div key={i} className="skeleton h-20 w-full rounded-xl" />
+						<div key={i} className="skeleton h-20 w-full rounded-2xl" />
 					))}
 				</div>
 			) : board.length === 0 ? (
@@ -119,18 +119,18 @@ export function VotesScreen() {
 					variants={staggerParentFast}
 					initial="hidden"
 					animate="show"
-					className="flex flex-col gap-1.5 px-3"
+					className="flex flex-col gap-2 px-3"
 				>
 					{leader && (
 						<motion.div variants={staggerItem}>
 						<Link
 							href={`/post/${leader.post.id}`}
-							className="relative block overflow-hidden rounded-xl bg-surface p-5 transition-colors hover:bg-raised"
+							className="relative block overflow-hidden rounded-2xl bg-surface p-5 transition-colors hover:bg-raised"
 						>
-							<div className="flex items-center gap-2 font-sans text-[calc(11px*var(--ws-fs))] font-semibold uppercase tracking-widest text-gold">
+							<div className="flex items-center gap-2 font-sans text-[calc(13px*var(--ws-fs))] font-medium text-gold">
 								{/* The crown lands with the card it sits on. */}
 								<motion.span variants={staggerPop} className="flex">
-									<Crown size={15} weight="fill" />
+									<Crown size={18} weight="fill" />
 								</motion.span>
 								Leading this week
 							</div>
@@ -140,7 +140,7 @@ export function VotesScreen() {
 								</span>
 								<div className="min-w-0 flex-1">
 									<span className="flex items-center gap-1.5">
-										<span className="truncate font-display text-[calc(17px*var(--ws-fs))] font-semibold text-primary">
+										<span className="truncate font-display text-[calc(18px*var(--ws-fs))] font-semibold text-primary">
 											{leader.author.name}
 										</span>
 										<UserBadges
@@ -155,11 +155,11 @@ export function VotesScreen() {
 									</span>
 								</div>
 								<div className="flex flex-col items-end">
-									<span className="flex items-center gap-1.5 font-display text-[calc(30px*var(--ws-fs))] font-semibold leading-none tabular-nums text-gold">
+									<span className="flex items-center gap-1.5 font-display text-[calc(30px*var(--ws-fs))] font-medium leading-none tabular-nums text-gold">
 										<Lightning size={20} weight="fill" />
 										{formatCompact(leader.votes)}
 									</span>
-									<span className="font-sans text-[calc(11px*var(--ws-fs))] uppercase tracking-widest text-subtle">
+									<span className="mt-1 font-sans text-[calc(13px*var(--ws-fs))] text-muted">
 										votes
 									</span>
 								</div>
@@ -167,7 +167,7 @@ export function VotesScreen() {
 							{(leader.post.content || leader.post.image) && (
 								<div className="mt-3 flex items-center gap-3">
 									{leader.post.image && (
-										<span className="block h-14 w-14 shrink-0 overflow-hidden rounded-[7px] bg-raised">
+										<span className="block h-14 w-14 shrink-0 overflow-hidden rounded-lg bg-raised">
 											{/* eslint-disable-next-line @next/next/no-img-element */}
 											<img
 												src={leader.post.image}
@@ -176,7 +176,7 @@ export function VotesScreen() {
 											/>
 										</span>
 									)}
-									<p className="line-clamp-2 font-sans text-[calc(14px*var(--ws-fs))] text-muted">
+									<p className="line-clamp-2 font-sans text-[calc(15px*var(--ws-fs))] text-primary/85">
 										{leader.post.content ||
 											(leader.post.video
 												? "Video post"
@@ -194,9 +194,9 @@ export function VotesScreen() {
 						<motion.div key={row.post.id} variants={staggerItem}>
 						<Link
 							href={`/post/${row.post.id}`}
-							className="flex items-center gap-3 rounded-xl px-3 py-3 transition-colors hover:bg-surface"
+							className="flex items-center gap-3 rounded-2xl bg-surface px-4 py-3.5 transition-colors hover:bg-raised"
 						>
-							<span className="w-7 shrink-0 text-center font-display text-[calc(15px*var(--ws-fs))] font-semibold tabular-nums text-subtle">
+							<span className="w-7 shrink-0 text-center font-sans text-[calc(15px*var(--ws-fs))] font-medium tabular-nums text-muted">
 								{i + 2}
 							</span>
 							<span className="relative block h-11 w-11 shrink-0 overflow-hidden rounded-pill bg-raised">
@@ -204,7 +204,7 @@ export function VotesScreen() {
 							</span>
 							<div className="min-w-0 flex-1">
 								<span className="flex items-center gap-1.5">
-									<span className="truncate font-sans text-[calc(14.5px*var(--ws-fs))] font-semibold text-primary">
+									<span className="truncate font-sans text-[calc(15px*var(--ws-fs))] font-medium text-primary">
 										{row.author.name}
 									</span>
 									<UserBadges
@@ -213,11 +213,11 @@ export function VotesScreen() {
 							badges={(row.author as any)?.badges}
 										size={13}
 									/>
-									<span className="min-w-0 truncate font-sans text-[calc(12.5px*var(--ws-fs))] text-subtle">
+									<span className="min-w-0 truncate font-sans text-[calc(13px*var(--ws-fs))] text-subtle">
 										@{row.author.username}
 									</span>
 								</span>
-								<p className="truncate font-sans text-[calc(13px*var(--ws-fs))] text-muted">
+								<p className="mt-0.5 truncate font-sans text-[calc(14px*var(--ws-fs))] text-muted">
 									{row.post.content ||
 										(row.post.video
 											? "Video post"
@@ -226,8 +226,8 @@ export function VotesScreen() {
 												: "")}
 								</p>
 							</div>
-							<span className="flex shrink-0 items-center gap-1 font-display text-[calc(16px*var(--ws-fs))] font-semibold tabular-nums text-gold">
-								<Lightning size={13} weight="fill" />
+							<span className="flex h-8 shrink-0 items-center gap-1 rounded-pill bg-primary/5 px-3 font-sans text-[calc(14px*var(--ws-fs))] font-medium tabular-nums text-gold">
+								<Lightning size={15} weight="fill" />
 								{formatCompact(row.votes)}
 							</span>
 						</Link>
@@ -238,20 +238,20 @@ export function VotesScreen() {
 
 			{history.length > 0 && (
 				<div className="mt-10 px-4">
-					<h2 className="font-sans text-[calc(12px*var(--ws-fs))] font-semibold uppercase tracking-widest text-subtle">
+					<h2 className="px-1 font-sans text-[calc(14px*var(--ws-fs))] font-medium text-primary/85">
 						Past winners
 					</h2>
-					<div className="mt-2 flex flex-col">
+					<div className="mt-2.5 flex flex-col rounded-2xl bg-surface px-4">
 						{history.map((h: any) => (
 							<div
 								key={h.cycle}
-								className="flex items-center gap-3 py-2.5"
+								className="flex items-center gap-3 border-b border-hairline py-3 last:border-b-0"
 							>
-								<span className="relative block h-9 w-9 shrink-0 overflow-hidden rounded-pill bg-raised">
+								<span className="relative block h-10 w-10 shrink-0 overflow-hidden rounded-pill bg-raised">
 									<SafeAvatar src={h.winnerAuthor?.avatar} />
 								</span>
 								<div className="min-w-0 flex-1">
-									<span className="flex items-center gap-1.5 font-sans text-[calc(13.5px*var(--ws-fs))] font-semibold text-primary">
+									<span className="flex items-center gap-1.5 font-sans text-[calc(15px*var(--ws-fs))] font-medium text-primary">
 										{h.winnerAuthor
 											? [
 													h.winnerAuthor.firstName,
@@ -269,21 +269,21 @@ export function VotesScreen() {
 											/>
 										)}
 									</span>
-									<span className="font-sans text-[calc(12px*var(--ws-fs))] text-subtle">
+									<span className="font-sans text-[calc(13px*var(--ws-fs))] text-subtle">
 										Week of {h.cycle}
 										{h.passedDown ? " · highest verified" : ""}
 									</span>
 								</div>
 								<div className="flex flex-col items-end">
 									{h.prizeMinor ? (
-										<span className="font-display text-[calc(15px*var(--ws-fs))] font-semibold tabular-nums text-credit">
+										<span className="font-sans text-[calc(15px*var(--ws-fs))] font-medium tabular-nums text-credit">
 											${(h.prizeMinor / 100).toFixed(0)}
 										</span>
 									) : null}
 									{h.winnerVotes ? (
 										<span
 											className={clsx(
-												"font-sans text-[calc(11.5px*var(--ws-fs))] tabular-nums text-subtle",
+												"font-sans text-[calc(13px*var(--ws-fs))] tabular-nums text-subtle",
 											)}
 										>
 											{formatCompact(h.winnerVotes)} votes

@@ -85,13 +85,13 @@ export function VoteRow() {
 				<VoteBox open={open} ballotKey={ballot} size={20} />
 			</span>
 			<span className="flex min-w-0 flex-col">
-				<span className="truncate font-sans text-[calc(14px*var(--ws-fs))] font-semibold text-primary">
+				<span className="truncate font-sans text-[calc(15px*var(--ws-fs))] font-medium text-primary">
 					Weekly vote · up to $200
 				</span>
 				{left === null ? (
 					<span className="skeleton mt-1 h-3 w-36 rounded" />
 				) : (
-					<span className="font-sans text-[calc(12px*var(--ws-fs))] tabular-nums text-muted">
+					<span className="font-sans text-[calc(13px*var(--ws-fs))] tabular-nums text-muted">
 						{left > 0
 							? `Closes ${closes} · ${leftText(left)} left`
 							: "Voting closed, winner incoming"}

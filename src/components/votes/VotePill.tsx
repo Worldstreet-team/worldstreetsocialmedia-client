@@ -66,13 +66,13 @@ export function VotePill({
 					e.preventDefault();
 					setOpen(true);
 				}}
-				// A 40px target around a 22px pill: the header row already
+				// A 40px target around a 28px pill: the header row already
 				// holds the 40px menu button, so the row does not grow.
 				className="group pointer-events-auto relative -my-2 flex h-10 shrink-0 cursor-pointer items-center"
 			>
 				<span
 					className={clsx(
-						"flex h-[22px] items-center gap-1 rounded-pill pl-1.5 pr-2 font-sans text-[calc(12.5px*var(--ws-fs))] font-semibold tabular-nums transition-colors",
+						"flex h-7 items-center gap-1 rounded-pill pl-2 pr-2.5 font-sans text-[calc(12px*var(--ws-fs))] font-medium tabular-nums transition-colors",
 						votedHere
 							? "bg-brand/10 text-gold"
 							: "bg-primary/5 text-muted group-hover:bg-primary/10 group-hover:text-primary",
@@ -190,7 +190,7 @@ function VoteSheet({
 				<OverlayScrim key="s" onClose={onClose} />
 				<OverlayPanel key="p" variant="anchored" dragClose={onClose} label="The Weekly Vote">
 					<OverlayHeader onClose={onClose}>
-						<h2 className="flex flex-1 items-center gap-2 truncate font-display text-[calc(16px*var(--ws-fs))] font-semibold text-primary">
+						<h2 className="flex flex-1 items-center gap-2 truncate font-display text-[calc(18px*var(--ws-fs))] font-semibold text-primary">
 							<VoteBox open={boxOpen} ballotKey={ballotKey} size={20} className="text-gold" />
 							The Weekly Vote
 						</h2>
@@ -198,33 +198,33 @@ function VoteSheet({
 					<div className="flex flex-col gap-4 px-4 pb-5 pt-1">
 						<div className="flex gap-6">
 							<div className="flex flex-col gap-0.5">
-								<span className="relative overflow-hidden font-display text-[calc(20px*var(--ws-fs))] font-semibold tabular-nums text-primary">
+								<span className="relative overflow-hidden font-display text-[calc(22px*var(--ws-fs))] font-medium tabular-nums text-primary">
 									<AnimatePresence mode="wait" initial={false}>
 										<motion.span key={count} {...swap} className="block">
 											{formatCompact(count)}
 										</motion.span>
 									</AnimatePresence>
 								</span>
-								<span className="font-sans text-[calc(12.5px*var(--ws-fs))] text-muted">
+								<span className="font-sans text-[calc(13px*var(--ws-fs))] text-muted">
 									{count === 1 ? "vote" : "votes"}
 								</span>
 							</div>
 							{rank !== null && (
 								<div className="flex flex-col gap-0.5">
-									<span className="font-display text-[calc(20px*var(--ws-fs))] font-semibold tabular-nums text-primary">
+									<span className="font-display text-[calc(22px*var(--ws-fs))] font-medium tabular-nums text-primary">
 										#{rank}
 									</span>
-									<span className="font-sans text-[calc(12.5px*var(--ws-fs))] text-muted">
+									<span className="font-sans text-[calc(13px*var(--ws-fs))] text-muted">
 										this week
 									</span>
 								</div>
 							)}
 							{ends && (
 								<div className="flex min-w-0 flex-col gap-0.5">
-									<span className="font-display text-[calc(20px*var(--ws-fs))] font-semibold tabular-nums text-primary">
+									<span className="font-display text-[calc(22px*var(--ws-fs))] font-medium tabular-nums text-primary">
 										{closesIn(ends.getTime(), now)}
 									</span>
-									<span className="truncate font-sans text-[calc(12.5px*var(--ws-fs))] text-muted">
+									<span className="truncate font-sans text-[calc(13px*var(--ws-fs))] text-muted">
 										closes{" "}
 										{ends.toLocaleString(undefined, {
 											weekday: "long",
@@ -240,7 +240,7 @@ function VoteSheet({
 							type="button"
 							onClick={cast}
 							disabled={busy || isMine}
-							className="flex h-11 w-full cursor-pointer items-center justify-center rounded-pill bg-brand font-sans text-[calc(14px*var(--ws-fs))] font-semibold text-brand-on transition-opacity disabled:cursor-default disabled:opacity-50"
+							className="flex h-12 w-full cursor-pointer items-center justify-center rounded-pill bg-brand font-sans text-[calc(15px*var(--ws-fs))] font-semibold text-brand-on transition-[background-color,box-shadow,opacity] hover:bg-brand-active hover:glow-cta disabled:cursor-default disabled:opacity-50 disabled:hover:bg-brand disabled:hover:shadow-none"
 						>
 							{isMine ? "You can't vote for your own post" : "Vote for this post"}
 						</motion.button>
@@ -254,7 +254,7 @@ function VoteSheet({
 							<Link
 								href="/votes"
 								onClick={onClose}
-								className="font-semibold text-primary hover:underline"
+								className="font-medium text-primary hover:underline"
 							>
 								See the standings
 							</Link>
