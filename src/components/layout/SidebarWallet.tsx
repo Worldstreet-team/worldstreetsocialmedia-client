@@ -17,8 +17,8 @@ const money = (minor: number) =>
 	}).format(minor / 100);
 
 /**
- * The wallet on the right rail, as one plain line (Concept A, 2026-10-15:
- * no cards for the everyday bits): the label, the balance, and Top up. It
+ * The wallet on the right rail and in the phone drawer, as one DS card
+ * (WorldStreet redesign): the label, the balance, and Top up. It
  * renders nothing when the wallet is unreachable, because a wrong balance
  * is worse than none. USD only (owner ruling 2026-08-28): a naira line
  * under it read as a second wallet.
@@ -43,17 +43,17 @@ export function SidebarWallet() {
 	if (!ready || !balances) return null;
 
 	return (
-		<motion.div {...reveal()} className="flex items-end justify-between gap-3 px-3">
+		<motion.div {...reveal()} className="ws-card flex items-end justify-between gap-3 px-4 py-3.5">
 			<a
 				href="https://worldstreetgold.com/welcome"
 				target="_blank"
 				rel="noopener noreferrer"
 				className="flex min-w-0 flex-col gap-0.5 no-underline!"
 			>
-				<span className="font-sans text-[calc(13px*var(--ws-fs))] font-semibold text-primary">
+				<span className="font-sans text-[calc(13px*var(--ws-fs))] font-medium text-muted">
 					{t("wallet.title")}
 				</span>
-				<span className="font-display text-[calc(24px*var(--ws-fs))] font-medium leading-tight tracking-[-0.01em] tabular-nums text-primary">
+				<span className="font-display text-[calc(24px*var(--ws-fs))] font-medium leading-tight tracking-[-0.02em] tabular-nums text-primary">
 					{money(balances.USD.availableMinor)}
 				</span>
 			</a>
@@ -61,7 +61,7 @@ export function SidebarWallet() {
 				href="https://worldstreetgold.com/welcome"
 				target="_blank"
 				rel="noopener noreferrer"
-				className="mb-0.5 inline-flex no-underline! h-[34px] shrink-0 items-center gap-1.5 rounded-pill bg-primary/10 px-3.5 font-sans text-[calc(12.5px*var(--ws-fs))] font-semibold text-primary transition-colors hover:bg-primary/15"
+				className="mb-0.5 inline-flex no-underline! h-9 shrink-0 items-center gap-1.5 rounded-pill bg-primary/10 px-4 font-sans text-[calc(13px*var(--ws-fs))] font-medium text-primary transition-colors hover:bg-primary/15"
 			>
 				<Plus size={14} weight="bold" />
 				{t("wallet.topUp")}

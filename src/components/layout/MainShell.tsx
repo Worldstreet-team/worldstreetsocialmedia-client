@@ -3,6 +3,7 @@
 import { LeftSidebar } from "@/components/layout/LeftSidebar";
 import { MobileNavigation } from "@/components/layout/MobileNavigation";
 import { RightSidebar } from "@/components/layout/RightSidebar";
+import { WebTopBar } from "@/components/layout/WebTopBar";
 import { StoriesRail } from "@/components/feed/StoriesRail";
 import { PostLayer, PostLayerContext } from "@/components/feed/PostLayer";
 import { useAppPathname } from "@/i18n/useAppPathname";
@@ -43,17 +44,33 @@ export function MainShell({ children }: { children: React.ReactNode }) {
 
 	return (
 		<PostLayerContext.Provider value={!onSettings}>
-		<div className="max-w-[var(--ws-container-max)] mx-auto flex justify-center min-h-dvh">
+		{/* The Web App Shell (Figma NAVIGATION): the sidebar on the left
+		    edge, the 64px top bar beside it, and the content under the bar.
+		    The feed column and the discovery rail stay a centred pair in the
+		    room the sidebar leaves, so the column never jumps between routes. */}
+		<div className="flex min-h-dvh">
 			<MobileNavigation />
 			<LeftSidebar />
+			<div className="flex h-dvh min-w-0 flex-1 flex-col">
+				<WebTopBar />
+				<div
+					className={clsx(
+						"mx-auto flex min-h-0 w-full flex-1 justify-center",
+						fullCanvas
+							? "max-w-[calc(var(--ws-container-max)-264px)]"
+							: "max-w-[calc(var(--ws-feed-width)+350px)]",
+					)}
+				>
 			<main
 				id="main-content"
 				className={clsx(
-					"flex h-dvh w-full min-w-0 flex-col sm:border-x border-hairline pt-topbar md:pt-0",
+					"flex h-full w-full min-w-0 flex-col pt-topbar md:pt-0",
 					// Settings and Space Voice fill the canvas the discovery
 					// rail leaves behind; every other route keeps the fixed
 					// feed width so the column never jumps between routes.
-					fullCanvas ? "max-w-none" : "max-w-[var(--ws-feed-width)]",
+					fullCanvas
+						? "max-w-none"
+						: "max-w-[var(--ws-feed-width)] lg:border-r lg:border-hairline",
 				)}
 			>
 				{!noStories && (
@@ -76,6 +93,8 @@ export function MainShell({ children }: { children: React.ReactNode }) {
 				</div>
 			</main>
 			{!fullCanvas && <RightSidebar />}
+				</div>
+			</div>
 		</div>
 		</PostLayerContext.Provider>
 	);

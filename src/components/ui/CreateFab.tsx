@@ -18,7 +18,7 @@ import {
   Plus,
   CaretRight,
 } from "@phosphor-icons/react";
-import { HaloChip, HaloChips, HaloRow, haloGlass, haloPanel } from "@/components/ui/Halo";
+import { HaloChip, HaloChips, HaloRow, haloPanel } from "@/components/ui/Halo";
 import { VividOrb } from "@/components/vivid/VividOrb";
 import {
   GoLiveSheet,
@@ -215,13 +215,14 @@ export function CreateFab() {
           scale: reduced ? 1 : 0.95,
           transition: { duration: 0.12, ease: [0.2, 0, 0, 1] },
         }}
-        // bottom-nav = the sanctioned clearance token over the mobile tab bar
-        // (64px bar + safe area + 16px), replacing the hardcoded bottom-24 guess.
+        // On a phone the plus sits level with the floating tab bar, at its
+        // right end (Figma feed: the pill on the left, the gold + on the
+        // right, both 56px, 12px off the bottom edge above the safe area).
         // The fan rides at z-modal while open so it clears the shared scrim
         // (also z-modal, but earlier in the DOM); closed, it drops back to
         // z-dropdown so real modals stack over it.
         className={clsx(
-          "fixed bottom-nav right-4 md:bottom-6 md:right-6 flex flex-col items-end gap-3",
+          "fixed bottom-[calc(var(--ws-safe-bottom)+12px)] right-4 md:bottom-6 md:right-6 flex flex-col items-end gap-3",
           open ? "z-modal" : "z-dropdown",
         )}
       >
@@ -294,7 +295,7 @@ export function CreateFab() {
           aria-expanded={open}
           aria-label={open ? t("fab.close") : t("fab.create")}
           {...press}
-          className="flex h-14 w-14 items-center justify-center rounded-pill bg-brand text-brand-on shadow-nav hover:bg-brand-active transition-colors cursor-pointer"
+          className="flex h-14 w-14 items-center justify-center rounded-pill bg-brand text-brand-on shadow-nav hover:bg-brand-active hover:glow-cta transition-[background-color,box-shadow] cursor-pointer"
         >
           <motion.span
             animate={{ rotate: open ? 45 : 0 }}
@@ -317,7 +318,9 @@ export function CreateFab() {
             onClick={() => router.push("/vivid")}
             aria-label={t("fab.vivid")}
             title={t("fab.vivid")}
-            className="mr-1 flex h-12 w-12 cursor-pointer items-center justify-center rounded-pill glass-frost shadow-nav ring-1 ring-primary/[0.06] backdrop-blur-xl"
+            // Above the plus on a phone (the plus sits on the tab bar's
+            // line there), below it on a desktop.
+            className="order-first mr-1 flex h-12 w-12 cursor-pointer items-center justify-center rounded-pill glass-frost shadow-nav ring-1 ring-primary/[0.06] backdrop-blur-xl md:order-none"
           >
             <VividOrb size={30} speed={0.7} />
           </button>
@@ -343,14 +346,12 @@ export function CreateFab() {
             onDragEnd={(_, info) => {
               if (info.offset.y > 80 || info.velocity.y > 500) closeFan();
             }}
-            className={clsx(
-              haloGlass,
-              "fixed inset-x-0 bottom-0 z-modal rounded-t-[28px] px-4 pt-2.5 pb-[calc(20px+var(--ws-safe-bottom))]",
-            )}
+            // The DS sheet: the surface step, 20px top corners, the xl shadow.
+            className="fixed inset-x-0 bottom-0 z-modal rounded-t-[20px] border-t border-hairline bg-surface px-4 pt-2.5 pb-[calc(20px+var(--ws-safe-bottom))] shadow-sheet"
           >
             <div className="mx-auto mb-3 h-1.5 w-10 rounded-pill bg-primary/20" />
             <div className="mb-2 flex items-center justify-between px-1">
-              <h2 className="font-display text-[calc(20px*var(--ws-fs))] font-medium text-primary">
+              <h2 className="font-display text-[calc(20px*var(--ws-fs))] font-semibold text-primary">
                 {t("fab.create")}
               </h2>
               <button
@@ -369,11 +370,11 @@ export function CreateFab() {
                   type="button"
                   role="menuitem"
                   onClick={() => run(action.onClick)}
-                  className="flex cursor-pointer items-center gap-3.5 rounded-[18px] px-2 py-2.5 text-left transition-colors active:bg-primary/[0.06]"
+                  className="flex cursor-pointer items-center gap-3.5 rounded-xl px-2 py-2.5 text-left transition-colors active:bg-primary/10"
                 >
                   <span
                     className={clsx(
-                      "flex h-11 w-11 shrink-0 items-center justify-center rounded-pill bg-primary/[0.07]",
+                      "flex h-11 w-11 shrink-0 items-center justify-center rounded-pill bg-primary/5",
                       action.tone === "brand" ? "text-brand" : action.tone === "danger" ? "text-danger" : "text-primary",
                     )}
                   >
@@ -389,7 +390,7 @@ export function CreateFab() {
               <button
                 type="button"
                 onClick={() => run(() => setDraftsOpen(true))}
-                className="mt-2 flex cursor-pointer items-center gap-2.5 rounded-[16px] bg-primary/[0.05] px-3.5 py-3 text-left"
+                className="mt-2 flex cursor-pointer items-center gap-2.5 rounded-xl bg-primary/5 px-3.5 py-3 text-left"
               >
                 <NotePencil size={16} weight="fill" className="text-gold" />
                 <span className="font-sans text-[calc(14px*var(--ws-fs))] font-semibold text-primary">{t("fab.drafts")}</span>

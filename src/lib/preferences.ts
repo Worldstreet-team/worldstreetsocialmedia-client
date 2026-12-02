@@ -124,6 +124,10 @@ export interface Preferences {
 		/** Messages on a desktop: keep the full inbox open beside a chat
 		 *  instead of folding it into the rail of faces (owner 2026-10-08). */
 		messagesInboxPinned: boolean;
+		/** The desktop web sidebar folded to its 72px icon rail (Figma "Web
+		 *  Sidebar", Collapsed=true; redesign 2026-12-02). On the account, so
+		 *  a reload or another device finds the rail as it was left. */
+		sidebarCollapsed: boolean;
 	};
 	content: {
 		defaultFeed: FeedTab;
@@ -193,7 +197,7 @@ export const DEFAULTS: Preferences = {
 		showLikes: true,
 	},
 	notifications: { messageAlerts: true, defaultTab: "all" },
-	advanced: { seenTours: [], collapsedSettings: [], messagesInboxPinned: false },
+	advanced: { seenTours: [], collapsedSettings: [], messagesInboxPinned: false, sidebarCollapsed: false },
 	content: {
 		defaultFeed: "foryou",
 		showStories: true,
@@ -339,6 +343,10 @@ export function normalizePrefs(raw: unknown): Preferences {
 				: [],
 			messagesInboxPinned: bool(
 				(p.advanced as { messagesInboxPinned?: unknown })?.messagesInboxPinned,
+				false,
+			),
+			sidebarCollapsed: bool(
+				(p.advanced as { sidebarCollapsed?: unknown })?.sidebarCollapsed,
 				false,
 			),
 			seenTours: Array.isArray((p.advanced as { seenTours?: unknown })?.seenTours)

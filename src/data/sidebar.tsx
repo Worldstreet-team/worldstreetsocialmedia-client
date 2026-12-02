@@ -33,9 +33,11 @@ export interface SidebarItem {
 
 const navIcon = (Icon: PhosphorIcon): React.FC<IconProps> => {
 	const NavIcon = ({ isActive }: IconProps) => (
+		// WorldStreet DS nav (Figma Web Sidebar): 20px line glyph at rest, the
+		// filled glyph when active.
 		<Icon
-			size={22}
-			weight={isActive ? "fill" : "duotone"}
+			size={20}
+			weight={isActive ? "fill" : "regular"}
 			aria-hidden="true"
 		/>
 	);
@@ -49,8 +51,8 @@ const navIcon = (Icon: PhosphorIcon): React.FC<IconProps> => {
  * while its page is open. The orb draws only while on screen.
  */
 const VividNavIcon: React.FC<IconProps> = ({ isActive }) => (
-	<span aria-hidden="true" className="flex h-[22px] w-[22px] shrink-0 items-center justify-center">
-		<VividOrb size={22} speed={isActive ? 0.9 : 0.45} />
+	<span aria-hidden="true" className="flex h-5 w-5 shrink-0 items-center justify-center">
+		<VividOrb size={20} speed={isActive ? 0.9 : 0.45} />
 	</span>
 );
 VividNavIcon.displayName = "NavIcon(Vivid)";

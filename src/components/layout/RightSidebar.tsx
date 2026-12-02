@@ -1,7 +1,5 @@
 "use client";
 
-import { VividOrb } from "@/components/vivid/VividOrb";
-
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
@@ -16,7 +14,6 @@ import { followUserDirect, unfollowUserDirect } from "@/lib/upload-direct";
 import { useGatewayRead } from "@/hooks/useGateway";
 import { useLiveNow } from "@/hooks/useLiveNow";
 import Link from "next/link";
-import { MagnifyingGlass } from "@phosphor-icons/react";
 import { PromoBanners } from "@/components/feed/PromoBanners";
 import { SidebarWallet } from "@/components/layout/SidebarWallet";
 import { SectionHead } from "@/components/layout/SectionHead";
@@ -33,7 +30,7 @@ import {
 	suggestionsLoadedAtom,
 } from "@/store/suggestions.atom";
 import { trendsAtom, trendsLoadedAtom } from "@/store/trends.atom";
-import { followingIdsAtom, searchOpenAtom } from "@/store/ui.atom";
+import { followingIdsAtom } from "@/store/ui.atom";
 import { XSTREAM_WEB_URL } from "@/const";
 import { useT } from "@/i18n/client";
 import { SafeAvatar } from "@/components/ui/SafeAvatar";
@@ -80,9 +77,6 @@ export function RightSidebar() {
 	const [followedIds, setFollowedIds] = useAtom(followingIdsAtom);
 	const [trendsExpanded, setTrendsExpanded] = useState(false);
 	const [suggestionsExpanded, setSuggestionsExpanded] = useState(false);
-	// This box says "Search" and now searches. It used to open the command
-	// palette, which could navigate and compose but could not find a user.
-	const setSearchOpen = useAtom(searchOpenAtom)[1];
 
 	// Live mirrors of the atoms this fetch reads. They are refs, not deps, and
 	// that is the whole point: `fetchAll` must keep ONE identity for the life
@@ -205,35 +199,13 @@ export function RightSidebar() {
 			: trends.filter((tr: any) => tr.category === category);
 
 	return (
-		<aside className="w-[350px] shrink-0 hidden lg:flex flex-col gap-7 sticky top-0 h-dvh py-4 pl-8 pr-4 overflow-y-auto no-scrollbar">
-			{/* Search, with Vivid's turning orb beside it (owner 2026-10-16:
-			    Vivid takes Go Live's old place). */}
-			<div className="mt-2 flex shrink-0 items-center gap-2.5 animate-rise" style={{ animationDelay: "60ms" }}>
-			<button
-				type="button"
-				onClick={() => setSearchOpen(true)}
-				className="relative flex min-w-0 flex-1 items-center h-11 bg-primary/5 rounded-pill pl-[42px] pr-3 font-sans text-sm text-subtle hover:text-muted transition-colors cursor-pointer"
-			>
-				<MagnifyingGlass
-					size={16}
-					className="absolute left-4 top-1/2 -translate-y-1/2 text-subtle pointer-events-none"
-				/>
-				<span className="flex-1 text-left">{t("rail.search")}</span>
-				{/* `/` opens search; Ctrl+K is the command palette, a different
-				    surface. Naming the wrong one here is how people learn the
-				    wrong shortcut. */}
-				<kbd className="flex h-5 items-center gap-1 rounded-sm bg-raised px-1.5 text-[calc(10px*var(--ws-fs))] text-subtle">
-					/
-				</kbd>
-			</button>
-			<Link
-				href="/vivid"
-				aria-label="Vivid"
-				className="flex h-11 w-11 shrink-0 items-center justify-center rounded-pill transition-colors hover:bg-primary/5"
-			>
-				<VividOrb size={32} />
-			</Link>
-			</div>
+		// Below the Web Top Bar, inside a shell that does not scroll: the rail
+		// takes the row's height and scrolls on its own. Each section is a DS
+		// card on the page ground (20px corners, the corner-lit edge), 12px
+		// apart, the way the Figma feed stacks its cards.
+		<aside className="hidden h-full w-[350px] shrink-0 flex-col gap-3 overflow-y-auto no-scrollbar py-4 pl-4 pr-4 lg:flex">
+			{/* Search moved to the Web Top Bar (Figma: "search here replaces
+			    the mobile header search"); Vivid is a row in the sidebar. */}
 
 			{/* The third rail's room slot (owner 2026-10-12): a Space Voice room
 			    you minimise docks here, rendered by VoiceRoomHost through a
@@ -244,7 +216,7 @@ export function RightSidebar() {
 			{/* Balance first: it is the one number on this rail that is about
 			    you rather than about other people. */}
 			<section
-				className="shrink-0 animate-rise"
+				className="shrink-0 animate-rise empty:hidden"
 				style={{ animationDelay: "90ms" }}
 			>
 				<SidebarWallet />
@@ -253,7 +225,7 @@ export function RightSidebar() {
 			{/* WorldStreet's products: the one moving part of the column,
 			    and the only place promos live (Concept A, 2026-10-15). */}
 			<section
-				className="shrink-0 animate-rise"
+				className="ws-card shrink-0 animate-rise px-1 py-3"
 				style={{ animationDelay: "120ms" }}
 			>
 				<SectionHead label="WorldStreet" />
@@ -264,14 +236,14 @@ export function RightSidebar() {
 
 			{/* The Weekly Vote, Concept B (owner pick 2026-10-16): the leader's
 			    post, where yours sits, and one button to vote. */}
-			<div className="animate-rise" style={{ animationDelay: "150ms" }}>
+			<div className="shrink-0 animate-rise" style={{ animationDelay: "150ms" }}>
 				<WeeklyVoteCard />
 			</div>
 
 			{/* Live rings the red ring grammar, above Happening now. Click a
 			    ring to watch in-app; See all opens the live directory. */}
 			{liveNow.length > 0 && (
-				<section className="animate-rise" style={{ animationDelay: "180ms" }}>
+				<section className="ws-card shrink-0 animate-rise px-1 py-3" style={{ animationDelay: "180ms" }}>
 					<SectionHead
 						label={t("rail.liveNow")}
 						live
@@ -299,7 +271,7 @@ export function RightSidebar() {
 										stage={entry.stage}
 										innerClassName="border-2 border-page bg-raised"
 									/>
-									<span className="absolute -bottom-1 left-1/2 -translate-x-1/2 rounded-[4px] bg-danger px-1 py-px text-[calc(8px*var(--ws-fs))] font-bold tracking-wide text-white font-sans">
+									<span className="absolute -bottom-1 left-1/2 -translate-x-1/2 rounded-sm bg-danger px-1 py-px text-[calc(8px*var(--ws-fs))] font-bold tracking-wide text-white font-sans">
 										{t("live.badge")}
 									</span>
 								</span>
@@ -324,7 +296,7 @@ export function RightSidebar() {
 			{/* Happening now ranked topics, category chips, no hashtag framing.
 			    Shown on every page including Explore: the rail is trending's one
 			    home, which is why Explore's own column no longer repeats it. */}
-			<section className="animate-rise" style={{ animationDelay: "240ms" }}>
+			<section className="ws-card shrink-0 animate-rise px-1 py-3" style={{ animationDelay: "240ms" }}>
 				<SectionHead
 					label={t("rail.happening")}
 					trailing={
@@ -341,7 +313,7 @@ export function RightSidebar() {
 								type="button"
 								onClick={() => setCategory(c)}
 								className={clsx(
-									"relative px-2.5 h-6 rounded-pill bg-raised text-[calc(11px*var(--ws-fs))] font-medium font-sans transition-colors cursor-pointer",
+									"relative px-3 h-7 rounded-pill bg-primary/5 text-[calc(12px*var(--ws-fs))] font-medium font-sans transition-colors cursor-pointer",
 									category === c
 										? "text-page"
 										: "text-muted hover:text-primary",
@@ -445,7 +417,7 @@ export function RightSidebar() {
 								setIsSuggestionsLoaded(false);
 								void fetchAll(true);
 							}}
-							className="mx-3 my-2 px-3 py-2 rounded-pill bg-raised text-sm text-primary font-sans hover:bg-primary/5 transition-colors cursor-pointer"
+							className="mx-3 my-2 h-9 px-4 rounded-pill bg-primary/10 text-sm font-medium text-primary font-sans hover:bg-primary/15 transition-colors cursor-pointer"
 						>
 							{t("rail.retry")}
 						</button>
@@ -472,7 +444,7 @@ export function RightSidebar() {
 			{/* Suggested for you names always resolve (username fallback).
 			    Hidden on Explore, which lists People to follow in its own column. */}
 			{!onExplore && (
-				<section className="animate-rise" style={{ animationDelay: "300ms" }}>
+				<section className="ws-card shrink-0 animate-rise px-1 py-3" style={{ animationDelay: "300ms" }}>
 				<SectionHead
 					label={t("rail.suggested")}
 					trailing={
@@ -549,7 +521,7 @@ export function RightSidebar() {
 										<motion.button
 											{...press}
 											onClick={() => handleFollow(user._id)}
-											className="px-3.5 h-8 bg-primary/10 text-primary text-[calc(12.5px*var(--ws-fs))] font-semibold rounded-pill font-sans hover:bg-primary/15 transition-colors shrink-0 cursor-pointer"
+											className="px-4 h-8 bg-primary text-page text-[calc(13px*var(--ws-fs))] font-medium rounded-pill font-sans hover:opacity-90 transition-opacity shrink-0 cursor-pointer"
 											type="button"
 										>
 											{t("rail.follow")}
@@ -576,7 +548,7 @@ export function RightSidebar() {
 				</section>
 			)}
 
-			<footer className="px-3 mt-auto pb-2">
+			<footer className="px-4 mt-auto pt-2 pb-2">
 				<p className="text-[calc(12px*var(--ws-fs))] text-muted font-sans">
 					© 2026 WorldStreet Group
 				</p>

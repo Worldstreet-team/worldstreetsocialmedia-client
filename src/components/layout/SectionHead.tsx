@@ -3,9 +3,9 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { pop } from "@/lib/motion-presets";
 
-/* Flat section header — eyebrow + optional live dot + optional trailing
-   chip. No boxes: the rail reads as one column of content, not a stack of
-   cards. Shared by every right-rail section so the eyebrows stay identical. */
+/* Section header for the right rail's cards: a 15px title (weight from
+   size, never bold), an optional live dot and an optional trailing link.
+   Shared by every right-rail section so the headers stay identical. */
 export function SectionHead({
 	label,
 	live,
@@ -19,7 +19,7 @@ export function SectionHead({
 	trailing?: React.ReactNode;
 }) {
 	return (
-		<div className="flex items-center gap-2 px-3 pb-1.5">
+		<div className="flex min-h-7 items-center gap-2 px-3 pb-2">
 			{icon && (
 				<span className="flex shrink-0 items-center text-muted">{icon}</span>
 			)}
@@ -33,7 +33,7 @@ export function SectionHead({
 					</motion.span>
 				)}
 			</AnimatePresence>
-			<h3 className="font-sans font-semibold text-[calc(13px*var(--ws-fs))] text-primary flex-1">
+			<h3 className="font-sans font-semibold text-[calc(15px*var(--ws-fs))] tracking-[-0.01em] text-primary flex-1">
 				{label}
 			</h3>
 			{trailing}

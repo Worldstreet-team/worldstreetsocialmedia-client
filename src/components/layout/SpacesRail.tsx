@@ -108,7 +108,7 @@ function SpaceRow({ space, live }: { space: Space; live: boolean }) {
 	return (
 		<Link
 			href="/voice"
-			className="group relative block rounded-[24px] p-3.5 transition-opacity hover:opacity-95"
+			className="group relative block overflow-hidden rounded-2xl p-3.5 transition-opacity hover:opacity-95"
 		>
 			{/* The room's art under a veil of the theme's surface (owner
 			    2026-10-14): a photo, a legacy swatch, or the house picture,
@@ -119,7 +119,7 @@ function SpaceRow({ space, live }: { space: Space; live: boolean }) {
 
 			<span className="relative flex items-center justify-between gap-2">
 				{live ? (
-					<span className="flex items-center gap-1.5 rounded-[4px] bg-danger px-1.5 py-px font-sans text-[calc(9px*var(--ws-fs))] font-bold tracking-wide text-white">
+					<span className="flex items-center gap-1.5 rounded-sm bg-danger px-1.5 py-px font-sans text-[calc(9px*var(--ws-fs))] font-bold tracking-wide text-white">
 						{t("live.badge")}
 					</span>
 				) : (
@@ -127,7 +127,7 @@ function SpaceRow({ space, live }: { space: Space; live: boolean }) {
 						// "in 12m" is counted from a different moment on the
 						// server, and the weekday is in another timezone.
 						suppressHydrationWarning
-						className="relative rounded-[4px] bg-primary/10 px-1.5 py-px font-sans text-[calc(9px*var(--ws-fs))] font-bold uppercase tracking-wide text-primary"
+						className="relative rounded-sm bg-primary/10 px-1.5 py-px font-sans text-[calc(9px*var(--ws-fs))] font-bold uppercase tracking-wide text-primary"
 					>
 						{when}
 					</span>
@@ -272,10 +272,10 @@ export function SpacesRail({ delay = 210 }: { delay?: number }) {
 	const atStart = page <= 0;
 	const atEnd = page >= slides.length - 1;
 	const arrow =
-		"flex h-6 w-6 items-center justify-center rounded-pill text-subtle transition-colors hover:bg-raised hover:text-primary disabled:pointer-events-none disabled:opacity-30";
+		"flex h-7 w-7 items-center justify-center rounded-pill text-muted transition-colors hover:bg-primary/5 hover:text-primary disabled:pointer-events-none disabled:opacity-30";
 
 	return (
-		<section className="animate-rise" style={{ animationDelay: `${delay}ms` }}>
+		<section className="ws-card shrink-0 animate-rise px-1 py-3" style={{ animationDelay: `${delay}ms` }}>
 			<SectionHead
 				icon={<Waveform size={13} weight="duotone" />}
 				label={t("rail.spaces")}
@@ -322,7 +322,7 @@ export function SpacesRail({ delay = 210 }: { delay?: number }) {
 						{!onVoice && (
 							<Link
 								href="/voice"
-								className="ml-1 font-sans text-[calc(11px*var(--ws-fs))] font-semibold text-gold hover:underline"
+								className="ml-1 font-sans text-[calc(12.5px*var(--ws-fs))] font-medium text-muted transition-colors hover:text-primary"
 							>
 								{t("rail.seeAll")}
 							</Link>
