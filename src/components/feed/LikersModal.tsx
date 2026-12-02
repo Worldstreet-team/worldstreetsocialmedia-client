@@ -82,18 +82,21 @@ export function LikersModal({
 			<OverlayScrim key="s" onClose={onClose} />
 			<OverlayPanel key="p" dragClose={onClose} variant="anchored" label="Liked by">
 				<OverlayHeader title="Liked by" onClose={onClose} />
-				<div className="max-h-[60dvh] overflow-y-auto pb-3">
+				<div className="max-h-[60dvh] overflow-y-auto px-1.5 pb-3">
 					{loading ? (
-						<div className="flex flex-col gap-3 px-4 py-3">
+						<div className="flex flex-col gap-3 px-3 py-3">
 							{[0, 1, 2].map((i) => (
 								<div key={i} className="flex items-center gap-3">
-									<span className="skeleton h-10 w-10 rounded-pill" />
-									<span className="skeleton h-3.5 w-1/3 rounded-[4px]" />
+									<span className="skeleton h-11 w-11 rounded-pill" />
+									<span className="flex flex-1 flex-col gap-1.5">
+										<span className="skeleton h-3.5 w-1/3 rounded-sm" />
+										<span className="skeleton h-3 w-1/4 rounded-sm" />
+									</span>
 								</div>
 							))}
 						</div>
 					) : rows.length === 0 ? (
-						<p className="px-6 py-8 text-center font-sans text-[calc(13px*var(--ws-fs))] text-subtle">
+						<p className="px-6 py-8 text-center font-sans text-[calc(14px*var(--ws-fs))] text-muted">
 							No likes yet.
 						</p>
 					) : (
@@ -110,14 +113,14 @@ export function LikersModal({
 									<Link
 										href={`/profile/${u.username}`}
 										onClick={onClose}
-										className="flex items-center gap-3 px-4 py-2.5 transition-colors hover:bg-raised/50"
+										className="flex items-center gap-3 rounded-xl px-3 py-2.5 transition-colors hover:bg-primary/5"
 									>
-										<span className="relative h-10 w-10 shrink-0 overflow-hidden rounded-pill bg-raised">
+										<span className="relative h-11 w-11 shrink-0 overflow-hidden rounded-pill bg-raised">
 											<SafeAvatar src={u.avatar} eager />
 										</span>
 										<span className="min-w-0 flex-1">
 											<span className="flex items-center gap-1.5">
-												<span className="truncate font-sans text-[calc(14px*var(--ws-fs))] font-semibold text-primary">
+												<span className="truncate font-sans text-[calc(15px*var(--ws-fs))] font-semibold text-primary">
 													{[u.firstName, u.lastName]
 														.filter(Boolean)
 														.join(" ") || u.username}
@@ -129,7 +132,7 @@ export function LikersModal({
 													size={13}
 												/>
 											</span>
-											<span className="block truncate font-sans text-[calc(12.5px*var(--ws-fs))] text-subtle">
+											<span className="block truncate font-sans text-[calc(13px*var(--ws-fs))] text-muted">
 												@{u.username}
 											</span>
 										</span>
@@ -143,7 +146,7 @@ export function LikersModal({
 							{...press}
 							type="button"
 							onClick={() => void load(rows.length)}
-							className="mx-auto my-2 flex h-9 cursor-pointer items-center rounded-pill bg-raised px-4 font-sans text-[calc(13px*var(--ws-fs))] font-medium text-primary transition-colors hover:bg-chip"
+							className="mx-auto my-2 flex h-10 cursor-pointer items-center rounded-pill bg-primary/5 px-5 font-sans text-[calc(14px*var(--ws-fs))] font-medium text-primary ring-1 ring-inset ring-hairline transition-colors hover:bg-primary/10"
 						>
 							Show more
 						</motion.button>

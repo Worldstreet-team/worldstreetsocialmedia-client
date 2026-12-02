@@ -282,19 +282,19 @@ export const CommentComposer = ({
 				pinned &&
 					// Above the phone tab bar; flush to the column's foot on a
 					// desktop. A solid bar with one rule on top, never a blur.
-					"sticky z-sticky bottom-[calc(var(--ws-mobile-nav-h)+var(--ws-safe-bottom)+var(--ws-nav-float))] border-t border-hairline bg-page md:bottom-0",
+					"sticky z-sticky bottom-[calc(var(--ws-mobile-nav-h)+var(--ws-safe-bottom)+var(--ws-nav-float))] bg-page md:bottom-0",
 			)}
 		>
 		<div
 			ref={barRef}
 			className={clsx(
-				"relative px-4 py-3",
+				"relative px-3 py-2 sm:px-4",
 				docked &&
 					// The bar stacks on top of the tab bar, or on the keyboard
 					// when one is open. Solid page ink + a hairline, never a
 					// blur: the tab bar underneath is the one sanctioned glass
 					// down here, and two blurred panes would stack.
-					"fixed inset-x-0 z-sticky border-t border-hairline bg-page animate-dock md:static md:border-0",
+					"fixed inset-x-0 z-sticky bg-page animate-dock md:static",
 			)}
 			style={
 				docked
@@ -307,10 +307,14 @@ export const CommentComposer = ({
 					: undefined
 			}
 		>
+			{/* The reply card (Figma 03, reply composer): one rounded surface
+			    with a hairline edge, the field over its toolbar. Solid, never
+			    a blur: the tab bar under it is the one glass down here. */}
+			<div className="rounded-3xl bg-surface px-3 pb-2 pt-3 ring-1 ring-inset ring-hairline">
 			<AnimatePresence initial={false}>
 				{target && (
 					<motion.div key={target.id} {...collapse} className="overflow-hidden">
-						<div className="mb-1 flex items-center gap-1 pl-[52px] font-sans text-[calc(13px*var(--ws-fs))] text-muted">
+						<div className="mb-1 flex items-center gap-1 pl-[48px] font-sans text-[calc(13px*var(--ws-fs))] text-muted">
 							<span className="min-w-0 truncate">
 								Replying to{" "}
 								<span className="font-medium text-primary">{target.name}</span>
@@ -319,7 +323,7 @@ export const CommentComposer = ({
 								type="button"
 								onClick={onClearTarget}
 								aria-label="Reply to the post instead"
-								className="-my-2 flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-pill text-subtle transition-colors hover:bg-primary/5 hover:text-primary"
+								className="-my-2 flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-pill text-muted transition-colors hover:bg-primary/5 hover:text-primary"
 							>
 								<PhX size={14} />
 							</button>
@@ -328,13 +332,13 @@ export const CommentComposer = ({
 				)}
 			</AnimatePresence>
 			{replyingTo && !target && (
-				<p className="mb-2 pl-[52px] font-sans text-[calc(12.5px*var(--ws-fs))] text-muted">
-					Replying to <span className="font-medium text-gold">@{replyingTo}</span>
+				<p className="mb-2 pl-[48px] font-sans text-[calc(13px*var(--ws-fs))] text-muted">
+					Replying to <span className="font-medium text-primary">@{replyingTo}</span>
 				</p>
 			)}
 			<div className="flex gap-3">
 				<div className="shrink-0">
-					<div className="relative h-10 w-10 overflow-hidden rounded-pill bg-raised">
+					<div className="relative h-9 w-9 overflow-hidden rounded-pill bg-raised">
 						<SafeAvatar
 							src={(profileUser as any)?.avatar || user?.imageUrl}
 							eager
@@ -347,7 +351,7 @@ export const CommentComposer = ({
 						value={content}
 						onChange={(e) => setContent(e.target.value)}
 						placeholder={target ? `Reply to ${target.name}` : "Post your reply"}
-						className="w-full resize-none overflow-hidden bg-transparent pt-2 font-sans text-[calc(16px*var(--ws-fs))] leading-relaxed text-primary outline-none placeholder:text-subtle"
+						className="w-full resize-none overflow-hidden bg-transparent pt-1.5 font-sans text-[calc(15px*var(--ws-fs))] leading-relaxed text-primary caret-[var(--ws-brand-primary)] outline-none placeholder:text-muted"
 						rows={1}
 					/>
 
@@ -362,7 +366,7 @@ export const CommentComposer = ({
 							>
 								<div
 									className={clsx(
-										"grid gap-2 mt-3 mb-2 rounded-xl overflow-hidden relative",
+										"grid gap-1.5 mt-3 mb-2 relative",
 										mediaItems.length === 1 ? "grid-cols-1" : "grid-cols-2",
 									)}
 								>
@@ -377,7 +381,7 @@ export const CommentComposer = ({
 												animate="show"
 												exit="exit"
 												className={clsx(
-													"relative bg-surface border border-hairline",
+													"relative overflow-hidden rounded-xl bg-raised ring-1 ring-inset ring-hairline",
 													mediaItems.length > 1
 														? "aspect-square"
 														: "aspect-video",
@@ -403,7 +407,7 @@ export const CommentComposer = ({
 													type="button"
 													onClick={() => removeMedia(index)}
 													aria-label="Remove attachment"
-													className="absolute top-1.5 right-1.5 flex h-10 w-10 items-center justify-center bg-page/60 hover:bg-page/80 rounded-pill text-primary transition-colors"
+													className="absolute top-1.5 right-1.5 flex h-10 w-10 cursor-pointer items-center justify-center rounded-pill bg-page/60 text-primary backdrop-blur-md transition-colors hover:bg-page/80"
 												>
 													<PhX size={24} className="w-4 h-4" />
 												</button>
@@ -416,16 +420,16 @@ export const CommentComposer = ({
 					</AnimatePresence>
 
 					<div className="relative mt-1 flex items-center justify-between">
-						<div className="relative flex gap-1">
+						<div className="relative -ml-2 flex gap-0.5">
 							<motion.button
 								{...press}
 								type="button"
 								onClick={() => fileInputRef.current?.click()}
 								aria-label="Attach media"
-								className="group relative flex h-10 w-10 cursor-pointer items-center justify-center rounded-pill text-muted transition-colors hover:bg-raised hover:text-primary"
+								className="group relative flex h-10 w-10 cursor-pointer items-center justify-center rounded-pill text-muted transition-colors hover:bg-primary/5 hover:text-primary"
 							>
 								<PhImage size={24} className="h-[18px] w-[18px]" />
-								<span className="hidden sm:block absolute -bottom-8 left-1/2 -translate-x-1/2 text-[calc(10px*var(--ws-fs))] bg-raised text-primary px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap font-sans">
+								<span className="hidden sm:block absolute -bottom-8 left-1/2 -translate-x-1/2 text-[calc(11px*var(--ws-fs))] bg-raised text-primary px-2 py-1 rounded-md shadow-pop opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap font-sans">
 									Media
 								</span>
 							</motion.button>
@@ -447,12 +451,12 @@ export const CommentComposer = ({
 								className={clsx(
 									"group relative flex h-10 w-10 cursor-pointer items-center justify-center rounded-pill transition-colors",
 									showEmojiPicker
-										? "bg-raised text-primary"
-										: "text-muted hover:bg-raised hover:text-primary",
+										? "bg-primary/10 text-primary"
+										: "text-muted hover:bg-primary/5 hover:text-primary",
 								)}
 							>
 								<PhSmiley size={24} className="h-[18px] w-[18px]" />
-								<span className="hidden sm:block absolute -bottom-8 left-1/2 -translate-x-1/2 text-[calc(10px*var(--ws-fs))] bg-raised text-primary px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap font-sans">
+								<span className="hidden sm:block absolute -bottom-8 left-1/2 -translate-x-1/2 text-[calc(11px*var(--ws-fs))] bg-raised text-primary px-2 py-1 rounded-md shadow-pop opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap font-sans">
 									Emoji
 								</span>
 							</motion.button>
@@ -507,10 +511,12 @@ export const CommentComposer = ({
 								(!content.trim() && mediaItems.length === 0) || isPosting
 							}
 							className={clsx(
-								"flex h-9 shrink-0 cursor-pointer items-center gap-2 rounded-pill px-[18px] font-sans text-[calc(13px*var(--ws-fs))] font-semibold transition-colors",
-								(!content.trim() && mediaItems.length === 0) || isPosting
-									? "bg-raised text-subtle cursor-not-allowed opacity-50"
-									: "bg-brand text-brand-on hover:bg-brand-active",
+								"flex h-10 shrink-0 cursor-pointer items-center gap-2 rounded-pill px-[18px] font-sans text-[calc(14px*var(--ws-fs))] font-semibold transition-[background-color,box-shadow,color]",
+								isPosting
+									? "bg-brand text-brand-on cursor-wait"
+									: !content.trim() && mediaItems.length === 0
+										? "bg-primary/5 text-subtle ring-1 ring-inset ring-hairline cursor-not-allowed"
+										: "bg-brand text-brand-on hover:glow-cta",
 							)}
 						>
 							{isPosting ? (
@@ -524,6 +530,7 @@ export const CommentComposer = ({
 						</motion.button>
 					</div>
 				</div>
+			</div>
 			</div>
 		</div>
 		</div>

@@ -106,7 +106,7 @@ export function ShareMenu({
 				{...menuStagger("bottom-right")}
 				role="menu"
 				aria-label="Share this post"
-				className="absolute bottom-11 right-0 z-dropdown w-44 overflow-hidden rounded-xl card-depth py-1"
+				className="absolute bottom-11 right-0 z-dropdown w-52 overflow-hidden rounded-xl bg-surface p-1.5 shadow-pop"
 				onClick={(e) => e.stopPropagation()}
 			>
 				{SHARE_TARGETS.map((tgt) => (
@@ -118,12 +118,13 @@ export function ShareMenu({
 						target="_blank"
 						rel="noopener noreferrer"
 						onClick={onClose}
-						className="flex w-full cursor-pointer items-center gap-2.5 px-3.5 py-2.5 font-sans text-sm font-medium text-primary transition-colors hover:bg-raised"
+						className="flex h-10 w-full cursor-pointer items-center gap-3 rounded-[10px] px-3 font-sans text-[calc(15px*var(--ws-fs))] font-medium text-primary transition-colors hover:bg-primary/5"
 					>
-						<tgt.Icon size={17} weight="fill" className="shrink-0 text-muted" />
+						<tgt.Icon size={18} weight="fill" className="shrink-0 text-muted" />
 						{tgt.label}
 					</motion.a>
 				))}
+				<div aria-hidden className="mx-2 my-1.5 border-t border-hairline" />
 				<motion.button
 					variants={staggerItem}
 					type="button"
@@ -132,9 +133,9 @@ export function ShareMenu({
 						onCopy();
 						onClose();
 					}}
-					className="flex w-full cursor-pointer items-center gap-2.5 border-t border-hairline px-3.5 py-2.5 text-left font-sans text-sm font-medium text-primary transition-colors hover:bg-raised"
+					className="flex h-10 w-full cursor-pointer items-center gap-3 rounded-[10px] px-3 text-left font-sans text-[calc(15px*var(--ws-fs))] font-medium text-primary transition-colors hover:bg-primary/5"
 				>
-					<PhLink size={17} className="shrink-0 text-muted" />
+					<PhLink size={18} className="shrink-0 text-muted" />
 					Copy link
 				</motion.button>
 			</motion.div>

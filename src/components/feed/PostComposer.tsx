@@ -303,6 +303,18 @@ export const PostComposer = ({
 	community,
 }: PostComposerProps) => {
 	const t = useT();
+	// The rotating prompt is painted on a canvas, which cannot read a CSS
+	// variable: it gets the hashed family next/font gave Manrope, read once
+	// from <html>, so it draws in the same face and size as the editor.
+	const [placeholderFont, setPlaceholderFont] = useState(
+		"400 17px Manrope, sans-serif",
+	);
+	useEffect(() => {
+		const family = getComputedStyle(document.documentElement)
+			.getPropertyValue("--font-manrope")
+			.trim();
+		if (family) setPlaceholderFont(`400 17px ${family}, sans-serif`);
+	}, []);
 	// Marketing psychology: the prompt rotates so the empty box keeps asking
 	// a different question. Rotation pauses once the person starts typing.
 	const PROMPTS = [
@@ -992,7 +1004,10 @@ export const PostComposer = ({
 	// Same padding rhythm as PostCard, so the composer reads as the first row
 	// of the feed rather than a separate panel.
 	return (
-		<div className="px-4 py-3 sm:px-6 sm:py-4 relative">
+		// The composer is one card on the page (Figma 02, composer
+		// foundations): a DS wash with 20px corners, inset by the gutter
+		// the cards below it use.
+		<div className="relative px-3 py-2 sm:px-4 sm:py-3">
 			<RecordVoiceSheet
 				open={recordOpen}
 				maxSeconds={audioLimit}
@@ -1007,38 +1022,46 @@ export const PostComposer = ({
 					void attachAudioFile(f);
 				}}
 			/>
-			<div className="flex gap-2.5 sm:gap-4">
-				<div className="shrink-0">
-					<div className="relative w-10 h-10 sm:w-11 sm:h-11 rounded-pill overflow-hidden bg-raised">
+			<div className="ws-card p-4">
+				{/* Identity row (Figma 02): the face, the handle, and under it
+				    who this post goes to. The audience is settled before the
+				    first keystroke (post flow, state 01). */}
+				<div className="flex items-center gap-3">
+					<div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-pill bg-raised">
 						<SafeAvatar
 							src={(profileUser as any)?.avatar || user?.imageUrl}
 							alt={(profileUser as any)?.username || "You"}
 							eager
 						/>
 					</div>
+					<div className="flex min-w-0 flex-1 flex-col items-start gap-1">
+						{profileUser?.username && (
+							<span className="max-w-full truncate font-sans text-[calc(15px*var(--ws-fs))] font-medium text-primary">
+								@{profileUser.username}
+							</span>
+						)}
+						{(community || myCommunities.length > 0) && (
+							<div className="flex items-center">
+								{community ? (
+									<AudienceLock community={community} />
+								) : (
+									<AudiencePicker
+										communities={myCommunities}
+										value={audience}
+										onChange={setAudience}
+									/>
+								)}
+							</div>
+						)}
+					</div>
 				</div>
-				<div className="flex-1 w-full min-w-0">
-					{/* Who sees it sits above the words (post flow, state 01), so
-					    the audience is settled before the first keystroke. */}
-					{(community || myCommunities.length > 0) && (
-						<div className="mb-2 flex items-center">
-							{community ? (
-								<AudienceLock community={community} />
-							) : (
-								<AudiencePicker
-									communities={myCommunities}
-									value={audience}
-									onChange={setAudience}
-								/>
-							)}
-						</div>
-					)}
+				<div className="mt-3 min-w-0">
 					<div className="relative">
 					{!content && (
-						<span className="pointer-events-none absolute left-0 top-0 h-8 w-full">
+						<span className="pointer-events-none absolute left-0 top-0 h-[30px] w-full">
 							<VanishingPlaceholder
 								texts={PROMPTS.map((k) => t(k))}
-								font="500 19px 'Public Sans', sans-serif"
+								font={placeholderFont}
 							/>
 						</span>
 					)}
@@ -1049,7 +1072,7 @@ export const PostComposer = ({
 						onChange={setContent}
 						onQueryChange={setMention}
 						onPaste={handlePaste}
-						className="w-full bg-transparent text-[calc(19px*var(--ws-fs))] text-primary outline-none min-h-[42px] sm:min-h-[72px] leading-relaxed font-sans whitespace-pre-wrap break-words"
+						className="w-full bg-transparent text-[calc(17px*var(--ws-fs))] leading-[1.75] text-primary caret-[var(--ws-brand-primary)] outline-none min-h-[60px] sm:min-h-[84px] font-sans whitespace-pre-wrap break-words"
 					/>
 					{mention && (
 						<MentionAutocomplete
@@ -1076,7 +1099,7 @@ export const PostComposer = ({
 								// mb-1 sm:mb-0, not mb-2: the clipping wrapper stops this
 								// margin collapsing into the next row's mt, so the old
 								// mb-2 would now stack on it and add 8px under the grid.
-								"grid gap-1.5 mt-3 mb-1 sm:mb-0 rounded-[18px] overflow-hidden relative",
+								"grid gap-1.5 mt-3 mb-1 sm:mb-0 relative",
 								// Photos always get the 2-up grid so the add-more
 								// tile can ride alongside; only a lone video goes
 								// full-width.
@@ -1094,7 +1117,7 @@ export const PostComposer = ({
 									animate="show"
 									exit="exit"
 									className={clsx(
-										"relative bg-raised",
+										"relative overflow-hidden rounded-xl bg-raised ring-1 ring-inset ring-hairline",
 										item.type === "video" &&
 											mediaItems.length === 1
 											? "aspect-video"
@@ -1104,21 +1127,21 @@ export const PostComposer = ({
 									{item.type === "audio" ? (
 										// biome-ignore lint/a11y/useKeyWithClickEvents: the X beside it is the keyboard path
 										<div
-											className="absolute inset-0 flex cursor-pointer items-center gap-2 bg-sunken px-3"
+											className="absolute inset-0 flex cursor-pointer items-center gap-2.5 bg-primary/5 px-3"
 											onClick={() => {
 												setPendingAudioFile(item.file);
 												setRecordOpen(true);
 											}}
 											title="Edit voice note"
 										>
-											<span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-pill bg-primary text-page">
+											<span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-pill bg-primary text-page">
 												<PhMusicNotes weight="fill" size={14} />
 											</span>
 											<span className="flex h-8 flex-1 items-center gap-[2px]">
 												{(audioMeta?.peaks ?? []).slice(0, 32).map((v, i) => (
 													<span
 														key={i}
-														className="w-full flex-1 rounded-pill bg-primary/40"
+														className="w-full flex-1 rounded-pill bg-muted/60"
 														style={{ height: `${Math.max(12, (v / 127) * 100)}%` }}
 													/>
 												))}
@@ -1167,7 +1190,7 @@ export const PostComposer = ({
 													? "Edit video"
 													: "Edit image"
 											}
-											className="flex h-9 w-9 items-center justify-center bg-page/70 backdrop-blur-md hover:bg-page/85 rounded-pill text-primary transition-colors"
+											className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-pill bg-page/60 text-primary backdrop-blur-md transition-colors hover:bg-page/80"
 										>
 											<PhPencilSimple size={16} />
 										</button>
@@ -1175,7 +1198,7 @@ export const PostComposer = ({
 											type="button"
 											onClick={() => removeMedia(index)}
 											aria-label="Remove attachment"
-											className="flex h-9 w-9 items-center justify-center bg-page/70 backdrop-blur-md hover:bg-page/85 rounded-pill text-primary transition-colors"
+											className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-pill bg-page/60 text-primary backdrop-blur-md transition-colors hover:bg-page/80"
 										>
 											<PhX size={24} className="w-4 h-4" />
 										</button>
@@ -1194,7 +1217,7 @@ export const PostComposer = ({
 										}
 										disabled={isPosting}
 										aria-label="Add more photos"
-										className="relative aspect-square bg-raised hover:bg-primary/10 flex flex-col items-center justify-center gap-1.5 text-muted hover:text-primary transition-colors cursor-pointer"
+										className="relative aspect-square rounded-xl border border-dashed border-[var(--cx-field-border)] bg-primary/5 hover:bg-primary/10 flex flex-col items-center justify-center gap-1.5 text-muted hover:text-primary transition-colors cursor-pointer"
 									>
 										<PhPlus size={24} className="w-6 h-6" />
 										<span className="text-[calc(12px*var(--ws-fs))] font-sans font-medium tabular-nums">
@@ -1218,14 +1241,14 @@ export const PostComposer = ({
 							{...collapse}
 							className="overflow-hidden"
 						>
-						<div className="mt-3 mb-1 sm:mb-0 rounded-[18px] overflow-hidden bg-raised relative group">
+						<div className="mt-3 mb-1 sm:mb-0 rounded-2xl overflow-hidden bg-primary/5 ring-1 ring-inset ring-hairline relative group">
 							{/* Reveal-on-hover is unreachable on touch there is no
 							    hover state to enter. Always visible below sm. */}
 							<button
 								type="button"
 								onClick={removeLinkPreview}
 								aria-label="Remove link preview"
-								className="absolute top-2 right-2 flex h-9 w-9 items-center justify-center bg-page/70 backdrop-blur-md hover:bg-page/85 rounded-pill text-primary transition-colors z-10"
+								className="absolute top-2 right-2 flex h-9 w-9 cursor-pointer items-center justify-center rounded-pill bg-page/60 text-primary backdrop-blur-md transition-colors hover:bg-page/80 z-10"
 							>
 								<PhX size={24} className="w-4 h-4" />
 							</button>
@@ -1241,15 +1264,15 @@ export const PostComposer = ({
 									/>
 								</div>
 							)}
-							<div className="p-3">
-								<h3 className="text-sm font-bold text-primary line-clamp-1 font-sans mb-0.5">
+							<div className="p-4">
+								<h3 className="text-[calc(15px*var(--ws-fs))] font-semibold text-primary line-clamp-2 font-sans mb-1">
 									{linkPreview.title}
 								</h3>
 								<p className="text-[calc(13px*var(--ws-fs))] text-muted line-clamp-2 font-sans mb-1">
 									{linkPreview.description}
 								</p>
-								<div className="flex items-center gap-1 text-[calc(11px*var(--ws-fs))] text-muted font-sans">
-									<PhLink size={24} className="w-3 h-3" />
+								<div className="flex items-center gap-1.5 text-[calc(12px*var(--ws-fs))] text-muted font-sans">
+									<PhLink size={14} className="shrink-0 text-gold" />
 									<span>{linkPreview.domain}</span>
 								</div>
 							</div>
@@ -1266,8 +1289,8 @@ export const PostComposer = ({
 							{...collapse}
 							className="overflow-hidden"
 						>
-						<div className="mt-3 mb-1 sm:mb-0 p-4 rounded-[18px] bg-raised flex items-center justify-center gap-2 text-muted font-sans text-[calc(13px*var(--ws-fs))]">
-							<div className="w-3 h-3 border-2 border-subtle/30 border-t-subtle rounded-full animate-spin" />
+						<div className="mt-3 mb-1 sm:mb-0 p-4 rounded-2xl bg-primary/5 flex items-center justify-center gap-2 text-muted font-sans text-[calc(13px*var(--ws-fs))]">
+							<div className="w-3.5 h-3.5 border-2 border-primary/15 border-t-gold rounded-full animate-spin" />
 							Fetching preview...
 						</div>
 						</motion.div>
@@ -1293,7 +1316,7 @@ export const PostComposer = ({
 							className="overflow-hidden"
 						>
 						<div className="mt-2 flex flex-wrap items-center gap-1.5">
-							<span className="font-sans text-[calc(12px*var(--ws-fs))] text-subtle">
+							<span className="font-sans text-[calc(12px*var(--ws-fs))] font-medium text-muted">
 								Topics
 							</span>
 							<AnimatePresence initial={false}>
@@ -1301,7 +1324,7 @@ export const PostComposer = ({
 								<motion.span
 									key={topic.id}
 									{...pop}
-									className="inline-flex h-7 items-center gap-1 rounded-pill bg-raised pl-2.5 pr-1 font-sans text-[calc(12px*var(--ws-fs))] text-muted"
+									className="inline-flex h-7 items-center gap-1 rounded-pill bg-primary/5 pl-3 pr-1 font-sans text-[calc(12px*var(--ws-fs))] font-medium text-primary/85 ring-1 ring-inset ring-hairline"
 								>
 									{topic.label}
 									<button
@@ -1310,7 +1333,7 @@ export const PostComposer = ({
 											setRemovedTopics((prev) => [...prev, topic.id])
 										}
 										aria-label={`Remove ${topic.label}`}
-										className="flex h-5 w-5 items-center justify-center rounded-pill text-subtle transition-colors hover:bg-raised hover:text-primary"
+										className="flex h-5 w-5 cursor-pointer items-center justify-center rounded-pill text-muted transition-colors hover:bg-primary/10 hover:text-primary"
 									>
 										<PhX size={11} />
 									</button>
@@ -1330,7 +1353,7 @@ export const PostComposer = ({
 					<AnimatePresence initial={false}>
 					{canSell && selling && (
 					<motion.div key="sell-panel" {...collapse} className="overflow-hidden">
-					<div className="mt-3 flex flex-wrap items-center gap-2 rounded-[20px] bg-raised p-3">
+					<div className="mt-3 flex flex-wrap items-center gap-2 rounded-2xl bg-primary/5 p-3 ring-1 ring-inset ring-hairline">
 						<div className="flex w-full basis-full items-center gap-2 pb-0.5">
 							<span className="flex h-7 w-7 items-center justify-center rounded-pill bg-credit/[0.14] text-credit">
 								<PhLock weight="fill" size={13} />
@@ -1342,7 +1365,7 @@ export const PostComposer = ({
 								type="button"
 								onClick={() => setSelling(false)}
 								aria-label={t("common.close")}
-								className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-pill bg-surface text-muted transition-colors hover:text-primary"
+								className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-pill bg-primary/5 text-muted transition-colors hover:bg-primary/10 hover:text-primary"
 							>
 								<PhX size={14} />
 							</button>
@@ -1374,15 +1397,15 @@ export const PostComposer = ({
 									// state is announced, and the hint below says so.
 									aria-invalid={Boolean(saleTitleMissing && salePrice)}
 									className={clsx(
-										"h-10 w-full min-w-0 flex-1 basis-full rounded-pill border bg-surface px-4 font-sans text-[calc(13px*var(--ws-fs))] text-primary outline-none transition-colors placeholder:text-subtle sm:basis-auto",
+										"h-10 w-full min-w-0 flex-1 basis-full rounded-pill border bg-[var(--cx-field)] px-4 font-sans text-[calc(13px*var(--ws-fs))] text-primary outline-none transition-colors placeholder:text-subtle sm:basis-auto",
 										saleTitleMissing && salePrice
 											? "border-danger/50"
-											: "border-hairline focus:border-credit/60",
+											: "border-[var(--cx-field-border)] focus:border-credit/60",
 									)}
 								/>
 								<motion.label
 									variants={staggerItem}
-									className="flex h-10 items-center gap-1 rounded-pill bg-surface border border-hairline px-3.5 font-sans text-[calc(13px*var(--ws-fs))] text-primary focus-within:border-credit/60 transition-colors"
+									className="flex h-10 items-center gap-1 rounded-pill bg-[var(--cx-field)] border border-[var(--cx-field-border)] px-3.5 font-sans text-[calc(13px*var(--ws-fs))] text-primary focus-within:border-credit/60 transition-colors"
 								>
 									<span className="text-muted">$</span>
 									<input
@@ -1426,7 +1449,7 @@ export const PostComposer = ({
 										"flex h-9 cursor-pointer items-center gap-1.5 rounded-pill px-3 font-sans text-[calc(12px*var(--ws-fs))] font-medium transition-colors",
 										saleHidePreview
 											? "bg-credit/[0.14] text-credit"
-											: "bg-surface text-muted hover:text-primary",
+											: "bg-primary/5 text-muted hover:bg-primary/10 hover:text-primary",
 									)}
 								>
 									{saleHidePreview ? <PhLock weight="fill" size={12} /> : <PhLock size={12} />}
@@ -1446,7 +1469,7 @@ export const PostComposer = ({
 					<AnimatePresence initial={false}>
 					{poll && (
 						<motion.div key="poll-editor" {...collapseUnclipped}>
-						<div className="mt-3 rounded-[20px] bg-raised p-3">
+						<div className="mt-3">
 							<div className="flex flex-col gap-2">
 								{poll.options.map((opt, i) => (
 									<motion.div
@@ -1479,7 +1502,7 @@ export const PostComposer = ({
 												)
 											}
 											placeholder={`${t("poll.option")} ${i + 1}${i >= 2 ? ` (${t("poll.optional")})` : ""}`}
-											className="h-11 min-w-0 flex-1 rounded-pill border border-transparent bg-surface px-4 font-sans text-[calc(14px*var(--ws-fs))] text-primary outline-none transition-colors placeholder:text-subtle focus:border-brand/50"
+											className="h-12 min-w-0 flex-1 rounded-xl border border-[var(--cx-field-border)] bg-[var(--cx-field)] px-4 font-sans text-[calc(15px*var(--ws-fs))] text-primary outline-none transition-[border-color,box-shadow] placeholder:text-subtle focus:border-[var(--cx-focus-border)] focus:shadow-[var(--cx-focus-halo)]"
 										/>
 										{i >= 2 && (
 											<button
@@ -1497,16 +1520,14 @@ export const PostComposer = ({
 													)
 												}
 												aria-label={t("poll.removeOption")}
-												className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-pill text-muted transition-colors hover:bg-raised hover:text-danger"
+												className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-pill text-muted transition-colors hover:bg-danger/10 hover:text-danger"
 											>
 												<PhX size={16} />
 											</button>
 										)}
 									</motion.div>
 								))}
-							</div>
-							<div className="mt-2.5 flex items-center justify-between gap-2">
-								{poll.options.length < 4 ? (
+								{poll.options.length < 4 && (
 									<button
 										type="button"
 										onClick={() =>
@@ -1516,15 +1537,18 @@ export const PostComposer = ({
 													: p,
 											)
 										}
-										className="flex h-8 cursor-pointer items-center gap-1 rounded-pill px-3 font-sans text-[calc(12.5px*var(--ws-fs))] font-semibold text-brand transition-colors hover:bg-surface"
+										className="flex h-12 w-full cursor-pointer items-center gap-2 rounded-xl border border-dashed border-[var(--cx-field-border)] px-4 font-sans text-[calc(14px*var(--ws-fs))] font-medium text-muted transition-colors hover:bg-primary/5 hover:text-primary"
 									>
-										<PhPlus size={15} />
+										<PhPlus size={16} />
 										{t("poll.addOption")}
 									</button>
-								) : (
-									<span />
 								)}
+							</div>
+							<div className="mt-3 flex items-center justify-between gap-2">
 								<div className="flex items-center gap-2">
+									<span className="font-sans text-[calc(13px*var(--ws-fs))] text-muted">
+										{t("poll.duration")}
+									</span>
 									{/* Custom duration menu (owner 2026-09-03: never
 									    the OS-native select) — a chip that opens an
 									    on-token card, the house popover grammar. */}
@@ -1536,10 +1560,10 @@ export const PostComposer = ({
 											aria-expanded={pollDurOpen}
 											aria-haspopup="listbox"
 											className={clsx(
-												"flex h-8 cursor-pointer items-center gap-1 rounded-pill px-3 font-sans text-[calc(12.5px*var(--ws-fs))] font-medium transition-colors",
+												"flex h-9 cursor-pointer items-center gap-1 rounded-pill pl-3.5 pr-2.5 font-sans text-[calc(13px*var(--ws-fs))] font-semibold text-primary ring-1 ring-inset ring-hairline transition-colors",
 												pollDurOpen
-												? "bg-surface text-primary ring-1 ring-brand/40"
-												: "bg-surface text-primary hover:bg-primary/10",
+												? "bg-primary/10"
+												: "bg-primary/5 hover:bg-primary/10",
 											)}
 										>
 											{POLL_DURATIONS.find(
@@ -1574,8 +1598,8 @@ export const PostComposer = ({
 													key="poll-duration"
 													role="listbox"
 													aria-label={t("poll.duration")}
-													{...menuStagger("bottom-right")}
-													className="absolute bottom-full right-0 z-dropdown mb-2 w-44 overflow-hidden rounded-[22px] border border-hairline bg-surface p-1.5 shadow-pop"
+													{...menuStagger("bottom-left")}
+													className="absolute bottom-full left-0 z-dropdown mb-2 w-44 overflow-hidden rounded-xl bg-surface p-1.5 shadow-pop"
 												>
 													{POLL_DURATIONS.map((d) => (
 														<motion.button
@@ -1600,11 +1624,11 @@ export const PostComposer = ({
 																setPollDurOpen(false);
 															}}
 															className={clsx(
-																"flex h-10 w-full cursor-pointer items-center justify-between rounded-pill px-3.5 text-left font-sans text-[calc(13px*var(--ws-fs))] transition-colors hover:bg-raised",
+																"flex h-10 w-full cursor-pointer items-center justify-between rounded-[10px] px-3 text-left font-sans text-[calc(14px*var(--ws-fs))] transition-colors hover:bg-primary/5",
 																poll.durationHours ===
 																	d.hours
-																	? "font-semibold text-primary"
-																	: "text-muted",
+																	? "font-medium text-primary"
+																	: "text-primary/85",
 															)}
 														>
 															{d.label}
@@ -1612,7 +1636,7 @@ export const PostComposer = ({
 																d.hours && (
 																<PhCheck
 																	size={14}
-																	className="text-brand"
+																	className="text-gold"
 																/>
 															)}
 														</motion.button>
@@ -1621,22 +1645,22 @@ export const PostComposer = ({
 											)}
 										</AnimatePresence>
 									</div>
-									<button
-										type="button"
-										onClick={() => setPoll(null)}
-										className="h-8 cursor-pointer rounded-pill px-3 font-sans text-[calc(12.5px*var(--ws-fs))] font-medium text-danger transition-colors hover:bg-danger/10"
-									>
-										{t("poll.remove")}
-									</button>
 								</div>
+								<button
+									type="button"
+									onClick={() => setPoll(null)}
+									className="h-9 cursor-pointer rounded-pill px-3 font-sans text-[calc(13px*var(--ws-fs))] font-medium text-danger transition-colors hover:bg-danger/10"
+								>
+									{t("poll.remove")}
+								</button>
 							</div>
 						</div>
 						</motion.div>
 					)}
 					</AnimatePresence>
 
-					<div className="flex items-center justify-between mt-1 pt-2 sm:mt-2 sm:pt-3 border-t border-hairline/60">
-						<div className="flex items-center gap-2 relative">
+					<div className="flex items-center justify-between gap-2 mt-3">
+						<div className="-ml-2 flex items-center gap-0.5 sm:gap-1 relative">
 							{/* Faded word-chips from sm up: the toolbar says what it does.
 							    Below sm the words come off — three labelled chips plus the
 							    ring and CTA need ~500px, the row has ~275 — leaving 44px
@@ -1654,7 +1678,7 @@ export const PostComposer = ({
 									"flex h-10 w-10 items-center justify-center rounded-pill transition-colors",
 									linkPreview || poll
 										? "text-subtle opacity-50 cursor-not-allowed"
-										: "text-brand hover:bg-raised cursor-pointer",
+										: "text-gold hover:bg-primary/5 cursor-pointer",
 								)}
 							>
 								<PhImage size={24} className="h-[18px] w-[18px] shrink-0" />
@@ -1670,7 +1694,7 @@ export const PostComposer = ({
 									"flex h-10 w-10 items-center justify-center rounded-pill transition-colors",
 									linkPreview || poll
 										? "text-subtle opacity-50 cursor-not-allowed"
-										: "text-brand hover:bg-raised cursor-pointer",
+										: "text-muted hover:bg-primary/5 hover:text-primary cursor-pointer",
 								)}
 							>
 								<PhMicrophone className="h-[18px] w-[18px] shrink-0" size={18} />
@@ -1695,8 +1719,8 @@ export const PostComposer = ({
 									mediaItems.length > 0 || selling
 										? "text-subtle opacity-50 cursor-not-allowed"
 										: poll
-											? "bg-brand/15 text-brand cursor-pointer"
-											: "text-brand hover:bg-raised cursor-pointer",
+											? "bg-primary/10 text-primary cursor-pointer"
+											: "text-muted hover:bg-primary/5 hover:text-primary cursor-pointer",
 								)}
 							>
 								<PhListChecks size={24} className="h-[18px] w-[18px] shrink-0" />
@@ -1720,8 +1744,8 @@ export const PostComposer = ({
 								className={clsx(
 									"flex h-10 w-10 items-center justify-center rounded-pill transition-colors cursor-pointer",
 									showEmojiPicker
-										? "bg-brand/15 text-brand"
-										: "text-brand hover:bg-raised",
+										? "bg-primary/10 text-primary"
+										: "text-muted hover:bg-primary/5 hover:text-primary",
 								)}
 							>
 								<PhSmiley size={24} className="h-[18px] w-[18px] shrink-0" />
@@ -1744,7 +1768,7 @@ export const PostComposer = ({
 												// Money wears credit green, never the brand
 												// accent (owner ruling 2026-08-31).
 												? "bg-credit/[0.14] text-credit cursor-pointer"
-												: "text-brand hover:bg-raised cursor-pointer",
+												: "text-muted hover:bg-primary/5 hover:text-primary cursor-pointer",
 									)}
 								>
 									<PhCurrencyCircleDollar size={20} className="shrink-0" />
@@ -1758,7 +1782,7 @@ export const PostComposer = ({
 									type="button"
 									onClick={() => setDraftsOpen(true)}
 									aria-label={t("drafts.title")}
-									className="flex h-10 items-center gap-1.5 rounded-pill px-3 text-muted hover:bg-raised hover:text-primary font-sans text-[calc(12.5px*var(--ws-fs))] font-medium transition-colors cursor-pointer"
+									className="flex h-10 items-center gap-1.5 rounded-pill px-3 text-muted hover:bg-primary/5 hover:text-primary font-sans text-[calc(13px*var(--ws-fs))] font-medium transition-colors cursor-pointer"
 								>
 									<PhFileText size={24} className="h-[18px] w-[18px] shrink-0" />
 									<span className="tabular-nums">{drafts.length}</span>
@@ -1802,7 +1826,7 @@ export const PostComposer = ({
 								<button
 									type="button"
 									onClick={saveDraft}
-									className="hidden h-10 shrink-0 cursor-pointer items-center rounded-pill px-3 font-sans text-[calc(13px*var(--ws-fs))] font-semibold text-muted transition-colors hover:bg-raised hover:text-primary sm:flex"
+									className="hidden h-10 shrink-0 cursor-pointer items-center rounded-pill px-3.5 font-sans text-[calc(14px*var(--ws-fs))] font-medium text-muted transition-colors hover:bg-primary/5 hover:text-primary sm:flex"
 								>
 									{t("composer.saveDraft")}
 								</button>
@@ -1821,15 +1845,18 @@ export const PostComposer = ({
 							type="button"
 							className={clsx(
 								// h-11 on touch (44px target), the DS's 36px pill from sm up.
-								"px-5 h-10 shrink-0 rounded-pill font-semibold text-[calc(14px*var(--ws-fs))] font-sans transition-colors flex items-center gap-2 cursor-pointer",
-								(!content.trim() && mediaItems.length === 0 && !pollReady) ||
-									isPosting ||
-									isOverLimit ||
-									pollBlocking ||
-									saleInvalid ||
-									saleTitleMissing
-									? "bg-raised text-subtle cursor-not-allowed"
-									: "bg-brand text-brand-on hover:bg-brand-active",
+								"px-5 h-10 shrink-0 rounded-pill font-semibold text-[calc(15px*var(--ws-fs))] font-sans transition-[background-color,box-shadow,color] flex items-center gap-2 cursor-pointer",
+								// While it posts the pill stays gold with its spinner
+								// (Figma 08, Publishing); otherwise disabled is a wash.
+								isPosting
+									? "bg-brand text-brand-on cursor-wait"
+									: (!content.trim() && mediaItems.length === 0 && !pollReady) ||
+										isOverLimit ||
+										pollBlocking ||
+										saleInvalid ||
+										saleTitleMissing
+										? "bg-primary/5 text-subtle ring-1 ring-inset ring-hairline cursor-not-allowed"
+										: "bg-brand text-brand-on hover:glow-cta",
 							)}
 						>
 							{/* The label hands over to the spinner, and back, in place. */}

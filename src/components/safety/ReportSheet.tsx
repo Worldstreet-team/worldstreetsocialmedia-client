@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import clsx from "clsx";
 import { AnimatePresence, motion, useReducedMotionConfig } from "framer-motion";
-import { ArrowLeft, Check, Prohibit, ShieldCheck } from "@phosphor-icons/react";
+import { ArrowLeft, Check, Prohibit, ShieldCheck, Warning } from "@phosphor-icons/react";
 import ConfirmModalPortal from "@/components/ui/ConfirmModalPortal";
 import {
 	OverlayHeader,
@@ -123,9 +123,9 @@ export default function ReportSheet({
 								{...pop}
 								onClick={() => setStep("reason")}
 								aria-label={t("common.back")}
-								className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-pill bg-chip text-muted transition-colors hover:text-primary"
+								className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-pill bg-primary/5 text-primary ring-1 ring-inset ring-hairline transition-colors hover:bg-primary/10"
 							>
-								<ArrowLeft size={14} weight="bold" />
+								<ArrowLeft size={18} />
 							</motion.button>
 						)}
 					</AnimatePresence>
@@ -133,10 +133,10 @@ export default function ReportSheet({
 						{/* The title block turns over with the step beneath it. */}
 						<AnimatePresence mode="wait" initial={false}>
 							<motion.div key={step} {...swap}>
-								<h2 className="truncate font-sans text-[calc(14px*var(--ws-fs))] font-semibold text-primary">
+								<h2 className="truncate font-sans text-[calc(18px*var(--ws-fs))] font-semibold text-primary">
 									{heading}
 								</h2>
-								<p className="truncate font-sans text-[calc(11.5px*var(--ws-fs))] text-subtle">
+								<p className="truncate font-sans text-[calc(13px*var(--ws-fs))] text-muted">
 									{subheading}
 								</p>
 							</motion.div>
@@ -153,7 +153,7 @@ export default function ReportSheet({
 								animate={{ opacity: 1, x: 0 }}
 								exit={reduce ? { opacity: 0 } : { opacity: 0, x: -8 }}
 								transition={{ duration: DUR.base, ease: EASE }}
-								className="flex flex-col gap-1.5"
+								className="-mx-1.5 flex flex-col gap-0.5"
 								role="radiogroup"
 								aria-label={t("report.subtitle")}
 							>
@@ -167,20 +167,27 @@ export default function ReportSheet({
 											setReason(r.id);
 											setStep("detail");
 										}}
-										className="cursor-pointer rounded-xl bg-chip px-3.5 py-3 text-left transition-colors hover:bg-raised"
+										className="flex cursor-pointer items-start gap-3 rounded-xl px-3 py-3 text-left transition-colors hover:bg-primary/5"
 									>
-										<span className="flex items-center gap-2">
-											<span className="font-sans text-[calc(14.5px*var(--ws-fs))] font-semibold text-primary">
-												{t(r.labelKey)}
-											</span>
-											{r.priority && (
-												<span className="rounded-pill bg-raised px-2 py-0.5 font-sans text-[calc(10px*var(--ws-fs))] font-bold uppercase tracking-[0.1em] text-muted">
-													{t("report.reason.urgent")}
+										<Warning
+											size={22}
+											aria-hidden
+											className="mt-px shrink-0 text-muted"
+										/>
+										<span className="min-w-0 flex-1">
+											<span className="flex items-center gap-2">
+												<span className="font-sans text-[calc(16px*var(--ws-fs))] font-medium text-primary">
+													{t(r.labelKey)}
 												</span>
-											)}
-										</span>
-										<span className="mt-0.5 block font-sans text-[calc(12.5px*var(--ws-fs))] text-muted">
-											{t(r.descKey)}
+												{r.priority && (
+													<span className="rounded-pill bg-danger/10 px-2 py-0.5 font-sans text-[calc(10px*var(--ws-fs))] font-semibold uppercase tracking-[0.08em] text-danger">
+														{t("report.reason.urgent")}
+													</span>
+												)}
+											</span>
+											<span className="mt-0.5 block font-sans text-[calc(13px*var(--ws-fs))] text-muted">
+												{t(r.descKey)}
+											</span>
 										</span>
 									</button>
 								))}
@@ -197,14 +204,15 @@ export default function ReportSheet({
 								className="flex flex-col gap-4"
 							>
 								{chosen && (
-									<div className="rounded-xl bg-chip px-3.5 py-3">
-										<span className="block font-sans text-[calc(11px*var(--ws-fs))] font-bold uppercase tracking-[0.14em] text-subtle">
+									<div className="rounded-2xl bg-primary/5 px-4 py-3.5 ring-1 ring-inset ring-hairline">
+										<span className="block font-sans text-[calc(13px*var(--ws-fs))] font-medium text-muted">
 											{t("report.detail.reasonLabel")}
 										</span>
-										<span className="mt-1 block font-sans text-[calc(14.5px*var(--ws-fs))] font-semibold text-primary">
+										<span className="mt-2 inline-flex items-center gap-1.5 rounded-pill bg-danger/10 px-3 py-1 font-sans text-[calc(14px*var(--ws-fs))] font-medium text-danger ring-1 ring-inset ring-danger/30">
+											<Warning size={15} aria-hidden className="shrink-0" />
 											{t(chosen.labelKey)}
 										</span>
-										<span className="mt-0.5 block font-sans text-[calc(12.5px*var(--ws-fs))] text-muted">
+										<span className="mt-2 block font-sans text-[calc(13px*var(--ws-fs))] text-muted">
 											{t(chosen.descKey)}
 										</span>
 									</div>
@@ -213,7 +221,7 @@ export default function ReportSheet({
 								<div>
 									<label
 										htmlFor="report-details"
-										className="block font-sans text-[calc(11px*var(--ws-fs))] font-bold uppercase tracking-[0.14em] text-subtle"
+										className="block font-sans text-[calc(13px*var(--ws-fs))] font-semibold text-primary"
 									>
 										{t("report.detail.label")}
 									</label>
@@ -227,15 +235,15 @@ export default function ReportSheet({
 										}
 										rows={4}
 										placeholder={t("report.detail.placeholder")}
-										className="mt-1.5 w-full resize-none rounded-xl bg-sunken px-3.5 py-3 font-sans text-base text-primary outline-none transition-colors placeholder:text-subtle focus:bg-raised sm:text-[calc(15px*var(--ws-fs))]"
+										className="mt-2 w-full resize-none rounded-xl border border-[var(--cx-field-border)] bg-[var(--cx-field)] px-4 py-3 font-sans text-base text-primary caret-[var(--ws-brand-primary)] outline-none transition-[border-color,box-shadow] placeholder:text-subtle focus:border-[var(--cx-focus-border)] focus:shadow-[var(--cx-focus-halo)] sm:text-[calc(15px*var(--ws-fs))]"
 									/>
 									<div className="mt-1 flex justify-end">
 										<span
 											className={clsx(
-												"font-sans text-[calc(11px*var(--ws-fs))] tabular-nums",
+												"font-sans text-[calc(12px*var(--ws-fs))] tabular-nums",
 												details.length > REPORT_DETAILS_MAX - 60
 													? "text-primary"
-													: "text-subtle",
+													: "text-muted",
 											)}
 										>
 											{details.length}/{REPORT_DETAILS_MAX}
@@ -248,7 +256,7 @@ export default function ReportSheet({
 									onClick={submit}
 									disabled={busy}
 									{...press}
-									className="h-11 w-full cursor-pointer overflow-hidden rounded-pill bg-brand font-sans text-[calc(14px*var(--ws-fs))] font-semibold text-brand-on transition-colors hover:bg-brand-active disabled:cursor-not-allowed disabled:opacity-60"
+									className="h-12 w-full cursor-pointer overflow-hidden rounded-pill bg-brand font-sans text-[calc(15px*var(--ws-fs))] font-semibold text-brand-on transition-[box-shadow,opacity] hover:glow-cta disabled:cursor-not-allowed disabled:opacity-60"
 								>
 									<AnimatePresence mode="wait" initial={false}>
 										<motion.span
@@ -261,7 +269,7 @@ export default function ReportSheet({
 									</AnimatePresence>
 								</motion.button>
 
-								<p className="text-center font-sans text-[calc(12px*var(--ws-fs))] text-subtle">
+								<p className="text-center font-sans text-[calc(13px*var(--ws-fs))] text-muted">
 									{t("report.anonymous")}
 								</p>
 							</motion.div>
@@ -275,15 +283,15 @@ export default function ReportSheet({
 								transition={{ duration: 0.24, ease: EASE }}
 								className="flex flex-col gap-4"
 							>
-								<div className="flex items-start gap-3 rounded-xl bg-chip px-3.5 py-3">
+								<div className="flex items-start gap-3 rounded-2xl bg-primary/5 px-4 py-3.5 ring-1 ring-inset ring-hairline">
 									{/* The report went through: the one thing here that lands. */}
 									<motion.span
 										{...pop}
-										className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-pill bg-raised text-gold"
+										className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-pill bg-success/10 text-success"
 									>
-										<ShieldCheck size={16} weight="duotone" />
+										<ShieldCheck size={18} weight="fill" />
 									</motion.span>
-									<p className="font-sans text-[calc(13.5px*var(--ws-fs))] text-muted">
+									<p className="font-sans text-[calc(14px*var(--ws-fs))] leading-relaxed text-muted">
 										{t("report.done.body")}
 									</p>
 								</div>
@@ -295,10 +303,10 @@ export default function ReportSheet({
 										disabled={blocking || blocked}
 										{...press}
 										className={clsx(
-											"flex h-11 w-full items-center justify-center gap-2 overflow-hidden rounded-pill font-sans text-[calc(14px*var(--ws-fs))] font-semibold transition-colors",
+											"flex h-12 w-full items-center justify-center gap-2 overflow-hidden rounded-pill font-sans text-[calc(15px*var(--ws-fs))] font-medium ring-1 ring-inset ring-hairline transition-colors",
 											blocked
-												? "cursor-default bg-chip text-muted"
-												: "cursor-pointer bg-chip text-primary hover:bg-raised",
+												? "cursor-default bg-primary/5 text-muted"
+												: "cursor-pointer bg-primary/5 text-danger hover:bg-danger/10",
 										)}
 									>
 										<AnimatePresence mode="wait" initial={false}>
@@ -332,7 +340,7 @@ export default function ReportSheet({
 								<button
 									type="button"
 									onClick={onClose}
-									className="h-11 w-full cursor-pointer rounded-pill bg-brand font-sans text-[calc(14px*var(--ws-fs))] font-semibold text-brand-on transition-colors hover:bg-brand-active"
+									className="h-12 w-full cursor-pointer rounded-pill bg-brand font-sans text-[calc(15px*var(--ws-fs))] font-semibold text-brand-on transition-shadow hover:glow-cta"
 								>
 									{t("common.done")}
 								</button>

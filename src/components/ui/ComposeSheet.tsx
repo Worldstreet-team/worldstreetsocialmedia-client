@@ -91,20 +91,20 @@ export function ComposeSheet() {
 						dragClose={close}
 						className="max-h-[92dvh] sm:!w-[min(600px,94vw)]"
 					>
-						<div className="flex shrink-0 items-center gap-2 px-4 pb-1 pt-3">
+						<div className="flex shrink-0 items-center gap-2 px-4 pb-1 pt-4">
 							<div className="flex w-[96px] shrink-0">
 								<motion.button
 									type="button"
 									onClick={close}
 									aria-label={t("common.close")}
 									{...press}
-									className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-pill bg-raised text-muted transition-colors hover:text-primary"
+									className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-pill bg-primary/5 text-primary ring-1 ring-inset ring-hairline transition-colors hover:bg-primary/10"
 								>
-									<X size={16} weight="bold" />
+									<X size={18} />
 								</motion.button>
 							</div>
 							<div className="flex flex-1 justify-center">
-								<div className="flex items-center gap-0.5 rounded-pill bg-page p-1">
+								<div className="flex items-center gap-0.5 rounded-pill bg-[var(--cx-surface)] p-1 ring-1 ring-inset ring-hairline">
 									{modes.map((m) => (
 										<button
 											key={m.key}
@@ -112,9 +112,9 @@ export function ComposeSheet() {
 											onClick={m.run}
 											aria-pressed={m.key === "post"}
 											className={clsx(
-												"flex h-8 cursor-pointer items-center gap-1.5 rounded-pill px-3.5 font-sans text-[calc(13px*var(--ws-fs))] font-semibold transition-colors",
+												"flex h-9 cursor-pointer items-center gap-1.5 rounded-pill px-4 font-sans text-[calc(14px*var(--ws-fs))] font-medium transition-colors",
 												m.key === "post"
-													? "bg-raised text-primary"
+													? "bg-[var(--cx-surface-3)] text-primary"
 													: "text-muted hover:text-primary",
 											)}
 										>
@@ -131,10 +131,10 @@ export function ComposeSheet() {
 									<button
 										type="button"
 										onClick={() => setDraftsOpen(true)}
-										className="flex h-9 cursor-pointer items-center gap-2 rounded-pill pl-3 pr-1.5 font-sans text-[calc(13px*var(--ws-fs))] font-semibold text-muted transition-colors hover:bg-raised hover:text-primary"
+										className="flex h-10 cursor-pointer items-center gap-2 rounded-pill pl-3.5 pr-2 font-sans text-[calc(14px*var(--ws-fs))] font-medium text-muted transition-colors hover:bg-primary/5 hover:text-primary"
 									>
 										{t("fab.drafts")}
-										<span className="flex h-6 min-w-6 items-center justify-center rounded-pill bg-raised px-1.5 text-[calc(11.5px*var(--ws-fs))] font-bold tabular-nums">
+										<span className="flex h-6 min-w-6 items-center justify-center rounded-pill bg-primary/10 px-1.5 text-[calc(12px*var(--ws-fs))] font-semibold tabular-nums text-primary">
 											{drafts.length}
 										</span>
 									</button>
