@@ -67,7 +67,7 @@ function BarButton({
         "disabled:cursor-not-allowed disabled:opacity-40",
         tone === "ghost" && "text-primary hover:bg-primary/[0.08]",
         tone === "on" && "bg-primary/[0.12] text-primary",
-        tone === "white" && "bg-[#eef2f6] text-[#05070a] hover:bg-white",
+        tone === "white" && "bg-[#fafaf9] text-[#0c0a09] hover:bg-white",
         tone === "leave" && "bg-danger/20 text-[#ff8f8f] hover:bg-danger/30",
         tone === "end" && "bg-danger text-white hover:bg-danger/90",
       )}
@@ -79,7 +79,7 @@ function BarButton({
             <motion.span
               key="badge"
               {...pop}
-              className="absolute -right-2.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-pill bg-[#eef2f6] px-1 font-sans text-[calc(9.5px*var(--ws-fs))] font-bold text-[#05070a] tabular-nums"
+              className="absolute -right-2.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-pill bg-[#fafaf9] px-1 font-sans text-[calc(9.5px*var(--ws-fs))] font-semibold text-[#0c0a09] tabular-nums"
             >
               {badge > 9 ? "9+" : badge}
             </motion.span>
@@ -207,9 +207,9 @@ export function RoomBar({
   const iconSize = 20;
 
   return (
-    <div className="flex flex-col gap-2 rounded-[20px] bg-primary/[0.06] p-2.5 lg:flex-row lg:items-center lg:gap-4 lg:py-3 lg:pl-4 lg:pr-3">
+    <div className="flex flex-col gap-2 rounded-2xl bg-primary/[0.06] ring-1 ring-inset ring-hairline p-2.5 lg:flex-row lg:items-center lg:gap-4 lg:py-3 lg:pl-4 lg:pr-3">
       <div className="flex min-w-0 flex-1 items-center gap-3 px-1 lg:px-0">
-        <span className="relative size-10 shrink-0 overflow-hidden rounded-pill bg-[#1c2533]">
+        <span className="relative size-10 shrink-0 overflow-hidden rounded-pill bg-[#292524]">
           <SafeAvatar src={avatar} eager sizes="40px" />
         </span>
         <div className="flex min-w-0 flex-col">
@@ -241,7 +241,7 @@ export function RoomBar({
             {...press}
             type="button"
             onClick={reconnect}
-            className="ml-auto flex h-10 shrink-0 cursor-pointer items-center rounded-pill bg-[#eef2f6] px-4 font-sans text-[calc(13px*var(--ws-fs))] font-semibold text-[#05070a]"
+            className="ml-auto flex h-10 shrink-0 cursor-pointer items-center rounded-pill bg-[#fafaf9] px-4 font-sans text-[calc(13px*var(--ws-fs))] font-semibold text-[#0c0a09]"
           >
             {tf("voice.rejoin", "Rejoin")}
           </motion.button>

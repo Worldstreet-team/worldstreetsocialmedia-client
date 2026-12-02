@@ -143,12 +143,12 @@ function GoingToggle({
       title={going ? "You'll get a reminder. Tap to take it back." : undefined}
       onClick={() => onToggle(row)}
       className={clsx(
-        "flex h-10 shrink-0 cursor-pointer items-center rounded-pill px-4 font-sans text-[calc(13px*var(--ws-fs))] font-semibold transition-colors",
+        "flex h-10 shrink-0 cursor-pointer items-center rounded-pill px-4 font-sans text-[calc(13px*var(--ws-fs))] font-semibold transition-[background-color,box-shadow]",
         going
-          ? "bg-brand/10 text-gold hover:bg-brand/15"
+          ? "bg-brand/10 text-gold ring-1 ring-inset ring-brand/30 hover:bg-brand/15"
           : next
-            ? "bg-brand text-brand-on hover:bg-brand-active"
-            : "bg-primary/10 text-primary hover:bg-primary/15",
+            ? "bg-brand text-brand-on hover:bg-brand-active hover:glow-cta"
+            : "bg-primary/10 text-primary ring-1 ring-inset ring-hairline hover:bg-primary/15",
       )}
     >
       <AnimatePresence mode="popLayout" initial={false}>
@@ -208,7 +208,7 @@ function LaterEntry({
       />
 
       {parts && (
-        <p className="font-sans text-[calc(12px*var(--ws-fs))] text-muted">
+        <p className="font-sans text-[calc(13px*var(--ws-fs))] text-muted">
           <span
             className={clsx(
               "font-semibold",
@@ -228,7 +228,7 @@ function LaterEntry({
           <StartsIn target={row.scheduledFor} />
         ))}
 
-      <h3 className="mt-2 line-clamp-2 font-sans text-[calc(14.5px*var(--ws-fs))] font-semibold leading-snug text-primary">
+      <h3 className="mt-2 line-clamp-2 font-sans text-[calc(15px*var(--ws-fs))] font-semibold leading-snug text-primary">
         {row.title}
       </h3>
       <div className="mt-2">
@@ -286,7 +286,7 @@ export function LaterTimeline({
 }) {
   const reduced = useReducedMotionConfig();
   return (
-    <ol className="@container rounded-xl bg-surface p-4">
+    <ol className="@container lit rounded-2xl bg-surface p-4 md:p-5">
       <AnimatePresence initial={false}>
         {rows.map((row, i) => (
           <motion.li
@@ -317,7 +317,7 @@ export function LaterTimeline({
  *  clock on the first entry, and an action on every one. */
 export function LaterTimelineSkeleton({ count = 3 }: { count?: number }) {
   return (
-    <div aria-hidden className="rounded-xl bg-surface p-4">
+    <div aria-hidden className="lit rounded-2xl bg-surface p-4 md:p-5">
       {Array.from({ length: count }, (_, i) => (
         <div
           // biome-ignore lint/suspicious/noArrayIndexKey: placeholder rows
@@ -331,13 +331,13 @@ export function LaterTimelineSkeleton({ count = 3 }: { count?: number }) {
           <span className="block skeleton h-3 w-32 rounded-pill" />
           {i === 0 ? (
             <>
-              <span className="mt-2.5 block skeleton h-8 w-40 rounded-[7px]" />
+              <span className="mt-2.5 block skeleton h-8 w-40 rounded-md" />
               <span className="mt-2 block skeleton h-3 w-24 rounded-pill" />
             </>
           ) : (
             <span className="mt-1.5 block skeleton h-3 w-16 rounded-pill" />
           )}
-          <span className="mt-3 block skeleton h-4 w-4/5 rounded-[7px]" />
+          <span className="mt-3 block skeleton h-4 w-4/5 rounded-md" />
           <div className="mt-2.5 flex items-center gap-2">
             <span className="skeleton h-5 w-5 rounded-pill" />
             <span className="skeleton h-3 w-24 rounded-pill" />

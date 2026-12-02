@@ -331,7 +331,7 @@ export function EqBars({ className }: { className?: string }) {
 export function LiveBadge() {
   const t = useT();
   return (
-    <span className="flex shrink-0 items-center gap-1 rounded-[4px] bg-danger px-1.5 py-px font-sans text-[calc(10px*var(--ws-fs))] font-bold tracking-wide text-[#fafaf9]">
+    <span className="flex shrink-0 items-center gap-1 rounded-[4px] bg-danger px-1.5 py-px font-sans text-[calc(10px*var(--ws-fs))] font-semibold uppercase tracking-[0.06em] text-[#fafaf9]">
       <span className="h-1 w-1 animate-pulse rounded-pill bg-[#fafaf9]" />
       {t("live.badge")}
     </span>
@@ -507,12 +507,12 @@ export function NowSpaceCard({
   const loud = featured && !row.isHost && !row.joined;
 
   return (
-    <article className="@container group relative rounded-xl">
+    <article className="@container group lit relative rounded-2xl">
       <SpaceArt row={row} hero={featured} />
       {/* Hover lightens one step, never scales. */}
       <span
         aria-hidden
-        className="pointer-events-none absolute inset-0 rounded-[inherit] transition-colors group-hover:bg-primary/[0.04]"
+        className="pointer-events-none absolute inset-0 rounded-[inherit] transition-colors group-hover:bg-primary/5"
       />
       <div
         className={clsx(
@@ -574,10 +574,10 @@ export function NowSpaceCard({
             <span
               aria-hidden
               className={clsx(
-                "flex h-10 items-center rounded-pill px-4 font-sans text-[calc(13px*var(--ws-fs))] font-semibold transition-colors",
+                "flex h-10 items-center rounded-pill px-5 font-sans text-[calc(14px*var(--ws-fs))] font-semibold transition-[background-color,box-shadow]",
                 loud
-                  ? "bg-brand text-brand-on group-hover:bg-brand-active"
-                  : "bg-primary/10 text-primary group-hover:bg-primary/15",
+                  ? "bg-brand text-brand-on group-hover:bg-brand-active group-hover:glow-cta"
+                  : "bg-primary/10 text-primary ring-1 ring-inset ring-hairline group-hover:bg-primary/15",
               )}
             >
               {action}
@@ -602,21 +602,21 @@ export function NowSpaceCardSkeleton({ featured = false }: { featured?: boolean 
     <div
       aria-hidden
       className={clsx(
-        "flex flex-col rounded-xl bg-primary/[0.04]",
+        "flex flex-col rounded-2xl bg-primary/5",
         featured ? "gap-3 p-5" : "gap-2.5 p-4",
       )}
     >
       <div className="flex items-center gap-2">
-        <span className="skeleton h-4 w-10 rounded-[4px]" />
+        <span className="skeleton h-4 w-10 rounded-sm" />
         <span className="skeleton h-3 w-24 rounded-pill" />
       </div>
       <span
         className={clsx(
-          "skeleton rounded-[7px]",
+          "skeleton rounded-md",
           featured ? "h-6 w-4/5" : "h-5 w-3/4",
         )}
       />
-      {featured && <span className="skeleton h-6 w-1/2 rounded-[7px]" />}
+      {featured && <span className="skeleton h-6 w-1/2 rounded-md" />}
       <div className="flex items-center gap-2">
         <span className="skeleton h-5 w-5 rounded-pill" />
         <span className="skeleton h-3 w-28 rounded-pill" />
@@ -682,11 +682,11 @@ export function UpcomingSpaceRow({
   const t = useT();
   const when = row.scheduledFor ? new Date(row.scheduledFor) : null;
   return (
-    <div className="flex items-center gap-3.5 rounded-[24px] bg-primary/[0.04] p-3.5 transition-colors hover:bg-primary/[0.07]">
-      <div className="flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-[16px] bg-primary/[0.07]">
+    <div className="lit flex items-center gap-3.5 rounded-2xl bg-primary/5 p-3.5 transition-colors hover:bg-primary/[0.08]">
+      <div className="flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-lg bg-primary/[0.08] ring-1 ring-inset ring-hairline">
         {when ? (
           <>
-            <span className="font-sans text-[calc(9px*var(--ws-fs))] font-bold uppercase tracking-[0.1em] text-gold">
+            <span className="font-sans text-[calc(9px*var(--ws-fs))] font-semibold uppercase tracking-[0.08em] text-gold">
               {when.toLocaleString([], { month: "short" })}
             </span>
             <span className="font-display text-[calc(17px*var(--ws-fs))] font-semibold leading-none text-primary tabular-nums">
@@ -698,10 +698,10 @@ export function UpcomingSpaceRow({
         )}
       </div>
       <div className="flex min-w-0 flex-1 flex-col">
-        <span className="truncate font-sans text-[calc(14.5px*var(--ws-fs))] font-semibold text-primary">
+        <span className="truncate font-sans text-[calc(15px*var(--ws-fs))] font-semibold text-primary">
           {row.title}
         </span>
-        <span className="flex min-w-0 items-center gap-1 truncate font-sans text-[calc(12px*var(--ws-fs))] text-subtle">
+        <span className="flex min-w-0 items-center gap-1 truncate font-sans text-[calc(13px*var(--ws-fs))] text-muted">
           {hostName(row.host)}
           <UserBadges
             isVerified={row.host.isVerified}
@@ -735,7 +735,7 @@ export function UpcomingSpaceRow({
             {...press}
             type="button"
             onClick={() => onStart(row)}
-            className="shrink-0 rounded-pill bg-danger px-3.5 h-8 font-sans text-[calc(12px*var(--ws-fs))] font-semibold text-white hover:opacity-90 transition-opacity cursor-pointer"
+            className="shrink-0 rounded-pill bg-danger px-4 h-10 font-sans text-[calc(13px*var(--ws-fs))] font-semibold text-white hover:opacity-90 transition-opacity cursor-pointer"
           >
             {t("voice.start")}
           </motion.button>
@@ -747,9 +747,9 @@ export function UpcomingSpaceRow({
           disabled={row.joined}
           onClick={() => onRemind(row)}
           className={clsx(
-            "shrink-0 rounded-pill px-3.5 h-8 font-sans text-[calc(12px*var(--ws-fs))] font-semibold transition-colors",
+            "shrink-0 rounded-pill px-4 h-10 font-sans text-[calc(13px*var(--ws-fs))] font-semibold transition-colors",
             row.joined
-              ? "bg-raised text-muted cursor-default"
+              ? "bg-primary/5 text-muted ring-1 ring-inset ring-hairline cursor-default"
               : "bg-primary text-page hover:bg-muted cursor-pointer",
           )}
         >

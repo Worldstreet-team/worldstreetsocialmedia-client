@@ -153,7 +153,7 @@ function SortMenu({
         aria-expanded={open}
         aria-label={`Sort: ${SORT_LABEL[value]}`}
         onClick={() => setOpen((v) => !v)}
-        className="flex h-10 cursor-pointer items-center gap-1.5 rounded-pill px-3 font-sans text-[calc(12.5px*var(--ws-fs))] font-semibold text-muted transition-colors hover:bg-primary/5 hover:text-primary"
+        className="flex h-10 cursor-pointer items-center gap-1.5 rounded-pill bg-primary/5 px-3.5 font-sans text-[calc(13px*var(--ws-fs))] font-medium text-muted ring-1 ring-inset ring-hairline transition-colors hover:bg-primary/10 hover:text-primary"
       >
         <SortDescending size={15} />
         {SORT_LABEL[value]}
@@ -165,7 +165,7 @@ function SortMenu({
             key="sort-menu"
             role="menu"
             {...menuStagger("top-right")}
-            className="absolute right-0 top-full z-dropdown mt-1 w-[184px] overflow-hidden rounded-xl border border-hairline bg-surface py-1 shadow-nav"
+            className="absolute right-0 top-full z-dropdown mt-1.5 w-[200px] overflow-hidden rounded-xl bg-surface p-1.5 shadow-pop ring-1 ring-inset ring-hairline"
           >
             {(Object.keys(SORT_LABEL) as SortKey[]).map((key) => (
               <motion.button
@@ -178,7 +178,7 @@ function SortMenu({
                   onChange(key);
                   setOpen(false);
                 }}
-                className="flex w-full cursor-pointer items-center justify-between gap-2 px-3.5 py-2.5 text-left font-sans text-[calc(13px*var(--ws-fs))] font-medium text-primary transition-colors hover:bg-raised"
+                className="flex h-10 w-full cursor-pointer items-center justify-between gap-2 rounded-[10px] px-3 text-left font-sans text-[calc(14px*var(--ws-fs))] font-medium text-primary transition-colors hover:bg-primary/5"
               >
                 {SORT_LABEL[key]}
                 {value === key && (
@@ -210,10 +210,10 @@ function EmptyAction({
       type="button"
       onClick={onClick}
       className={clsx(
-        "flex h-10 cursor-pointer items-center justify-center gap-1.5 rounded-pill px-4 font-sans text-[calc(13px*var(--ws-fs))] font-semibold transition-colors",
+        "flex h-11 cursor-pointer items-center justify-center gap-1.5 rounded-pill px-5 font-sans text-[calc(14px*var(--ws-fs))] font-semibold transition-[background-color,box-shadow]",
         brand
-          ? "bg-brand text-brand-on hover:bg-brand-active"
-          : "bg-primary/10 text-primary hover:bg-primary/15",
+          ? "bg-brand text-brand-on hover:bg-brand-active hover:glow-cta"
+          : "bg-primary/5 text-primary ring-1 ring-inset ring-hairline hover:bg-primary/10",
       )}
     >
       {brand && <Plus size={14} weight="bold" />}
@@ -238,11 +238,11 @@ function ColumnHead({
     <div className="mb-3 flex min-h-10 items-center justify-between gap-3">
       <h2
         id={id}
-        className="flex items-baseline gap-2 font-display text-[calc(17px*var(--ws-fs))] font-semibold text-primary"
+        className="flex items-baseline gap-2 font-display text-[calc(20px*var(--ws-fs))] font-semibold tracking-[-0.01em] text-primary"
       >
         {title}
         {count && (
-          <span className="font-sans text-[calc(13px*var(--ws-fs))] font-medium text-muted tabular-nums">
+          <span className="font-sans text-[calc(13px*var(--ws-fs))] font-normal text-muted tabular-nums">
             {count}
           </span>
         )}
@@ -725,10 +725,10 @@ function VoiceDirectory() {
             <Waveform size={15} weight="bold" className="text-gold" />
             {t("voice.eyebrow")}
           </span>
-          <h1 className="mt-1.5 flex flex-wrap items-center gap-2.5 font-display text-[calc(22px*var(--ws-fs))] font-semibold leading-tight text-primary md:text-[calc(26px*var(--ws-fs))]">
+          <h1 className="mt-1.5 flex flex-wrap items-center gap-2.5 font-display text-[calc(24px*var(--ws-fs))] font-semibold leading-tight tracking-[-0.02em] text-primary md:text-[calc(30px*var(--ws-fs))]">
             Talk markets, live.
             {demo && (
-              <span className="rounded-pill bg-warning-chip px-2 py-0.5 font-sans text-[calc(10px*var(--ws-fs))] font-bold uppercase tracking-[0.1em] text-warning">
+              <span className="rounded-pill bg-warning-chip px-2 py-0.5 font-sans text-[calc(10px*var(--ws-fs))] font-semibold uppercase tracking-[0.08em] text-warning">
                 {t("voice.demoChip")}
               </span>
             )}
@@ -752,7 +752,7 @@ function VoiceDirectory() {
               }}
               placeholder={t("voice.searchPlaceholder")}
               aria-label={t("voice.searchPlaceholder")}
-              className="h-10 w-full rounded-pill bg-primary/5 pl-10 pr-4 font-sans text-[calc(13.5px*var(--ws-fs))] text-primary outline-none transition-colors placeholder:text-subtle focus:bg-primary/10"
+              className="h-11 w-full rounded-pill border border-[var(--cx-field-border)] bg-[var(--cx-field)] pl-10 pr-4 font-sans text-base text-primary outline-none transition-[border-color,box-shadow] placeholder:text-subtle focus:border-[var(--cx-focus-border)] focus:shadow-[var(--cx-focus-halo)] sm:text-[calc(14px*var(--ws-fs))]"
             />
           </label>
           <button
@@ -760,15 +760,15 @@ function VoiceDirectory() {
             onClick={() => setSettingsOpen(true)}
             aria-label="Space Voice settings"
             title="Space Voice settings"
-            className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-pill bg-primary/5 text-muted transition-colors hover:bg-primary/10 hover:text-primary"
+            className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-pill bg-primary/5 text-primary ring-1 ring-inset ring-hairline transition-colors hover:bg-primary/10"
           >
-            <GearSix size={18} />
+            <GearSix size={20} />
           </button>
           <motion.button
             {...press}
             type="button"
             onClick={() => setCreating(true)}
-            className="flex h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-pill bg-brand px-4 font-sans text-[calc(13px*var(--ws-fs))] font-semibold text-brand-on transition-colors hover:bg-brand-active"
+            className="flex h-11 shrink-0 cursor-pointer items-center gap-1.5 rounded-pill bg-brand px-5 font-sans text-[calc(14px*var(--ws-fs))] font-semibold text-brand-on transition-[background-color,box-shadow] hover:bg-brand-active hover:glow-cta"
           >
             <Plus size={14} weight="bold" />
             {t("voice.create")}
@@ -887,16 +887,15 @@ function VoiceDirectory() {
                 aria-pressed={thisWeek}
                 onClick={() => setThisWeek((v) => !v)}
                 className={clsx(
-                  "flex h-10 cursor-pointer items-center gap-1.5 rounded-pill px-3 font-sans text-[calc(12.5px*var(--ws-fs))] font-semibold transition-colors",
+                  "flex h-10 cursor-pointer items-center gap-1.5 rounded-pill px-3.5 font-sans text-[calc(13px*var(--ws-fs))] font-medium ring-1 ring-inset transition-colors",
                   thisWeek
-                    ? "bg-primary/10 text-primary"
-                    : "text-muted hover:bg-primary/5 hover:text-primary",
+                    ? "bg-brand text-brand-on ring-transparent"
+                    : "bg-primary/5 text-muted ring-hairline hover:bg-primary/10 hover:text-primary",
                 )}
               >
                 <CalendarBlank
                   size={15}
                   weight={thisWeek ? "fill" : "regular"}
-                  className={thisWeek ? "text-gold" : undefined}
                 />
                 This week
               </button>

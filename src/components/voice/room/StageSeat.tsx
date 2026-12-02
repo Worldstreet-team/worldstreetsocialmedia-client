@@ -62,7 +62,7 @@ export function SpeakingRing({
       ref={ref}
       aria-hidden
       className={clsx(
-        "pointer-events-none absolute rounded-pill ring-2 ring-[#eef2f6] transition-opacity will-change-transform",
+        "pointer-events-none absolute rounded-pill ring-2 ring-[#fafaf9] transition-opacity will-change-transform",
         inset,
         active ? "opacity-100" : "opacity-0",
       )}
@@ -111,7 +111,7 @@ export function StageSeat({
     <>
       <span className="relative block size-[clamp(68px,22vw,96px)] lg:size-28 xl:size-32">
         <SpeakingRing room={room} identity={seat.id} active={seat.speaking} />
-        <span className="absolute inset-0 overflow-hidden rounded-pill bg-[#1c2533]">
+        <span className="absolute inset-0 overflow-hidden rounded-pill bg-[#292524]">
           <SafeAvatar src={seat.avatar} eager sizes="128px" />
         </span>
         <AnimatePresence initial={false}>
@@ -119,7 +119,7 @@ export function StageSeat({
             <motion.span
               key="muted"
               {...pop}
-              className="absolute bottom-0.5 right-0.5 flex size-7 items-center justify-center rounded-pill bg-[#0b0f15] text-[#eef2f6] ring-2 ring-[#05070a] lg:bottom-1.5 lg:right-1.5"
+              className="absolute bottom-0.5 right-0.5 flex size-7 items-center justify-center rounded-pill bg-[#141210] text-[#fafaf9] ring-2 ring-[#0c0a09] lg:bottom-1.5 lg:right-1.5"
             >
               <MicrophoneSlash size={14} weight="bold" />
             </motion.span>

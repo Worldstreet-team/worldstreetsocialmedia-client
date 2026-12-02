@@ -3,8 +3,8 @@
  * cannot say. The ground, its one blur and the mode's veil; the band the
  * line runs in; the fade on the chip rails.
  *
- * The sheet follows the theme, so the veil does too: night is #05070A,
- * paper is #F6F8FA, both heavier at the top (the question) and the bottom
+ * The sheet follows the theme, so the veil does too: night is #0C0A09,
+ * paper is #F5F5F4, both heavier at the top (the question) and the bottom
  * (the controls) than in the middle, where the line is. Selectors are
  * `html[...]` for the same reason as styles/spaces.css: a bare attribute
  * block can be folded away by the CSS optimiser.
@@ -25,18 +25,18 @@
   inset: 0;
   background: linear-gradient(
     180deg,
-    rgb(5 7 10 / 0.58) 0%,
-    rgb(5 7 10 / 0.16) 46%,
-    rgb(5 7 10 / 0.66) 100%
+    rgb(12 10 9 / 0.58) 0%,
+    rgb(12 10 9 / 0.16) 46%,
+    rgb(12 10 9 / 0.66) 100%
   );
 }
 
 html[data-ws-theme="platform-light"] .veil {
   background: linear-gradient(
     180deg,
-    rgb(246 248 250 / 0.62) 0%,
-    rgb(246 248 250 / 0.12) 46%,
-    rgb(246 248 250 / 0.7) 100%
+    rgb(245 245 244 / 0.62) 0%,
+    rgb(245 245 244 / 0.12) 46%,
+    rgb(245 245 244 / 0.7) 100%
   );
 }
 

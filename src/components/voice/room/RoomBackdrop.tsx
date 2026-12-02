@@ -1,6 +1,7 @@
 "use client";
 
 import clsx from "clsx";
+import type { CSSProperties } from "react";
 import {
   type SpaceRow,
   spaceArt,
@@ -19,7 +20,24 @@ import {
  * `:root` default names; keep the two together.
  */
 export const ROOM_HOUSE_NIGHT =
-  'url("/images/spaces/house-dark.webp") center / cover no-repeat #0c0f16';
+  'url("/images/spaces/house-dark.webp") center / cover no-repeat #0c0a09';
+
+/**
+ * The room's ink on the stone ladder (redesign 2026-12-02). `.ws-on-dark`
+ * (globals.css) pins the theme's ink light for every fixed-dark room
+ * surface, but in a cool slate; the room, the rail and the dock spread this
+ * over it inline so they read as the WorldStreet stone family instead.
+ * Token names only: every class inside keeps meaning the same thing.
+ */
+export const ROOM_INK = {
+  "--ws-text-primary": "#fafaf9",
+  "--ws-text-muted": "#a8a29e",
+  "--ws-text-subtle": "#78716c",
+  "--ws-bg-surface": "#1c1917",
+  "--ws-bg-raised": "#292524",
+  "--ws-border-hairline": "rgb(250 250 249 / 0.1)",
+  color: "#fafaf9",
+} as CSSProperties;
 
 /**
  * The art, blurred into colour and light, under a deep veil, so the stage
@@ -40,7 +58,7 @@ export function RoomBackdrop({
   return (
     <div
       aria-hidden
-      className="pointer-events-none absolute inset-0 overflow-hidden bg-[#05070a]"
+      className="pointer-events-none absolute inset-0 overflow-hidden bg-[#0c0a09]"
     >
       {/* Past the edges: a blur samples beyond its own box and would leave
           a soft dark rim otherwise. */}
@@ -55,10 +73,10 @@ export function RoomBackdrop({
         className={clsx(
           "absolute inset-0",
           kind === "photo"
-            ? "bg-[#05070a]/86"
+            ? "bg-[#0c0a09]/86"
             : kind === "swatch"
-              ? "bg-[#05070a]/80"
-              : "bg-[#05070a]/72",
+              ? "bg-[#0c0a09]/80"
+              : "bg-[#0c0a09]/72",
         )}
       />
     </div>

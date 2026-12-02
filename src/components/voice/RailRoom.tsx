@@ -8,7 +8,7 @@ import { type CSSProperties, useState } from "react";
 
 import { SafeAvatar } from "@/components/ui/SafeAvatar";
 import { type SpaceRow, spaceBackground } from "@/components/voice/SpaceCard";
-import { ROOM_HOUSE_NIGHT } from "@/components/voice/room/RoomBackdrop";
+import { ROOM_HOUSE_NIGHT, ROOM_INK } from "@/components/voice/room/RoomBackdrop";
 import { type RoomAudio, type RoomLive, useRoomRoster } from "@/components/voice/room/roster";
 import { SpeakingRing } from "@/components/voice/room/StageSeat";
 import { useT } from "@/i18n/client";
@@ -19,8 +19,9 @@ import { userAtom } from "@/store/user.atom";
 /** Dark in both themes, like the room it docks: the night house picture
  *  under the veil, and the room's light ink as the brand ink. */
 const RAIL_STYLE = {
+	...ROOM_INK,
 	"--ws-space-house": ROOM_HOUSE_NIGHT,
-	"--ws-brand-gold-text": "#eef2f6",
+	"--ws-brand-gold-text": "#fafaf9",
 } as CSSProperties;
 
 /**
@@ -71,13 +72,13 @@ export function RailRoom({
 	return (
 		<section
 			aria-label={row.title}
-			className="ws-on-dark relative shrink-0 overflow-hidden rounded-[28px] shadow-pop"
+			className="ws-on-dark relative shrink-0 overflow-hidden rounded-2xl shadow-pop"
 			style={{ ...RAIL_STYLE, background: spaceBackground(row) }}
 		>
 			{/* The room's own cover, frosted: the rail takes on its colours. */}
-			<div className="flex flex-col gap-3.5 bg-[#04060a]/80 p-4 backdrop-blur-2xl backdrop-saturate-150">
+			<div className="flex flex-col gap-3.5 bg-[#0c0a09]/80 p-4 backdrop-blur-2xl backdrop-saturate-150">
 				<div className="flex items-center gap-2">
-					<span className="flex items-center gap-1.5 rounded-pill bg-danger px-2 py-0.5 font-sans text-[calc(10.5px*var(--ws-fs))] font-bold text-white">
+					<span className="flex items-center gap-1.5 rounded-[4px] bg-danger px-1.5 py-0.5 font-sans text-[calc(10px*var(--ws-fs))] font-semibold uppercase tracking-[0.06em] text-white">
 						<span className="h-1.5 w-1.5 animate-pulse rounded-pill bg-white" />
 						{t("live.badge")}
 					</span>
@@ -109,7 +110,7 @@ export function RailRoom({
 					{row.title}
 				</h2>
 
-				<div className="flex gap-1 rounded-pill bg-primary/[0.06] p-1">
+				<div className="flex gap-1 rounded-pill bg-primary/[0.06] p-1 ring-1 ring-inset ring-hairline">
 					{(["stage", "chat"] as const).map((k) => (
 						<button
 							key={k}
@@ -118,7 +119,7 @@ export function RailRoom({
 							aria-pressed={tab === k}
 							className={clsx(
 								"flex h-8 flex-1 cursor-pointer items-center justify-center rounded-pill font-sans text-[calc(12.5px*var(--ws-fs))] font-semibold transition-colors",
-								tab === k ? "bg-surface/80 text-primary" : "text-muted hover:text-primary",
+								tab === k ? "bg-primary/[0.14] text-primary" : "text-muted hover:text-primary",
 							)}
 						>
 							{k === "stage" ? t("voice.onStageLabel") : t("voice.chat")}
@@ -179,7 +180,7 @@ export function RailRoom({
 								})}
 							</div>
 							{audience.length > 0 && (
-								<div className="flex items-center gap-2.5 rounded-[18px] bg-primary/[0.06] px-3 py-2">
+								<div className="flex items-center gap-2.5 rounded-xl bg-primary/[0.06] px-3 py-2">
 									<span className="flex -space-x-2.5">
 										{audience.slice(0, 5).map((m) => (
 											<span
@@ -194,7 +195,7 @@ export function RailRoom({
 										{formatCompact(audience.length)} {t("voice.inTheRoom").toLowerCase()}
 									</span>
 									{hands > 0 && (
-										<span className="flex items-center gap-1 rounded-pill bg-primary/[0.1] px-2 py-0.5 font-sans text-[calc(11.5px*var(--ws-fs))] font-bold tabular-nums text-primary">
+										<span className="flex items-center gap-1 rounded-pill bg-primary/[0.1] px-2 py-0.5 font-sans text-[calc(11.5px*var(--ws-fs))] font-semibold tabular-nums text-primary">
 											<Hand size={11} weight="fill" />
 											{hands}
 										</span>
@@ -250,7 +251,7 @@ export function RailRoom({
 									type="button"
 									onClick={send}
 									aria-label={t("voice.chatSend")}
-									className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-pill bg-[#eef2f6] text-[#05070a]"
+									className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-pill bg-[#fafaf9] text-[#0c0a09]"
 								>
 									<ArrowUp size={13} weight="bold" />
 								</button>
@@ -267,9 +268,9 @@ export function RailRoom({
 							onClick={audio.toggleMute}
 							aria-label={t("voice.micToggle")}
 							className={clsx(
-								"flex h-10 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-pill font-sans text-[calc(13px*var(--ws-fs))] font-bold transition-colors",
+								"flex h-10 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-pill font-sans text-[calc(13px*var(--ws-fs))] font-semibold transition-colors",
 								// On air is the room's quiet off-white key, as on the stage.
-								audio.muted ? "bg-primary/[0.08] text-primary" : "bg-[#eef2f6] text-[#05070a]",
+								audio.muted ? "bg-primary/[0.08] text-primary" : "bg-[#fafaf9] text-[#0c0a09]",
 							)}
 						>
 							{audio.muted ? <MicrophoneSlash size={15} weight="bold" /> : <Microphone size={15} weight="fill" />}
@@ -287,8 +288,8 @@ export function RailRoom({
 							type="button"
 							onClick={toggleHand}
 							className={clsx(
-								"flex h-10 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-pill font-sans text-[calc(13px*var(--ws-fs))] font-bold transition-colors",
-								hand ? "bg-[#eef2f6] text-[#05070a]" : "bg-primary/[0.1] text-primary hover:bg-primary/[0.14]",
+								"flex h-10 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-pill font-sans text-[calc(13px*var(--ws-fs))] font-semibold transition-colors",
+								hand ? "bg-[#fafaf9] text-[#0c0a09]" : "bg-primary/[0.1] text-primary hover:bg-primary/[0.14]",
 							)}
 						>
 							<Hand size={15} weight="fill" />

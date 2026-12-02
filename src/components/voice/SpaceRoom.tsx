@@ -33,6 +33,7 @@ import { ListenerGrid } from "@/components/voice/room/ListenerGrid";
 import { ManagerMenu } from "@/components/voice/room/ManagerMenu";
 import {
   ROOM_HOUSE_NIGHT,
+  ROOM_INK,
   RoomBackdrop,
 } from "@/components/voice/room/RoomBackdrop";
 import { RoomBar } from "@/components/voice/room/RoomBar";
@@ -82,8 +83,9 @@ import { userAtom } from "@/store/user.atom";
  * picture. The text and surface tokens are re-pointed by `.ws-on-dark`.
  */
 const ROOM_STYLE = {
+  ...ROOM_INK,
   "--ws-space-house": ROOM_HOUSE_NIGHT,
-  "--ws-brand-gold-text": "#eef2f6",
+  "--ws-brand-gold-text": "#fafaf9",
 } as CSSProperties;
 
 /** Wide enough to seat the Chat | Vivid panel beside the stage. */
@@ -477,7 +479,7 @@ export default function SpaceRoom({
   const vividPane = <VividPanel notes={null} />;
 
   const iconBtn =
-    "flex h-10 min-w-10 cursor-pointer items-center justify-center gap-2 rounded-pill px-2.5 font-sans text-[calc(14.5px*var(--ws-fs))] font-medium text-muted transition-colors hover:bg-primary/[0.07] hover:text-primary sm:px-3.5";
+    "flex h-10 min-w-10 cursor-pointer items-center justify-center gap-2 rounded-pill px-2.5 font-sans text-[calc(14px*var(--ws-fs))] font-medium text-primary transition-colors hover:bg-primary/10 sm:bg-primary/5 sm:px-4 sm:ring-1 sm:ring-inset sm:ring-hairline";
 
   return (
     <ConfirmModalPortal>
@@ -510,7 +512,7 @@ export default function SpaceRoom({
               <div className="min-w-0 flex-1">
                 <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 font-sans text-[calc(12.5px*var(--ws-fs))] text-muted lg:text-[calc(13.5px*var(--ws-fs))]">
                   {/* A badge, so it may shout; everything after it is words. */}
-                  <span className="flex shrink-0 items-center gap-1.5 rounded-pill bg-danger/15 px-2 py-0.5 font-sans text-[calc(10.5px*var(--ws-fs))] font-bold uppercase tracking-[0.12em] text-[#ff9b9b]">
+                  <span className="flex shrink-0 items-center gap-1.5 rounded-pill bg-danger/15 px-2 py-0.5 font-sans text-[calc(10.5px*var(--ws-fs))] font-semibold uppercase tracking-[0.08em] text-[#ff9b9b]">
                     <span className="size-1.5 animate-pulse rounded-pill bg-danger" />
                     {tf("voice.onAir", "On air")}
                   </span>
@@ -596,7 +598,7 @@ export default function SpaceRoom({
                         key="share-menu"
                         role="menu"
                         {...menuStagger("top-right")}
-                        className="absolute right-0 top-full z-dropdown mt-2 w-[212px] overflow-hidden rounded-[22px] bg-[#111722]/90 p-1.5 shadow-pop backdrop-blur-2xl"
+                        className="absolute right-0 top-full z-dropdown mt-2 w-[212px] overflow-hidden rounded-xl bg-[#1c1917]/90 p-1.5 shadow-pop ring-1 ring-inset ring-hairline backdrop-blur-2xl"
                       >
                         <motion.button
                           variants={staggerItem}
@@ -606,7 +608,7 @@ export default function SpaceRoom({
                             setShareOpen(false);
                             void copyLink();
                           }}
-                          className="flex h-11 w-full cursor-pointer items-center gap-2.5 rounded-pill px-3.5 text-left font-sans text-[calc(13.5px*var(--ws-fs))] font-medium text-primary transition-colors hover:bg-primary/[0.08]"
+                          className="flex h-11 w-full cursor-pointer items-center gap-2.5 rounded-[10px] px-3 text-left font-sans text-[calc(14px*var(--ws-fs))] font-medium text-primary transition-colors hover:bg-primary/[0.08]"
                         >
                           <LinkSimple size={16} />
                           {tf("voice.copyLink", "Copy link")}
@@ -619,7 +621,7 @@ export default function SpaceRoom({
                             setShareOpen(false);
                             postAbout();
                           }}
-                          className="flex h-11 w-full cursor-pointer items-center gap-2.5 rounded-pill px-3.5 text-left font-sans text-[calc(13.5px*var(--ws-fs))] font-medium text-primary transition-colors hover:bg-primary/[0.08]"
+                          className="flex h-11 w-full cursor-pointer items-center gap-2.5 rounded-[10px] px-3 text-left font-sans text-[calc(14px*var(--ws-fs))] font-medium text-primary transition-colors hover:bg-primary/[0.08]"
                         >
                           <NotePencil size={16} />
                           {tf("voice.postAbout", "Post about it")}
@@ -758,7 +760,7 @@ export default function SpaceRoom({
                         {...press}
                         type="button"
                         onClick={() => void unlockAudio()}
-                        className="pointer-events-auto flex h-11 cursor-pointer items-center gap-2 rounded-pill bg-[#eef2f6] px-5 font-sans text-[calc(14px*var(--ws-fs))] font-semibold text-[#05070a] shadow-pop"
+                        className="pointer-events-auto flex h-11 cursor-pointer items-center gap-2 rounded-pill bg-[#fafaf9] px-5 font-sans text-[calc(14px*var(--ws-fs))] font-semibold text-[#0c0a09] shadow-pop"
                       >
                         <SpeakerHigh size={16} weight="fill" />
                         {tf("voice.tapToListen", "Tap to listen")}
@@ -778,9 +780,9 @@ export default function SpaceRoom({
                       exit={{ opacity: 0 }}
                       transition={{ duration: DUR.base, ease: EASE }}
                       onClick={openChat}
-                      className="absolute inset-x-0 bottom-2 flex cursor-pointer items-center gap-2 rounded-pill bg-[#0b0f15]/90 px-3 py-2 text-left"
+                      className="absolute inset-x-0 bottom-2 flex cursor-pointer items-center gap-2 rounded-pill bg-[#141210]/90 px-3 py-2 text-left"
                     >
-                      <span className="relative size-5 shrink-0 overflow-hidden rounded-pill bg-[#1c2533]">
+                      <span className="relative size-5 shrink-0 overflow-hidden rounded-pill bg-[#292524]">
                         <SafeAvatar src={avatarOf(lastMsg.from)} eager />
                       </span>
                       <span className="min-w-0 flex-1 truncate font-sans text-[calc(13px*var(--ws-fs))] text-primary">
@@ -790,7 +792,7 @@ export default function SpaceRoom({
                         {lastMsg.text}
                       </span>
                       {unread > 1 && (
-                        <span className="shrink-0 rounded-pill bg-[#eef2f6] px-1.5 py-px font-sans text-[calc(10.5px*var(--ws-fs))] font-bold text-[#05070a] tabular-nums">
+                        <span className="shrink-0 rounded-pill bg-[#fafaf9] px-1.5 py-px font-sans text-[calc(10.5px*var(--ws-fs))] font-semibold text-[#0c0a09] tabular-nums">
                           {unread}
                         </span>
                       )}
@@ -804,7 +806,7 @@ export default function SpaceRoom({
               {wide && (
                 <aside
                   aria-label={tf("voice.roomPanel", "Room panel")}
-                  className="mb-4 mt-8 flex w-[360px] shrink-0 flex-col overflow-hidden rounded-[20px] bg-primary/[0.045] xl:w-[400px]"
+                  className="mb-4 mt-8 flex w-[360px] shrink-0 flex-col overflow-hidden rounded-2xl bg-primary/5 ring-1 ring-inset ring-hairline xl:w-[400px]"
                 >
                   <div className="shrink-0 px-3 pt-2">{panelTabs}</div>
                   <div className="min-h-0 flex-1">
@@ -849,7 +851,7 @@ export default function SpaceRoom({
                     exit={{ opacity: 0 }}
                     transition={{ duration: DUR.base, ease: EASE }}
                     onClick={() => setSheetOpen(false)}
-                    className="absolute inset-0 cursor-default bg-[#05070a]/55"
+                    className="absolute inset-0 cursor-default bg-[#0c0a09]/55"
                   />
                   <motion.div
                     key="sheet"
@@ -866,7 +868,7 @@ export default function SpaceRoom({
                           }
                     }
                     transition={{ duration: DUR.slow, ease: EASE_SHEET }}
-                    className="absolute inset-x-0 bottom-0 top-[14%] flex flex-col rounded-t-[28px] bg-[#0b0f15]"
+                    className="absolute inset-x-0 bottom-0 top-[14%] flex flex-col rounded-t-2xl bg-[#1c1917]"
                   >
                     <div className="flex shrink-0 items-center gap-2 pl-3 pr-2 pt-2">
                       <div className="min-w-0 flex-1">{panelTabs}</div>
