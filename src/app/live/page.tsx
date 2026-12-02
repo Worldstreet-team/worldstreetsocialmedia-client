@@ -216,7 +216,7 @@ function SoundLine({ username, active }: { username: string; active: boolean }) 
 			<MusicNotesSimple size={13} weight="bold" className="shrink-0" />
 			<span className="relative min-w-0 flex-1 overflow-hidden [mask-image:linear-gradient(90deg,transparent,#000_8%,#000_85%,transparent)]">
 				<motion.span
-					className="flex w-max gap-10 whitespace-nowrap font-sans text-[calc(12.5px*var(--ws-fs))]"
+					className="flex w-max gap-10 whitespace-nowrap font-sans text-[calc(13px*var(--ws-fs))]"
 					animate={active ? { x: ["0%", "-50%"] } : { x: "0%" }}
 					transition={active ? { duration: 9, ease: "linear", repeat: Infinity } : { duration: 0.3 }}
 				>
@@ -986,10 +986,10 @@ function VerticalSurface() {
 					<X size={20} />
 				</button>
 
-				{/* Tabs as words with a short bar under the one you're on, the
-				    way TikTok does it (owner 2026-10-16). */}
+				{/* Tabs as words; the one you're on wears the gold pill that
+				    slides between them (Figma reels feed switcher). */}
 				<div className="flex-1 flex justify-center pointer-events-auto">
-					<div className="flex items-center gap-6">
+					<div className="flex items-center gap-1">
 						{[
 							{ key: "street" as Tab, label: t("vertical.tabStreet") },
 							{ key: "live" as Tab, label: t("vertical.tabLive") },
@@ -999,11 +999,11 @@ function VerticalSurface() {
 								type="button"
 								onClick={() => setTab(key)}
 								className={clsx(
-									"relative flex h-10 flex-col items-center justify-center font-sans text-[calc(16px*var(--ws-fs))] transition-colors cursor-pointer [text-shadow:0_1px_3px_rgb(0_0_0/0.4)]",
-									tab === key ? "font-bold text-white" : "font-semibold text-white/75 hover:text-white",
+									"relative flex h-9 items-center justify-center rounded-pill px-4 font-sans text-[calc(15px*var(--ws-fs))] font-medium transition-colors cursor-pointer",
+									tab === key ? "text-brand-on" : "text-white/75 hover:text-white [text-shadow:0_1px_3px_rgb(0_0_0/0.4)]",
 								)}
 							>
-								<span className="flex items-center gap-1.5">
+								<span className="relative z-10 flex items-center gap-1.5">
 									{key === "live" && (
 										<span className="relative flex h-1.5 w-1.5">
 											<span
@@ -1021,7 +1021,7 @@ function VerticalSurface() {
 									<motion.span
 										layoutId="street-tab"
 										transition={{ duration: 0.2, ease: [0.2, 0, 0, 1] }}
-										className="absolute -bottom-0.5 h-[3px] w-6 rounded-pill bg-white"
+										className="absolute inset-0 rounded-pill bg-brand"
 									/>
 								)}
 							</button>
@@ -1030,7 +1030,7 @@ function VerticalSurface() {
 				</div>
 
 				{demo && (
-					<span className="pointer-events-none mr-2 rounded-pill bg-warning-chip px-2 py-1 font-sans text-[calc(9px*var(--ws-fs))] font-bold uppercase tracking-[0.1em] text-warning">
+					<span className="pointer-events-none mr-2 rounded-sm bg-warning-chip px-1.5 py-0.5 font-sans text-[calc(11px*var(--ws-fs))] font-semibold uppercase text-warning">
 						Demo
 					</span>
 				)}
@@ -1074,9 +1074,9 @@ function VerticalSurface() {
 								const el = containerRef.current;
 								if (el) el.scrollBy({ top: dir * el.clientHeight, behavior: "smooth" });
 							}}
-							className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-pill bg-white/[0.08] text-white transition-colors hover:bg-white/[0.16] disabled:cursor-default disabled:opacity-30 disabled:hover:bg-white/[0.08]"
+							className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-pill bg-white/[0.08] text-white ring-1 ring-inset ring-white/10 transition-colors hover:bg-white/[0.16] disabled:cursor-default disabled:opacity-30 disabled:hover:bg-white/[0.08]"
 						>
-							<Icon size={18} weight="bold" />
+							<Icon size={20} />
 						</motion.button>
 					))}
 				</div>
@@ -1096,7 +1096,7 @@ function VerticalSurface() {
 					<span className="flex h-16 w-16 items-center justify-center rounded-pill bg-white/[0.07] text-white/60">
 						<Broadcast size={26} weight="light" />
 					</span>
-					<p className="text-center text-white font-display text-[calc(17px*var(--ws-fs))] font-semibold">
+					<p className="text-center text-white font-display text-[calc(20px*var(--ws-fs))] font-semibold">
 						{tab === "live" ? t("liveNow.emptyTitle") : t("vertical.empty")}
 					</p>
 					<p className="max-w-[300px] text-center text-white/50 font-sans text-[calc(13px*var(--ws-fs))] leading-relaxed">
@@ -1104,7 +1104,7 @@ function VerticalSurface() {
 					</p>
 					<Link
 						href="/"
-						className="mt-2 flex h-10 items-center rounded-pill bg-white px-5 font-sans text-[calc(13px*var(--ws-fs))] font-semibold text-black hover:bg-white/90 transition-colors"
+						className="mt-2 flex h-11 items-center rounded-pill bg-white px-6 font-sans text-[calc(14px*var(--ws-fs))] font-semibold text-black hover:bg-white/90 transition-colors"
 					>
 						{t("watch.browse")}
 					</Link>
@@ -1152,7 +1152,7 @@ function VerticalSurface() {
 						)}
 						{/* The stage: full-bleed on phones, a floating 9:16 plate on
 						    desktop — the same object grammar as the Story Studio. */}
-						<div className="relative h-full w-full lg:h-[min(calc(100dvh-56px),960px)] lg:w-auto lg:aspect-[9/16] lg:shrink-0 lg:overflow-hidden lg:rounded-[22px] lg:bg-[#0a0a0a]">
+						<div className="relative h-full w-full lg:h-[min(calc(100dvh-56px),960px)] lg:w-auto lg:aspect-[9/16] lg:shrink-0 lg:overflow-hidden lg:rounded-2xl lg:bg-[#0a0a0a]">
 							{/* media */}
 							{near && slide.streamId ? (
 								<LiveSlidePlayer
@@ -1219,7 +1219,7 @@ function VerticalSurface() {
 							{/* live status row */}
 							{slide.streamId && (
 								<div className="absolute top-20 left-4 z-10 flex items-center gap-2">
-									<span className="flex items-center gap-1.5 rounded-[4px] bg-danger px-2 h-6 text-[calc(10.5px*var(--ws-fs))] font-bold tracking-wide text-white font-sans">
+									<span className="flex items-center gap-1.5 rounded-sm bg-danger px-2 h-6 text-[calc(12px*var(--ws-fs))] font-semibold text-white font-sans">
 										<span className="relative flex h-1.5 w-1.5">
 											<span className="absolute inline-flex h-full w-full rounded-pill bg-white opacity-70 animate-ping" />
 											<span className="relative inline-flex h-1.5 w-1.5 rounded-pill bg-white" />
@@ -1227,13 +1227,13 @@ function VerticalSurface() {
 										{t("live.badge")}
 									</span>
 									{isActive && (
-										<span className="flex items-center gap-1.5 rounded-[4px] bg-black/50 backdrop-blur-md px-2 h-6 text-[calc(11px*var(--ws-fs))] font-semibold text-white/85 font-sans tabular-nums">
+										<span className="flex items-center gap-1.5 rounded-pill bg-black/50 backdrop-blur-md px-2.5 h-6 text-[calc(12px*var(--ws-fs))] font-medium text-white font-sans tabular-nums">
 											<Eye size={12} />
 											<Roll value={formatCompact(viewers)} />
 										</span>
 									)}
 									{slide.category && (
-										<span className="rounded-[4px] bg-black/50 backdrop-blur-md px-2 h-6 flex items-center text-[calc(11px*var(--ws-fs))] font-medium text-white/75 font-sans">
+										<span className="rounded-pill bg-black/50 backdrop-blur-md px-2.5 h-6 flex items-center text-[calc(12px*var(--ws-fs))] font-medium text-white/80 font-sans">
 											{slide.category}
 										</span>
 									)}
@@ -1259,7 +1259,7 @@ function VerticalSurface() {
 									{slide.community && (
 										<Link
 											href={`/communities/${slide.community.slug}`}
-											className="mb-2.5 inline-flex h-7 max-w-full items-center gap-1.5 rounded-pill bg-black/35 px-2.5 font-sans text-[calc(12px*var(--ws-fs))] font-semibold text-white backdrop-blur-md transition-colors hover:bg-black/50"
+											className="mb-2.5 inline-flex h-7 max-w-full items-center gap-1.5 rounded-pill bg-black/35 px-2.5 font-sans text-[calc(13px*var(--ws-fs))] font-medium text-white backdrop-blur-md transition-colors hover:bg-black/50"
 										>
 											<UsersThree size={13} weight="bold" className="shrink-0" />
 											<span className="truncate">{slide.community.name}</span>
@@ -1268,7 +1268,7 @@ function VerticalSurface() {
 									<div className="mb-1.5 flex min-w-0 items-center gap-1.5 [text-shadow:0_1px_2px_rgb(0_0_0/0.5)]">
 										<Link
 											href={`/profile/${slide.username}`}
-											className="truncate font-sans text-[calc(15.5px*var(--ws-fs))] font-bold text-white hover:underline"
+											className="truncate font-sans text-[calc(16px*var(--ws-fs))] font-semibold text-white hover:underline"
 										>
 											{slide.name || slide.username}
 										</Link>
@@ -1348,7 +1348,7 @@ function VerticalSurface() {
 								</motion.span>
 								<Roll
 									value={fmt(slide.likes)}
-									className="text-[calc(12.5px*var(--ws-fs))] font-bold font-sans tabular-nums text-white [text-shadow:0_1px_2px_rgb(0_0_0/0.5)]"
+									className="text-[calc(13px*var(--ws-fs))] font-medium font-sans tabular-nums text-white [text-shadow:0_1px_2px_rgb(0_0_0/0.5)]"
 								/>
 							</button>
 
@@ -1365,7 +1365,7 @@ function VerticalSurface() {
 										</span>
 										<Roll
 											value={fmt(slide.replies)}
-											className="text-[calc(12.5px*var(--ws-fs))] font-bold font-sans tabular-nums text-white [text-shadow:0_1px_2px_rgb(0_0_0/0.5)]"
+											className="text-[calc(13px*var(--ws-fs))] font-medium font-sans tabular-nums text-white [text-shadow:0_1px_2px_rgb(0_0_0/0.5)]"
 										/>
 									</button>
 
@@ -1466,8 +1466,8 @@ function VerticalSurface() {
 								className="mx-auto mt-2 h-1 w-9 shrink-0 rounded-pill bg-white/25 sm:hidden"
 							/>
 
-							<div className="flex h-12 shrink-0 items-center gap-2 px-4">
-								<h2 className="flex-1 truncate font-sans text-[calc(14px*var(--ws-fs))] font-semibold glass-ink">
+							<div className="flex h-14 shrink-0 items-center gap-2 px-4">
+								<h2 className="flex-1 truncate font-sans text-[calc(15px*var(--ws-fs))] font-semibold glass-ink">
 									{chatFor.liveTitle || chatFor.username}
 								</h2>
 								<button
@@ -1476,9 +1476,9 @@ function VerticalSurface() {
 									aria-label={t("common.close")}
 									/* A tint, not another blur — nesting backdrop-filter
 									   inside a blurred panel blurs the panel's own fill. */
-									className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-pill bg-white/10 glass-ink transition-colors hover:bg-white/[0.18]"
+									className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-pill bg-white/10 ring-1 ring-inset ring-white/10 glass-ink transition-colors hover:bg-white/[0.18]"
 								>
-									<X size={14} weight="bold" />
+									<X size={18} />
 								</button>
 							</div>
 
@@ -1541,8 +1541,8 @@ function VerticalSurface() {
 								className="mx-auto mt-2 h-1 w-9 shrink-0 rounded-pill bg-white/25 sm:hidden"
 							/>
 
-							<div className="flex h-12 shrink-0 items-center gap-2 px-4">
-								<h2 className="flex-1 font-sans text-[calc(14px*var(--ws-fs))] font-semibold glass-ink">
+							<div className="flex h-14 shrink-0 items-center gap-2 px-4">
+								<h2 className="flex-1 font-sans text-[calc(15px*var(--ws-fs))] font-semibold glass-ink">
 									{t("vertical.comments")}
 									<Roll
 										value={fmt(commentsCount)}
@@ -1555,9 +1555,9 @@ function VerticalSurface() {
 									aria-label={t("common.close")}
 									/* A tint, not another blur — nesting backdrop-filter
 									   inside a blurred panel blurs the panel's own fill. */
-									className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-pill bg-white/10 glass-ink transition-colors hover:bg-white/[0.18]"
+									className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-pill bg-white/10 ring-1 ring-inset ring-white/10 glass-ink transition-colors hover:bg-white/[0.18]"
 								>
-									<X size={14} weight="bold" />
+									<X size={18} />
 								</button>
 							</div>
 
@@ -1567,8 +1567,8 @@ function VerticalSurface() {
 										<div key={i} className="flex gap-2.5">
 											<div className="h-8 w-8 shrink-0 animate-pulse rounded-pill bg-white/10" />
 											<div className="flex-1 space-y-2 py-0.5">
-												<div className="h-3 w-24 animate-pulse rounded bg-white/10" />
-												<div className="h-3 w-3/4 animate-pulse rounded bg-white/10" />
+												<div className="h-3 w-24 animate-pulse rounded-pill bg-white/10" />
+												<div className="h-3 w-3/4 animate-pulse rounded-pill bg-white/10" />
 											</div>
 										</div>
 									))
@@ -1606,21 +1606,21 @@ function VerticalSurface() {
 												{/* The comment sits in its own tinted bubble so a
 												    wall of replies has rhythm instead of running
 												    together as one block of text. */}
-												<div className="min-w-0 flex-1 rounded-xl rounded-tl-[4px] bg-white/[0.07] px-3 py-2">
+												<div className="min-w-0 flex-1 rounded-xl rounded-tl-sm bg-white/[0.07] px-3.5 py-2.5">
 													<span className="flex items-baseline gap-2">
 														<Link
 															href={`/profile/${c.username}`}
-															className="truncate font-sans text-[calc(12.5px*var(--ws-fs))] font-semibold glass-ink hover:underline"
+															className="truncate font-sans text-[calc(13px*var(--ws-fs))] font-semibold glass-ink hover:underline"
 														>
 															@{c.username}
 														</Link>
 														{c.timestamp && (
-															<span className="shrink-0 font-sans text-[calc(11px*var(--ws-fs))] glass-ink-faint">
+															<span className="shrink-0 font-sans text-[calc(12px*var(--ws-fs))] glass-ink-faint">
 																{c.timestamp}
 															</span>
 														)}
 													</span>
-													<p className="break-words font-sans text-[calc(13.5px*var(--ws-fs))] leading-snug glass-ink-dim">
+													<p className="break-words font-sans text-[calc(14px*var(--ws-fs))] leading-snug glass-ink-dim">
 														{c.content}
 													</p>
 												</div>
@@ -1643,7 +1643,7 @@ function VerticalSurface() {
 										}}
 										placeholder={t("vertical.addComment")}
 										maxLength={280}
-										className="h-11 w-full rounded-pill bg-white/[0.09] pl-4 pr-12 font-sans text-[calc(13.5px*var(--ws-fs))] glass-ink outline-none transition-colors placeholder:text-white/40 focus:bg-white/[0.14]"
+										className="h-12 w-full rounded-pill bg-white/[0.06] pl-4 pr-12 font-sans text-[calc(15px*var(--ws-fs))] glass-ink outline-none ring-1 ring-inset ring-white/15 transition-[background-color,box-shadow] placeholder:text-white/45 focus:bg-white/[0.1] focus:ring-white/35"
 									/>
 									<motion.button
 										type="button"
@@ -1651,9 +1651,9 @@ function VerticalSurface() {
 										onClick={() => void sendComment()}
 										disabled={!draft.trim() || sending}
 										aria-label={t("chat.send")}
-										className="absolute right-1.5 flex h-8 w-8 cursor-pointer items-center justify-center rounded-pill glass-cta transition-opacity disabled:cursor-not-allowed disabled:opacity-35"
+										className="absolute right-1.5 flex h-9 w-9 cursor-pointer items-center justify-center rounded-pill bg-brand text-brand-on transition-opacity disabled:cursor-not-allowed disabled:opacity-35"
 									>
-										<PaperPlaneTilt size={14} weight="fill" />
+										<PaperPlaneTilt size={16} weight="fill" />
 									</motion.button>
 								</div>
 							</div>

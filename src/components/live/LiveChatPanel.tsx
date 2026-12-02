@@ -366,7 +366,7 @@ export function LiveChatPanel({
 				className="flex-1 min-h-0 overflow-y-auto px-3 py-2 flex flex-col gap-1.5"
 			>
 				{messages.length === 0 && (
-					<p className={clsx("m-auto font-sans text-[calc(12.5px*var(--ws-fs))]", inkFaint)}>
+					<p className={clsx("m-auto font-sans text-[calc(13px*var(--ws-fs))]", inkFaint)}>
 						{t("chat.empty")}
 					</p>
 				)}
@@ -388,9 +388,9 @@ export function LiveChatPanel({
 								/>
 							)}
 							<span
-								className={clsx("font-sans text-[calc(11.5px*var(--ws-fs))] truncate", inkFaint)}
+								className={clsx("font-sans text-[calc(13px*var(--ws-fs))] truncate", inkFaint)}
 							>
-								<span className={clsx("font-semibold", inkDim)}>
+								<span className={clsx("font-medium", inkDim)}>
 									{msg.username}
 								</span>{" "}
 								{msg.type === "like"
@@ -414,7 +414,7 @@ export function LiveChatPanel({
 							animate={
 								msg.username === me?.username ? pop.animate : swap.animate
 							}
-							className="flex items-center gap-2 rounded-lg bg-gold/10 px-2.5 py-2"
+							className="flex items-center gap-2 rounded-[10px] bg-gold/10 ring-1 ring-inset ring-gold/60 px-2.5 py-2"
 						>
 							<Gift size={15} weight="fill" className="text-gold shrink-0" />
 							<span className="font-sans text-[calc(12.5px*var(--ws-fs))] font-semibold text-gold truncate">
@@ -440,7 +440,7 @@ export function LiveChatPanel({
 						<div key={msg.id} className="flex gap-2 px-1 py-0.5">
 							<span
 								className={clsx(
-									"relative h-5 w-5 rounded-pill overflow-hidden shrink-0 mt-0.5",
+									"relative h-7 w-7 rounded-pill overflow-hidden shrink-0 mt-0.5",
 									glass ? "bg-white/10" : "bg-raised",
 								)}
 							>
@@ -450,7 +450,7 @@ export function LiveChatPanel({
 								<span className="flex items-center gap-1.5 min-w-0">
 									<span
 										className={clsx(
-											"font-sans text-[calc(12px*var(--ws-fs))] font-semibold truncate",
+											"font-sans text-[calc(12px*var(--ws-fs))] font-medium truncate",
 											msg.isMod ? "text-success" : inkDim,
 										)}
 									>
@@ -462,12 +462,12 @@ export function LiveChatPanel({
 									    the sibling Xstream one with danger swapped
 									    for success. */}
 									{msg.isMod && (
-										<span className="shrink-0 rounded-[4px] bg-success/15 px-1 py-px text-[calc(9px*var(--ws-fs))] font-bold uppercase tracking-wide text-success">
+										<span className="shrink-0 rounded-sm bg-success/15 px-1.5 py-px text-[calc(10px*var(--ws-fs))] font-semibold uppercase text-success">
 											Mod
 										</span>
 									)}
 									{msg.platform !== "worldspace" && (
-										<span className="shrink-0 rounded-[4px] bg-danger/15 px-1 py-px text-[calc(9px*var(--ws-fs))] font-bold uppercase tracking-wide text-danger">
+										<span className="shrink-0 rounded-sm bg-danger/15 px-1.5 py-px text-[calc(10px*var(--ws-fs))] font-semibold uppercase text-danger">
 											Xstream
 										</span>
 									)}
@@ -477,7 +477,7 @@ export function LiveChatPanel({
 								</span>
 								<p
 									className={clsx(
-										"font-sans text-[calc(13px*var(--ws-fs))] leading-snug break-words",
+										"font-sans text-[calc(14px*var(--ws-fs))] leading-snug break-words",
 										ink,
 									)}
 								>
@@ -511,8 +511,8 @@ export function LiveChatPanel({
 							<div className="mb-2 flex items-center justify-between">
 								<span
 									className={clsx(
-										"font-sans text-[calc(11px*var(--ws-fs))] font-semibold uppercase tracking-[0.1em]",
-										glass ? "glass-ink-faint" : "text-subtle",
+										"font-sans text-[calc(13px*var(--ws-fs))] font-medium",
+										glass ? "glass-ink-dim" : "text-muted",
 									)}
 								>
 									{t("chat.gift")}
@@ -520,7 +520,7 @@ export function LiveChatPanel({
 								{wallet !== null ? (
 									<span
 										className={clsx(
-											"font-sans text-[calc(11px*var(--ws-fs))] tabular-nums",
+											"font-sans text-[calc(12px*var(--ws-fs))] tabular-nums",
 											glass ? "glass-ink-dim" : "text-muted",
 										)}
 									>
@@ -556,10 +556,10 @@ export function LiveChatPanel({
 										disabled={giftBusy || !me}
 										onClick={() => void sendGift(g)}
 										className={clsx(
-											"flex items-center gap-1.5 rounded-pill px-3 py-1.5 font-sans text-[calc(12px*var(--ws-fs))] font-semibold transition-colors cursor-pointer disabled:opacity-40",
+											"flex h-9 items-center gap-1.5 rounded-pill px-3.5 font-sans text-[calc(13px*var(--ws-fs))] font-medium transition-colors cursor-pointer disabled:opacity-40",
 											glass
 												? "bg-white/[0.08] glass-ink hover:bg-white/[0.14]"
-												: "bg-raised text-primary hover:bg-hairline",
+												: "bg-primary/5 ring-1 ring-inset ring-hairline text-primary hover:bg-primary/10",
 										)}
 									>
 										<span className="text-[calc(14px*var(--ws-fs))] leading-none">{g.emoji}</span>
@@ -594,15 +594,15 @@ export function LiveChatPanel({
 					aria-label={t("chat.gift")}
 					aria-pressed={giftOpen}
 					className={clsx(
-						"flex h-9 w-9 shrink-0 items-center justify-center rounded-pill transition-colors cursor-pointer disabled:opacity-40",
+						"flex h-10 w-10 shrink-0 items-center justify-center rounded-pill transition-colors cursor-pointer disabled:opacity-40",
 						giftOpen
 							? "bg-gold/20 text-gold"
 							: glass
 								? "bg-white/[0.08] glass-ink-dim hover:glass-ink"
-								: "bg-raised text-muted hover:text-primary",
+								: "bg-primary/5 ring-1 ring-inset ring-hairline text-muted hover:bg-primary/10 hover:text-primary",
 					)}
 				>
-					<Gift size={15} weight={giftOpen ? "fill" : "bold"} />
+					<Gift size={18} weight={giftOpen ? "fill" : "regular"} />
 				</motion.button>
 				<input
 					value={input}
@@ -614,10 +614,10 @@ export function LiveChatPanel({
 					disabled={!me}
 					maxLength={500}
 					className={clsx(
-						"flex-1 min-w-0 h-9 rounded-pill px-3.5 font-sans text-[calc(13px*var(--ws-fs))] outline-none border-0",
+						"flex-1 min-w-0 h-10 rounded-pill px-4 font-sans text-[calc(14px*var(--ws-fs))] outline-none border-0",
 						glass
-							? "bg-white/[0.08] glass-ink placeholder:text-white/35"
-							: "bg-raised text-primary placeholder:text-subtle",
+							? "bg-white/[0.08] ring-1 ring-inset ring-white/25 glass-ink placeholder:text-white/45"
+							: "bg-[var(--cx-field)] ring-1 ring-inset ring-[var(--cx-field-border)] text-primary placeholder:text-subtle focus:ring-[var(--cx-focus-border)]",
 					)}
 				/>
 				<button
@@ -626,13 +626,13 @@ export function LiveChatPanel({
 					disabled={!input.trim() || sending || !me}
 					aria-label={t("chat.send")}
 					className={clsx(
-						"flex h-9 w-9 shrink-0 items-center justify-center rounded-pill transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed",
+						"flex h-10 w-10 shrink-0 items-center justify-center rounded-pill transition-[background-color,box-shadow] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed",
 						glass
 							? "glass-cta"
-							: "bg-brand text-brand-on hover:bg-brand-active",
+							: "bg-brand text-brand-on hover:glow-cta",
 					)}
 				>
-					<PaperPlaneTilt size={15} weight="fill" />
+					<PaperPlaneTilt size={17} weight="fill" />
 				</button>
 			</div>
 		</div>

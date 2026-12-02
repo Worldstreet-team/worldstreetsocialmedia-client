@@ -330,7 +330,7 @@ export function StoryViewer({
 						{entry.stories.map((s, i) => (
 							<div
 								key={s.id}
-								className="h-[3px] flex-1 overflow-hidden rounded-pill bg-white/30"
+								className="h-0.5 flex-1 overflow-hidden rounded-pill bg-white/30"
 							>
 								<div
 									className="h-full bg-white"
@@ -353,7 +353,7 @@ export function StoryViewer({
 
 					{/* header */}
 					<div className="absolute top-5 inset-x-0 z-20 flex items-center gap-2.5 px-3">
-						<div className="relative w-9 h-9 rounded-pill overflow-hidden shrink-0">
+						<div className="relative w-8 h-8 rounded-pill overflow-hidden shrink-0 ring-1 ring-white/20">
 							<SafeAvatar src={entry.author.avatar} className="object-cover" alt={entry.author.username} />
 						</div>
 						<span className="flex min-w-0 flex-col leading-tight">
@@ -368,7 +368,7 @@ export function StoryViewer({
 									size={13}
 								/>
 							</span>
-							<span className="font-sans text-[calc(11.5px*var(--ws-fs))] text-white/65">
+							<span className="font-sans text-[calc(12px*var(--ws-fs))] text-white/60">
 								@{entry.author.username}
 							</span>
 						</span>
@@ -496,7 +496,7 @@ export function StoryViewer({
 
 					{story.caption && (
 						<div className="absolute bottom-[74px] inset-x-0 z-20 px-4">
-							<p className="text-center text-sm text-primary font-sans bg-page/70 rounded-lg px-3 py-2">
+							<p className="text-center text-[calc(14px*var(--ws-fs))] text-white font-sans bg-black/55 rounded-xl px-3.5 py-2">
 								{story.caption}
 							</p>
 						</div>
@@ -521,7 +521,7 @@ export function StoryViewer({
 					    slides, and "who saw this" is the only thing you open your
 					    own story to find out. */}
 					{entry.isSelf && (
-						<div className="absolute inset-x-0 bottom-0 z-20 flex items-center gap-2 bg-gradient-to-t from-page via-page/80 to-transparent px-3 pb-3 pt-6">
+						<div className="absolute inset-x-0 bottom-0 z-20 flex items-center gap-2 bg-gradient-to-t from-black via-black/70 to-transparent px-3 pb-3 pt-6">
 							<button
 								type="button"
 								onClick={() => viewsCount > 0 && setViewersOpen(true)}
@@ -529,13 +529,13 @@ export function StoryViewer({
 								className={clsx(
 									"flex h-11 w-full items-center justify-center gap-2 rounded-pill font-sans text-[calc(14px*var(--ws-fs))] font-medium transition-colors",
 									viewsCount > 0
-										? "cursor-pointer bg-page/60 text-primary hover:bg-raised"
-										: "text-subtle",
+										? "cursor-pointer bg-white/10 text-white ring-1 ring-inset ring-white/20 hover:bg-white/15"
+										: "text-white/45",
 								)}
 							>
 								<Eye className="h-[18px] w-[18px]" />
 								{viewersLoading ? (
-									<span className="text-muted">{t("story.viewersLoading")}</span>
+									<span className="text-white/60">{t("story.viewersLoading")}</span>
 								) : (
 									<>
 										{/* tabular-nums: a count that changes as people watch. */}
@@ -555,7 +555,7 @@ export function StoryViewer({
 								onClick={() => setConfirmDelete(true)}
 								disabled={deleting}
 								aria-label={t("story.delete")}
-								className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-pill bg-page/60 text-muted transition-colors hover:bg-raised hover:text-danger disabled:cursor-default"
+								className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-pill bg-white/10 text-white/75 ring-1 ring-inset ring-white/20 transition-colors hover:bg-white/15 hover:text-danger disabled:cursor-default"
 							>
 								{deleting ? (
 									<span className="h-4 w-4 animate-spin rounded-pill border-2 border-current/30 border-t-current" />
@@ -602,7 +602,7 @@ export function StoryViewer({
 								>
 									<div className="glass-frost sticky top-0 flex items-center gap-2 px-4 pb-2 pt-4">
 										<Eye className="h-4 w-4 text-muted" />
-										<span className="font-sans text-[calc(14px*var(--ws-fs))] font-semibold text-primary">
+										<span className="font-sans text-[calc(15px*var(--ws-fs))] font-semibold text-primary">
 											<span className="tabular-nums">{formatCompact(viewsCount)}</span>{" "}
 											{viewsCount === 1 ? t("story.viewer") : t("story.viewers")}
 										</span>
@@ -619,7 +619,7 @@ export function StoryViewer({
 											key={v.id}
 											variants={i < CASCADE_VIEWERS ? staggerItem : undefined}
 											href={`/profile/${v.username}`}
-											className="flex items-center gap-3 px-4 py-2.5 transition-colors hover:bg-raised"
+											className="mx-1.5 flex items-center gap-3 rounded-[10px] px-2.5 py-2.5 transition-colors hover:bg-primary/5"
 										>
 											<span className="relative h-9 w-9 shrink-0 overflow-hidden rounded-pill bg-raised">
 												<SafeAvatar src={v.avatar} />
@@ -635,7 +635,7 @@ export function StoryViewer({
 														size={13}
 													/>
 												</span>
-												<span className="block truncate font-sans text-[calc(12.5px*var(--ws-fs))] text-muted">
+												<span className="block truncate font-sans text-[calc(13px*var(--ws-fs))] text-muted">
 													@{v.username}
 												</span>
 											</span>
@@ -657,7 +657,7 @@ export function StoryViewer({
 
 					{/* reply bar: a DM in place. Not shown on your own stories. */}
 					{!entry.isSelf && (
-						<div className="absolute bottom-0 inset-x-0 z-20 flex items-center gap-2 bg-gradient-to-t from-page via-page/80 to-transparent px-3 pb-3 pt-6">
+						<div className="absolute bottom-0 inset-x-0 z-20 flex items-center gap-2 bg-gradient-to-t from-black via-black/70 to-transparent px-3 pb-3 pt-6">
 							<input
 								value={reply}
 								onChange={(e) => setReply(e.target.value)}
@@ -668,7 +668,7 @@ export function StoryViewer({
 									e.stopPropagation();
 								}}
 								placeholder={t("story.replyPlaceholder").replace("{name}", name)}
-								className="h-11 min-w-0 flex-1 rounded-pill bg-[#fafaf9]/12 px-4 font-sans text-base text-[#fafaf9] outline-none backdrop-blur-md transition-colors placeholder:text-[#fafaf9]/45 focus:bg-[#fafaf9]/20 sm:text-[calc(14px*var(--ws-fs))]"
+								className="h-11 min-w-0 flex-1 rounded-pill bg-transparent px-4 font-sans text-base text-[#fafaf9] caret-[var(--ws-brand-primary)] outline-none ring-1 ring-inset ring-[#fafaf9]/45 transition-[box-shadow,background-color] placeholder:text-[#fafaf9]/70 focus:bg-[#fafaf9]/[0.06] focus:ring-[#fafaf9] sm:text-[calc(15px*var(--ws-fs))]"
 							/>
 							<motion.button
 								{...press}
@@ -678,8 +678,8 @@ export function StoryViewer({
 								aria-label={t("story.replySent")}
 								className={
 									reply.trim() && !replyBusy
-										? "flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-pill bg-primary text-page transition-colors hover:bg-muted"
-										: "flex h-11 w-11 shrink-0 items-center justify-center rounded-pill bg-raised text-subtle"
+										? "flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-pill bg-brand text-brand-on transition-[background-color,box-shadow] hover:glow-cta"
+										: "flex h-11 w-11 shrink-0 items-center justify-center rounded-pill bg-white/10 text-white/45"
 								}
 							>
 								{replyBusy ? (

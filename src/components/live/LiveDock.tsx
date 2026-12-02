@@ -322,7 +322,7 @@ export function LiveDock() {
 				exit={{ opacity: 0, y: 16, scale: 0.96 }}
 				transition={{ duration: DUR.base, ease: EASE }}
 				className={clsx(
-					"fixed z-toast glass-panel backdrop-blur-2xl backdrop-saturate-150 overflow-hidden select-none",
+					"fixed z-toast rounded-2xl bg-surface ring-1 ring-hairline shadow-sheet overflow-hidden select-none",
 					expanded ? "w-[720px] max-w-[94vw]" : "w-[264px]",
 				)}
 				style={{ right: pos.x, bottom: pos.y }}
@@ -332,19 +332,19 @@ export function LiveDock() {
 					onPointerDown={onDragStart}
 					onPointerMove={onDragMove}
 					onPointerUp={onDragEnd}
-					className="flex items-center gap-2 px-3 h-9 cursor-grab active:cursor-grabbing touch-none bg-black/45 backdrop-blur-xl backdrop-saturate-150"
+					className="flex items-center gap-2 px-3 h-11 cursor-grab active:cursor-grabbing touch-none border-b border-hairline"
 				>
-					<span className="flex items-center gap-1.5 rounded-pill bg-danger px-2 h-5 text-[calc(10px*var(--ws-fs))] font-bold tracking-wide text-white font-sans">
+					<span className="flex items-center gap-1.5 rounded-sm bg-danger px-1.5 h-[22px] text-[calc(11px*var(--ws-fs))] font-semibold text-white font-sans">
 						<span className="relative flex h-1.5 w-1.5">
 							<span className="absolute inline-flex h-full w-full rounded-pill bg-white opacity-70 animate-ping" />
 							<span className="relative inline-flex h-1.5 w-1.5 rounded-pill bg-white" />
 						</span>
 						LIVE
 					</span>
-					<span className="glass-ink-dim font-sans text-[calc(11.5px*var(--ws-fs))] tabular-nums">
+					<span className="text-muted font-sans text-[calc(13px*var(--ws-fs))] tabular-nums">
 						{clockLabel}
 					</span>
-					<span className="glass-ink-dim font-sans text-[calc(11.5px*var(--ws-fs))] tabular-nums">
+					<span className="text-muted font-sans text-[calc(13px*var(--ws-fs))] tabular-nums">
 						·{" "}
 						{/* The audience moving is other people's doing: it rolls. */}
 						<AnimatePresence mode="wait" initial={false}>
@@ -363,12 +363,12 @@ export function LiveDock() {
 						type="button"
 						onClick={() => setExpanded((v) => !v)}
 						aria-label={expanded ? t("dock.collapse") : t("dock.expand")}
-						className="ml-auto flex h-7 w-7 items-center justify-center rounded-pill glass-chip cursor-pointer"
+						className="ml-auto flex h-8 w-8 items-center justify-center rounded-pill bg-primary/5 ring-1 ring-inset ring-hairline text-primary transition-colors hover:bg-primary/10 cursor-pointer"
 					>
 						{expanded ? (
-							<ArrowsInSimple size={13} weight="bold" />
+							<ArrowsInSimple size={15} />
 						) : (
-							<ArrowsOutSimple size={13} weight="bold" />
+							<ArrowsOutSimple size={15} />
 						)}
 					</motion.button>
 				</div>
@@ -433,33 +433,33 @@ export function LiveDock() {
 				{/* expanded details */}
 				{expanded && (
 					<motion.div {...reveal()} className="px-3.5 pt-3 pb-1">
-						<p className="glass-ink font-sans text-[calc(13.5px*var(--ws-fs))] font-semibold truncate">
+						<p className="text-primary font-sans text-[calc(15px*var(--ws-fs))] font-semibold truncate">
 							{session.title}
 						</p>
-						<p className="glass-ink-faint font-sans text-[calc(11.5px*var(--ws-fs))] truncate">
+						<p className="text-muted font-sans text-[calc(13px*var(--ws-fs))] truncate">
 							{session.category}
 						</p>
 					</motion.div>
 				)}
 
 				{/* controls */}
-				<div className="flex items-center gap-1.5 p-2.5 bg-black/55 backdrop-blur-xl backdrop-saturate-150">
+				<div className="flex items-center gap-2 p-2.5">
 					<motion.button
 						{...press}
 						type="button"
 						onClick={toggleMic}
 						aria-label={t("dock.mic")}
 						className={clsx(
-							"flex h-9 w-9 items-center justify-center rounded-pill cursor-pointer transition-colors",
+							"flex h-10 w-10 items-center justify-center rounded-pill cursor-pointer transition-colors",
 							micOn
-								? "bg-white/[0.09] hover:bg-white/[0.18] glass-ink"
+								? "bg-primary/5 ring-1 ring-inset ring-hairline text-primary hover:bg-primary/10"
 								: "bg-danger text-white",
 						)}
 					>
 						{micOn ? (
-							<Microphone size={15} />
+							<Microphone size={17} />
 						) : (
-							<MicrophoneSlash size={15} weight="fill" />
+							<MicrophoneSlash size={17} weight="fill" />
 						)}
 					</motion.button>
 					{session.source === "camera" && (
@@ -469,16 +469,16 @@ export function LiveDock() {
 							onClick={toggleCam}
 							aria-label={t("dock.cam")}
 							className={clsx(
-								"flex h-9 w-9 items-center justify-center rounded-pill cursor-pointer transition-colors",
+								"flex h-10 w-10 items-center justify-center rounded-pill cursor-pointer transition-colors",
 								camOn
-									? "bg-white/[0.09] hover:bg-white/[0.18] glass-ink"
+									? "bg-primary/5 ring-1 ring-inset ring-hairline text-primary hover:bg-primary/10"
 									: "bg-danger text-white",
 							)}
 						>
 							{camOn ? (
-								<VideoCamera size={15} />
+								<VideoCamera size={17} />
 							) : (
-								<VideoCameraSlash size={15} weight="fill" />
+								<VideoCameraSlash size={17} weight="fill" />
 							)}
 						</motion.button>
 					)}
@@ -487,16 +487,16 @@ export function LiveDock() {
 						target="_blank"
 						rel="noopener noreferrer"
 						aria-label={t("golive.obs.open")}
-						className="flex h-9 w-9 items-center justify-center rounded-pill bg-white/[0.09] hover:bg-white/[0.18] glass-ink transition-colors"
+						className="flex h-10 w-10 items-center justify-center rounded-pill bg-primary/5 ring-1 ring-inset ring-hairline text-primary hover:bg-primary/10 transition-colors"
 					>
-						<ArrowSquareOut size={15} />
+						<ArrowSquareOut size={17} />
 					</a>
 					<motion.button
 						{...press}
 						type="button"
 						onClick={endStream}
 						disabled={ending}
-						className="ml-auto flex items-center gap-1.5 h-9 px-4 rounded-pill bg-danger text-white font-sans text-[calc(12.5px*var(--ws-fs))] font-semibold hover:brightness-110 transition-[filter] cursor-pointer disabled:opacity-50 shadow-[0_4px_14px_-4px_rgb(239_68_68/0.8)]"
+						className="ml-auto flex items-center gap-1.5 h-10 px-4 rounded-pill bg-danger text-white font-sans text-[calc(14px*var(--ws-fs))] font-semibold hover:brightness-110 transition-[filter] cursor-pointer disabled:opacity-50"
 					>
 						<StopCircle size={15} weight="fill" />
 						{ending ? t("golive.starting") : t("dock.end")}
@@ -508,13 +508,12 @@ export function LiveDock() {
 					<LiveChatPanel
 						streamId={session.streamId}
 						room={liveRoom}
-						glass
 						me={
 							me?.username
 								? { username: me.username, avatar: me.avatar ?? "" }
 								: null
 						}
-						className="hidden sm:flex glass-well rounded-[13px] overflow-hidden max-h-[430px]"
+						className="hidden sm:flex sm:border-l sm:border-hairline overflow-hidden max-h-[430px]"
 					/>
 				)}
 				</div>
