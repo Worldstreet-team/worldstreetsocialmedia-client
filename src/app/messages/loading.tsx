@@ -16,11 +16,11 @@ export default function MessagesLoading() {
 			<div className="flex w-full shrink-0 flex-col gap-2 p-2 md:w-[372px] md:gap-3 md:p-3">
 				<div className="shrink-0 rounded-2xl glass-frost backdrop-blur-xl px-4 pb-3 pt-4">
 					<div className="mb-3 flex items-center gap-2">
-						<h1 className="font-display text-[calc(20px*var(--ws-fs))] font-semibold tracking-tight text-primary">
+						<h1 className="font-display text-[calc(22px*var(--ws-fs))] font-semibold tracking-tight text-primary">
 							Messages
 						</h1>
 					</div>
-					<div className="h-10 w-full rounded-pill bg-primary/5" />
+					<div className="h-11 w-full rounded-pill border border-[color:var(--cx-field-border)] bg-[var(--cx-field)]" />
 				</div>
 
 				<div className="mx-auto h-1 w-10 shrink-0 rounded-pill bg-primary/15" />

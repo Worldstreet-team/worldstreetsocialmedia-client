@@ -482,7 +482,7 @@ export function ThemeStudio({
 											))}
 											<ColorField
 												label="Own colour"
-												value={draft.bubbles.theirs.color === HOUSE_THEIRS ? "#26262E" : draft.bubbles.theirs.color}
+												value={draft.bubbles.theirs.color === HOUSE_THEIRS ? "#242221" : draft.bubbles.theirs.color}
 												onChange={(c) => bb({ theirs: { color: c } })}
 											/>
 										</div>
@@ -617,12 +617,15 @@ function ColorField({
 	value: string;
 	onChange: (hex: string) => void;
 }) {
+	// A token fill (the house brand bubble) has no hex of its own for the
+	// native picker; it shows the default palette's brand until changed.
+	const hex = /^#[0-9a-f]{6}$/i.test(value) ? value : "#EAB308";
 	return (
 		<label className="flex cursor-pointer items-center gap-2">
 			<span className="relative h-9 w-9 overflow-hidden rounded-pill border border-hairline">
 				<input
 					type="color"
-					value={value}
+					value={hex}
 					onChange={(e) => onChange(e.target.value)}
 					aria-label={label}
 					className="absolute -inset-2 h-[calc(100%+16px)] w-[calc(100%+16px)] cursor-pointer border-0 bg-transparent p-0"
@@ -630,7 +633,7 @@ function ColorField({
 			</span>
 			<span className="font-sans text-[calc(12px*var(--ws-fs))] text-muted">
 				{label}
-				<span className="ml-1 font-mono text-[calc(12px*var(--ws-fs))] uppercase text-muted">{value}</span>
+				<span className="ml-1 font-mono text-[calc(12px*var(--ws-fs))] uppercase text-muted">{hex}</span>
 			</span>
 		</label>
 	);

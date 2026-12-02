@@ -25,13 +25,12 @@
  */
 
 /* The app's frost as a value, so the house theme's chrome can BE it. Same
-   numbers as .glass-frost in globals.css; change them together. Neutral,
-   never the old stone tint (owner 2026-09-20). */
+   value as the html[data-ws-theme] .glass-frost rule at the end of
+   globals.css (WorldStreet DS, 2026-12-02: the surface token at 86%, so it
+   is stone on the default ground and follows any other); change them
+   together. */
 :root {
-	--chat-frost: rgb(20 20 20 / 0.82);
-}
-html[data-ws-theme="platform-light"] {
-	--chat-frost: rgb(255 255 255 / 0.86);
+	--chat-frost: color-mix(in srgb, var(--ws-bg-surface) 86%, transparent);
 }
 
 .chat-chrome,

@@ -250,8 +250,8 @@ const RIN = "var(--chat-r-in, 6px)";
 // the brand token into its own deeper step with the brand's ink: it used to
 // end on a literal indigo under white, which no app palette could move.
 // Solid by default (owner 2026-10-09); the fallback is the house Tide.
-export const MINE_FILL = "var(--chat-mine, #087A94)";
-export const MINE_INK = "var(--chat-mine-ink, #FFFFFF)";
+export const MINE_FILL = "var(--chat-mine, var(--ws-brand-primary))";
+export const MINE_INK = "var(--chat-mine-ink, var(--ws-brand-on-primary))";
 const THEIRS_FILL = "var(--chat-theirs, var(--ws-bg-raised))";
 const THEIRS_INK = "var(--chat-theirs-ink, var(--ws-text-primary))";
 
@@ -290,7 +290,7 @@ function ReactionChip({
 			animate={enter.animate}
 			exit={pop.exit}
 			{...press}
-			className="relative flex cursor-pointer items-center gap-1 rounded-pill px-1.5 py-0.5 font-sans text-[calc(13px*var(--ws-fs))] ring-2 transition-opacity hover:opacity-85"
+			className="relative flex cursor-pointer items-center gap-1 rounded-pill border-[1.5px] px-2 py-0.5 font-sans text-[calc(13px*var(--ws-fs))] tabular-nums ring-2 transition-opacity hover:opacity-85"
 			// Opaque chips in the ground's own step (audit 2026-09-25): a 5%
 			// wash vanished on every photograph, and the ring was the page
 			// colour, a black halo on a pale picture.
@@ -303,6 +303,11 @@ function ReactionChip({
 					color: mine
 						? "var(--chat-reaction-mine-ink, var(--ws-text-primary))"
 						: "var(--chat-reaction-ink, var(--ws-text-muted))",
+					// Selected = you reacted (Figma Reaction Chip): the tinted
+					// fill gains a ring of the accent.
+					borderColor: mine
+						? "color-mix(in srgb, var(--chat-accent, var(--ws-brand-primary)) 65%, transparent)"
+						: "transparent",
 				} as React.CSSProperties
 			}
 		>
@@ -598,6 +603,8 @@ export const MessageBubble = memo(function MessageBubble({
 			{showUnreadDivider && (
 				// Telegram's rule (owner pick): the thread opens here.
 				<div className="mx-auto flex w-full max-w-[44rem] items-center gap-3 px-4 py-3 sm:px-6">
+					{/* Label between rules (Figma Chat Divider), in the theme's
+					    contrast-walked accent so it reads on any wallpaper. */}
 					<span className="h-px flex-1" style={{ background: ACCENT_40 }} />
 					<span className="font-sans text-[calc(12px*var(--ws-fs))] font-semibold" style={{ color: "var(--chat-accent-on-ground, var(--ws-brand-primary))" }}>
 						{unreadLabel && unreadLabel > 1
@@ -608,7 +615,9 @@ export const MessageBubble = memo(function MessageBubble({
 				</div>
 			)}
 			{showDay && (
-				<div className="flex justify-center pb-2 pt-5">
+				<div className="flex items-center justify-center gap-3 pb-2 pt-5">
+					{/* Day break: the label between two short hairlines. */}
+					<span aria-hidden className="h-px w-10 bg-hairline" />
 					<span
 						className="rounded-pill px-2.5 py-0.5 font-sans text-[calc(12px*var(--ws-fs))] font-medium tabular-nums"
 						style={{
@@ -618,6 +627,7 @@ export const MessageBubble = memo(function MessageBubble({
 					>
 						{dayLabel(m.createdAt)}
 					</span>
+					<span aria-hidden className="h-px w-10 bg-hairline" />
 				</div>
 			)}
 			<motion.div

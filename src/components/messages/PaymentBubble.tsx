@@ -65,7 +65,7 @@ export function PaymentBubble({
 	const fill = mine
 		? // The same fill and ink as MessageBubble's MINE_FILL / MINE_INK (not
 			// imported: that file imports this one).
-			{ background: "var(--chat-mine, #087A94)", color: "var(--chat-mine-ink, #FFFFFF)" }
+			{ background: "var(--chat-mine, var(--ws-brand-primary))", color: "var(--chat-mine-ink, var(--ws-brand-on-primary))" }
 		: { background: "var(--chat-theirs, var(--ws-bg-raised))", color: "var(--chat-theirs-ink, var(--ws-text-primary))" };
 	// The notches show the chat's ground through the ticket.
 	const notch = "absolute top-0 h-3 w-3 rounded-pill [background:var(--chat-ground,var(--ws-bg-page))]";
@@ -88,7 +88,7 @@ export function PaymentBubble({
 				type="button"
 				onClick={openReceipt}
 				aria-label={`${label}, ${amount}. Open receipt`}
-				className="w-[232px] cursor-pointer overflow-hidden rounded-[18px] text-left transition-[filter] hover:brightness-105"
+				className="w-[232px] cursor-pointer overflow-hidden rounded-2xl text-left transition-[filter] hover:brightness-105"
 				style={fill}
 			>
 				<span className="block px-4 pb-2.5 pt-3">

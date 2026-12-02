@@ -3,7 +3,7 @@
 import {
 	RiAddLine,
 	RiFileGifLine,
-	RiArrowUpLine,
+	RiSendPlane2Line,
 	RiEmotionLine,
 	RiMoneyDollarCircleLine,
 	RiVoiceprintFill,
@@ -224,15 +224,18 @@ export const ComposerInput = forwardRef<
 				))}
 			</div>
 		)}
-		<div className="chat-chrome relative flex min-w-0 items-end gap-1 rounded-pill py-1 pl-1.5 pr-1.5 ring-1 ring-inset ring-transparent focus-within:ring-hairline sm:gap-1.5">
+		{/* The WorldStreet glass pill (Figma Message Composer): a hairline
+		    ring with a lit top edge, + in its own raised disc, and 28px
+		    corners so a multi-line draft stays a soft capsule. */}
+		<div className="chat-chrome relative flex min-w-0 items-end gap-1 rounded-[28px] py-1.5 pl-1.5 pr-1.5 shadow-[inset_0_1px_0_color-mix(in_srgb,var(--ws-text-primary)_8%,transparent)] ring-1 ring-inset ring-hairline transition-shadow focus-within:ring-primary/20 sm:gap-1.5">
 			<motion.button
 				type="button"
 				{...press}
 				onClick={onAttach}
 				aria-label="Attach a file"
-				className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-pill text-muted transition-colors hover:bg-primary/10 hover:text-primary"
+				className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-pill bg-primary/10 text-primary transition-colors hover:bg-primary/[0.14]"
 			>
-				<RiAddLine size={20} />
+				<RiAddLine size={22} />
 			</motion.button>
 			<textarea
 				ref={inputRef}
@@ -287,7 +290,7 @@ export const ComposerInput = forwardRef<
 					}
 				}}
 				placeholder="Message..."
-				className="flex-1 min-w-0 bg-transparent border-none outline-none text-[calc(15px*var(--ws-fs))] leading-[1.35] text-primary placeholder:text-subtle resize-none max-h-[100px] py-[9px]"
+				className="flex-1 min-w-0 bg-transparent border-none outline-none pl-1 text-[calc(15px*var(--ws-fs))] leading-[1.35] text-primary placeholder:text-muted resize-none max-h-[100px] py-[9px]"
 				rows={1}
 				style={{ minHeight: "24px" }}
 			/>
@@ -358,10 +361,10 @@ export const ComposerInput = forwardRef<
 						    times a day, so the entrance stays this quiet. */}
 						<span className="flex animate-pop">
 							<span
-								className="flex h-8 w-8 items-center justify-center rounded-pill transition-opacity hover:opacity-90"
+								className="flex h-10 w-10 items-center justify-center rounded-pill transition-opacity hover:opacity-90"
 								style={{ background: MINE_FILL, color: MINE_INK }}
 							>
-								<RiArrowUpLine size={17} />
+								<RiSendPlane2Line size={19} />
 							</span>
 						</span>
 					</motion.button>
@@ -380,7 +383,7 @@ export const ComposerInput = forwardRef<
 							});
 						}}
 						aria-label="Record a voice message"
-						className="flex h-10 w-10 touch-none items-center justify-center rounded-pill text-muted hover:text-primary hover:bg-primary/10 transition-colors cursor-pointer animate-pop"
+						className="flex h-10 w-10 touch-none items-center justify-center rounded-pill text-primary hover:bg-primary/5 transition-colors cursor-pointer animate-pop"
 					>
 						<RiVoiceprintFill size={21} />
 					</button>
@@ -402,7 +405,7 @@ export const ComposerInput = forwardRef<
 				initial="hidden"
 				animate="show"
 				exit="exit"
-				className="overflow-hidden rounded-[22px] bg-surface/80 shadow-pop backdrop-blur-2xl backdrop-saturate-150 ws-emoji-picker"
+				className="overflow-hidden rounded-2xl bg-surface/80 shadow-pop backdrop-blur-2xl backdrop-saturate-150 ws-emoji-picker"
 			>
 				<EmojiPicker
 					skinTonesDisabled

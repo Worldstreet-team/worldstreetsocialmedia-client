@@ -179,6 +179,13 @@ export function wallpaperSrc(w: ThemeWallpaper): string | null {
  *  ground. The gradient lives on as the optional "Aurora" preset. */
 export const TIDE_SOLID = "#087A94";
 const TIDE: MineFill = { kind: "solid", color: TIDE_SOLID };
+/** The house "mine" bubble since the WorldStreet DS redesign (2026-12-02):
+ *  the brand TOKEN, not a hex, so it is gold on the default palette and
+ *  follows any other palette the person picks. Its ink is the brand's own
+ *  on-colour (see inkFor). Token fills take the token branch everywhere a
+ *  theme derives colour (chromeOf, groundVars), like the house theirs. */
+export const HOUSE_MINE = "var(--ws-brand-primary)";
+const BRAND: MineFill = { kind: "solid", color: HOUSE_MINE };
 const AURORA: MineFill = {
 	kind: "gradient",
 	stops: ["#22B8D6", "#6D5BFF"],
@@ -186,6 +193,7 @@ const AURORA: MineFill = {
 };
 
 export const MINE_PRESETS: { id: string; label: string; fill: MineFill }[] = [
+	{ id: "house", label: "House", fill: BRAND },
 	{ id: "tide", label: "Tide", fill: TIDE },
 	{ id: "aurora", label: "Aurora", fill: AURORA },
 	{ id: "cyan", label: "Cyan", fill: { kind: "solid", color: "#22B8D6" } },
@@ -214,7 +222,8 @@ export const THEIRS_PRESETS: { id: string; label: string; color: string }[] = [
  */
 export const SHAPES: Record<BubbleShape, { label: string; r: number; rin: number }> = {
 	// 22 with a 6 run corner (bubble catalogue, owner 2026-10-09; was 22/8).
-	rounded: { label: "Rounded", r: 22, rin: 6 },
+	// 20 with a 6 run corner (WorldStreet DS / Figma Message Bubble, 2026-12-02).
+	rounded: { label: "Rounded", r: 20, rin: 6 },
 	soft: { label: "Soft", r: 16, rin: 6 },
 	square: { label: "Square", r: 10, rin: 4 },
 };
@@ -223,7 +232,7 @@ export const SHAPES: Record<BubbleShape, { label: string; r: number; rin: number
 /* Defaults and named pairings. */
 
 const HOUSE_BUBBLES: ThemeBubbles = {
-	mine: TIDE,
+	mine: BRAND,
 	theirs: { color: HOUSE_THEIRS },
 	shape: "rounded",
 };
@@ -278,14 +287,14 @@ const CARDS: {
 	{
 		id: "worldspace",
 		label: "Worldspace",
-		blurb: "The house look. Solid deep tide on the app's own ground.",
+		blurb: "The house look. The brand colour on the app's own ground.",
 		dark: {
 			wallpaper: { type: "flat", frost: 0, hue: "none", dim: 0 },
-			bubbles: { mine: TIDE, theirs: { color: HOUSE_THEIRS } },
+			bubbles: { mine: BRAND, theirs: { color: HOUSE_THEIRS } },
 		},
 		light: {
 			wallpaper: { type: "flat", frost: 0, hue: "none", dim: 0 },
-			bubbles: { mine: TIDE, theirs: { color: HOUSE_THEIRS } },
+			bubbles: { mine: BRAND, theirs: { color: HOUSE_THEIRS } },
 		},
 	},
 	{
@@ -1300,9 +1309,16 @@ export function luminance(hex: string): number {
  */
 export function inkFor(fillOrColor: MineFill | string): string {
 	if (typeof fillOrColor === "string") {
+		// The brand fill (the house mine bubble) takes the brand's own ink,
+		// which every palette defines alongside it.
+		if (fillOrColor === HOUSE_MINE) return "var(--ws-brand-on-primary)";
 		if (!HEX.test(fillOrColor)) return "var(--ws-text-primary)";
 		return luminance(fillOrColor) > 0.42 ? "#1C1917" : "#FFFFFF";
 	}
+	if (fillOrColor.kind === "solid" && !HEX.test(fillOrColor.color))
+		return inkFor(fillOrColor.color);
+	if (fillOrColor.kind === "gradient" && !fillOrColor.stops.every((c) => HEX.test(c)))
+		return inkFor(fillOrColor.stops[0]);
 	const l =
 		fillOrColor.kind === "solid"
 			? luminance(fillOrColor.color)
@@ -1421,10 +1437,10 @@ export const inkOn = (fill: string) =>
  *  the emitted values stay `var(--ws-*)` so the house look follows the
  *  app palette and mode by itself. */
 const LADDER: Record<ThemeMode, { page: string; raised: string; ink: string }> = {
-	// Lagoon, the default ground (2026-10-09). Contrast tests only: the
-	// emitted values stay tokens, so other grounds still paint correctly.
-	dark: { page: "#0B0F14", raised: "#1C2533", ink: "#F3F7FB" },
-	light: { page: "#F3F6F9", raised: "#EAF0F5", ink: "#0E1722" },
+	// Stone, the default ground (WorldStreet DS, 2026-12-02). Contrast tests
+	// only: the emitted values stay tokens, so other grounds still paint.
+	dark: { page: "#0C0A09", raised: "#242221", ink: "#FAFAF9" },
+	light: { page: "#FFFFFF", raised: "#F0F0F0", ink: "#0A0A0A" },
 };
 
 function chromeOf(t: ChatTheme): Record<string, string> {
@@ -1525,7 +1541,7 @@ function groundVars(t: ChatTheme, mode?: ThemeMode): Record<string, string> {
 	};
 	if (!base || !HEX.test(accent)) {
 		const flat = t.wallpaper.type === "flat";
-		const accentOnGround = mode ? walkTo(accent, ladder.ink, ladder.page, 4.5) : accent;
+		const accentOnGround = mode && HEX.test(accent) ? walkTo(accent, ladder.ink, ladder.page, 4.5) : accent;
 		return {
 			...shared,
 			"--chat-ground": "var(--ws-bg-page)",

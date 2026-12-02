@@ -187,7 +187,7 @@ function BackChip({ onBack }: { onBack: () => void }) {
 			type="button"
 			onClick={onBack}
 			aria-label="Back to all chats"
-			className="-ml-1.5 flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-pill text-muted transition-colors hover:bg-primary/5 hover:text-primary"
+			className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-pill bg-primary/5 text-primary ring-1 ring-inset ring-hairline transition-colors hover:bg-primary/10"
 		>
 			<RiArrowLeftSLine size={22} />
 		</button>
@@ -504,7 +504,7 @@ export function ConversationList({
 									</span>
 									<span
 										aria-hidden
-										className="ws-cue-online absolute bottom-0 right-0 h-2 w-2 rounded-pill bg-success ring-2 ring-sunken"
+										className="ws-cue-online absolute bottom-0 right-0 h-3 w-3 rounded-pill bg-success ring-2 ring-page"
 									/>
 								</span>
 								<span className="w-full truncate font-sans text-[calc(11px*var(--ws-fs))] font-medium text-muted">
@@ -588,12 +588,14 @@ export function ConversationList({
 							// runs the whole row, inset from the block's edges but
 							// never short of the text (owner 2026-09-20).
 							// Softer, roomier rows (owner 2026-10-16, "more modern").
-							"group relative flex w-full cursor-pointer items-center gap-3.5 rounded-[18px] px-3 py-2.5 text-left transition-colors",
-							active ? "bg-primary/[0.09]" : "hover:bg-primary/[0.05]",
+							// WorldStreet DS (2026-12-02): a 16px chip, the selected
+							// wash and a resting hover one step under it.
+							"group relative flex w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors",
+							active ? "bg-primary/10" : "hover:bg-primary/5",
 						)}
 					>
 						<span className="relative shrink-0">
-							<span className="relative flex h-[52px] w-[52px] items-center justify-center overflow-hidden rounded-pill bg-raised">
+							<span className="relative flex h-12 w-12 items-center justify-center overflow-hidden rounded-pill bg-raised">
 								{isGroup && !identity.avatar ? (
 									<Users className="h-6 w-6 text-muted" />
 								) : (
@@ -609,7 +611,7 @@ export function ConversationList({
 										key="online"
 										{...pop}
 										aria-label="Online"
-										className="absolute bottom-0 right-0 h-2 w-2 rounded-pill bg-success ring-2 ring-sunken ws-cue-online"
+										className="absolute bottom-0 right-0 h-3 w-3 rounded-pill bg-success ring-2 ring-page ws-cue-online"
 									/>
 								)}
 							</AnimatePresence>
@@ -722,30 +724,34 @@ export function ConversationList({
 												t("messages.noMessages")}
 								</PreviewRoll>
 								)}
-								{/* The time rides the preview line ("Heyy · 3d"),
-								    which frees the top line for the name alone. */}
-								{rowTime(conv) && (
-									<span className="shrink-0 tabular-nums text-subtle">
-										{"\u00b7 "}
-										{formatTimeAgo(rowTime(conv) as string)}
-									</span>
-								)}
 							</span>
 						</span>
-						{/* The house numeric badge on the trailing edge — how many
-						    is part of the signal, not just that. */}
-						<AnimatePresence initial={false}>
-							{unread && (
-								<motion.span
-									key="unread"
-									{...pop}
-									className="ml-2 flex shrink-0 items-center gap-1.5"
+						{/* Figma Conversation Row (2026-12-02): the time at the top of
+						    the trailing edge, brand while unread, the unread dot under it. */}
+						<span className="ml-1 flex shrink-0 flex-col items-end gap-1 self-stretch justify-center">
+							{rowTime(conv) && (
+								<span
+									className={clsx(
+										"font-sans text-[calc(12px*var(--ws-fs))] tabular-nums",
+										unread ? "font-medium text-gold" : "text-muted",
+									)}
 								>
-									{/* One signal (owner pick): a dot, the row already bolds. */}
-									<span aria-label={`${conv.unreadCount} unread`} className="h-2 w-2 rounded-pill bg-brand" />
-								</motion.span>
+									{formatTimeAgo(rowTime(conv) as string)}
+								</span>
 							)}
-						</AnimatePresence>
+							<AnimatePresence initial={false}>
+								{unread && (
+									// One signal (owner pick 2026-10-16): a gold dot, the
+									// row already bolds and the time turns gold.
+									<motion.span
+										key="unread"
+										{...pop}
+										aria-label={`${conv.unreadCount} unread`}
+										className="h-2.5 w-2.5 rounded-pill bg-brand"
+									/>
+								)}
+							</AnimatePresence>
+						</span>
 					</button>
 					</SwipeRow>
 					</CascadeRow>
@@ -1162,7 +1168,7 @@ function ChatRowMenu({
 	const flip = rect ? below < need + 12 : false;
 	const menuMotion = menuStagger(flip ? "bottom-left" : "top-left");
 	const item =
-		"flex min-h-[44px] w-full cursor-pointer items-center gap-3 rounded-xl px-3 text-left font-sans text-[calc(14px*var(--ws-fs))] font-medium transition-colors";
+		"flex min-h-[44px] w-full cursor-pointer items-center gap-3 rounded-[10px] px-3 text-left font-sans text-[calc(14px*var(--ws-fs))] font-medium transition-colors";
 
 	return createPortal(
 		<AnimatePresence>
@@ -1185,7 +1191,7 @@ function ChatRowMenu({
 					    step so it stands clear of the dimmed list. */}
 					<div
 						aria-hidden
-						className="pointer-events-none fixed overflow-hidden rounded-xl bg-raised shadow-nav [&>*]:!bg-transparent"
+						className="pointer-events-none fixed overflow-hidden rounded-xl bg-raised shadow-pop [&>*]:!bg-transparent"
 						style={{ left: rect.left, top: rect.top, width: rect.width, height: rect.height }}
 						// biome-ignore lint/security/noDangerouslySetInnerHtml: a snapshot of our own rendered row
 						dangerouslySetInnerHTML={{ __html: menu.html }}
@@ -1203,7 +1209,8 @@ function ChatRowMenu({
 								? { bottom: window.innerHeight - rect.top + 8 }
 								: { top: rect.bottom + 8 }),
 						}}
-						className="rounded-2xl p-1.5 shadow-nav glass-frost backdrop-blur-2xl"
+						// DS menu: the surface, 16px corners, the pop shadow.
+						className="rounded-xl bg-surface p-1.5 shadow-pop"
 					>
 						<motion.button
 							type="button"

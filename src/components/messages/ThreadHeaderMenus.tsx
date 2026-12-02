@@ -99,7 +99,7 @@ export function Popover({
 					animate={{ opacity: 1 }}
 					exit={{ opacity: 0 }}
 					transition={{ duration: 0.18 }}
-					className="fixed inset-0 z-toast bg-[#04060a]/40 backdrop-blur-[6px]"
+					className="fixed inset-0 z-toast bg-scrim/50 backdrop-blur-[6px]"
 				/>
 			)}
 			{open && rect && (
@@ -110,7 +110,9 @@ export function Popover({
 					aria-label={label}
 					{...menuStagger(align === "end" ? "top-right" : "top-left", 0.014)}
 					style={{ position: "fixed", top: rect.bottom + offset, left, width }}
-					className="z-toast rounded-[26px] bg-raised/75 [html[data-ws-theme=platform-light]_&]:bg-surface/90 p-2 shadow-pop backdrop-blur-2xl backdrop-saturate-150"
+					// DS menu (2026-12-02): the elevated surface, 16px corners,
+					// the lit hairline and the pop shadow.
+					className="z-toast rounded-xl bg-surface p-1.5 shadow-pop ring-1 ring-inset ring-hairline"
 				>
 					{children}
 				</motion.div>
@@ -154,9 +156,9 @@ export function MenuItem({
 			className={clsx(
 				// Pill rows on the glass (design, Messages round 3): a soft
 				// fill on hover, a firmer one for the row whose submenu is open.
-				"flex w-full cursor-pointer items-center gap-3 rounded-pill px-3 text-left outline-none transition-colors focus-visible:bg-primary/10",
+				"flex w-full cursor-pointer items-center gap-3 rounded-[10px] px-3 text-left outline-none transition-colors focus-visible:bg-primary/10",
 				sub ? "min-h-[52px] py-1.5" : "h-11",
-				active ? "bg-primary/[0.09]" : "hover:bg-primary/[0.06]",
+				active ? "bg-primary/10" : "hover:bg-primary/5",
 				danger ? "text-danger" : "text-primary",
 			)}
 		>
