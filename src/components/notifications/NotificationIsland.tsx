@@ -199,14 +199,14 @@ export function NotificationIsland() {
 					/>
 					<div
 						className={clsx(
-							"relative bg-surface/80 shadow-pop backdrop-blur-2xl backdrop-saturate-150",
-							open ? "rounded-[26px] p-2" : queue.length > 1 ? "rounded-pill p-1.5" : "rounded-[26px] p-1.5",
+							"relative bg-surface/80 shadow-pop ring-1 ring-inset ring-hairline backdrop-blur-2xl backdrop-saturate-150",
+							open ? "rounded-3xl p-2" : queue.length > 1 ? "rounded-pill p-1.5" : "rounded-3xl p-1.5",
 						)}
 					>
 						{open ? (
 							<div className="flex flex-col gap-1.5">
 								<div className="flex items-center gap-2 px-2 pb-1 pt-1">
-									<span className="font-sans text-[calc(13.5px*var(--ws-fs))] font-bold text-primary">
+									<span className="font-sans text-[calc(14px*var(--ws-fs))] font-semibold text-primary">
 										{t("notif.newCount").replace("{n}", String(queue.length))}
 									</span>
 									<span className="min-w-0 flex-1 truncate font-sans text-[calc(12.5px*var(--ws-fs))] text-muted">{summary}</span>
@@ -231,7 +231,7 @@ export function NotificationIsland() {
 								<button
 									type="button"
 									onClick={() => go("/notifications")}
-									className="flex h-10 cursor-pointer items-center justify-center gap-1 rounded-pill bg-primary/[0.06] font-sans text-[calc(13px*var(--ws-fs))] font-semibold text-brand transition-colors hover:bg-primary/[0.1]"
+									className="flex h-10 cursor-pointer items-center justify-center gap-1 rounded-pill bg-primary/[0.06] font-sans text-[calc(14px*var(--ws-fs))] font-semibold text-gold transition-colors hover:bg-primary/[0.1]"
 								>
 									{t("notif.seeAll")}
 									<CaretRight size={12} weight="bold" />
@@ -279,7 +279,7 @@ export function NotificationIsland() {
 										})}
 									</span>
 								</span>
-								<span className="flex h-8 min-w-8 shrink-0 items-center justify-center rounded-pill bg-brand px-2 font-sans text-[calc(13px*var(--ws-fs))] font-bold tabular-nums text-brand-on">
+								<span className="flex h-8 min-w-8 shrink-0 items-center justify-center rounded-pill bg-brand px-2 font-sans text-[calc(13px*var(--ws-fs))] font-semibold tabular-nums text-brand-on">
 									{queue.length}
 								</span>
 							</button>
@@ -311,7 +311,7 @@ function IslandCard({ n, onOpen }: { n: AppNotification; onOpen: () => void }) {
 		<button
 			type="button"
 			onClick={onOpen}
-			className="flex w-full cursor-pointer items-center gap-3 rounded-[20px] bg-primary/[0.06] px-3 py-2.5 text-left transition-colors hover:bg-primary/[0.1]"
+			className="flex w-full cursor-pointer items-center gap-3 rounded-2xl bg-primary/[0.06] px-3 py-2.5 text-left transition-colors hover:bg-primary/[0.1]"
 		>
 			<span className="relative h-10 w-10 shrink-0">
 				<span className="relative block h-10 w-10 overflow-hidden rounded-pill bg-raised">
@@ -327,12 +327,12 @@ function IslandCard({ n, onOpen }: { n: AppNotification; onOpen: () => void }) {
 					{n.type === "announcement" && n.title ? n.title : t(`notif.verb.${n.type}`)}
 				</span>
 				{(n.post?.content || n.body) && (
-					<span className="block truncate font-sans text-[calc(12px*var(--ws-fs))] text-muted">
+					<span className="block truncate font-sans text-[calc(13px*var(--ws-fs))] text-muted">
 						{n.post?.content || n.body}
 					</span>
 				)}
 			</span>
-			<span className="shrink-0 font-sans text-[calc(11.5px*var(--ws-fs))] text-subtle">{t("time.justnow")}</span>
+			<span className="shrink-0 font-sans text-[calc(13px*var(--ws-fs))] text-subtle">{t("time.justnow")}</span>
 		</button>
 	);
 }

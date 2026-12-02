@@ -108,14 +108,16 @@ export default function CreateCommunitySheet({
   };
 
   const field =
-    "font-sans text-[calc(11px*var(--ws-fs))] font-semibold uppercase tracking-[0.14em] text-muted";
+    "font-sans text-[calc(14px*var(--ws-fs))] font-medium text-muted";
   // Soft fills from the theme tokens, no rules (Communities v2 "Start one").
   const input =
-    "w-full rounded-[16px] bg-primary/[0.06] px-4 py-3 font-sans text-base text-primary outline-none transition-colors placeholder:text-subtle focus:bg-primary/[0.09] sm:text-[calc(15px*var(--ws-fs))]";
+    "w-full rounded-xl border border-[var(--cx-field-border)] bg-[var(--cx-field)] px-4 py-3 font-sans text-base text-primary outline-none transition-[border-color,box-shadow] placeholder:text-subtle focus:border-[var(--cx-focus-border)] focus:shadow-[var(--cx-focus-halo)] sm:text-[calc(15px*var(--ws-fs))]";
   const chip = (on: boolean) =>
     clsx(
-      "flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-pill px-3.5 font-sans text-[calc(13px*var(--ws-fs))] font-semibold transition-colors",
-      on ? "bg-primary text-page" : "bg-primary/[0.06] text-muted hover:text-primary",
+      "flex h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-pill px-4 font-sans text-[calc(14px*var(--ws-fs))] transition-colors",
+      on
+        ? "bg-primary font-semibold text-page"
+        : "bg-primary/5 font-medium text-muted ring-1 ring-inset ring-hairline hover:bg-primary/10 hover:text-primary",
     );
 
   return (
@@ -139,7 +141,7 @@ export default function CreateCommunitySheet({
             onClick={onClose}
             aria-label={t("common.cancel")}
             {...press}
-            className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-pill bg-primary/[0.08] text-primary transition-colors hover:bg-primary/[0.13]"
+            className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-pill bg-primary/5 text-primary ring-1 ring-inset ring-hairline transition-colors hover:bg-primary/10"
           >
             <X size={15} weight="bold" />
           </motion.button>
@@ -153,7 +155,7 @@ export default function CreateCommunitySheet({
                 type="button"
                 onClick={() => fileRef.current?.click()}
                 aria-label={t("community.field.avatarAdd")}
-                className="relative h-[72px] w-[72px] shrink-0 cursor-pointer overflow-hidden rounded-[20px] bg-primary/[0.06] transition-colors hover:bg-primary/[0.09]"
+                className="relative h-[72px] w-[72px] shrink-0 cursor-pointer overflow-hidden rounded-2xl bg-primary/5 ring-1 ring-inset ring-hairline transition-colors hover:bg-primary/10"
               >
                 <AnimatePresence mode="wait" initial={false}>
                   {avatarUrl ? (
@@ -173,7 +175,7 @@ export default function CreateCommunitySheet({
                 >
                   {avatarUrl ? t("community.field.avatarChange") : t("community.field.coverAdd")}
                 </button>
-                <span className="font-sans text-[calc(12.5px*var(--ws-fs))] text-muted">
+                <span className="font-sans text-[calc(13px*var(--ws-fs))] text-muted">
                   {t("community.field.coverHint")}
                 </span>
                 <AnimatePresence initial={false}>
@@ -209,7 +211,7 @@ export default function CreateCommunitySheet({
                 <label htmlFor="community-name" className={field}>
                   {t("community.field.name")}
                 </label>
-                <span className="font-sans text-[calc(11.5px*var(--ws-fs))] tabular-nums text-subtle">
+                <span className="font-sans text-[calc(13px*var(--ws-fs))] tabular-nums text-subtle">
                   {name.length} / {MAX_NAME}
                 </span>
               </div>
@@ -221,7 +223,7 @@ export default function CreateCommunitySheet({
                 className={input}
                 autoFocus
               />
-              <p className="mt-1.5 min-h-[18px] font-sans text-[calc(12px*var(--ws-fs))] text-subtle">
+              <p className="mt-1.5 min-h-[18px] font-sans text-[calc(13px*var(--ws-fs))] text-muted">
                 {!nameValid && name.length > 0 ? (
                   t("community.field.nameHint")
                 ) : slug?.slug ? (
@@ -241,7 +243,7 @@ export default function CreateCommunitySheet({
                 <label htmlFor="community-desc" className={field}>
                   {t("community.field.description")}
                 </label>
-                <span className="font-sans text-[calc(11.5px*var(--ws-fs))] text-subtle">
+                <span className="font-sans text-[calc(13px*var(--ws-fs))] text-subtle">
                   {description.length > 0 ? `${description.length} / ${MAX_DESC}` : t("community.field.optional")}
                 </span>
               </div>
@@ -292,8 +294,8 @@ export default function CreateCommunitySheet({
                       aria-pressed={on}
                       variants={staggerItem}
                       className={clsx(
-                        "flex h-8 shrink-0 cursor-pointer items-center gap-1 rounded-pill px-3 font-sans text-[calc(12.5px*var(--ws-fs))] font-medium transition-colors",
-                        on ? "bg-brand text-brand-on" : "text-muted hover:text-primary",
+                        "flex h-9 shrink-0 cursor-pointer items-center gap-1 rounded-pill px-3.5 font-sans text-[calc(13px*var(--ws-fs))] font-medium transition-colors",
+                        on ? "bg-primary/10 text-primary ring-1 ring-inset ring-hairline" : "text-muted hover:bg-primary/5 hover:text-primary",
                       )}
                     >
                       {on && (
@@ -311,7 +313,7 @@ export default function CreateCommunitySheet({
         </div>
 
         <div className="flex shrink-0 items-center justify-between gap-3 px-5 pb-[calc(16px+var(--ws-safe-bottom))] pt-3">
-          <span className="font-sans text-[calc(12.5px*var(--ws-fs))] text-muted">
+          <span className="font-sans text-[calc(13px*var(--ws-fs))] text-muted">
             {t("community.new.admin")}
           </span>
           <motion.button
@@ -327,10 +329,10 @@ export default function CreateCommunitySheet({
               })
             }
             className={clsx(
-              "flex h-11 items-center gap-2 rounded-pill px-6 font-sans text-[calc(14px*var(--ws-fs))] font-semibold transition-colors",
+              "flex h-12 items-center gap-2 rounded-pill px-6 font-sans text-[calc(15px*var(--ws-fs))] font-semibold transition-[background-color,box-shadow]",
               valid
-                ? "cursor-pointer bg-brand text-brand-on hover:bg-brand-active"
-                : "cursor-not-allowed bg-primary/[0.08] text-muted",
+                ? "cursor-pointer bg-brand text-brand-on hover:bg-brand-active hover:glow-cta active:translate-y-px"
+                : "cursor-not-allowed bg-primary/5 text-muted",
             )}
           >
             {busy && (

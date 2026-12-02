@@ -100,7 +100,7 @@ export function ExploreSection({
 
   return (
     <section
-      className={clsx("animate-rise pt-6", !bleed && "px-4")}
+      className={clsx("animate-rise pt-8", !bleed && "px-4")}
       style={{ animationDelay: `${delay}ms` }}
     >
       <div className={clsx("mb-3 flex items-center gap-2", bleed && "px-4")}>
@@ -117,14 +117,13 @@ export function ExploreSection({
             className="group -my-3 flex min-h-10 min-w-0 flex-1 cursor-pointer items-center gap-2 text-left"
           >
             {dot}
-            <h2 className="min-w-0 truncate font-sans text-[calc(11px*var(--ws-fs))] font-semibold uppercase tracking-[0.14em] text-subtle transition-colors group-hover:text-muted">
+            <h2 className="min-w-0 truncate font-display text-[calc(20px*var(--ws-fs))] font-semibold text-primary">
               {label}
             </h2>
             <CaretDown
-              size={12}
-              weight="bold"
+              size={16}
               className={clsx(
-                "shrink-0 text-subtle transition-transform duration-200 group-hover:text-muted",
+                "shrink-0 text-muted transition-transform duration-200 group-hover:text-primary",
                 collapsed && "-rotate-90",
               )}
             />
@@ -132,7 +131,7 @@ export function ExploreSection({
         ) : (
           <>
             {dot}
-            <h2 className="min-w-0 flex-1 font-sans text-[calc(11px*var(--ws-fs))] font-semibold uppercase tracking-[0.14em] text-subtle">
+            <h2 className="min-w-0 flex-1 font-display text-[calc(20px*var(--ws-fs))] font-semibold text-primary">
               {label}
             </h2>
           </>
@@ -183,7 +182,7 @@ export function SectionLink({ href, children }: { href: string; children: React.
       href={href}
       // Stops a click from ever bubbling into a collapsible section's header.
       onClick={(e) => e.stopPropagation()}
-      className="shrink-0 font-sans text-[calc(11px*var(--ws-fs))] font-semibold text-gold hover:underline"
+      className="shrink-0 rounded-pill px-2 py-1 font-sans text-[calc(14px*var(--ws-fs))] font-medium text-muted transition-colors hover:bg-primary/5 hover:text-primary"
     >
       {children}
     </a>

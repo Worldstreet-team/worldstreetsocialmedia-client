@@ -243,14 +243,14 @@ export default function CommunityScreen({ slug }: { slug: string }) {
 	return (
 		<div className="flex min-h-dvh flex-col pb-nav md:pb-20">
 			{/* Frosted, no rule (owner 2026-10-16): the cover below leads. */}
-			<header className="sticky top-0 z-sticky flex items-center gap-2 bg-page/75 px-2 py-2 backdrop-blur-xl backdrop-saturate-150 sm:px-3">
+			<header className="sticky top-0 z-sticky flex h-16 items-center gap-3 border-b border-hairline bg-page px-3 sm:px-4">
 				<button
 					type="button"
 					aria-label={t("common.back")}
 					onClick={() => goBack("/communities")}
-					className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-pill text-primary transition-colors hover:bg-primary/[0.08]"
+					className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-pill bg-primary/5 text-primary ring-1 ring-inset ring-hairline transition-colors hover:bg-primary/10"
 				>
-					<ArrowLeft size={19} weight="bold" />
+					<ArrowLeft size={20} />
 				</button>
 				<h1 className="min-w-0 flex-1 truncate font-sans text-[calc(16px*var(--ws-fs))] font-semibold text-primary">
 					{community?.name ?? slug.replace(/-/g, " ")}
@@ -272,7 +272,9 @@ export default function CommunityScreen({ slug }: { slug: string }) {
 
 			{loading || !community ? (
 				<div className="p-4">
-					<div className="skeleton mb-4 h-32 rounded-xl" />
+					<div className="mx-auto mb-4 mt-6 size-[120px] skeleton rounded-3xl" />
+					<div className="mx-auto mb-2 h-7 w-48 skeleton rounded-pill" />
+					<div className="mx-auto mb-6 h-4 w-64 skeleton rounded-pill" />
 					<PostSkeleton />
 					<PostSkeleton />
 				</div>
@@ -281,10 +283,21 @@ export default function CommunityScreen({ slug }: { slug: string }) {
 					{/* Inside a community (Communities v2): the cover leads as
 					    content, then what it is, who's in it, and one wide way
 					    to join, with share beside it. */}
-					<section className="animate-rise px-4 pb-2 pt-1">
-						<div className="relative aspect-[2/1] w-full overflow-hidden rounded-[22px] bg-raised">
+					{/* Figma 09 · Community home: the picture blurred into a
+					    backdrop, the icon as a rounded square over it, then a
+					    centred identity. */}
+					<section className="animate-rise relative flex flex-col items-center overflow-hidden px-4 pb-4 pt-8 text-center">
+						{community.avatar && (
+							<span aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[260px] overflow-hidden">
+								<span className="absolute inset-0 scale-125 opacity-60 blur-2xl">
+									<SafeAvatar src={community.avatar} className="object-cover" sizes="200px" />
+								</span>
+								<span className="absolute inset-0 bg-gradient-to-b from-page/20 to-page" />
+							</span>
+						)}
+						<div className="relative size-[120px] overflow-hidden rounded-3xl bg-raised shadow-pop ring-1 ring-inset ring-hairline">
 							{community.avatar ? (
-								<SafeAvatar src={community.avatar} className="object-cover" sizes="(max-width: 640px) 100vw, 600px" />
+								<SafeAvatar src={community.avatar} className="object-cover" sizes="120px" />
 							) : (
 								<span className="flex h-full w-full items-center justify-center font-display text-5xl font-semibold text-gold">
 									{community.name.charAt(0).toUpperCase()}
@@ -292,19 +305,19 @@ export default function CommunityScreen({ slug }: { slug: string }) {
 							)}
 						</div>
 
-						<span className="mt-4 block font-sans text-[calc(11px*var(--ws-fs))] font-semibold uppercase tracking-[0.16em] text-muted">
+						<span className="relative mt-5 flex h-8 items-center rounded-pill bg-primary/5 px-3 font-sans text-[calc(13px*var(--ws-fs))] font-medium text-primary/85 ring-1 ring-inset ring-hairline">
 							{resolveCategoryLabel(community.category) || community.category}
 						</span>
-						<h2 className="mt-1 break-words font-display text-[calc(26px*var(--ws-fs))] font-semibold leading-tight text-primary">
+						<h2 className="relative mt-3 max-w-full break-words font-display text-[calc(30px*var(--ws-fs))] font-semibold leading-tight tracking-[-0.01em] text-primary">
 							{community.name}
 						</h2>
 						{community.description && (
-							<p className="mt-2 break-words font-sans text-[calc(15px*var(--ws-fs))] leading-relaxed text-primary/85">
+							<p className="relative mt-2 max-w-[52ch] break-words font-sans text-[calc(16px*var(--ws-fs))] leading-relaxed text-muted">
 								{community.description}
 							</p>
 						)}
 
-						<div className="mt-3 flex min-w-0 items-center gap-2">
+						<div className="relative mt-4 flex min-w-0 max-w-full items-center gap-2 rounded-pill bg-primary/5 py-1 pl-1 pr-4 ring-1 ring-inset ring-hairline">
 							<motion.span className="flex shrink-0 items-center" variants={staggerParent} initial="hidden" animate="show">
 								{(community.memberPreview ?? []).slice(0, 5).map((m, i) => (
 									<motion.span
@@ -345,19 +358,19 @@ export default function CommunityScreen({ slug }: { slug: string }) {
 							)}
 						</div>
 
-						<div className="mt-4 flex items-center gap-2">
+						<div className="relative mt-5 flex w-full max-w-[460px] items-center gap-3">
 							<motion.button
 								type="button"
 								onClick={toggleJoin}
 								disabled={joinBusy || community.isOwner}
 								{...press}
 								className={clsx(
-									"flex h-11 min-w-0 flex-1 items-center justify-center gap-2 overflow-hidden rounded-pill font-sans text-[calc(14.5px*var(--ws-fs))] font-semibold transition-colors",
+									"flex h-12 min-w-0 flex-1 items-center justify-center gap-2 overflow-hidden rounded-pill font-sans text-[calc(15px*var(--ws-fs))] font-semibold transition-[background-color,box-shadow,color] active:translate-y-px",
 									community.isOwner
-										? "cursor-default bg-primary/[0.08] text-muted"
+										? "cursor-default bg-primary/5 text-muted ring-1 ring-inset ring-hairline"
 										: community.joined
-											? "cursor-pointer bg-primary/[0.08] text-primary hover:text-danger"
-											: "cursor-pointer bg-brand text-brand-on hover:bg-brand-active",
+											? "cursor-pointer bg-primary/5 text-primary ring-1 ring-inset ring-hairline hover:bg-danger/10 hover:text-danger"
+											: "cursor-pointer bg-brand text-brand-on hover:bg-brand-active hover:glow-cta",
 								)}
 							>
 								<AnimatePresence mode="wait" initial={false}>
@@ -380,9 +393,9 @@ export default function CommunityScreen({ slug }: { slug: string }) {
 								onClick={() => void share()}
 								aria-label={t("community.share")}
 								{...press}
-								className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-pill bg-primary/[0.08] text-primary transition-colors hover:bg-primary/[0.13]"
+								className="flex h-12 w-12 shrink-0 cursor-pointer items-center justify-center rounded-pill bg-primary/5 text-primary ring-1 ring-inset ring-hairline transition-colors hover:bg-primary/10"
 							>
-								<ShareNetwork size={18} weight="bold" />
+								<ShareNetwork size={20} />
 							</motion.button>
 						</div>
 					</section>
@@ -403,8 +416,8 @@ export default function CommunityScreen({ slug }: { slug: string }) {
 						<div className="flex flex-col py-1">
 							{members === null
 								? [0, 1, 2, 3].map((i) => (
-										<div key={i} className="flex items-center gap-3 px-4 py-2.5">
-											<span className="skeleton h-10 w-10 rounded-pill" />
+										<div key={i} className="mx-2 flex items-center gap-3 px-2 py-2.5">
+											<span className="skeleton h-12 w-12 rounded-pill" />
 											<span className="skeleton h-3.5 w-40 rounded-[4px]" />
 										</div>
 									))
@@ -412,9 +425,9 @@ export default function CommunityScreen({ slug }: { slug: string }) {
 										<Link
 											key={m.id}
 											href={`/profile/${m.username}`}
-											className="flex items-center gap-3 rounded-[18px] px-4 py-2.5 transition-colors hover:bg-primary/[0.05]"
+											className="mx-2 flex items-center gap-3 rounded-xl px-2 py-2.5 transition-colors hover:bg-primary/5"
 										>
-											<span className="relative h-10 w-10 shrink-0 overflow-hidden rounded-pill bg-raised">
+											<span className="relative h-12 w-12 shrink-0 overflow-hidden rounded-pill bg-raised">
 												<SafeAvatar src={m.avatar} />
 											</span>
 											<span className="flex min-w-0 flex-1 flex-col">
@@ -424,7 +437,7 @@ export default function CommunityScreen({ slug }: { slug: string }) {
 												<span className="truncate font-sans text-[calc(13px*var(--ws-fs))] text-muted">@{m.username}</span>
 											</span>
 											{m.isOwner && (
-												<span className="shrink-0 rounded-pill bg-primary/[0.08] px-2.5 py-1 font-sans text-[calc(11.5px*var(--ws-fs))] font-semibold text-primary">
+												<span className="shrink-0 rounded-pill bg-brand/15 px-3 py-1 font-sans text-[calc(13px*var(--ws-fs))] font-medium text-gold">
 													{t("community.owner")}
 												</span>
 											)}
@@ -461,7 +474,7 @@ export default function CommunityScreen({ slug }: { slug: string }) {
 							// No press scale: this is a full-width row, not a button
 							// shaped thing, and a row that shrinks reads as a glitch.
 							exit={swap.exit}
-							className="flex cursor-pointer items-center justify-center gap-2.5 px-4 py-5 font-sans text-[calc(15.5px*var(--ws-fs))] font-semibold text-muted transition-colors hover:bg-surface hover:text-primary"
+							className="mx-3 my-3 flex cursor-pointer items-center justify-center gap-2.5 rounded-2xl bg-primary/5 px-4 py-5 font-sans text-[calc(15px*var(--ws-fs))] font-semibold text-muted ring-1 ring-inset ring-hairline transition-colors hover:bg-primary/10 hover:text-primary"
 						>
 							<UsersThree size={20} weight="duotone" className="text-gold" />
 							{t("community.joinToPost")}

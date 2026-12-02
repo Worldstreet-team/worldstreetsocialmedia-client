@@ -48,18 +48,18 @@ export function MyCommunitiesRail({
         >
         <Link
           href={`/communities/${c.slug}`}
-          className="group flex w-[112px] shrink-0 flex-col gap-1.5"
+          className="group flex w-[84px] shrink-0 flex-col items-center gap-2"
         >
-          <span className="relative block aspect-[4/3] w-full overflow-hidden rounded-xl bg-raised transition-opacity group-hover:opacity-90">
+          <span className="relative block size-[76px] overflow-hidden rounded-2xl bg-raised ring-1 ring-inset ring-hairline transition-opacity group-hover:opacity-90">
             {c.avatar ? (
-              <SafeAvatar src={c.avatar} className="object-cover" sizes="112px" />
+              <SafeAvatar src={c.avatar} className="object-cover" sizes="76px" />
             ) : (
               <span className="flex h-full w-full items-center justify-center font-display text-2xl font-semibold text-gold">
                 {c.name.charAt(0).toUpperCase()}
               </span>
             )}
           </span>
-          <span className="truncate font-sans text-[calc(12.5px*var(--ws-fs))] font-semibold text-primary">
+          <span className="w-full truncate text-center font-sans text-[calc(13px*var(--ws-fs))] font-medium text-primary/85">
             {c.name}
           </span>
         </Link>
@@ -71,12 +71,12 @@ export function MyCommunitiesRail({
         type="button"
         onClick={onCreate}
         {...press}
-        className="flex w-[112px] shrink-0 cursor-pointer flex-col gap-1.5"
+        className="flex w-[84px] shrink-0 cursor-pointer flex-col items-center gap-2"
       >
-        <span className="flex aspect-[4/3] w-full items-center justify-center rounded-xl border border-dashed border-hairline bg-surface text-muted transition-colors hover:border-gold hover:text-gold">
-          <Plus size={20} weight="bold" />
+        <span className="flex size-[76px] items-center justify-center rounded-2xl border border-dashed border-[var(--cx-field-border)] bg-primary/5 text-muted transition-colors hover:border-gold hover:text-gold">
+          <Plus size={22} />
         </span>
-        <span className="truncate text-left font-sans text-[calc(12.5px*var(--ws-fs))] font-medium text-muted">
+        <span className="w-full truncate text-center font-sans text-[calc(13px*var(--ws-fs))] font-medium text-muted">
           {t("community.create")}
         </span>
       </motion.button>

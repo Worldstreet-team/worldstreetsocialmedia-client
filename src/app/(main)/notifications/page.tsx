@@ -223,14 +223,14 @@ export default function NotificationsPage() {
   return (
     <div className="flex min-h-dvh flex-col pb-nav md:pb-20">
       <header className="sticky top-0 z-sticky border-b border-hairline bg-page md:top-0">
-        <div className="flex items-end justify-between gap-3 px-4 py-3">
+        <div className="flex min-h-16 items-center justify-between gap-3 px-4 py-3">
           <div className="min-w-0">
-            <span className="block font-sans text-[calc(11px*var(--ws-fs))] font-bold uppercase tracking-[0.16em] text-gold">
-              {t("notif.eyebrow")}
-            </span>
-            <h1 className="mt-1 font-display text-[calc(24px*var(--ws-fs))] font-semibold leading-none text-primary">
+            <h1 className="font-display text-[calc(22px*var(--ws-fs))] font-semibold leading-tight text-primary">
               {t("nav.notifications")}
             </h1>
+            <span className="mt-0.5 block font-sans text-[calc(13px*var(--ws-fs))] text-muted">
+              {t("notif.eyebrow")}
+            </span>
           </div>
           <AnimatePresence>
             {totalUnread > 0 && (
@@ -240,9 +240,9 @@ export default function NotificationsPage() {
                 {...press}
                 type="button"
                 onClick={markAllRead}
-                className="flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-pill border border-hairline bg-raised px-3.5 font-sans text-[calc(12.5px*var(--ws-fs))] font-medium text-muted transition-colors hover:text-primary"
+                className="flex h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-pill bg-primary/5 px-4 font-sans text-[calc(14px*var(--ws-fs))] font-medium text-primary ring-1 ring-inset ring-hairline transition-colors hover:bg-primary/10"
               >
-                <Check size={13} weight="bold" />
+                <Check size={16} />
                 {t("notif.markAllRead")}
               </motion.button>
             )}
@@ -258,6 +258,7 @@ export default function NotificationsPage() {
           value={filter}
           onChange={setFilter}
           ariaLabel={t("nav.notifications")}
+          className="px-4 pb-3"
         />
       </header>
 
@@ -270,7 +271,7 @@ export default function NotificationsPage() {
             animate={{ opacity: 1, y: 0, x: "-50%" }}
             exit={{ opacity: 0, x: "-50%", transition: { duration: 0.12 } }}
             transition={{ duration: 0.2, ease: [0.2, 0, 0, 1] }}
-            className="fixed left-1/2 top-[72px] z-sticky flex h-9 cursor-pointer items-center gap-1.5 rounded-pill bg-brand pl-3.5 pr-4 font-sans text-[calc(13px*var(--ws-fs))] font-semibold text-brand-on shadow-nav transition-colors hover:bg-brand-active md:top-16"
+            className="fixed left-1/2 top-[72px] z-sticky flex h-10 cursor-pointer items-center gap-1.5 rounded-pill bg-brand pl-4 pr-5 font-sans text-[calc(14px*var(--ws-fs))] font-semibold text-brand-on shadow-pop transition-[background-color,box-shadow] hover:bg-brand-active hover:glow-cta md:top-16"
           >
             {/* Other people's activity rolls the number; it never pops. */}
             <span className="relative inline-block tabular-nums">
@@ -285,7 +286,7 @@ export default function NotificationsPage() {
         )}
       </AnimatePresence>
 
-      <div className="flex flex-col">
+      <div className="flex flex-col gap-0.5 px-2 pt-2">
         {loading && !retrying ? (
           [0, 1, 2, 3, 4, 5].map((i) => <NotificationRowSkeleton key={i} />)
         ) : failed || retrying || groups.length === 0 ? (
@@ -299,7 +300,7 @@ export default function NotificationsPage() {
             />
             <h2
               aria-live="polite"
-              className="font-sans text-base font-semibold text-primary"
+              className="font-display text-[calc(20px*var(--ws-fs))] font-semibold text-primary"
             >
               {retrying
                 ? "Looking again"
@@ -307,7 +308,7 @@ export default function NotificationsPage() {
                   ? t("notif.error.title")
                   : t(empty.title)}
             </h2>
-            <p className="max-w-[36ch] font-sans text-[calc(13px*var(--ws-fs))] leading-relaxed text-muted">
+            <p className="max-w-[36ch] font-sans text-[calc(15px*var(--ws-fs))] leading-relaxed text-muted">
               {failed || retrying ? t("notif.error.caption") : t(empty.caption)}
             </p>
             {(failed || retrying) && (
@@ -320,7 +321,7 @@ export default function NotificationsPage() {
                   await load();
                   setRetrying(false);
                 }}
-                className="mt-1 h-9 cursor-pointer rounded-pill bg-brand px-[18px] font-sans text-[calc(13px*var(--ws-fs))] font-semibold text-brand-on transition-colors hover:bg-brand-active disabled:cursor-default disabled:opacity-60"
+                className="mt-2 h-11 cursor-pointer rounded-pill bg-brand px-6 font-sans text-[calc(14px*var(--ws-fs))] font-semibold text-brand-on transition-[background-color,box-shadow] hover:bg-brand-active hover:glow-cta active:translate-y-px disabled:cursor-default disabled:opacity-60"
               >
                 {t("common.retry")}
               </button>

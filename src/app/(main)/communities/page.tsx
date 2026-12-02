@@ -241,7 +241,7 @@ export default function CommunitiesPage() {
 		.sort((a, b) => b.membersCount - a.membersCount)
 		.slice(0, 3);
 	const label =
-		"font-sans text-[calc(11px*var(--ws-fs))] font-semibold uppercase tracking-[0.14em] text-subtle";
+		"font-display text-[calc(20px*var(--ws-fs))] font-semibold text-primary";
 	const unjoined = filtered.filter((r) => !r.joined);
 
 	const TABS = [
@@ -268,7 +268,7 @@ export default function CommunitiesPage() {
 			    communities should be like the home for the for you and
 			    following ... same clean style"): the tab row IS the header, a
 			    small + at the end. */}
-			<header className="sticky top-0 z-sticky h-12 border-b border-hairline bg-page/75 backdrop-blur-xl backdrop-saturate-150">
+			<header className="sticky top-0 z-sticky h-14 border-b border-hairline bg-page">
 				<h1 className="sr-only">{t("nav.communities")}</h1>
 				<div className="flex h-full items-stretch">
 					<Tabs
@@ -280,15 +280,15 @@ export default function CommunitiesPage() {
 						rootClassName="h-full min-w-0 flex-1"
 						className="h-full"
 					/>
-					<div className="flex shrink-0 items-center px-2">
+					<div className="flex shrink-0 items-center px-3">
 						<motion.button
 							type="button"
 							{...press}
 							onClick={() => setCreating(true)}
 							aria-label={t("community.create")}
-							className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-pill bg-primary/[0.07] text-muted transition-colors hover:bg-primary/[0.12] hover:text-primary"
+							className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-pill bg-primary/5 text-primary ring-1 ring-inset ring-hairline transition-colors hover:bg-primary/10"
 						>
-							<Plus size={14} weight="bold" />
+							<Plus size={20} />
 						</motion.button>
 					</div>
 				</div>
@@ -302,23 +302,23 @@ export default function CommunitiesPage() {
 					{/* Communities v2: in some, they lead as tiles; in none, the
 					    top three for you lead with one way to see them all. */}
 					{mine.length > 0 ? (
-						<section className="animate-rise px-4 pb-1 pt-4" style={{ animationDelay: "60ms" }}>
+						<section className="animate-rise px-4 pb-1 pt-5" style={{ animationDelay: "60ms" }}>
 							<h2 className={clsx(label, "mb-3")}>{t("community.yours")}</h2>
 							<MyCommunitiesRail communities={mine} onCreate={() => setCreating(true)} />
 						</section>
 					) : (
 						top.length > 0 && (
-							<section className="animate-rise pt-4" style={{ animationDelay: "60ms" }}>
-								<div className="flex items-center justify-between gap-3 px-4 pb-1">
+							<section className="animate-rise pt-5" style={{ animationDelay: "60ms" }}>
+								<div className="flex items-center justify-between gap-3 px-4 pb-2">
 									<h2 className={label}>{t("community.topForYou")}</h2>
 									<motion.button
 										type="button"
 										{...press}
 										onClick={() => setTab("explore")}
-										className="flex h-8 cursor-pointer items-center gap-1.5 rounded-pill bg-primary/[0.08] px-3 font-sans text-[calc(12px*var(--ws-fs))] font-semibold text-primary transition-colors hover:bg-primary/[0.13]"
+										className="flex h-9 cursor-pointer items-center gap-1.5 rounded-pill bg-primary/5 px-4 font-sans text-[calc(14px*var(--ws-fs))] font-medium text-primary ring-1 ring-inset ring-hairline transition-colors hover:bg-primary/10"
 									>
 										{t("community.exploreAll")}
-										<ArrowRight size={12} weight="bold" />
+										<ArrowRight size={14} />
 									</motion.button>
 								</div>
 								{top.map((row) => (
@@ -329,7 +329,7 @@ export default function CommunitiesPage() {
 					)}
 
 					{posts.length > 0 && (
-						<h2 className={clsx(label, "px-4 pb-1 pt-5")}>
+						<h2 className={clsx(label, "px-4 pb-2 pt-6")}>
 							{home?.popular ? t("community.popular") : t("community.fromYours")}
 						</h2>
 					)}
@@ -374,7 +374,7 @@ export default function CommunitiesPage() {
 				>
 					{/* Categories as solid chips; only ones that have communities. */}
 					{cats.length > 1 && (
-						<div className="flex gap-2 overflow-x-auto px-4 pb-1 pt-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+						<div className="flex gap-2 overflow-x-auto px-4 pb-1 pt-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
 							{[null, ...cats].map((c) => (
 								<motion.button
 									key={c ?? "all"}
@@ -383,10 +383,10 @@ export default function CommunitiesPage() {
 									onClick={() => setCat(c)}
 									aria-pressed={cat === c}
 									className={clsx(
-										"h-8 shrink-0 cursor-pointer rounded-pill px-3.5 font-sans text-[calc(12.5px*var(--ws-fs))] font-semibold transition-colors",
+										"h-10 shrink-0 cursor-pointer rounded-pill px-4 font-sans text-[calc(14px*var(--ws-fs))] transition-colors",
 										cat === c
-											? "bg-primary text-page"
-											: "bg-primary/[0.07] text-primary hover:bg-primary/[0.12]",
+											? "bg-primary font-semibold text-page"
+											: "bg-primary/5 font-medium text-muted ring-1 ring-inset ring-hairline hover:bg-primary/10 hover:text-primary",
 									)}
 								>
 									{c ? resolveCategoryLabel(c) || c : t("community.all")}
@@ -398,25 +398,25 @@ export default function CommunitiesPage() {
 					<div className="px-4 pb-1 pt-3">
 						<div className="group relative">
 							<MagnifyingGlass
-								size={16}
-								className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-subtle transition-colors group-focus-within:text-primary"
+								size={19}
+								className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted transition-colors group-focus-within:text-primary"
 							/>
 							<input
 								value={query}
 								onChange={(e) => setQuery(e.target.value)}
 								placeholder={t("community.search")}
 								// text-base on mobile or iOS Safari zooms on focus.
-								className="h-10 w-full rounded-pill bg-chip pl-10 pr-4 font-sans text-base text-primary outline-none transition-colors placeholder:text-subtle focus:bg-raised sm:text-[calc(14px*var(--ws-fs))]"
+								className="h-12 w-full rounded-pill border border-[var(--cx-field-border)] bg-[var(--cx-field)] pl-12 pr-4 font-sans text-base text-primary outline-none transition-[border-color,box-shadow] placeholder:text-subtle focus:border-[var(--cx-focus-border)] focus:shadow-[var(--cx-focus-halo)] sm:text-[calc(15px*var(--ws-fs))]"
 							/>
 						</div>
 					</div>
 
-					<h2 className={clsx(label, "px-4 pb-1 pt-4")}>{t("community.discover")}</h2>
+					<h2 className={clsx(label, "px-4 pb-2 pt-6")}>{t("community.discover")}</h2>
 
 					{dirLoading ? (
 						<div className="flex flex-col gap-2 p-4">
 							{[0, 1, 2, 3].map((i) => (
-								<div key={i} className="skeleton h-[92px] rounded-xl" />
+								<div key={i} className="skeleton h-[92px] rounded-2xl" />
 							))}
 						</div>
 					) : filtered.length === 0 ? (

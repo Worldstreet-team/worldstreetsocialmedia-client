@@ -23,6 +23,7 @@ import clsx from "clsx";
 import { effectiveFollowing } from "@/lib/engagementStore";
 import { useFollowVersion } from "@/hooks/useFollowState";
 import { UserX } from "@/components/ui/icons";
+import { MagnifyingGlass } from "@phosphor-icons/react";
 import { UserBadges } from "@/components/ui/UserBadges";
 import { SafeAvatar } from "@/components/ui/SafeAvatar";
 
@@ -77,10 +78,10 @@ function FollowPill({
 			onFocus={() => setHovering(true)}
 			onBlur={() => setHovering(false)}
 			className={clsx(
-				"rounded-pill px-4 py-1.5 font-semibold text-[calc(13px*var(--ws-fs))] transition-colors min-w-[90px] border font-sans",
+				"h-9 shrink-0 cursor-pointer rounded-pill px-4 font-sans text-[calc(14px*var(--ws-fs))] font-semibold transition-colors min-w-[96px] active:translate-y-px",
 				following
-					? "border-hairline bg-transparent text-primary hover:border-danger hover:text-danger"
-					: "bg-primary text-page border-transparent hover:bg-muted",
+					? "bg-primary/5 text-primary ring-1 ring-inset ring-hairline hover:bg-danger/10 hover:text-danger hover:ring-danger/30"
+					: "bg-primary text-page hover:bg-primary/85",
 			)}
 		>
 			<span className="relative inline-flex justify-center">
@@ -270,13 +271,18 @@ export default function FollowsModal({
 								/>
 							</OverlayHeader>
 
-							<div className="shrink-0 px-4 pb-3">
+							<div className="relative shrink-0 px-4 pb-3">
+								<MagnifyingGlass
+									aria-hidden
+									size={18}
+									className="pointer-events-none absolute left-8 top-[14px] text-muted"
+								/>
 								<input
 									value={query}
 									onChange={(e) => setQuery(e.target.value)}
 									placeholder={t("search.placeholder.people")}
 									aria-label={t("search.placeholder.people")}
-									className="w-full rounded-pill bg-sunken px-4 py-2 font-sans text-[calc(13.5px*var(--ws-fs))] text-primary outline-none transition-colors placeholder:text-subtle focus:bg-raised"
+									className="h-12 w-full rounded-pill border border-[var(--cx-field-border)] bg-[var(--cx-field)] pl-11 pr-4 font-sans text-[calc(15px*var(--ws-fs))] text-primary outline-none transition-[border-color,box-shadow] placeholder:text-subtle focus:border-[var(--cx-focus-border)] focus:shadow-[var(--cx-focus-halo)]"
 								/>
 							</div>
 
@@ -289,37 +295,37 @@ export default function FollowsModal({
 										{[...Array(5)].map((_, i) => (
 											<div
 												key={i}
-												className="flex items-center gap-3 p-4 border-b border-hairline last:border-0"
+												className="flex items-center gap-3 px-4 py-3"
 											>
-												<Skeleton className="w-10 h-10 rounded-pill" />
+												<Skeleton className="w-12 h-12 rounded-pill" />
 												<div className="flex flex-col gap-1 flex-1">
 													<Skeleton className="h-4 w-32" />
 													<Skeleton className="h-3 w-20" />
 												</div>
-												<Skeleton className="h-8 w-20 rounded-pill" />
+												<Skeleton className="h-9 w-24 rounded-pill" />
 											</div>
 										))}
 									</div>
 								) : shown.length > 0 ? (
-									<div className="flex flex-col">
+									<div className="flex flex-col py-1">
 										{shown.map((user) => (
 											<div
 												key={user._id}
-												className="flex items-center gap-3 p-4 hover:bg-raised transition-colors cursor-pointer border-b border-hairline last:border-0"
+												className="mx-2 flex items-center gap-3 rounded-xl px-2 py-2.5 hover:bg-primary/5 transition-colors cursor-pointer"
 												onClick={() => {
 													onClose();
 												}}
 											>
 												<Link
 													href={`/profile/${user.username}`}
-													className="relative h-10 w-10 shrink-0 overflow-hidden rounded-pill bg-raised"
+													className="relative h-12 w-12 shrink-0 overflow-hidden rounded-pill bg-raised"
 												>
 													<SafeAvatar eager src={user.avatar} />
 												</Link>
 												<div className="flex flex-col flex-1 min-w-0">
 													<Link
 														href={`/profile/${user.username}`}
-														className="font-semibold text-[calc(15px*var(--ws-fs))] truncate flex items-center gap-1 hover:underline font-sans text-primary"
+														className="font-semibold text-[calc(16px*var(--ws-fs))] truncate flex items-center gap-1 hover:underline font-sans text-primary"
 													>
 														{user.firstName} {user.lastName}
 														<UserBadges
@@ -357,15 +363,17 @@ export default function FollowsModal({
 												type="button"
 												onClick={loadMore}
 												disabled={loadingMore}
-												className="mx-auto my-3 flex h-9 cursor-pointer items-center rounded-pill bg-raised px-4 font-sans text-[calc(13px*var(--ws-fs))] font-medium text-primary transition-colors hover:bg-chip disabled:opacity-60"
+												className="mx-auto my-3 flex h-10 cursor-pointer items-center rounded-pill bg-primary/5 px-5 font-sans text-[calc(14px*var(--ws-fs))] font-medium text-primary ring-1 ring-inset ring-hairline transition-colors hover:bg-primary/10 disabled:opacity-60"
 											>
 												{loadingMore ? "Loading…" : "Show more"}
 											</button>
 										)}
 									</div>
 								) : (
-									<div className="flex flex-col items-center justify-center h-full p-8 text-center text-muted font-sans">
-										<UserX className="w-12 h-12 mb-2 opacity-50" />
+									<div className="flex flex-col items-center justify-center gap-3 h-full p-8 text-center text-[calc(15px*var(--ws-fs))] text-muted font-sans">
+										<span className="flex h-14 w-14 items-center justify-center rounded-pill bg-primary/5 ring-1 ring-inset ring-hairline">
+											<UserX className="w-6 h-6" />
+										</span>
 										{/* Real words, not the wire key — this printed
 										    "No followers yet." in an app that says Allies. */}
 										<p>

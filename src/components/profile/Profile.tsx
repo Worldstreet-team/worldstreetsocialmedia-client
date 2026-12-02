@@ -25,7 +25,11 @@ import ConfirmModal from "@/components/ui/ConfirmModal";
 import { useToast } from "@/components/ui/Toast/ToastContext";
 import EditProfileModal from "@/components/profile/EditProfileModal";
 import FollowsModal from "@/components/profile/FollowsModal";
-import { ProfileHeader } from "@/components/profile/ProfileHeader";
+import {
+	ProfileActions,
+	ProfileHeader,
+	type ProfileHeaderProps,
+} from "@/components/profile/ProfileHeader";
 import { ShareProfileSheet } from "@/components/profile/ShareProfileSheet";
 import { ProfileAbout, type CommunityChip } from "@/components/profile/ProfileAbout";
 import { ProfileTabs, type ProfileTab } from "@/components/profile/ProfileTabs";
@@ -514,14 +518,14 @@ export default function Profile({ username }: { username?: string }) {
 		return (
 			<div className="flex min-h-[60dvh] animate-pop flex-col items-center justify-center gap-3 px-6 py-8 text-center">
 				<StateArt scene={stateScene} className="mb-1 size-28" />
-				<h2 aria-live="polite" className="font-sans text-base font-semibold text-primary">
+				<h2 aria-live="polite" className="font-display text-[calc(20px*var(--ws-fs))] font-semibold text-primary">
 					{retrying
 						? "Looking again"
 						: missing
 							? "This account doesn't exist"
 							: "Couldn't load this profile"}
 				</h2>
-				<p className="max-w-[36ch] font-sans text-[calc(13px*var(--ws-fs))] leading-relaxed text-muted">
+				<p className="max-w-[36ch] font-sans text-[calc(15px*var(--ws-fs))] leading-relaxed text-muted">
 					{missing
 						? `@${username} isn't on WorldSpace.`
 						: "Check your connection and try again."}
@@ -538,7 +542,7 @@ export default function Profile({ username }: { username?: string }) {
 									setRetrying(false);
 								}
 					}
-					className="mt-1 h-9 cursor-pointer rounded-pill bg-brand px-[18px] font-sans text-[calc(13px*var(--ws-fs))] font-semibold text-brand-on transition-colors hover:bg-brand-active disabled:cursor-default disabled:opacity-60"
+					className="mt-2 h-11 cursor-pointer rounded-pill bg-brand px-6 font-sans text-[calc(14px*var(--ws-fs))] font-semibold text-brand-on transition-[background-color,box-shadow] hover:bg-brand-active hover:glow-cta active:translate-y-px disabled:cursor-default disabled:opacity-60"
 				>
 					{missing ? t("common.back") : "Try again"}
 				</button>
@@ -600,6 +604,40 @@ export default function Profile({ username }: { username?: string }) {
 							? "profile.empty.postsSelf"
 							: "profile.empty.postsOther";
 
+	const headerProps: ProfileHeaderProps = {
+		fullName,
+		username: profileUser.username,
+		isVerified: profileUser.isVerified,
+		badges: profileUser.badges,
+		postsCount: profileUser.postsCount || 0,
+		banner: profileUser.banner,
+		avatar: profileUser.avatar,
+		isLive,
+		storyState: storyEntry
+			? storyEntry.hasUnseen
+				? "unseen"
+				: "seen"
+			: "none",
+		onAvatarClick: storyEntry ? () => setStoryOpen(true) : undefined,
+		isMe,
+		isFollowing,
+		followLoading,
+		blockedByYou: profileUser.isBlockedByYou,
+		blockedByThem: profileUser.isBlockedByThem,
+		mutedByYou: Boolean(profileUser.isMutedByYou),
+		onBack: () => goBack("/"),
+		onEdit: () => setIsEditProfileOpen(true),
+		onFollowToggle: handleFollowToggle,
+		onMessage: handleMessage,
+		canMessage,
+		onBlock: () => setIsBlockModalOpen(true),
+		onUnblock: handleUnblock,
+		onMute: () => void handleMuteToggle(true),
+		onUnmute: () => void handleMuteToggle(false),
+		onReport: () => setIsReportOpen(true),
+		onShare: () => setIsShareOpen(true),
+	};
+
 	return (
 		<div className="flex min-h-dvh flex-col pb-nav md:pb-20">
 			{storyOpen && storyEntry && (
@@ -628,41 +666,7 @@ export default function Profile({ username }: { username?: string }) {
 				/>
 			)}
 
-			<ProfileHeader
-				fullName={fullName}
-				username={profileUser.username}
-				isVerified={profileUser.isVerified}
-				badges={profileUser.badges}
-				postsCount={profileUser.postsCount || 0}
-				banner={profileUser.banner}
-				avatar={profileUser.avatar}
-				isLive={isLive}
-				storyState={
-					storyEntry
-						? storyEntry.hasUnseen
-							? "unseen"
-							: "seen"
-						: "none"
-				}
-				onAvatarClick={storyEntry ? () => setStoryOpen(true) : undefined}
-				isMe={isMe}
-				isFollowing={isFollowing}
-				followLoading={followLoading}
-				blockedByYou={profileUser.isBlockedByYou}
-				blockedByThem={profileUser.isBlockedByThem}
-				mutedByYou={Boolean(profileUser.isMutedByYou)}
-				onBack={() => goBack("/")}
-				onEdit={() => setIsEditProfileOpen(true)}
-				onFollowToggle={handleFollowToggle}
-				onMessage={handleMessage}
-				canMessage={canMessage}
-				onBlock={() => setIsBlockModalOpen(true)}
-				onUnblock={handleUnblock}
-				onMute={() => void handleMuteToggle(true)}
-				onUnmute={() => void handleMuteToggle(false)}
-				onReport={() => setIsReportOpen(true)}
-				onShare={() => setIsShareOpen(true)}
-			/>
+			<ProfileHeader {...headerProps} hideActions />
 
 			<ShareProfileSheet
 				open={isShareOpen}
@@ -690,14 +694,14 @@ export default function Profile({ username }: { username?: string }) {
 			<AnimatePresence initial={false}>
 				{profileUser.isBlockedByYou && (
 					<motion.div key="blocked-banner" {...collapse} className="overflow-hidden">
-						<div className="mx-4 mt-2 flex items-center justify-between rounded-xl border border-danger/20 bg-danger/10 p-3">
-							<span className="font-sans text-sm font-semibold text-danger">
+						<div className="mx-4 mt-3 flex items-center justify-between gap-3 rounded-2xl bg-danger/10 px-4 py-3 ring-1 ring-inset ring-danger/20">
+							<span className="font-sans text-[calc(14px*var(--ws-fs))] font-medium text-danger">
 								You blocked this user.
 							</span>
 							<button
 								type="button"
 								onClick={handleUnblock}
-								className="cursor-pointer rounded-md bg-danger px-3 py-1.5 font-sans text-xs font-semibold text-page transition-opacity hover:opacity-90"
+								className="h-9 shrink-0 cursor-pointer rounded-pill bg-danger px-4 font-sans text-[calc(13px*var(--ws-fs))] font-semibold text-white transition-opacity hover:opacity-90"
 							>
 								Unblock
 							</button>
@@ -707,7 +711,7 @@ export default function Profile({ username }: { username?: string }) {
 			</AnimatePresence>
 
 			{profileUser.isBlockedByThem && (
-				<div className="mx-4 mt-2 rounded-xl border border-hairline bg-surface p-3">
+				<div className="ws-card mx-4 mt-3 px-4 py-3">
 					<span className="font-sans text-sm font-semibold text-muted">
 						You have been blocked by this user.
 					</span>
@@ -736,6 +740,7 @@ export default function Profile({ username }: { username?: string }) {
 				onEditTopics={() => setIsEditProfileOpen(true)}
 				isMe={isMe}
 				profileId={profileUser._id ? String(profileUser._id) : undefined}
+				actions={<ProfileActions {...headerProps} />}
 			/>
 
 			<FollowsModal

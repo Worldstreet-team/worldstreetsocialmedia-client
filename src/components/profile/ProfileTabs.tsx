@@ -18,7 +18,7 @@ export function ProfileTabs({
 }) {
   const t = useT();
   return (
-    <div className="border-b border-hairline">
+    <div className="mt-4 pb-2">
       <Tabs
         items={KEYS.map((key) => ({ key, label: t(`profile.tab.${key}`) }))}
         value={active}

@@ -242,20 +242,20 @@ export default function ExploreClient({
   return (
     <div className="w-full min-w-0 pb-nav md:pb-10">
       <div className="animate-rise px-4 pt-6" style={{ animationDelay: "40ms" }}>
-        <span className="block font-sans text-[calc(11px*var(--ws-fs))] font-bold uppercase tracking-[0.16em] text-gold">
-          {t("explore.eyebrow")}
-        </span>
-        <h1 className="mt-1 font-display text-[calc(24px*var(--ws-fs))] font-semibold leading-none text-primary">
+        <h1 className="font-display text-[calc(22px*var(--ws-fs))] font-semibold leading-tight text-primary">
           {t("nav.explore")}
         </h1>
+        <span className="mt-0.5 block font-sans text-[calc(13px*var(--ws-fs))] text-muted">
+          {t("explore.eyebrow")}
+        </span>
       </div>
 
       <div className="sticky top-0 z-sticky bg-page md:top-0">
         <div className="px-4 pb-3 pt-3">
           <div className="group relative">
             <MagnifyingGlass
-              size={16}
-              className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-subtle transition-colors group-focus-within:text-primary"
+              size={19}
+              className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted transition-colors group-focus-within:text-primary"
             />
             <input
               ref={inputRef}
@@ -263,7 +263,7 @@ export default function ExploreClient({
               onChange={(e) => setQuery(e.target.value)}
               placeholder={t("explore.placeholder")}
               // text-base on mobile or iOS Safari zooms the page on focus.
-              className="h-10 w-full rounded-pill bg-chip pl-10 pr-11 font-sans text-base text-primary outline-none transition-colors placeholder:text-subtle focus:bg-raised sm:text-[calc(14px*var(--ws-fs))]"
+              className="h-12 w-full rounded-pill border border-[var(--cx-field-border)] bg-[var(--cx-field)] pl-12 pr-12 font-sans text-base text-primary outline-none transition-[border-color,box-shadow] placeholder:text-subtle focus:border-[var(--cx-focus-border)] focus:shadow-[var(--cx-focus-halo)] sm:text-[calc(15px*var(--ws-fs))]"
             />
             {/* The X answers a keystroke, so it cuts in (initial={false})
                 and only the leaving is animated. Centred with auto margins,
@@ -280,9 +280,11 @@ export default function ExploreClient({
                     inputRef.current?.focus();
                   }}
                   aria-label={t("explore.clear")}
-                  className="absolute inset-y-0 right-0 my-auto flex h-10 w-10 cursor-pointer items-center justify-center rounded-pill text-subtle transition-colors hover:text-primary"
+                  className="absolute inset-y-0 right-1 my-auto flex h-10 w-10 cursor-pointer items-center justify-center rounded-pill text-muted transition-colors hover:text-primary"
                 >
-                  <X size={14} weight="bold" />
+                  <span className="flex h-6 w-6 items-center justify-center rounded-pill bg-primary/10">
+                    <X size={12} weight="bold" />
+                  </span>
                 </motion.button>
               )}
             </AnimatePresence>
@@ -299,6 +301,7 @@ export default function ExploreClient({
             value={tab}
             onChange={setTab}
             ariaLabel={t("nav.explore")}
+            className="px-4 pb-3"
           />
         )}
 
@@ -361,10 +364,10 @@ export default function ExploreClient({
           />
 
           <section
-            className="animate-rise mt-8 border-t border-hairline"
+            className="animate-rise mt-8"
             style={{ animationDelay: "520ms" }}
           >
-            <h2 className="px-4 py-3 font-sans text-[calc(11px*var(--ws-fs))] font-semibold uppercase tracking-[0.14em] text-subtle">
+            <h2 className="px-4 pb-2 pt-1 font-display text-[calc(20px*var(--ws-fs))] font-semibold text-primary">
               {t("explore.section.popular")}
             </h2>
             {loading.trends ? (
@@ -378,7 +381,7 @@ export default function ExploreClient({
             ) : (
               <div className="animate-content-in">
                 {popularPosts.map((post, i) => (
-                  <ImpressionSensor key={post.id} className="border-b border-hairline" meta={{ post: post.id, author: post.author?.id ?? "", surface: "explore", position: i }}>
+                  <ImpressionSensor key={post.id} meta={{ post: post.id, author: post.author?.id ?? "", surface: "explore", position: i }}>
                     <PostCard post={post} />
                   </ImpressionSensor>
                 ))}

@@ -53,7 +53,7 @@ export function PeopleStrip({
         {loading
           ? [0, 1, 2].map((i) => (
               <div key={i} className="flex items-center gap-3 px-2 py-2.5">
-                <div className="skeleton h-10 w-10 shrink-0 rounded-pill" />
+                <div className="skeleton h-12 w-12 shrink-0 rounded-pill" />
                 <div className="flex-1">
                   <div className="skeleton mb-1.5 h-3.5 w-28 rounded-sm" />
                   <div className="skeleton h-3 w-20 rounded-sm" />
@@ -88,17 +88,17 @@ export function PeopleStrip({
                   // row its own variant root and drop it from the cascade.
                   exit={staggerItem.exit}
                   transition={{ layout: snappySpring }}
-                  className="flex items-center gap-3 rounded-xl px-2 py-2.5 transition-colors hover:bg-surface"
+                  className="flex items-center gap-3 rounded-xl px-2 py-2.5 transition-colors hover:bg-primary/5"
                 >
                   <Link
                     href={`/profile/${u.username}`}
-                    className="relative h-10 w-10 shrink-0 overflow-hidden rounded-pill bg-raised"
+                    className="relative h-12 w-12 shrink-0 overflow-hidden rounded-pill bg-raised"
                   >
                     <SafeAvatar src={u.avatar} />
                   </Link>
                   <Link href={`/profile/${u.username}`} className="min-w-0 flex-1">
                     <span className="flex items-center gap-1">
-                      <span className="truncate font-sans text-[calc(14px*var(--ws-fs))] font-semibold text-primary hover:underline">
+                      <span className="truncate font-sans text-[calc(15px*var(--ws-fs))] font-semibold text-primary hover:underline">
                         {name}
                       </span>
                       <UserBadges
@@ -108,7 +108,7 @@ export function PeopleStrip({
                         size={13}
                       />
                     </span>
-                    <span className="block truncate font-sans text-[calc(12.5px*var(--ws-fs))] text-subtle">
+                    <span className="block truncate font-sans text-[calc(14px*var(--ws-fs))] text-muted">
                       @{u.username}
                     </span>
                   </Link>
@@ -116,7 +116,7 @@ export function PeopleStrip({
                     type="button"
                     onClick={() => onFollow(u._id)}
                     {...press}
-                    className="h-8 shrink-0 cursor-pointer rounded-pill bg-primary px-4 font-sans text-[calc(13px*var(--ws-fs))] font-semibold text-page transition-colors hover:bg-muted"
+                    className="h-9 shrink-0 cursor-pointer rounded-pill bg-primary px-4 font-sans text-[calc(14px*var(--ws-fs))] font-semibold text-page transition-colors hover:bg-primary/85 active:translate-y-px"
                   >
                     {t("rail.follow")}
                   </motion.button>

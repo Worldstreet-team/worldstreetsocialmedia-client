@@ -58,7 +58,7 @@ export function CommunityStrip({
     >
       <div className="relative grid gap-3 sm:grid-cols-2">
         {loading
-          ? [0, 1].map((i) => <div key={i} className="card-depth skeleton h-28" />)
+          ? [0, 1].map((i) => <div key={i} className="skeleton h-[124px] rounded-2xl" />)
           : (
             // Cascade once when the list lands. A joined card fades out and
             // the rest glide up; the one that takes its place rises alone.
@@ -83,11 +83,11 @@ export function CommunityStrip({
                 // out of the parent's cascade.
                 exit={staggerItem.exit}
                 transition={{ layout: snappySpring }}
-                className="card-depth flex gap-3 p-4"
+                className="ws-card flex gap-3 p-4"
               >
                 <Link
                   href={`/communities/${row.slug}`}
-                  className="relative h-11 w-11 shrink-0 overflow-hidden rounded-xl bg-raised"
+                  className="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-raised"
                 >
                   {row.avatar ? (
                     <SafeAvatar src={row.avatar} className="object-cover" />
@@ -105,12 +105,12 @@ export function CommunityStrip({
                   >
                     {row.name}
                   </Link>
-                  <span className="font-sans text-[calc(11px*var(--ws-fs))] font-semibold uppercase tracking-wider text-subtle">
+                  <span className="font-sans text-[calc(13px*var(--ws-fs))] text-muted">
                     <span className="tabular-nums">{formatCompact(row.membersCount)}</span>{" "}
                     {t("community.members")}
                   </span>
                   {row.description && (
-                    <p className="line-clamp-2 font-sans text-[calc(13px*var(--ws-fs))] leading-snug text-muted">
+                    <p className="line-clamp-2 font-sans text-[calc(14px*var(--ws-fs))] leading-snug text-primary/85">
                       {row.description}
                     </p>
                   )}
@@ -118,7 +118,7 @@ export function CommunityStrip({
                     type="button"
                     onClick={() => onJoin(row)}
                     {...press}
-                    className="mt-1 h-8 cursor-pointer self-start rounded-pill bg-primary px-3.5 font-sans text-[calc(12px*var(--ws-fs))] font-semibold text-page transition-colors hover:bg-muted"
+                    className="mt-1.5 h-9 self-start cursor-pointer rounded-pill bg-primary px-4 font-sans text-[calc(14px*var(--ws-fs))] font-semibold text-page transition-colors hover:bg-primary/85 active:translate-y-px"
                   >
                     {t("community.join")}
                   </motion.button>

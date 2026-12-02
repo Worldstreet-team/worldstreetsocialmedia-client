@@ -60,7 +60,7 @@ export function TopicBrowser({
               onClick={() => setVertical(v.id)}
               aria-pressed={on}
               className={clsx(
-                "relative flex h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-pill bg-raised px-3.5 font-sans text-[calc(13px*var(--ws-fs))] transition-colors",
+                "relative flex h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-pill bg-primary/5 px-4 font-sans text-[calc(14px*var(--ws-fs))] ring-1 ring-inset ring-hairline transition-colors",
                 on
                   ? "font-semibold text-page"
                   : "font-medium text-muted hover:text-primary",
@@ -90,7 +90,7 @@ export function TopicBrowser({
           <motion.p
             key={active.id}
             {...swap}
-            className="mt-2.5 font-sans text-[calc(12.5px*var(--ws-fs))] leading-relaxed text-muted"
+            className="mt-3 font-sans text-[calc(14px*var(--ws-fs))] leading-relaxed text-muted"
           >
             {active.blurb}
           </motion.p>
@@ -120,7 +120,7 @@ export function TopicBrowser({
             // display label ("Stocks & Equities") appears in no post, so a
             // click searches the category's strongest keyword instead.
             onClick={() => onPick(c.keywords[0] ?? c.label)}
-            className="flex h-10 shrink-0 cursor-pointer snap-start items-center rounded-pill bg-raised px-3.5 font-sans text-[calc(12.5px*var(--ws-fs))] font-medium text-muted transition-colors hover:bg-chip hover:text-primary"
+            className="flex h-10 shrink-0 cursor-pointer snap-start items-center rounded-pill bg-primary/5 px-4 font-sans text-[calc(14px*var(--ws-fs))] font-medium text-primary/85 ring-1 ring-inset ring-hairline transition-colors hover:bg-primary/10 hover:text-primary"
           >
             {c.label}
           </motion.button>

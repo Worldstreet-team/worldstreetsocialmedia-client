@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { press, staggerParent, staggerPop, swap } from "@/lib/motion-presets";
 import { useSetAtom } from "jotai";
@@ -31,7 +31,7 @@ const BIO_TRUNCATE_LENGTH = 160;
  *  No overflow clip: that would move the baseline the label aligns to. */
 function RollingCount({ value }: { value: number }) {
   return (
-    <span className="relative inline-flex text-[calc(21px*var(--ws-fs))] font-bold tabular-nums text-primary">
+    <span className="relative inline-flex font-sans text-[calc(22px*var(--ws-fs))] font-semibold leading-7 tabular-nums text-primary">
       <AnimatePresence mode="popLayout" initial={false}>
         <motion.span key={value} {...swap} className="inline-block">
           {formatCompact(value)}
@@ -66,6 +66,7 @@ export function ProfileAbout({
   onEditTopics,
   isMe,
   profileId,
+  actions,
 }: {
   fullName: string;
   username: string;
@@ -87,6 +88,8 @@ export function ProfileAbout({
   isMe: boolean;
   /** Mongo id of the profile being viewed — the ad slot is keyed on it. */
   profileId?: string;
+  /** The action row (ProfileActions), placed under the identity block. */
+  actions?: ReactNode;
 }) {
   const t = useT();
   const [isBioExpanded, setIsBioExpanded] = useState(false);
@@ -100,10 +103,10 @@ export function ProfileAbout({
   const setPremiumOpen = useSetAtom(premiumOpenAtom);
 
   return (
-    <div className="mt-6 flex flex-col gap-3 px-4">
-      <div className="min-w-0">
-        <div className="flex flex-wrap items-center gap-2">
-          <h2 className="flex min-w-0 items-center gap-1.5 font-display text-[calc(26px*var(--ws-fs))] font-semibold leading-8 text-primary">
+    <div className="mt-4 flex flex-col items-center gap-4 px-4 text-center">
+      <div className="flex min-w-0 max-w-full flex-col items-center">
+        <div className="flex max-w-full flex-wrap items-center justify-center gap-2">
+          <h2 className="flex min-w-0 items-center gap-1.5 font-display text-[calc(28px*var(--ws-fs))] font-semibold leading-9 tracking-[-0.01em] text-primary">
             <span className="truncate">{fullName}</span>
             {/* This was declared as a prop and never rendered, so the one
                 place a person's marks matter most showed none of them. */}
@@ -115,7 +118,7 @@ export function ProfileAbout({
             />
           </h2>
           {followsYou && (
-            <span className="shrink-0 rounded-[4px] bg-raised px-1.5 py-px font-sans text-[calc(10px*var(--ws-fs))] font-semibold uppercase tracking-wide text-muted">
+            <span className="shrink-0 rounded-sm bg-primary/10 px-1.5 py-px font-sans text-[calc(11px*var(--ws-fs))] font-medium text-muted">
               {t("profile.followsYou")}
             </span>
           )}
@@ -126,19 +129,46 @@ export function ProfileAbout({
               {...press}
               type="button"
               onClick={() => setPremiumOpen(true)}
-              className="flex shrink-0 cursor-pointer items-center gap-1.5 rounded-pill border border-hairline px-3 py-1 font-sans text-[calc(13px*var(--ws-fs))] font-semibold text-primary transition-colors hover:bg-raised"
+              className="flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-pill bg-primary/5 px-3 font-sans text-[calc(13px*var(--ws-fs))] font-medium text-primary ring-1 ring-inset ring-hairline transition-colors hover:bg-primary/10"
             >
               <VerifiedIcon size={{ width: "15", height: "15" }} />
               Get verified
             </motion.button>
           )}
         </div>
-        <div className="truncate font-sans text-[calc(17px*var(--ws-fs))] text-muted">@{username}</div>
+        <div className="max-w-full truncate font-sans text-[calc(15px*var(--ws-fs))] text-muted">@{username}</div>
+      </div>
+
+      {/* Allies first. It is the count people look for, and the follows modal
+          opens its tabs in this same order — a profile that reads
+          Allies-then-Aligned while the modal reads the reverse makes the
+          reader re-find their place every time. Figma: number over label. */}
+      <div className="flex items-start justify-center gap-10 font-sans">
+        <button
+          type="button"
+          onClick={() => onOpenFollows("followers")}
+          className="group flex cursor-pointer flex-col items-center gap-0.5 rounded-md border-none bg-transparent p-0"
+        >
+          <RollingCount value={followersCount} />
+          <span className="text-[calc(14px*var(--ws-fs))] text-muted transition-colors group-hover:text-primary">
+            {t("profile.followers")}
+          </span>
+        </button>
+        <button
+          type="button"
+          onClick={() => onOpenFollows("following")}
+          className="group flex cursor-pointer flex-col items-center gap-0.5 rounded-md border-none bg-transparent p-0"
+        >
+          <RollingCount value={followingCount} />
+          <span className="text-[calc(14px*var(--ws-fs))] text-muted transition-colors group-hover:text-primary">
+            {t("profile.following")}
+          </span>
+        </button>
       </div>
 
       {/* break-words: one long unbroken token (a URL, a wallet address) used to
           push the whole column past the viewport. */}
-      <div className="break-words font-sans text-[calc(19px*var(--ws-fs))] leading-relaxed text-primary">
+      <div className="max-w-[52ch] break-words font-sans text-[calc(16px*var(--ws-fs))] leading-relaxed text-primary/85">
         {bio ? (
           <>
             {renderRichText(
@@ -150,7 +180,7 @@ export function ProfileAbout({
               <button
                 type="button"
                 onClick={() => setIsBioExpanded((prev) => !prev)}
-                className="block font-medium text-gold hover:underline"
+                className="mx-auto mt-1 block cursor-pointer font-medium text-gold hover:underline"
               >
                 {isBioExpanded ? t("profile.bioSeeLess") : t("profile.bioSeeMore")}
               </button>
@@ -161,16 +191,16 @@ export function ProfileAbout({
         )}
       </div>
 
-      <div className="mt-1 flex flex-wrap gap-x-4 gap-y-2 font-sans text-[calc(17px*var(--ws-fs))] text-muted">
+      <div className="flex flex-wrap justify-center gap-x-4 gap-y-2 font-sans text-[calc(14px*var(--ws-fs))] text-muted">
         {location && (
           <span className="flex items-center gap-1">
-            <MapPin className="h-[18px] w-[18px]" />
+            <MapPin className="h-4 w-4" />
             {location}
           </span>
         )}
         {website && (
           <span className="flex items-center gap-1">
-            <LinkIcon className="h-[18px] w-[18px]" />
+            <LinkIcon className="h-4 w-4" />
             <a
               href={website.startsWith("http") ? website : `https://${website}`}
               target="_blank"
@@ -182,34 +212,16 @@ export function ProfileAbout({
           </span>
         )}
         <span className="flex items-center gap-1">
-          <Calendar className="h-[18px] w-[18px]" />
+          <Calendar className="h-4 w-4" />
           {t("profile.joined")} {joined}
         </span>
       </div>
 
-      {/* Allies first. It is the count people look for, and the follows modal
-          opens its tabs in this same order — a profile that reads
-          Allies-then-Aligned while the modal reads the reverse makes the
-          reader re-find their place every time. */}
-      <div className="mt-1 flex gap-6 font-sans text-[calc(18px*var(--ws-fs))]">
-        <button
-          type="button"
-          onClick={() => onOpenFollows("followers")}
-          className="flex cursor-pointer items-baseline gap-1 border-none bg-transparent p-0 hover:underline"
-        >
-          <RollingCount value={followersCount} />
-          <span className="text-muted">{t("profile.followers")}</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => onOpenFollows("following")}
-          className="flex cursor-pointer items-baseline gap-1 border-none bg-transparent p-0 hover:underline"
-        >
-          <RollingCount value={followingCount} />
-          <span className="text-muted">{t("profile.following")}</span>
-        </button>
-      </div>
+      {actions && <div className="w-full">{actions}</div>}
 
+      {/* Ad slot and communities keep the full column's left edge: they are
+          cards and chips, not part of the centred identity. */}
+      <div className="flex w-full flex-col gap-3 text-left">
       {/* The ad slot lives where Topics does: a live campaign takes the
           space over, the Gold owner sees the sell affordance, and everyone
           else sees exactly what they always saw. */}
@@ -222,7 +234,7 @@ export function ProfileAbout({
           editable in Edit profile → Topics — only the public chip list went. */}
       {communities.length > 0 && (
         <div className="mt-2">
-          <h3 className="mb-2 font-sans text-[calc(11px*var(--ws-fs))] font-semibold uppercase tracking-[0.14em] text-subtle">
+          <h3 className="mb-2 font-sans text-[calc(15px*var(--ws-fs))] font-semibold text-primary">
             {t("profile.communities")}
           </h3>
           {/* Mounts once, when the separate communities fetch lands. */}
@@ -236,11 +248,11 @@ export function ProfileAbout({
               <motion.div key={c.id} variants={staggerPop}>
               <Link
                 href={`/communities/${c.slug}`}
-                className="flex h-8 items-center gap-1.5 rounded-pill bg-raised pl-1 pr-3 font-sans text-[calc(12.5px*var(--ws-fs))] font-medium text-muted transition-colors hover:bg-chip hover:text-primary"
+                className="flex h-10 items-center gap-2 rounded-pill bg-primary/5 pl-1.5 pr-4 font-sans text-[calc(14px*var(--ws-fs))] font-medium text-primary ring-1 ring-inset ring-hairline transition-colors hover:bg-primary/10"
               >
-                <span className="relative h-6 w-6 shrink-0 overflow-hidden rounded-pill bg-page">
+                <span className="relative h-7 w-7 shrink-0 overflow-hidden rounded-md bg-raised">
                   {c.avatar ? (
-                    <SafeAvatar src={c.avatar} className="object-cover" sizes="24px" />
+                    <SafeAvatar src={c.avatar} className="object-cover" sizes="28px" />
                   ) : (
                     <span className="flex h-full w-full items-center justify-center font-display text-[calc(11px*var(--ws-fs))] font-semibold text-gold">
                       {c.name.charAt(0).toUpperCase()}
@@ -254,6 +266,7 @@ export function ProfileAbout({
           </motion.div>
         </div>
       )}
+      </div>
     </div>
   );
 }

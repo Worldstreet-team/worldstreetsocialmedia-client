@@ -44,7 +44,7 @@ export function StreetGrid({
       <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
         {loading
           ? [0, 1, 2, 3, 4, 5].map((i) => (
-              <div key={i} className="skeleton aspect-[9/16] rounded-lg" />
+              <div key={i} className="skeleton aspect-[9/16] rounded-xl" />
             ))
           : (
             // `contents` so the tiles stay the grid's own cells.
@@ -58,7 +58,7 @@ export function StreetGrid({
               <motion.div key={p._id} variants={staggerItem}>
               <Link
                 href={`/live?v=${p._id}`}
-                className="group relative block aspect-[9/16] overflow-hidden rounded-lg bg-raised"
+                className="group relative block aspect-[9/16] overflow-hidden rounded-xl bg-raised"
               >
                 <video
                   src={`${p.videos?.[0]}#t=0.1`}

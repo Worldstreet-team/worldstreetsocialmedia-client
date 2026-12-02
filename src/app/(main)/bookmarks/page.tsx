@@ -60,17 +60,17 @@ export default function BookmarksPage() {
 	return (
 		<div className="flex flex-col min-h-dvh pb-nav md:pb-20">
 			<header className="sticky top-0 z-sticky bg-page border-b border-hairline">
-				<div className="px-4 py-3">
-					<h1 className="font-display text-lg font-semibold text-primary">
+				<div className="flex min-h-16 flex-col justify-center px-4 py-3">
+					<h1 className="font-display text-[calc(22px*var(--ws-fs))] font-semibold leading-tight text-primary">
 						{t("nav.bookmarks")}
 					</h1>
-					<div className="text-muted text-[calc(13px*var(--ws-fs))] font-sans">
+					<div className="mt-0.5 font-sans text-[calc(13px*var(--ws-fs))] text-muted">
 						@{user?.username}
 					</div>
 				</div>
 			</header>
 
-			<div className="flex flex-col">
+			<div className="flex flex-col pt-2">
 				{!isLoaded ? (
 					<div className="flex flex-col">
 						{[...Array(5)].map((_, i) => (

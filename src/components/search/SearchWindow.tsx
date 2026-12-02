@@ -235,10 +235,10 @@ export function SearchWindow() {
 
 					<OverlayPanel variant="center" label={t("search.title")}>
 						{/* ── query ── */}
-						<div className="flex h-14 shrink-0 items-center gap-3 px-4">
+						<div className="mx-3 mb-3 mt-3 flex h-12 shrink-0 items-center gap-3 rounded-pill border border-[var(--cx-field-border)] bg-[var(--cx-field)] pl-4 pr-2 transition-[border-color,box-shadow] focus-within:border-[var(--cx-focus-border)] focus-within:shadow-[var(--cx-focus-halo)]">
 							<MagnifyingGlass
-								size={18}
-								className="shrink-0 text-subtle"
+								size={19}
+								className="shrink-0 text-muted"
 								aria-hidden
 							/>
 							<input
@@ -253,7 +253,7 @@ export function SearchWindow() {
 								type="button"
 								onClick={close}
 								aria-label={t("common.close")}
-								className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-pill bg-chip text-muted transition-colors hover:text-primary"
+								className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-pill bg-primary/10 text-muted transition-colors hover:text-primary"
 							>
 								<X size={14} weight="bold" />
 							</button>
@@ -278,7 +278,7 @@ export function SearchWindow() {
 										onClick={() => setFilter(f.id)}
 										aria-pressed={active}
 										className={clsx(
-											"relative flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-pill bg-chip px-3 font-sans text-[calc(13px*var(--ws-fs))] font-medium transition-colors",
+											"relative flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-pill bg-primary/5 px-3.5 font-sans text-[calc(14px*var(--ws-fs))] font-medium ring-1 ring-inset ring-hairline transition-colors",
 											active ? "text-page" : "text-muted hover:text-primary",
 										)}
 									>
@@ -307,7 +307,7 @@ export function SearchWindow() {
 
 						<div className="min-h-0 flex-1 overflow-y-auto px-2 pb-2">
 							{!term && (
-								<p className="px-2 py-8 text-center font-sans text-[calc(13px*var(--ws-fs))] text-subtle">
+								<p className="px-2 py-8 text-center font-sans text-[calc(14px*var(--ws-fs))] text-muted">
 									{t("search.hint")}
 								</p>
 							)}
@@ -317,7 +317,7 @@ export function SearchWindow() {
 							    "Searching…" line sitting above them reads as if those
 							    results were still pending too. */}
 							{!!term && loading && !anyResults && (
-								<p className="px-2 py-8 text-center font-sans text-[calc(13px*var(--ws-fs))] text-subtle">
+								<p className="px-2 py-8 text-center font-sans text-[calc(14px*var(--ws-fs))] text-muted">
 									{t("search.searching")}
 								</p>
 							)}
@@ -327,7 +327,7 @@ export function SearchWindow() {
 									<p className="font-sans text-[calc(14px*var(--ws-fs))] text-primary">
 										{t("search.empty").replace("{q}", term)}
 									</p>
-									<p className="mt-1 font-sans text-[calc(13px*var(--ws-fs))] text-subtle">
+									<p className="mt-1 font-sans text-[calc(14px*var(--ws-fs))] text-muted">
 										{t("search.emptyHint")}
 									</p>
 								</div>
@@ -342,12 +342,12 @@ export function SearchWindow() {
 										return (
 											<div
 												key={u._id}
-												className="flex items-center gap-3 rounded-xl px-2 py-2 transition-colors hover:bg-chip"
+												className="flex items-center gap-3 rounded-xl px-2 py-2 transition-colors hover:bg-primary/5"
 											>
 												<Link
 													href={`/profile/${u.username}`}
 													onClick={close}
-													className="relative h-10 w-10 shrink-0 overflow-hidden rounded-pill bg-raised"
+													className="relative h-11 w-11 shrink-0 overflow-hidden rounded-pill bg-raised"
 												>
 													<SafeAvatar src={u.avatar} />
 												</Link>
@@ -357,7 +357,7 @@ export function SearchWindow() {
 													className="min-w-0 flex-1"
 												>
 													<span className="flex items-center gap-1">
-														<span className="truncate font-sans text-[calc(14px*var(--ws-fs))] font-semibold text-primary">
+														<span className="truncate font-sans text-[calc(15px*var(--ws-fs))] font-semibold text-primary">
 															{displayName(u)}
 														</span>
 														<UserBadges
@@ -381,7 +381,7 @@ export function SearchWindow() {
 															onClick={() => follow(u._id)}
 															{...press}
 															exit={pop.exit}
-															className="h-8 shrink-0 cursor-pointer rounded-pill bg-primary px-3.5 font-sans text-[calc(12.5px*var(--ws-fs))] font-bold text-page transition-opacity hover:opacity-90"
+															className="h-9 shrink-0 cursor-pointer rounded-pill bg-primary px-4 font-sans text-[calc(14px*var(--ws-fs))] font-semibold text-page transition-colors hover:bg-primary/85"
 														>
 															{t("rail.follow")}
 														</motion.button>
@@ -391,7 +391,7 @@ export function SearchWindow() {
 															{...pop}
 															role="img"
 															aria-label={t("rail.following")}
-															className="flex h-8 w-8 shrink-0 items-center justify-center rounded-pill bg-primary/5 text-primary"
+															className="flex h-9 w-9 shrink-0 items-center justify-center rounded-pill bg-primary/5 text-primary ring-1 ring-inset ring-hairline"
 														>
 															<Check size={14} weight="bold" />
 														</motion.span>
@@ -411,7 +411,7 @@ export function SearchWindow() {
 											key={p._id}
 											href={`/post/${p._id}`}
 											onClick={close}
-											className="block rounded-xl px-2 py-2 transition-colors hover:bg-chip"
+											className="block rounded-xl px-2 py-2 transition-colors hover:bg-primary/5"
 										>
 											<span className="flex items-center gap-1.5">
 												<span className="relative h-5 w-5 shrink-0 overflow-hidden rounded-pill bg-raised">
@@ -428,11 +428,11 @@ export function SearchWindow() {
 													badges={p.author?.badges}
 													size={12}
 												/>
-												<span className="shrink-0 font-sans text-[calc(12px*var(--ws-fs))] text-subtle">
+												<span className="shrink-0 font-sans text-[calc(13px*var(--ws-fs))] text-subtle">
 													· {formatTimeAgo(p.createdAt)}
 												</span>
 											</span>
-											<span className="mt-1 block line-clamp-2 font-sans text-[calc(13.5px*var(--ws-fs))] text-muted">
+											<span className="mt-1 block line-clamp-2 font-sans text-[calc(14px*var(--ws-fs))] text-primary/85">
 												{p.content}
 											</span>
 										</Link>
@@ -448,13 +448,13 @@ export function SearchWindow() {
 											key={c.id ?? c._id ?? c.slug}
 											href={`/communities/${c.slug}`}
 											onClick={close}
-											className="flex items-center gap-3 rounded-xl px-2 py-2 transition-colors hover:bg-chip"
+											className="flex items-center gap-3 rounded-xl px-2 py-2 transition-colors hover:bg-primary/5"
 										>
-											<span className="relative h-10 w-10 shrink-0 overflow-hidden rounded-[10px] bg-raised">
+											<span className="relative h-11 w-11 shrink-0 overflow-hidden rounded-xl bg-raised ring-1 ring-inset ring-hairline">
 												<SafeAvatar src={c.avatar} />
 											</span>
 											<span className="min-w-0 flex-1">
-												<span className="block truncate font-sans text-[calc(14px*var(--ws-fs))] font-semibold text-primary">
+												<span className="block truncate font-sans text-[calc(15px*var(--ws-fs))] font-semibold text-primary">
 													{c.name}
 												</span>
 												<span className="block truncate font-sans text-[calc(13px*var(--ws-fs))] text-muted">
@@ -478,10 +478,10 @@ export function SearchWindow() {
 												key={c.id}
 												href={`/explore?q=${encodeURIComponent(c.label)}`}
 												onClick={close}
-												className="flex h-8 items-center gap-1.5 rounded-pill bg-chip px-3 font-sans text-[calc(13px*var(--ws-fs))] text-primary transition-colors hover:bg-raised"
+												className="flex h-9 items-center gap-1.5 rounded-pill bg-primary/5 px-3.5 font-sans text-[calc(14px*var(--ws-fs))] text-primary ring-1 ring-inset ring-hairline transition-colors hover:bg-primary/10"
 											>
 												{c.label}
-												<span className="text-[calc(12px*var(--ws-fs))] text-subtle">
+												<span className="text-[calc(13px*var(--ws-fs))] text-subtle">
 													{VERTICAL_LABEL.get(c.vertical)}
 												</span>
 											</Link>
@@ -495,7 +495,7 @@ export function SearchWindow() {
 								<Link
 									href={`/explore?q=${encodeURIComponent(term)}`}
 									onClick={close}
-									className="mt-1 block rounded-xl px-4 py-3 text-center font-sans text-[calc(13px*var(--ws-fs))] font-medium text-muted transition-colors hover:bg-chip hover:text-primary"
+									className="mt-1 block rounded-xl px-4 py-3 text-center font-sans text-[calc(14px*var(--ws-fs))] font-medium text-muted transition-colors hover:bg-primary/5 hover:text-primary"
 								>
 									{t("search.seeAll")}
 								</Link>
@@ -517,7 +517,7 @@ function Section({
 }) {
 	return (
 		<section className="pt-1">
-			<h2 className="px-4 pb-1 pt-2 font-sans text-[calc(11px*var(--ws-fs))] font-semibold uppercase tracking-[0.08em] text-subtle">
+			<h2 className="px-4 pb-1.5 pt-3 font-sans text-[calc(15px*var(--ws-fs))] font-semibold text-primary">
 				{label}
 			</h2>
 			{children}

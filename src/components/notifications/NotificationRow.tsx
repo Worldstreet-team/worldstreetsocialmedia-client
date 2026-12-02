@@ -161,19 +161,13 @@ export function NotificationRow({
       href={href}
       onClick={() => onOpen(group)}
       className={clsx(
-        "relative flex gap-3 border-b border-hairline px-4 py-3.5 transition-colors hover:bg-surface/60",
-        unread && "bg-surface/40",
+        "relative flex gap-3 rounded-xl px-3 py-3 transition-colors",
+        // Figma I · Notifications: unread rows sit on a faint brand wash.
+        unread ? "bg-brand/[0.07] hover:bg-brand/10" : "hover:bg-primary/5",
       )}
     >
-      {unread && (
-        <span
-          aria-hidden
-          className="absolute bottom-0 left-0 top-0 w-[3px] rounded-pill bg-brand"
-        />
-      )}
-
-      {/* 40x40 cluster: avatar (or a pile, when grouped) plus the type chip. */}
-      <span className="relative h-10 w-10 shrink-0">
+      {/* 48x48 cluster: avatar (or a pile, when grouped) plus the type chip. */}
+      <span className="relative h-12 w-12 shrink-0">
         {senders.length > 1 ? (
           senders
             .slice(0, 3)
@@ -181,30 +175,30 @@ export function NotificationRow({
             .map((s, i) => (
               <span
                 key={s.userId}
-                className="absolute h-8 w-8 overflow-hidden rounded-pill bg-raised ring-2 ring-page"
+                className="absolute h-9 w-9 overflow-hidden rounded-pill bg-raised ring-2 ring-page"
                 // Intra-row stacking only, far below the z-sticky floor.
-                style={{ left: i * 6, top: i * 3, zIndex: i }}
+                style={{ left: i * 6, top: i * 4, zIndex: i }}
               >
                 <SafeAvatar src={s.avatar} />
               </span>
             ))
         ) : (
-          <span className="relative block h-10 w-10 overflow-hidden rounded-pill bg-raised">
+          <span className="relative block h-12 w-12 overflow-hidden rounded-pill bg-raised">
             <SafeAvatar src={lead.avatar} />
           </span>
         )}
         <span
           className={clsx(
-            "absolute -bottom-0.5 -right-0.5 z-[3] flex h-[18px] w-[18px] items-center justify-center rounded-pill ring-2 ring-page",
+            "absolute -bottom-0.5 -right-0.5 z-[3] flex h-5 w-5 items-center justify-center rounded-pill ring-2 ring-page",
             chip.classes,
           )}
         >
-          <Glyph size={10} weight={chip.weight} />
+          <Glyph size={11} weight={chip.weight} />
         </span>
       </span>
 
-      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="font-sans text-[calc(14.5px*var(--ws-fs))] leading-snug text-primary">
+      <span className="flex min-w-0 flex-1 flex-col gap-1 pt-0.5">
+        <span className="font-sans text-[calc(15px*var(--ws-fs))] leading-snug text-primary">
           <span className="font-semibold">
             {ownRecap ? "Your space ended" : senderName(lead)}
           </span>
@@ -230,7 +224,7 @@ export function NotificationRow({
             </span>
           )}
           {!ownRecap && (
-            <span className="text-muted">
+            <span className="text-primary/85">
               {" "}
               {type === "space_recap"
                 ? "ended a space you listened to"
@@ -245,11 +239,11 @@ export function NotificationRow({
               {money(group.amountMinor)}
             </span>
           )}
-          <span className="text-subtle"> · {formatTimeAgo(group.createdAt)}</span>
+          <span className="tabular-nums text-subtle"> {formatTimeAgo(group.createdAt)}</span>
         </span>
 
         {type === "announcement" && group.title && (
-          <span className="font-sans text-[calc(14px*var(--ws-fs))] font-semibold leading-snug text-primary">
+          <span className="font-sans text-[calc(15px*var(--ws-fs))] font-semibold leading-snug text-primary">
             {group.title}
           </span>
         )}
@@ -258,7 +252,7 @@ export function NotificationRow({
           type === "announcement" ||
           type === "space_recap") &&
           group.body && (
-          <span className="font-sans text-[calc(13.5px*var(--ws-fs))] leading-snug text-primary whitespace-pre-line">
+          <span className="font-sans text-[calc(14px*var(--ws-fs))] leading-snug text-primary/85 whitespace-pre-line">
             {group.body}
           </span>
         )}
@@ -266,10 +260,11 @@ export function NotificationRow({
         {excerpt && (
           <span
             className={clsx(
-              "font-sans leading-snug text-muted",
+              "font-sans leading-snug",
               type === "like" || type === "repost"
-                ? `text-[calc(13px*var(--ws-fs))] ${CLAMP_1}`
-                : `text-[calc(13.5px*var(--ws-fs))] ${CLAMP_2}`,
+                ? `text-[calc(14px*var(--ws-fs))] text-muted ${CLAMP_1}`
+                : // A reply or mention quotes the words in a wash bubble.
+                  `mt-0.5 w-fit max-w-full rounded-xl bg-primary/5 px-3 py-2 text-[calc(14px*var(--ws-fs))] text-primary/85 ${CLAMP_2}`,
             )}
           >
             {type === "mention" ? renderRichText(excerpt) : excerpt}
@@ -284,7 +279,7 @@ export function NotificationRow({
             <motion.span
               key="live"
               {...pop}
-              className="mt-1 flex h-5 w-fit items-center gap-1 rounded-pill bg-danger px-2 font-sans text-[calc(10px*var(--ws-fs))] font-bold tracking-wide text-white"
+              className="mt-1 flex h-5 w-fit items-center gap-1 rounded-pill bg-danger px-2 font-sans text-[calc(10px*var(--ws-fs))] font-semibold tracking-wide text-white"
             >
               <span className="h-1 w-1 animate-pulse rounded-pill bg-white" />
               {t("live.badge")}
@@ -306,10 +301,10 @@ export function NotificationRow({
             }}
             disabled={alreadyFollowing}
             className={clsx(
-              "mt-1.5 h-8 w-fit shrink-0 rounded-pill px-3.5 font-sans text-[calc(12px*var(--ws-fs))] font-semibold transition-colors",
+              "mt-1 h-9 w-fit shrink-0 rounded-pill px-4 font-sans text-[calc(14px*var(--ws-fs))] font-semibold transition-colors",
               alreadyFollowing
-                ? "cursor-default bg-raised text-muted"
-                : "cursor-pointer bg-primary text-page hover:bg-muted",
+                ? "cursor-default bg-primary/5 text-muted ring-1 ring-inset ring-hairline"
+                : "cursor-pointer bg-primary text-page hover:bg-primary/85",
             )}
           >
             {/* You align with a person; you JOIN a community. Borrowing the
@@ -332,8 +327,8 @@ export function NotificationRow({
       </span>
 
       {thumb && (
-        <span className="relative h-11 w-11 shrink-0 overflow-hidden rounded-lg bg-raised">
-          <Image src={thumb} alt="" fill sizes="44px" className="object-cover" />
+        <span className="relative h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-raised">
+          <Image src={thumb} alt="" fill sizes="48px" className="object-cover" />
         </span>
       )}
     </Link>
@@ -343,11 +338,11 @@ export function NotificationRow({
 
 export function NotificationRowSkeleton() {
   return (
-    <div className="flex gap-3 border-b border-hairline px-4 py-3.5">
-      <div className="skeleton h-10 w-10 shrink-0 rounded-pill" />
-      <div className="flex-1">
-        <div className="skeleton mb-1.5 h-3.5 w-2/3 rounded-sm" />
-        <div className="skeleton h-3 w-2/5 rounded-sm" />
+    <div className="flex gap-3 rounded-xl px-3 py-3">
+      <div className="skeleton h-12 w-12 shrink-0 rounded-pill" />
+      <div className="flex-1 pt-1">
+        <div className="skeleton mb-2 h-4 w-2/3 rounded-sm" />
+        <div className="skeleton h-3.5 w-2/5 rounded-sm" />
       </div>
     </div>
   );
