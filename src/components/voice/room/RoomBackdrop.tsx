@@ -20,7 +20,7 @@ import {
  * `:root` default names; keep the two together.
  */
 export const ROOM_HOUSE_NIGHT =
-  'url("/images/spaces/house-dark.webp") center / cover no-repeat #0c0a09';
+  'url("/images/spaces/house-dark.webp?v=stone") center / cover no-repeat #0c0a09';
 
 /**
  * The room's ink on the stone ladder (redesign 2026-12-02). `.ws-on-dark`
