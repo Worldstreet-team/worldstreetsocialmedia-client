@@ -84,7 +84,7 @@ import {
     unbookmarkPostAction,
 } from "@/lib/post.actions";
 import ConfirmModal from "@/components/ui/ConfirmModal";
-import { useToast } from "@/components/ui/Toast/ToastContext";
+import { usePulse, useToast } from "@/components/ui/Toast/ToastContext";
 import ImageModal from "@/components/ui/ImageModal";
 import { FeedImage } from "@/components/ui/FeedImage";
 import { PostPoll } from "@/components/feed/PostPoll";
@@ -584,6 +584,7 @@ const PostCardBody = memo(
      *  forwarded to it, so there is one opening path. */
     const openLinkRef = useRef<HTMLAnchorElement>(null);
     const { toast } = useToast();
+    const { show: showPulse } = usePulse();
 
     // The author is in a live Space Voice room right now: their avatar gets
     // the live ring, and tapping it drops into the room (X's purple-ring
@@ -810,7 +811,23 @@ const PostCardBody = memo(
                 ]);
 
                 await bookmarkPostAction(post.id);
-                toast("Post added to bookmarks", { type: "success" });
+                // Prototype "Saved to Bookmarks · View" (owner 2026-12-03,
+                // prototype port, Round 2).
+                showPulse({
+                    key: `bookmark:${post.id}`,
+                    text: t("pulse.savedToBookmarks"),
+                    lead: (
+                        <span className="flex pl-2.5">
+                            <PhBookmarkSimple size={17} weight="fill" className="text-gold" />
+                        </span>
+                    ),
+                    actions: [
+                        { label: t("pulse.view"), onClick: () => router.push("/bookmarks") },
+                    ],
+                    dismissible: true,
+                    hideClose: true,
+                    duration: 4200,
+                });
             } else {
                 setUser((prev: any) =>
                     prev
@@ -835,7 +852,54 @@ const PostCardBody = memo(
             applyMyEngagement(post.id, { bookmarked: !newIsBookmarked });
             toast("Failed to update bookmark", { type: "error" });
         }
-    }, [currentUser, isBookmarked, post, setUser, setBookmarks, toast]);
+    }, [currentUser, isBookmarked, post, setUser, setBookmarks, toast, showPulse, t, router]);
+
+    // The repost toggle, lifted out of the menu row unchanged so the
+    // Pulse's "Undo" can run it again (owner 2026-12-03, prototype port:
+    // "Reposted to your allies · Undo"; the gateway's repost is a toggle,
+    // so undo is the same call).
+    const toggleRepost = async () => {
+        const res = await repostPostAction(post.id);
+        if (res.success) {
+            setRepostOn(Boolean(res.reposted));
+            setRepostPulse((n) => n + 1);
+            setReposted(Boolean(res.reposted));
+            applyMyEngagement(post.id, {
+                reposted: Boolean(res.reposted),
+            });
+            setRepostDelta(res.reposted ? 1 : 0);
+            if (res.reposted) {
+                showPulse({
+                    key: `repost:${post.id}`,
+                    text: t("pulse.repostedToAllies"),
+                    lead: (
+                        <span className="flex pl-2.5">
+                            <PhCheck size={17} weight="bold" className="text-primary" />
+                        </span>
+                    ),
+                    actions: [
+                        { label: t("pulse.undo"), onClick: () => void toggleRepost() },
+                    ],
+                    dismissible: true,
+                    hideClose: true,
+                    duration: 4200,
+                });
+            } else {
+                showPulse({
+                    key: `repost:${post.id}:off`,
+                    text: t("post.unreposted"),
+                    lead: (
+                        <span className="flex pl-2.5">
+                            <PhRepeat size={17} className="text-primary" />
+                        </span>
+                    ),
+                    dismissible: true,
+                    hideClose: true,
+                    duration: 1600,
+                });
+            }
+        }
+    };
 
     const handleTranslate = useCallback(
         async (silent = false) => {
@@ -2224,32 +2288,9 @@ const PostCardBody = memo(
                                     <motion.button
                                         variants={staggerItem}
                                         type="button"
-                                        onClick={async () => {
+                                        onClick={() => {
                                             setRepostMenuOpen(false);
-                                            const res = await repostPostAction(
-                                                post.id,
-                                            );
-                                            if (res.success) {
-                                                setRepostOn(Boolean(res.reposted));
-                                                setRepostPulse((n) => n + 1);
-                                                setReposted(
-                                                    Boolean(res.reposted),
-                                                );
-                                                applyMyEngagement(post.id, {
-                                                    reposted: Boolean(
-                                                        res.reposted,
-                                                    ),
-                                                });
-                                                setRepostDelta(
-                                                    res.reposted ? 1 : 0,
-                                                );
-                                                toast(
-                                                    res.reposted
-                                                        ? t("post.reposted")
-                                                        : t("post.unreposted"),
-                                                    { type: "success" },
-                                                );
-                                            }
+                                            void toggleRepost();
                                         }}
                                         className="w-full text-left px-3 h-10 rounded-[10px] hover:bg-primary/5 flex items-center gap-3 text-[calc(15px*var(--ws-fs))] font-medium text-primary transition-colors font-sans cursor-pointer"
                                     >

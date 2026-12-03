@@ -80,7 +80,8 @@ export const PulsePill = ({ entry, onDismiss, onHold, pillRef }: PulsePillProps)
 
 	const actions = (entry.actions ?? []).slice(0, 2);
 	const dismiss = () => onDismiss(entry.key);
-	const trailing = actions.length > 0 || Boolean(entry.tone) || entry.dismissible;
+	const trailing =
+		actions.length > 0 || Boolean(entry.tone) || (entry.dismissible && !entry.hideClose);
 
 	const body = (
 		<>
@@ -148,24 +149,37 @@ export const PulsePill = ({ entry, onDismiss, onHold, pillRef }: PulsePillProps)
 										{body}
 									</span>
 								)}
-								{actions.map((a, i) => (
+								{actions.map((a) => (
+									// Prototype `.pbtn` (owner 2026-12-03, prototype port): a
+									// 30px pill, the neutral wash, or gold for the one primary
+									// ("Align back"). The button itself stays 40px tall so the
+									// hit target never shrinks to the drawn pill.
 									<button
 										key={a.label}
 										type="button"
+										disabled={a.disabled}
 										onClick={() => {
 											a.onClick();
-											// An action answers the message.
-											dismiss();
+											// An action answers the message, unless it answers
+											// it in place ("Align back" turns into "Aligned").
+											if (!a.keepOpen) dismiss();
 										}}
-										className={`h-10 shrink-0 cursor-pointer rounded-pill px-3.5 font-sans text-[calc(14px*var(--ws-fs))] font-semibold transition-colors hover:bg-primary/10 ${
-											i === 0 ? "bg-primary/5 text-gold" : "text-primary"
-										}`}
+										className="group flex h-10 shrink-0 cursor-pointer items-center disabled:cursor-default"
 									>
-										{a.label}
+										<span
+											className={`flex h-[30px] items-center gap-1 rounded-pill px-3 font-sans text-[calc(13px*var(--ws-fs))] font-semibold transition-colors ${
+												a.primary
+													? "bg-brand text-brand-on group-hover:bg-brand-active"
+													: "bg-primary/5 text-primary group-hover:bg-primary/10 group-disabled:group-hover:bg-primary/5"
+											}`}
+										>
+											{a.icon}
+											{a.label}
+										</span>
 									</button>
 								))}
 								{entry.tone && <span className="shrink-0">{icons[entry.tone]}</span>}
-								{entry.dismissible && (
+								{entry.dismissible && !entry.hideClose && (
 									<button
 										type="button"
 										aria-label={t("pulse.dismiss")}

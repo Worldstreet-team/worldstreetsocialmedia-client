@@ -1,20 +1,22 @@
 "use client";
 
-import { CaretDown, CaretRight, Heart, ChatCircle, UserPlus, Repeat, At, Bell } from "@phosphor-icons/react";
+import { CaretDown, CaretRight, Heart, ChatCircle, UserPlus, Repeat, At, Bell, Check } from "@phosphor-icons/react";
 import clsx from "clsx";
 import { motion, useReducedMotionConfig } from "framer-motion";
-import { useAtomValue } from "jotai";
+import { useAtom, useAtomValue } from "jotai";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import type { AppNotification } from "@/components/notifications/types";
 import { displayName } from "@/components/ui/PersonName";
 import { SafeAvatar } from "@/components/ui/SafeAvatar";
-import { usePulse } from "@/components/ui/Toast/ToastContext";
+import { usePulse, useToast } from "@/components/ui/Toast/ToastContext";
 import { useT } from "@/i18n/client";
 import { useAppPathname } from "@/i18n/useAppPathname";
 import { EASE } from "@/lib/motion-presets";
+import { followUserDirect } from "@/lib/upload-direct";
 import { notificationsAtom, notificationsLoadedAtom } from "@/store/notifications.atom";
+import { followingIdsAtom } from "@/store/ui.atom";
 
 /**
  * The notification island (owner pick 2026-10-12, "Toasts · islands").
@@ -34,6 +36,8 @@ import { notificationsAtom, notificationsLoadedAtom } from "@/store/notification
  */
 
 const HOLD_MS = 6500;
+/** "Align back" turns into "Aligned", then the pill leaves (prototype). */
+const ALIGNED_LEAVE_MS = 1300;
 const PULSE_KEY = "notifications";
 const MAX_LIST = 4;
 
@@ -67,6 +71,11 @@ export function NotificationIsland() {
 	const seen = useRef<Set<string> | null>(null);
 	const [queue, setQueue] = useState<AppNotification[]>([]);
 	const [open, setOpen] = useState(false);
+	const { toast } = useToast();
+	const [followingIds, setFollowingIds] = useAtom(followingIdsAtom);
+	/** The sender just aligned back from the pill (profile id). */
+	const [alignedBack, setAlignedBack] = useState<string | null>(null);
+	const leaveTimer = useRef<number | null>(null);
 
 	const onNotifications = pathname.startsWith("/notifications");
 
@@ -86,7 +95,42 @@ export function NotificationIsland() {
 	const dismiss = useCallback(() => {
 		setQueue([]);
 		setOpen(false);
+		setAlignedBack(null);
+		if (leaveTimer.current) window.clearTimeout(leaveTimer.current);
+		leaveTimer.current = null;
 	}, []);
+
+	/*
+	 * The notifications page's follow-back, the same calls in the same
+	 * order (optimistic id into followingIdsAtom, followUserDirect, roll
+	 * back and say so on failure). The pill then reads "Aligned" and leaves
+	 * 1.3s later (prototype `align-back`, owner 2026-12-03).
+	 */
+	const alignBack = useCallback(
+		async (profileId: string) => {
+			if (!profileId) return;
+			setAlignedBack(profileId);
+			setFollowingIds((prev) => (prev.includes(profileId) ? prev : [...prev, profileId]));
+			if (leaveTimer.current) window.clearTimeout(leaveTimer.current);
+			leaveTimer.current = window.setTimeout(() => {
+				leaveTimer.current = null;
+				dismiss();
+			}, ALIGNED_LEAVE_MS);
+			const res = await followUserDirect(profileId);
+			if (!res.success) {
+				setFollowingIds((prev) => prev.filter((x) => x !== profileId));
+				toast(res.message || t("rail.followFailed"), { type: "error" });
+			}
+		},
+		[setFollowingIds, dismiss, toast, t],
+	);
+
+	useEffect(
+		() => () => {
+			if (leaveTimer.current) window.clearTimeout(leaveTimer.current);
+		},
+		[],
+	);
 
 	useEffect(() => {
 		if (onNotifications) dismiss();
@@ -190,7 +234,8 @@ export function NotificationIsland() {
 
 		const sentence = single ? (
 			<span className="line-clamp-2">
-				<span className="font-semibold">{displayName(first.sender)}</span> {verb}
+				<span className="font-semibold">{displayName(first.sender)}</span>{" "}
+				<span className="text-muted">{verb}</span>
 			</span>
 		) : (
 			<span className="line-clamp-2">
@@ -199,28 +244,60 @@ export function NotificationIsland() {
 			</span>
 		);
 
+		/*
+		 * Prototype pills (owner 2026-12-03, prototype port, Round 2): one
+		 * notification is the face and one sentence, and a tap on it goes
+		 * there. A new alignment carries the gold "Align back" (unless you
+		 * already align with them), and a tap elsewhere on that pill opens
+		 * Notifications. Several keep "View", which grows the short list.
+		 */
+		const senderId = first.sender?._id ? String(first.sender._id) : "";
+		const followPill = single && first.type === "follow" && Boolean(senderId);
+		const already =
+			Boolean(first.sender?.isFollowing) || (senderId !== "" && followingIds.includes(senderId));
+		const justAligned = followPill && alignedBack === senderId;
+
+		const actions = single
+			? followPill && (justAligned || !already)
+				? [
+						justAligned
+							? {
+									label: t("profile.followingState"),
+									icon: <Check size={12} weight="bold" />,
+									disabled: true,
+									keepOpen: true,
+									onClick: () => {},
+								}
+							: {
+									label: t("notif.followBack"),
+									primary: true,
+									keepOpen: true,
+									onClick: () => void alignBack(senderId),
+								},
+					]
+				: []
+			: [{ label: t("pulse.view"), onClick: () => setOpen(true) }];
+
 		show(
 			{
 				key: PULSE_KEY,
 				text: single ? `${displayName(first.sender)} ${verb}` : `${newCount}: ${summary}`,
 				content: sentence,
 				lead,
-				actions: [
-					{
-						label: t("pulse.view"),
-						// One goes straight to it; several open the short list.
-						onClick: single ? () => go(hrefFor(first)) : () => setOpen(true),
-					},
-				],
+				actions,
+				onPress: single
+					? () => go(followPill ? "/notifications" : hrefFor(first))
+					: () => setOpen(true),
 				dismissible: true,
-				duration: open ? 0 : HOLD_MS,
+				hideClose: single,
+				duration: open || justAligned ? 0 : HOLD_MS,
 				onDismiss: dismiss,
 				card,
 				onCollapse: () => setOpen(false),
 			},
 			"state",
 		);
-	}, [queue, open, t, router, reduce, show, clear, dismiss]);
+	}, [queue, open, t, router, reduce, show, clear, dismiss, followingIds, alignedBack, alignBack]);
 
 	useEffect(() => () => clear(PULSE_KEY), [clear]);
 

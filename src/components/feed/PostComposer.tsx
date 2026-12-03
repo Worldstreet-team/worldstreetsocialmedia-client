@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertTriangle } from "@/components/ui/icons";
+import { AlertTriangle, Check } from "@/components/ui/icons";
 import { imageMeta, videoMeta } from "@/lib/media-meta";
 
 import dynamic from "next/dynamic";
@@ -28,7 +28,8 @@ import {
 import { VanishingPlaceholder } from "@/components/ui/VanishingPlaceholder";
 import { useT } from "@/i18n/client";
 import { useUser } from "@clerk/nextjs";
-import { createPostAction } from "@/lib/post.actions";
+import { createPostAction, deletePostAction } from "@/lib/post.actions";
+import { useOpenPost } from "@/components/feed/PostLayer";
 import { postFormDirect } from "@/lib/upload-direct";
 import { getSubscriptionAction } from "@/lib/subscription.actions";
 import { getCommunitiesAction } from "@/lib/community.actions";
@@ -37,7 +38,7 @@ import {
 	AudiencePicker,
 	type AudienceCommunity,
 } from "@/components/community/AudiencePicker";
-import { useToast } from "@/components/ui/Toast/ToastContext";
+import { usePulse, useToast } from "@/components/ui/Toast/ToastContext";
 import { compressImage } from "@/lib/image-compress";
 import { analyzeAudioFile } from "@/lib/audio-analyze";
 import { cutAudioPreview, makeTinyThumb } from "@/lib/sale-teasers";
@@ -104,6 +105,8 @@ import {
 
 interface PostComposerProps {
 	onPostSuccess?: (post?: any) => void;
+	/** "Posted · Undo" deleted the post again; the host drops its row. */
+	onPostUndone?: (id: string) => void;
 	onPostStart?: () => void;
 	/**
 	 * Rendered inside a community: the audience is fixed to it and the picker
@@ -310,6 +313,7 @@ function fetchComposerLimits() {
 
 export const PostComposer = ({
 	onPostSuccess,
+	onPostUndone,
 	onPostStart,
 	community,
 	alwaysOpen = false,
@@ -481,6 +485,8 @@ export const PostComposer = ({
 	const emojiPickerRef = useRef<HTMLDivElement>(null);
 	const editorRef = useRef<MentionInputHandle>(null);
 	const { toast } = useToast();
+	const { show: showPulse } = usePulse();
+	const openPost = useOpenPost();
 	// One door for audio, whether it came from the picker or the recorder:
 	// validate, decode for duration + peaks, become THE attachment.
 	const attachAudioFile = useCallback(
@@ -1050,7 +1056,47 @@ export const PostComposer = ({
 				setLinkPreview(null);
 				lastCheckedUrl.current = null;
 				setShowEmojiPicker(false);
-				toast("Post published!", { type: "success" });
+				// Prototype "✓ Posted · View · Undo" (owner 2026-12-03, Round 2).
+				// Undo is the post menu's own delete; nothing new on the gateway.
+				const postedId: string | undefined = result.data?._id;
+				if (postedId) {
+					const pulseKey = `posted:${postedId}`;
+					showPulse({
+						key: pulseKey,
+						text: t("pulse.posted"),
+						lead: (
+							<span className="flex pl-2.5">
+								<Check className="h-[17px] w-[17px] text-primary" strokeWidth={2.4} />
+							</span>
+						),
+						actions: [
+							{ label: t("pulse.view"), onClick: () => openPost(postedId) },
+							{
+								label: t("pulse.undo"),
+								onClick: async () => {
+									const res = await deletePostAction(postedId);
+									if (res.success) {
+										onPostUndone?.(postedId);
+										showPulse({
+											key: `${pulseKey}:undone`,
+											text: t("pulse.postRemoved"),
+											dismissible: true,
+											hideClose: true,
+											duration: 1600,
+										});
+									} else {
+										toast("Failed to delete post", { type: "error" });
+									}
+								},
+							},
+						],
+						dismissible: true,
+						hideClose: true,
+						duration: 5000,
+					});
+				} else {
+					toast("Post published!", { type: "success" });
+				}
 				onPostSuccess?.(result.data);
 			} else {
 				toast(result.message || "Failed to post", { type: "error" });

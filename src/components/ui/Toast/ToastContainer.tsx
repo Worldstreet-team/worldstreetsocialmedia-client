@@ -24,6 +24,9 @@ interface ToastContainerProps {
  * header on a phone. A new message morphs the same pill rather than
  * stacking a second one.
  *
+ * Desktop: 16px below the top of the viewport (the top bar is gone,
+ * Round 2), still centred over the column. Phone: under the mobile header.
+ *
  * Placed by measuring `#main-content` (MainShell), the visible copy of it,
  * whenever the pill shows or the window resizes. A route without that
  * column (Messages, Explore) gets the top centre of the screen.
@@ -33,6 +36,13 @@ interface ToastContainerProps {
 const MIN_SHOW_MS = 1600;
 const GAP = 12;
 const GUTTER = 16;
+/** Desktop: the pill floats this far below the top of the viewport. The
+ *  64px top bar is gone (owner 2026-12-03, prototype port, Round 2), so it
+ *  no longer sits under a header; the prototype's dock is 16px down. */
+const DESKTOP_TOP = 16;
+/** Mirrors `PHONE_QUERY`'s width half: under md the column runs under the
+ *  mobile header and the pill sits beneath it. */
+const DESKTOP_QUERY = "(min-width: 768px)";
 
 type Place = { top: number; left: number; width: number };
 
@@ -43,6 +53,13 @@ function measure(): Place | null {
 	if (!main) return null;
 	const r = main.getBoundingClientRect();
 	if (r.width < 240) return null;
+	if (window.matchMedia(DESKTOP_QUERY).matches) {
+		return {
+			top: Math.max(0, r.top) + DESKTOP_TOP,
+			left: r.left + GUTTER,
+			width: r.width - GUTTER * 2,
+		};
+	}
 	// On a phone the column runs under the fixed header and pads itself
 	// clear of it; the padding is where the header ends.
 	const pad = Number.parseFloat(getComputedStyle(main).paddingTop) || 0;

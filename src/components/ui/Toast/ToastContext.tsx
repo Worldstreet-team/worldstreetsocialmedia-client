@@ -30,6 +30,15 @@ export type ToastPosition =
 export interface ToastAction {
 	label: string;
 	onClick: () => void;
+	/** The one gold action (prototype `.pbtn.pri`: "Align back"). Unset is
+	 *  the neutral wash pill ("View", "Undo"). */
+	primary?: boolean;
+	/** A glyph before the label ("✓ Aligned"). */
+	icon?: ReactNode;
+	disabled?: boolean;
+	/** The action answers the message in place (the pill updates itself)
+	 *  instead of dismissing it. */
+	keepOpen?: boolean;
 }
 
 export interface Toast {
@@ -77,6 +86,9 @@ export interface PulseEntry {
 	busy?: boolean;
 	/** Shows the dismiss control and lets Escape dismiss it. */
 	dismissible?: boolean;
+	/** Dismissible by Escape and a tap on the words, but no X: the
+	 *  prototype's pills carry only their actions (owner 2026-12-03). */
+	hideClose?: boolean;
 	/** Auto-dismiss after this many ms of being SHOWN (hover and focus hold
 	 *  it). 0 or unset: stays until dismissed or cleared. */
 	duration?: number;
@@ -107,6 +119,9 @@ interface PulseContextType {
 
 const ToastContext = createContext<ToastContextType | undefined>(undefined);
 const PulseContext = createContext<PulseContextType | undefined>(undefined);
+/** The key the Pulse is showing now, or null. Its own context so sources
+ *  that only show and clear (the feed) never re-render when it moves. */
+const PulseCurrentContext = createContext<string | null>(null);
 
 type Store = { queue: PulseEntry[]; states: PulseEntry[] };
 
@@ -190,7 +205,9 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
 	return (
 		<ToastContext.Provider value={toastValue}>
 			<PulseContext.Provider value={pulseValue}>
-				{children}
+				<PulseCurrentContext.Provider value={current?.key ?? null}>
+					{children}
+				</PulseCurrentContext.Provider>
 				<ToastContainer
 					current={current}
 					waiting={store.queue.length > 1}
@@ -217,4 +234,10 @@ export function usePulse() {
 		throw new Error("usePulse must be used within a ToastProvider");
 	}
 	return context;
+}
+
+/** What the Pulse is showing right now (its key), or null when it is idle.
+ *  For a source that should only speak when nothing else is (a live room). */
+export function usePulseCurrent() {
+	return useContext(PulseCurrentContext);
 }

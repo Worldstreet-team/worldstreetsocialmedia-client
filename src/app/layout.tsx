@@ -32,6 +32,7 @@ import VoiceRoomHost from "@/components/voice/VoiceRoomHost";
 import { LiveDock } from "@/components/live/LiveDock";
 import { NotificationCountSync } from "@/components/providers/NotificationCountSync";
 import { NotificationIsland } from "@/components/notifications/NotificationIsland";
+import { LivePulse } from "@/components/voice/LivePulse";
 import { PwaSync } from "@/components/providers/PwaSync";
 import { ThemeColorSync } from "@/components/providers/ThemeColorSync";
 import { NavHistoryTracker } from "@/lib/nav";
@@ -250,6 +251,7 @@ export default async function RootLayout({
                                         <GlobalMessageListener />
                                         <NotificationCountSync />
                                         <NotificationIsland />
+                                        <LivePulse />
                                         <PwaSync />
                                         <ThemeColorSync />
                                         <NavHistoryTracker />

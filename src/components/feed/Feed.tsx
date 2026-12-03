@@ -34,7 +34,6 @@ import {
 	PostProps,
 } from "@/components/feed/PostCard";
 import { PostComposer } from "@/components/feed/PostComposer";
-import { SpaceLiveBar } from "@/components/voice/SpaceLiveBar";
 import axios from "axios";
 import { useAuth } from "@clerk/nextjs";
 import { BACKEND_URL } from "@/const";
@@ -835,50 +834,53 @@ export default function Feed({
 				text: refreshing ? t("feed.newPosts.loading") : label,
 				onPress: () => showNewPostsRef.current(),
 				busy: refreshing,
-				lead: (
-					<span className="flex items-center gap-2 pl-1.5">
-						{refreshing ? (
-							<span
-								aria-hidden
-								className="h-[14px] w-[14px] rounded-pill border-2 border-hairline border-t-gold animate-spin"
-							/>
-						) : (
-							<ArrowUp className="h-[14px] w-[14px] text-gold" />
-						)}
-						{faces.length > 0 && (
-							<span className="flex items-center">
-								{faces.slice(0, MAX_FACES).map((face) => (
-									<span
-										key={face.key}
-										className="relative -ml-2 h-7 w-7 shrink-0 overflow-hidden rounded-pill bg-raised ring-2 ring-surface first:ml-0"
-									>
-										<SafeAvatar src={face.avatar} />
-									</span>
-								))}
-								{/* min-w, not a fixed w, so "+12" cannot spill out of
-								    its circle. */}
-								{faces.length > MAX_FACES && (
-									<span className="relative -ml-2 flex h-7 min-w-7 shrink-0 items-center justify-center rounded-pill bg-raised px-1.5 text-[calc(11px*var(--ws-fs))] font-semibold tabular-nums text-primary ring-2 ring-surface">
-										+{faces.length - MAX_FACES}
-									</span>
-								)}
-							</span>
-						)}
-					</span>
-				),
+				// Prototype `pulseNewPosts` (owner 2026-12-03, Round 2): the
+				// faces stacked first, the bold count, the up arrow last.
+				lead:
+					refreshing || faces.length > 0 ? (
+						<span className="flex items-center pl-1">
+							{refreshing ? (
+								<span
+									aria-hidden
+									className="ml-2 h-[14px] w-[14px] rounded-pill border-2 border-hairline border-t-gold animate-spin"
+								/>
+							) : (
+								<>
+									{faces.slice(0, MAX_FACES).map((face) => (
+										<span
+											key={face.key}
+											className="relative -ml-2 h-7 w-7 shrink-0 overflow-hidden rounded-pill bg-raised ring-2 ring-surface first:ml-0"
+										>
+											<SafeAvatar src={face.avatar} />
+										</span>
+									))}
+									{/* min-w, not a fixed w, so "+12" cannot spill out of
+									    its circle. */}
+									{faces.length > MAX_FACES && (
+										<span className="relative -ml-2 flex h-7 min-w-7 shrink-0 items-center justify-center rounded-pill bg-raised px-1.5 text-[calc(11px*var(--ws-fs))] font-semibold tabular-nums text-primary ring-2 ring-surface">
+											+{faces.length - MAX_FACES}
+										</span>
+									)}
+								</>
+							)}
+						</span>
+					) : undefined,
 				// Other people posting rolls the number; nothing pops.
 				content: refreshing ? (
 					t("feed.newPosts.loading")
 				) : (
-					<span className="tabular-nums">
-						<span className="relative inline-flex">
-							<AnimatePresence mode="popLayout" initial={false}>
-								<motion.span key={pendingCount} {...swap} className="inline-block">
-									{pendingCount}
-								</motion.span>
-							</AnimatePresence>
-						</span>{" "}
-						{pendingCount === 1 ? t("feed.newPosts.one") : t("feed.newPosts")}
+					<span className="flex items-center gap-2">
+						<span className="font-semibold tabular-nums">
+							<span className="relative inline-flex">
+								<AnimatePresence mode="popLayout" initial={false}>
+									<motion.span key={pendingCount} {...swap} className="inline-block">
+										{pendingCount}
+									</motion.span>
+								</AnimatePresence>
+							</span>{" "}
+							{pendingCount === 1 ? t("feed.newPosts.one") : t("feed.newPosts")}
+						</span>
+						<ArrowUp className="h-[15px] w-[15px] shrink-0 text-primary" />
 					</span>
 				),
 			},
@@ -1142,6 +1144,16 @@ export default function Feed({
 		}
 	};
 
+	// "Posted · Undo" (owner 2026-12-03, prototype port): the composer
+	// deletes the post through the same delete action as the post menu;
+	// the timeline just lets go of the row it prepended.
+	const handlePostUndone = (id: string) => {
+		setFeedState((prev) => ({
+			...prev,
+			posts: prev.posts.filter((p) => p.id !== id),
+		}));
+	};
+
 	fetchFeedRef.current = fetchFeed as never;
 	showNewPostsRef.current = showNewPosts;
 
@@ -1192,12 +1204,10 @@ export default function Feed({
 			    The note is drawn by the Pulse now (see the effect beside
 			    `faces`), not a sticky pill under the tabs. */}
 
-			{/* Live audio rooms surface where everyone actually is — the top
-			    of the timeline (X's Spacebar position). Renders nothing when
-			    nothing is live. */}
-			<div className="animate-rise" style={{ animationDelay: "40ms" }}>
-				<SpaceLiveBar />
-			</div>
+			{/* No live strip above the composer any more (owner 2026-12-03,
+			    prototype port, Round 2): a live room announces itself as a
+			    Pulse pop-up instead (`LivePulse`, root layout), which taps
+			    open into a card with Join. SpaceLiveBar.tsx is kept. */}
 
 			{/* A normal feed row, not a card (owner ruling 2026-08-26): the
 			    card-depth gradient + inset margins made the composer the
@@ -1210,6 +1220,7 @@ export default function Feed({
 				<PostComposer
 					onPostStart={handlePostStart}
 					onPostSuccess={handlePostSuccess}
+					onPostUndone={handlePostUndone}
 				/>
 			</div>
 
