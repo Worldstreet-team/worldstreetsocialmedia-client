@@ -2,14 +2,14 @@
 
 import Link from "next/link";
 import { useAtomValue } from "jotai";
-import { useEffect, useState } from "react";
-import { motion } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { SafeAvatar } from "@/components/ui/SafeAvatar";
 import { UserBadges } from "@/components/ui/UserBadges";
 import { VoteBox } from "@/components/votes/VoteBox";
 import { getVoteCycle, getVoteLeaderboard, type VoteCycleInfo } from "@/lib/votes";
 import { motionReduced } from "@/lib/motion";
-import { press } from "@/lib/motion-presets";
+import { press, swap } from "@/lib/motion-presets";
 import { userAtom } from "@/store/user.atom";
 
 interface BoardRow {
@@ -82,6 +82,19 @@ export function WeeklyVoteCard() {
 	const mine = mineAt >= 0 ? board?.[mineAt] : undefined;
 	const tenth = board?.[9];
 
+	// A new leader after a vote (the board changing under the card) flashes
+	// the leader block once, and the standing line rolls rather than cuts
+	// (prototype port, owner 2026-12-03). The first board is the baseline.
+	const lastLeader = useRef<string | null | undefined>(undefined);
+	const [leaderFlash, setLeaderFlash] = useState(0);
+	const leaderId = board === null ? undefined : (leader?.post.id ?? null);
+	useEffect(() => {
+		if (leaderId === undefined) return;
+		const prev = lastLeader.current;
+		lastLeader.current = leaderId;
+		if (prev !== undefined && prev !== leaderId && leaderId) setLeaderFlash((k) => k + 1);
+	}, [leaderId]);
+
 	let standing: { title: string; line: string };
 	if (mine && mineAt < 10) standing = { title: `Your post is #${mineAt + 1}`, line: mineAt === 0 ? "You're leading" : "In the top 10" };
 	else if (mine && tenth) standing = { title: `Your post is #${mineAt + 1}`, line: `${n(tenth.votes - mine.votes + 1)} votes from the top 10` };
@@ -108,8 +121,15 @@ export function WeeklyVoteCard() {
 			) : leader ? (
 				<Link
 					href={`/post/${leader.post.id}`}
-					className="mx-3 mt-3 flex flex-col gap-3 rounded-xl bg-primary/5 p-4 transition-colors hover:bg-primary/10"
+					className="relative isolate mx-3 mt-3 flex flex-col gap-3 rounded-xl bg-primary/5 p-4 transition-colors hover:bg-primary/10"
 				>
+					{leaderFlash > 0 && (
+						<span
+							key={leaderFlash}
+							aria-hidden
+							className="ws-row-flash pointer-events-none absolute inset-0 -z-10 rounded-xl"
+						/>
+					)}
 					<span className="flex min-w-0 items-center gap-2.5">
 						<span className="relative h-10 w-10 shrink-0 overflow-hidden rounded-pill bg-raised">
 							<SafeAvatar src={leader.author.avatar} />
@@ -156,7 +176,17 @@ export function WeeklyVoteCard() {
 
 			<div className="mt-4 flex items-center gap-3 px-3">
 				<span className="flex min-w-0 flex-1 flex-col">
-					<span className="truncate font-sans text-[calc(14px*var(--ws-fs))] font-medium text-primary">{standing.title}</span>
+					<span className="relative overflow-hidden">
+						<AnimatePresence mode="wait" initial={false}>
+							<motion.span
+								key={standing.title}
+								{...swap}
+								className="block truncate font-sans text-[calc(14px*var(--ws-fs))] font-medium text-primary"
+							>
+								{standing.title}
+							</motion.span>
+						</AnimatePresence>
+					</span>
 					<span className="truncate font-sans text-[calc(13px*var(--ws-fs))] tabular-nums text-muted">{standing.line}</span>
 				</span>
 				<motion.span {...press} className="shrink-0">

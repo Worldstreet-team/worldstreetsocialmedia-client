@@ -2,13 +2,14 @@
 
 import { motionReduced } from "@/lib/motion";
 
-import { useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import clsx from "clsx";
 import { useSetAtom } from "jotai";
 import { premiumOpenAtom } from "@/store/ui.atom";
 import { useT } from "@/i18n/client";
 import { XSTREAM_WEB_URL } from "@/const";
 import { MarketSquareLockup } from "@/assets/icons/MarketMark";
+import { PROMO_STRIP } from "@/lib/motion-presets";
 import { PremiumScene, WolfScene, XstreamScene } from "./promo/PromoScenes";
 
 /**
@@ -26,6 +27,14 @@ import { PremiumScene, WolfScene, XstreamScene } from "./promo/PromoScenes";
  *
  * The strip does not rotate on its own; it scrolls (a trackpad swipe, a
  * drag on a phone) and the dots follow it and jump to a card.
+ *
+ * Scroll-driven depth (owner 2026-12-03, prototype port): the next card
+ * peeks in, the cards beside the active one sit at 0.93 and dimmed, each
+ * card's art drifts a few px against the scroll, and the active dot
+ * stretches into a pill, all read from the scroller's position once per
+ * frame (`PROMO_STRIP` in motion-presets). Written straight to the DOM, not
+ * through state, so a swipe never re-renders the comps. Reduced motion
+ * (either trigger): every card at rest, the dots switch by class.
  */
 export function PromoBanners() {
 	const t = useT();
@@ -93,12 +102,14 @@ export function PromoBanners() {
 						src="/images/promo/ambience-dark.webp"
 						alt=""
 						aria-hidden="true"
+						data-promo-art
 						className="promo-amb promo-amb-dark"
 					/>
 					<img
 						src="/images/promo/ambience-light.webp"
 						alt=""
 						aria-hidden="true"
+						data-promo-art
 						className="promo-amb promo-amb-light"
 					/>
 					<span className="relative flex h-full flex-col p-4">
@@ -123,6 +134,83 @@ export function PromoBanners() {
 		return card ? card.offsetWidth + 10 : 1;
 	};
 
+	const dots = useRef<(HTMLButtonElement | null)[]>([]);
+	const frame = useRef(0);
+	const count = cards.length;
+
+	/**
+	 * Where the strip is, in cards (fractional). The last card can never
+	 * reach the snap-start slot (the track ends first), so the final stretch
+	 * of scroll is mapped onto the last step: at the end, the last card is
+	 * the active one, at full size.
+	 */
+	const position = (el: HTMLDivElement) => {
+		const st = step();
+		const max = Math.max(1, el.scrollWidth - el.clientWidth);
+		const lastStart = (count - 2) * st;
+		const x = el.scrollLeft;
+		if (x <= lastStart || max <= lastStart) return x / st;
+		return count - 2 + (x - lastStart) / (max - lastStart);
+	};
+
+	const paint = useCallback(() => {
+		frame.current = 0;
+		const el = track.current;
+		if (!el) return;
+		const pos = position(el);
+		setIndex(Math.min(count - 1, Math.max(0, Math.round(pos))));
+		const still = motionReduced();
+		const kids = Array.from(el.children) as HTMLElement[];
+		kids.forEach((card, i) => {
+			const rel = i - pos;
+			const d = Math.min(1, Math.abs(rel));
+			// Market Square's ambience is already overscaled by its own
+			// drift, so it only translates; a comp's camera rig also scales.
+			const marked = Array.from(card.querySelectorAll<HTMLElement>("[data-promo-art]"));
+			const rig = marked.length ? null : (card.firstElementChild as HTMLElement | null);
+			const arts = rig ? [rig] : marked;
+			if (still) {
+				card.style.scale = "";
+				card.style.opacity = "";
+				for (const a of arts) {
+					a.style.translate = "";
+					a.style.scale = "";
+				}
+				return;
+			}
+			card.style.scale = String(1 - (1 - PROMO_STRIP.sideScale) * d);
+			card.style.opacity = String(1 - (1 - PROMO_STRIP.sideOpacity) * d);
+			const shift = -Math.max(-1.5, Math.min(1.5, rel)) * PROMO_STRIP.parallaxPx;
+			for (const a of arts) {
+				a.style.translate = `${shift.toFixed(2)}px 0`;
+				if (a === rig) a.style.scale = String(PROMO_STRIP.artScale);
+			}
+		});
+		dots.current.forEach((dot, i) => {
+			if (!dot) return;
+			if (still) {
+				dot.style.width = "";
+				return;
+			}
+			const near = 1 - Math.min(1, Math.abs(i - pos));
+			dot.style.width = `${PROMO_STRIP.dot + (PROMO_STRIP.dotActive - PROMO_STRIP.dot) * near}px`;
+		});
+	}, [count]);
+
+	const schedule = useCallback(() => {
+		if (!frame.current) frame.current = requestAnimationFrame(paint);
+	}, [paint]);
+
+	useEffect(() => {
+		paint();
+		window.addEventListener("resize", schedule);
+		return () => {
+			window.removeEventListener("resize", schedule);
+			if (frame.current) cancelAnimationFrame(frame.current);
+			frame.current = 0;
+		};
+	}, [paint, schedule]);
+
 	const goTo = (i: number) => {
 		track.current?.scrollTo({
 			left: i * step(),
@@ -134,14 +222,7 @@ export function PromoBanners() {
 		<div>
 			<div
 				ref={track}
-				onScroll={(e) =>
-					setIndex(
-						Math.min(
-							cards.length - 1,
-							Math.round(e.currentTarget.scrollLeft / step()),
-						),
-					)
-				}
+				onScroll={schedule}
 				className="flex snap-x snap-mandatory gap-2.5 overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
 			>
 				{cards.map((c) => c.node)}
@@ -151,12 +232,17 @@ export function PromoBanners() {
 				{cards.map((c, i) => (
 					<button
 						key={c.key}
+						ref={(el) => {
+							dots.current[i] = el;
+						}}
 						type="button"
 						aria-label={c.label}
 						aria-current={i === index}
 						onClick={() => goTo(i)}
 						className={clsx(
-							"h-[5px] cursor-pointer rounded-pill transition-all",
+							// Width is written per frame from the scroll (see paint);
+							// the classes are the resting and reduced-motion state.
+							"h-[5px] cursor-pointer rounded-pill transition-colors",
 							i === index
 								? "w-4 bg-primary"
 								: "w-[5px] bg-primary/20 hover:bg-primary/40",

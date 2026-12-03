@@ -128,6 +128,9 @@ export interface Preferences {
 		 *  Sidebar", Collapsed=true; redesign 2026-12-02). On the account, so
 		 *  a reload or another device finds the rail as it was left. */
 		sidebarCollapsed: boolean;
+		/** The rail wallet's balance blurred in place (prototype port, owner
+		 *  2026-12-03). On the account so it stays hidden on every device. */
+		hideBalance: boolean;
 	};
 	content: {
 		defaultFeed: FeedTab;
@@ -197,7 +200,7 @@ export const DEFAULTS: Preferences = {
 		showLikes: true,
 	},
 	notifications: { messageAlerts: true, defaultTab: "all" },
-	advanced: { seenTours: [], collapsedSettings: [], messagesInboxPinned: false, sidebarCollapsed: false },
+	advanced: { seenTours: [], collapsedSettings: [], messagesInboxPinned: false, sidebarCollapsed: false, hideBalance: false },
 	content: {
 		defaultFeed: "foryou",
 		showStories: true,
@@ -347,6 +350,10 @@ export function normalizePrefs(raw: unknown): Preferences {
 			),
 			sidebarCollapsed: bool(
 				(p.advanced as { sidebarCollapsed?: unknown })?.sidebarCollapsed,
+				false,
+			),
+			hideBalance: bool(
+				(p.advanced as { hideBalance?: unknown })?.hideBalance,
 				false,
 			),
 			seenTours: Array.isArray((p.advanced as { seenTours?: unknown })?.seenTours)

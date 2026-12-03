@@ -3,7 +3,7 @@
 import { useBackWithFallback } from "@/lib/nav";
 import clsx from "clsx";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { ArrowLeft, Crown, Lightning } from "@phosphor-icons/react";
 import { useRouter } from "next/navigation";
@@ -13,6 +13,7 @@ import { VoteCountdown } from "@/components/votes/VoteCountdown";
 import { formatCompact } from "@/lib/utils";
 import { getVoteLeaderboard } from "@/lib/votes";
 import {
+	rankReorder,
 	reveal,
 	staggerItem,
 	staggerParentFast,
@@ -56,6 +57,26 @@ export function VotesScreen() {
 	const goBack = useBackWithFallback();
 	const [board, setBoard] = useState<BoardRow[] | null>(null);
 	const [history, setHistory] = useState<any[]>([]);
+
+	// Rows whose rank moved since the last board this screen held, each with a
+	// token that re-keys its flash (prototype port, owner 2026-12-03). The
+	// first board sets the baseline and flashes nothing.
+	const lastRanks = useRef<Map<string, number> | null>(null);
+	const [flash, setFlash] = useState<Record<string, number>>({});
+	useEffect(() => {
+		if (!board) return;
+		const next = new Map(board.map((r, i) => [r.post.id, i]));
+		const prev = lastRanks.current;
+		lastRanks.current = next;
+		if (!prev) return;
+		const moved = board.filter((r, i) => prev.has(r.post.id) && prev.get(r.post.id) !== i);
+		if (!moved.length) return;
+		setFlash((f) => {
+			const out = { ...f };
+			for (const r of moved) out[r.post.id] = (out[r.post.id] ?? 0) + 1;
+			return out;
+		});
+	}, [board]);
 
 	useEffect(() => {
 		// The 60s module cache resolves synchronously-fast on a revisit, so
@@ -138,11 +159,23 @@ export function VotesScreen() {
 					className="flex flex-col gap-1 px-3"
 				>
 					{leader && (
-						<motion.div variants={staggerItem} className="mb-2">
+						<motion.div
+							variants={staggerItem}
+							layout="position"
+							transition={{ layout: rankReorder }}
+							className="mb-2"
+						>
 						<Link
 							href={`/post/${leader.post.id}`}
-							className="relative block overflow-hidden rounded-2xl bg-surface p-4 transition-colors hover:bg-raised"
+							className="relative isolate block overflow-hidden rounded-2xl bg-surface p-4 transition-colors hover:bg-raised"
 						>
+							{flash[leader.post.id] ? (
+								<span
+									key={`${leader.post.id}-${flash[leader.post.id]}`}
+									aria-hidden
+									className="ws-row-flash pointer-events-none absolute inset-0 -z-10"
+								/>
+							) : null}
 							<div className="flex items-center gap-2 font-sans text-[calc(13px*var(--ws-fs))] font-medium text-gold">
 								{/* The crown lands with the card it sits on. */}
 								<motion.span variants={staggerPop} className="flex">
@@ -206,8 +239,26 @@ export function VotesScreen() {
 						</motion.div>
 					)}
 
+					{/* When the board changes under the reader (ranks moved after a
+					    vote) the rows re-sort by FLIP (framer `layout`, 560ms on
+					    the settle curve) and a moved row flashes once (prototype
+					    port, owner 2026-12-03). Not a virtualised list, so
+					    `layout` is safe here. Reduced motion: MotionConfig cuts. */}
 					{rest.map((row, i) => (
-						<motion.div key={row.post.id} variants={staggerItem}>
+						<motion.div
+							key={row.post.id}
+							variants={staggerItem}
+							layout="position"
+							transition={{ layout: rankReorder }}
+							className="relative isolate"
+						>
+						{flash[row.post.id] ? (
+							<span
+								key={`${row.post.id}-${flash[row.post.id]}`}
+								aria-hidden
+								className="ws-row-flash pointer-events-none absolute inset-0 -z-10 rounded-xl"
+							/>
+						) : null}
 						<Link
 							href={`/post/${row.post.id}`}
 							// One line per row on the bare page (owner 2026-12-03,

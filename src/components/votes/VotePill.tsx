@@ -1,7 +1,7 @@
 "use client";
 
 import clsx from "clsx";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useAnimationControls, useReducedMotionConfig } from "framer-motion";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -14,7 +14,7 @@ import {
 import { useToast } from "@/components/ui/Toast/ToastContext";
 import { VoteBox } from "@/components/votes/VoteBox";
 import { haptic } from "@/lib/haptics";
-import { press, swap } from "@/lib/motion-presets";
+import { ballotDrop, press, shake, swap } from "@/lib/motion-presets";
 import { formatCompact } from "@/lib/utils";
 import {
 	castVote,
@@ -48,6 +48,11 @@ export function VotePill({
 	// Voted from this card in this visit. The feed does not say whether the
 	// reader has voted for a post before, so the pill claims only what it saw.
 	const [votedHere, setVotedHere] = useState(false);
+	// The ballot drop on the pill (prototype port, owner 2026-12-03): the
+	// person's own vote lands in the pill when the sheet closes, where they
+	// can see it, not behind the scrim. 0 = never dropped.
+	const [drop, setDrop] = useState(0);
+	const dropPending = useRef(false);
 
 	useEffect(() => setCount(votes), [votes]);
 
@@ -78,7 +83,13 @@ export function VotePill({
 							: "bg-primary/5 text-muted group-hover:bg-primary/10 group-hover:text-primary",
 					)}
 				>
-					<VoteBox open={false} size={14} />
+					<motion.span
+						key={drop}
+						{...(drop > 0 ? ballotDrop : { initial: false })}
+						className="flex"
+					>
+						<VoteBox open={false} ballotKey={drop} size={14} />
+					</motion.span>
 					<span className="relative overflow-hidden">
 						<AnimatePresence mode="wait" initial={false}>
 							<motion.span key={label} {...swap} className="block whitespace-nowrap">
@@ -93,10 +104,17 @@ export function VotePill({
 					postId={postId}
 					count={count}
 					isMine={isMine}
-					onClose={() => setOpen(false)}
+					onClose={() => {
+						setOpen(false);
+						if (dropPending.current) {
+							dropPending.current = false;
+							setDrop((k) => k + 1);
+						}
+					}}
 					onVoted={(next) => {
 						setCount(next);
 						setVotedHere(true);
+						dropPending.current = true;
 					}}
 				/>
 			)}
@@ -136,6 +154,10 @@ function VoteSheet({
 	const [ballotKey, setBallotKey] = useState(0);
 	const shutTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 	const now = Date.now();
+	// A refused vote (the free one already used, a failed charge) shakes the
+	// button once (prototype port, owner 2026-12-03); not under reduced motion.
+	const buttonMotion = useAnimationControls();
+	const reduceMotion = useReducedMotionConfig();
 
 	useEffect(() => {
 		let alive = true;
@@ -175,8 +197,9 @@ function VoteSheet({
 			}
 		} else {
 			toast(res.message ?? "That vote didn't count", { type: "error" });
+			if (!reduceMotion) void buttonMotion.start(shake);
 		}
-	}, [busy, isMine, postId, count, onVoted, toast]);
+	}, [busy, isMine, postId, count, onVoted, toast, reduceMotion, buttonMotion]);
 
 	const price = cycle ? `$${(cycle.priceMinor / 100).toFixed(2)}` : null;
 	const ends = cycle ? new Date(cycle.endsAt) : null;
@@ -237,6 +260,7 @@ function VoteSheet({
 						</div>
 						<motion.button
 							{...press}
+							animate={buttonMotion}
 							type="button"
 							onClick={cast}
 							disabled={busy || isMine}
