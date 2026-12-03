@@ -236,3 +236,35 @@ html[data-ws-theme] {
 @utility glow-cta {
 	box-shadow: var(--cx-glow-cta);
 }
+
+/* The post card's hover (owner 2026-12-03: "something better" than a
+   lighter fill). The card does not move or change colour; it gains an
+   EDGE. A hairline ring fades in around it and the DS corner-lit edge
+   lights up at the top-left and bottom-right corners, so the card reads
+   as picked up without anything shifting under the pointer. Mouse only
+   (`hover: hover`), so a tap on a phone never leaves a stuck ring. One
+   DS beat, opacity and box-shadow only; reduced motion just snaps it. */
+@utility ws-card-hover {
+	box-shadow: inset 0 0 0 1px transparent;
+	transition: box-shadow var(--cx-dur) var(--cx-ease);
+	&::after {
+		content: "";
+		position: absolute;
+		inset: 0;
+		border-radius: inherit;
+		pointer-events: none;
+		border: 1px solid var(--cx-lit);
+		opacity: 0;
+		-webkit-mask: linear-gradient(320deg, #000 16%, #0000 22%);
+		mask: linear-gradient(320deg, #000 16%, #0000 22%);
+		transition: opacity var(--cx-dur) var(--cx-ease);
+	}
+	@media (hover: hover) {
+		&:hover {
+			box-shadow: inset 0 0 0 1px var(--cx-hairline);
+		}
+		&:hover::after {
+			opacity: calc(var(--cx-lit-opacity) * 1.6);
+		}
+	}
+}

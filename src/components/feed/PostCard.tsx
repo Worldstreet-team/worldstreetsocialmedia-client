@@ -1042,7 +1042,9 @@ const PostCardBody = memo(
         <article
             ref={articleRef}
             className={clsx(
-                "relative block rounded-2xl bg-sunken transition-colors",
+                "relative block rounded-2xl bg-sunken",
+                // The hover is an edge, not a lighter fill (ws-ds.css).
+                !post.isDetail && "ws-card-hover",
                 compact ? "px-3.5 pt-3.5 pb-3" : "px-4 pt-5 pb-4",
             )}
             // The whole card opens the post (owner 2026-09-28: "the entire
