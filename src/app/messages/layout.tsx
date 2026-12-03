@@ -1,5 +1,6 @@
 import { LeftSidebar } from "@/components/layout/LeftSidebar";
 import { WebTopBar } from "@/components/layout/WebTopBar";
+import { RouteTransitionMain } from "@/components/layout/useRouteTransition";
 import { MessagesFeatureTour } from "@/components/messages/MessagesFeatureTour";
 
 /**
@@ -22,9 +23,12 @@ export default function MessagesLayout({
 			<LeftSidebar />
 			<div className="flex min-h-dvh min-w-0 flex-1 flex-col">
 				<WebTopBar />
-				<main id="main-content" className="min-h-0 min-w-0 flex-1">
+				{/* Page transition on arrival from another page (owner
+				    2026-12-03, prototype port); moving between chats is a pane
+				    change and never animates. */}
+				<RouteTransitionMain id="main-content" className="min-h-0 min-w-0 flex-1">
 					{children}
-				</main>
+				</RouteTransitionMain>
 			</div>
 			<MessagesFeatureTour />
 		</div>

@@ -1598,6 +1598,23 @@ video,
 	animation: ws-ballot-drop 0.55s var(--ws-ease) 0.16s both;
 }
 
+/* A leaderboard row whose rank just changed glows once in the brand wash
+   and fades back (prototype port, owner 2026-12-03). Painted on an overlay
+   span so it never fights the row's own hover. Its rest is transparent, so
+   the reduced-motion flatten needs no twin: the flash simply never shows. */
+@keyframes ws-row-flash {
+  0%,
+  35% {
+    background-color: color-mix(in srgb, var(--ws-brand-primary) 14%, transparent);
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+.ws-row-flash {
+  animation: ws-row-flash 2.2s var(--ws-ease) both;
+}
+
 /* Toast glass.
    glass-frost sits at 82/86% so text stays legible on a full panel, which
    over a dark page reads as a flat box: the blur has nothing to show. A
@@ -2148,4 +2165,20 @@ html[data-ws-motion="reduce"] .ws-wm-fill,
 html[data-ws-motion="reduce"] .ws-wm-drop,
 html[data-ws-motion="reduce"] .ws-wm-glint {
   animation: none;
+}
+
+/* A post that arrived during the session (your own, or the "N new posts"
+   reveal) holds a faint brand wash and lets it fade (owner 2026-12-03,
+   prototype port, PROTOTYPE-NOTES 3.8 `.fresh`). The keyframes carry no 100%
+   step, so the card fades back to its own bg-sunken in either theme. The
+   grow itself is WAAPI in Feed.tsx (FRESH_GROW). Reduced motion's flatten
+   ends this on the card's resting fill, which is the right rest. */
+@keyframes ws-fresh {
+  0%,
+  30% {
+    background-color: color-mix(in srgb, var(--ws-brand-primary) 9%, var(--ws-bg-sunken));
+  }
+}
+.ws-fresh {
+  animation: ws-fresh 2.6s var(--ws-ease, ease) both;
 }

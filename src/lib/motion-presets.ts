@@ -425,3 +425,235 @@ export const pulse = {
 		exit: { opacity: 0, transition: { duration: DUR.fast } },
 	},
 };
+
+/**
+ * Page transitions with the shell held still (owner 2026-12-03, prototype
+ * port, PROTOTYPE-NOTES 3.1 `vt-in2`): the main column's content slides
+ * 18px and sheds a 5px blur while it fades in. WAAPI values (ms, a CSS
+ * easing string) because `useRouteTransition` animates the live element
+ * with `el.animate`, never a remount. `easing` is `EASE` as CSS.
+ */
+export const PAGE_IN = {
+	duration: 600,
+	delay: 60,
+	distance: 18,
+	blur: 5,
+	easing: `cubic-bezier(${EASE.join(",")})`,
+} as const;
+
+/* ── disclose: a row that opens in place ──────────────────────────────── */
+
+/*
+ * Progressive disclosure (owner 2026-12-03, prototype port: notification
+ * and trend rows open in place instead of navigating). The row's height
+ * rides `unfold()`; these are the things inside it. Children rise 8px,
+ * 420ms on the house curve, 120ms after the row starts opening and 60ms
+ * apart; faces fan out into a list of names, 600ms, 70ms per face. Pass
+ * `useReducedMotionConfig()`: reduced motion gets them already in place.
+ */
+
+/** A child of an opened row (`i` = its order inside the detail). */
+export function discloseItem(i = 0, reduced = false) {
+	if (reduced) return { initial: false as const, animate: { opacity: 1, y: 0 } };
+	return {
+		initial: { opacity: 0, y: 8 },
+		animate: {
+			opacity: 1,
+			y: 0,
+			transition: { duration: 0.42, ease: EASE, delay: 0.12 + Math.min(i, 6) * 0.06 },
+		},
+	};
+}
+
+/** One face of a stack fanning out into a list of names (`j` = its place). */
+export function fanFace(j = 0, reduced = false) {
+	if (reduced) return { initial: false as const, animate: { opacity: 1, x: 0, scale: 1 } };
+	return {
+		initial: { opacity: 0, x: -12, scale: 0.9 },
+		animate: {
+			opacity: 1,
+			x: 0,
+			scale: 1,
+			transition: { duration: DUR.travel, ease: EASE, delay: 0.1 + Math.min(j, 7) * 0.07 },
+		},
+	};
+}
+
+/* ── post actions: rolling counts and the person's own taps ───────────── */
+
+/*
+ * Prototype port (owner 2026-12-03, PROTOTYPE-NOTES 3.5, 3.6, 3.8). This
+ * overrides the old "like only settles 0.98 to 1" budget for the PERSON'S
+ * OWN taps: a like squashes and bursts, a repost spins, a save drops in.
+ * Counts that change because of other people only roll (`roll`), never pop.
+ * Every one of these is skipped under reduced motion at the call site
+ * (`useReducedMotionConfig`): no burst, no spin, no drop, numbers swap.
+ */
+
+/** A count rolling: old and new move together in one clipped cell, the new
+ *  one from below when the number goes up, from above when it goes down.
+ *  Pass the direction (1 up, -1 down) as AnimatePresence `custom`. */
+export const roll = {
+	initial: (d: number) => ({ y: `${d * 90}%`, opacity: 0 }),
+	animate: { y: "0%", opacity: 1, transition: { duration: 0.32, ease: EASE } },
+	exit: (d: number) => ({
+		y: `${-d * 90}%`,
+		opacity: 0,
+		transition: { duration: 0.28, ease: EASE },
+	}),
+};
+
+/** Your own like: the heart squashes, overshoots and lands (560ms). */
+export const likeSquash = {
+	initial: { scale: 1 },
+	animate: {
+		scale: [1, 0.55, 1.3, 1],
+		transition: { duration: 0.56, ease: EASE, times: [0, 0.22, 0.6, 1] },
+	},
+};
+
+/** Your own unlike, unrepost or unsave: a plain settle, no flourish. */
+export const tapSettle = {
+	initial: { scale: 0.98 },
+	animate: { scale: 1, transition: { duration: 0.2, ease: EASE } },
+};
+
+/** The like burst around the heart: one ring and eight dots, danger ink. */
+export const LIKE_BURST = {
+	dots: 8,
+	/** Dot travel in px, alternating near and far. */
+	radius: [16, 20] as const,
+	ring: { duration: 0.52, ease: EASE_OUT_EXPO },
+	dot: { duration: 0.56, delay: 0.08, ease: EASE },
+} as const;
+
+/** A one-shot wash behind your own like or save, fading out. */
+export const tapWash = {
+	initial: { opacity: 0.7 },
+	animate: { opacity: 0, transition: { duration: DUR.slow, ease: EASE } },
+};
+
+/** Your own repost: the arrows turn half a revolution and settle. */
+export const repostSpin = {
+	initial: { rotate: 0 },
+	animate: { rotate: 180, transition: { duration: 0.48, ease: EASE_BACK_SOFT } },
+};
+
+/** Your own save: the bookmark drops into place from 6px up and settles. */
+export const bookmarkDrop = {
+	initial: { y: -6, scale: 0.85 },
+	animate: {
+		y: [-6, 1, 0],
+		scale: [0.85, 1.08, 1],
+		transition: { duration: 0.42, ease: EASE, times: [0, 0.6, 1] },
+	},
+};
+
+/** New and own posts growing into the feed (WAAPI: ms and a CSS easing),
+ *  then a brand wash that fades (the `ws-fresh` keyframes, 2.6s). */
+export const FRESH_GROW = {
+	duration: 460,
+	stagger: 70,
+	rise: 10,
+	scale: 0.985,
+	easing: `cubic-bezier(${EASE.join(",")})`,
+	/** How long the wash lasts, so the caller can drop the flag after. */
+	wash: 2600,
+} as const;
+
+/* ── rail: banners, wallet, weekly vote (prototype port, 2026-12-03) ─────
+ * The WorldStreet banners are scroll-driven, not timed: a card's distance
+ * from the active slot (in card steps, 0..1) maps to its scale and dim, and
+ * the art drifts a few px against the scroll. Reduced motion (either
+ * trigger): none of it, every card at rest. */
+export const PROMO_STRIP = {
+	/** A card one step away from the active slot. */
+	sideScale: 0.93,
+	sideOpacity: 0.62,
+	/** The art's drift per card step, in px, against the scroll. */
+	parallaxPx: 14,
+	/** The art's overscale so the drift never shows the card's edge. */
+	artScale: 1.1,
+	/** The dots: resting width, and the active pill's width, in px. */
+	dot: 5,
+	dotActive: 16,
+} as const;
+
+/** The wallet's hide-balance blur, in place (nothing moves, only blurs). */
+export const BALANCE_BLUR = { px: 10, duration: 0.35 } as const;
+
+/** A balance counting up after a credit: 1.1s on an ease-out quart. Never
+ *  on first render; instant under reduced motion. */
+export const COUNT_UP = { ms: 1100 } as const;
+export const easeOutQuart = (k: number) => 1 - (1 - k) ** 4;
+
+/** The ballot landing in the pill on the person's own vote: drops from
+ *  above, small and faded, lands a touch big, settles. */
+export const EASE_BALLOT = [0.34, 1.28, 0.64, 1] as const;
+export const ballotDrop = {
+	initial: { opacity: 0, y: -10, scale: 0.6 },
+	animate: {
+		opacity: [0, 1, 1],
+		y: [-10, 2, 0],
+		scale: [0.6, 1.15, 1],
+		transition: { duration: 0.52, ease: EASE_BALLOT, times: [0, 0.6, 1] },
+	},
+};
+
+/** A refused action (a spent free vote): a short sideways shake. */
+export const shake = {
+	x: [0, -4, 4, -2, 0],
+	transition: { duration: 0.3, ease: EASE_IN_OUT },
+};
+
+/** Leaderboard rows re-sorting after a vote: the `layout` transition. */
+export const rankReorder = { duration: 0.56, ease: EASE_SETTLE } as const;
+
+/* ── opens out of what you tapped (owner 2026-12-03, prototype port) ──── */
+
+/**
+ * PROTOTYPE-NOTES 3.2 (post hero), 3.10 (compose pours out of the Post
+ * button) and 3.15 (story grows out of its ring). These surfaces animate the
+ * live element with WAAPI (`el.animate`), from a rect measured at the
+ * moment of the tap (`src/lib/origin.ts`), so the values are ms and CSS
+ * easing strings. Transform, opacity and clip-path only. Reduced motion:
+ * every one becomes a plain fade of `OPEN_FROM.fade`.
+ */
+export const cssEase = (c: readonly number[]) => `cubic-bezier(${c.join(",")})`;
+/** The compose window pouring out of its button: a long glide that lands
+ *  with a small overshoot (carried by the 60% keyframe, not the curve). */
+export const EASE_POUR = [0.22, 0.95, 0.3, 1] as const;
+/** ...and draining back into it. */
+export const EASE_POUR_BACK = [0.5, 0, 0.2, 1] as const;
+/** A story card growing out of its ring. */
+export const EASE_GROW = [0.2, 0.9, 0.25, 1] as const;
+
+export const OPEN_FROM = {
+	/** Post layer: grows out of the card, returns onto it. */
+	postOpen: 560,
+	postClose: 460,
+	/** Post layer with no card to come from or return to: fade + 12px. */
+	postPlain: 240,
+	/** The opened view's content trails the frame. */
+	contentDelay: 120,
+	contentIn: 380,
+	/** Story viewer out of / back into its ring. */
+	storyOpen: 440,
+	storyClose: 360,
+	/** Story viewer closing with no ring on screen: drop 40px, shrink. */
+	storyPlain: 240,
+	/** Compose window pour (in) and drain (out). */
+	pourOpen: 660,
+	pourClose: 470,
+	/** The button-coloured flash the panel starts as. */
+	pourFlash: 460,
+	/** Contents rise in after the pour: delay + i * step, then the run. */
+	pourContentDelay: 200,
+	pourContentStep: 35,
+	pourContentIn: 420,
+	pourContentOut: 160,
+	/** The opener springing back after the window drains into it. */
+	pourLand: 460,
+	/** Reduced motion, every surface. */
+	fade: 140,
+} as const;

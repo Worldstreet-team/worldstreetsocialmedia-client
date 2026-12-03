@@ -8,6 +8,8 @@ import { StoriesRail } from "@/components/feed/StoriesRail";
 import { PostLayer, PostLayerContext } from "@/components/feed/PostLayer";
 import { useAppPathname } from "@/i18n/useAppPathname";
 import clsx from "clsx";
+import { useRef } from "react";
+import { useRouteTransition } from "@/components/layout/useRouteTransition";
 
 /**
  * The (main) three-column shell, made route-aware.
@@ -41,6 +43,11 @@ export function MainShell({ children }: { children: React.ReactNode }) {
 	// Communities v2 (owner 2026-10-15): no stories bar there; the page is
 	// about communities, and Explore is "just the communities".
 	const noStories = fullCanvas || pathname === "/communities" || pathname.startsWith("/communities/");
+	// Page transitions (owner 2026-12-03, prototype port): only the scroll
+	// column's content moves on a route change; the shell around it, the
+	// stories rail and the post layer stay still. No remount, see the hook.
+	const scrollRef = useRef<HTMLDivElement>(null);
+	useRouteTransition(scrollRef);
 
 	return (
 		<PostLayerContext.Provider value={!onSettings}>
@@ -88,6 +95,7 @@ export function MainShell({ children }: { children: React.ReactNode }) {
 				    height resolving inside a flex item. */}
 				<div className="relative min-h-0 flex-1">
 					<div
+						ref={scrollRef}
 						id="ws-main-scroll"
 						className="absolute inset-0 overflow-y-auto overscroll-y-contain"
 					>
