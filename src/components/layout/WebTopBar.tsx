@@ -16,6 +16,7 @@ function useTitle(): string {
 	if (p === "/") return t("nav.home");
 	if (under("/explore")) return t("nav.explore");
 	if (under("/notifications")) return t("nav.notifications");
+	if (under("/messages")) return t("nav.messages");
 	if (under("/bookmarks")) return t("nav.bookmarks");
 	if (under("/communities")) return t("nav.communities");
 	if (under("/voice")) return t("nav.voice");
