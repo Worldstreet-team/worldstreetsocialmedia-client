@@ -114,8 +114,12 @@ performance notes below still hold.
   event)` grows the new theme from the click point (View Transitions,
   `--vt-x/y/r`, `ws-theme-reveal`). Always pass the click event.
 - **Shell (desktop):** 264px `LeftSidebar` (folds to a 72px rail, saved as
-  `prefs.advanced.sidebarCollapsed`), 64px `WebTopBar` (title, search,
-  bell popover, account menu), `ProductSwitcher` (replaces the products
+  `prefs.advanced.sidebarCollapsed`). NO top bar since owner round 2
+  (2026-12-03): `WebTopBar.tsx` is kept but not rendered; Notifications and
+  the account row live in the sidebar, search is `RailSearch` at the top of
+  the right rail (prototype rail: search, wallet, bare banners, live room,
+  Weekly Vote board, people to align with), stories show on Home only, and
+  a live room announces itself as a `LivePulse` pill that expands to Join, `ProductSwitcher` (replaces the products
   dial; the old ProductsOrbit/ProductsWheel/EcosystemSheet files are kept
   on purpose, never delete them), "Back to the Hub" →
   `https://www.worldstreetgold.com`. Right rail kept as `ws-card` sections.
