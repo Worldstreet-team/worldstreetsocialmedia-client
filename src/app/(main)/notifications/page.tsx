@@ -179,6 +179,15 @@ export default function NotificationsPage() {
     if (!res.success) toast(t("notif.error.title"), { type: "error" });
   }, [setUnreadCount, toast, t]);
 
+  // One row open in place at a time (owner 2026-12-03, prototype port):
+  // opening another folds the last one away.
+  const [openKey, setOpenKey] = useState<string | null>(null);
+  const toggleRow = useCallback(
+    (key: string, next: boolean) =>
+      setOpenKey((cur) => (next ? key : cur === key ? null : cur)),
+    [],
+  );
+
   const openGroup = useCallback((group: NotificationGroup) => {
     for (const id of group.ids) unreadIds.current.delete(id);
     void markNotificationsReadAction(group.ids);
@@ -336,6 +345,8 @@ export default function NotificationsPage() {
               isLive={group.post?._id ? liveStreams.has(group.post._id) : false}
               onOpen={openGroup}
               onFollowBack={followBack}
+              open={openKey === group.key}
+              onToggle={(next) => toggleRow(group.key, next)}
               followed={followingIds.includes(group.senders[0]?._id)}
               delay={Math.min(i * 30, 300)}
             />

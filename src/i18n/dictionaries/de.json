@@ -612,6 +612,7 @@
   "quote.posting": "Wird gepostet…",
   "composer.video": "Video hinzufügen",
   "wallet.title": "Wallet",
+  "wallet.hideBalance": "Guthaben verbergen",
   "wallet.topUp": "Aufladen",
   "wallet.unavailable": "Wallet nicht verfügbar",
   "rail.trendPosts": "Beiträge",
@@ -845,5 +846,17 @@
   "nav.main": "Hauptnavigation",
   "products.hubCaption": "Dein WorldStreet-Zuhause",
   "pulse.view": "Ansehen",
-  "pulse.dismiss": "Schließen"
+  "pulse.dismiss": "Schließen",
+  "notif.expand.viewPost": "Beitrag ansehen",
+  "notif.expand.viewProfile": "Profil ansehen",
+  "notif.expand.reply": "Antworten",
+  "notif.expand.replyPlaceholder": "{name} antworten",
+  "notif.expand.send": "Antwort senden",
+  "notif.expand.sent": "Antwort an {name} gesendet",
+  "notif.expand.failed": "Deine Antwort konnte nicht gesendet werden",
+  "notif.expand.more": "und {n} weitere",
+  "explore.trend.seePosts": "Beiträge ansehen",
+  "explore.trend.postAbout": "Über {tag} posten",
+  "explore.trend.peopleOne": "1 Person postet dazu",
+  "explore.trend.peopleMany": "{n} Personen posten dazu"
 }

@@ -3,9 +3,12 @@
 import Link from "next/link";
 import Image from "next/image";
 import clsx from "clsx";
-import { AnimatePresence, motion } from "framer-motion";
+import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { AnimatePresence, motion, useReducedMotionConfig } from "framer-motion";
 import {
+  ArrowUpRight,
   At,
+  PaperPlaneRight,
   Bell,
   Broadcast,
   ChatCircle,
@@ -28,7 +31,17 @@ import { UserBadges } from "@/components/ui/UserBadges";
 import { renderRichText } from "@/components/ui/RichText";
 import { formatTimeAgo, formatCompact } from "@/lib/utils";
 import { useT } from "@/i18n/client";
-import { pop, press, reveal, swap } from "@/lib/motion-presets";
+import { useToast } from "@/components/ui/Toast/ToastContext";
+import { sendFormDirect } from "@/lib/upload-direct";
+import {
+  discloseItem,
+  fanFace,
+  pop,
+  press,
+  reveal,
+  swap,
+  unfold,
+} from "@/lib/motion-presets";
 import { senderName, type NotificationGroup, type NotificationType } from "./types";
 
 /**
@@ -81,6 +94,25 @@ const CLAMP_2 =
 const CLAMP_1 =
   "[display:-webkit-box] [-webkit-box-orient:vertical] [-webkit-line-clamp:1] overflow-hidden";
 
+/** How many names a grouped like or repost fans out into before "and N more". */
+const FAN_LIMIT = 8;
+
+const profileHref = (username?: string) => (username ? `/profile/${username}` : "#");
+
+/** The small pill used for the hover quick actions and the opened row's links. */
+const QUICK =
+  "inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-pill bg-primary/5 px-3 font-sans text-[calc(13px*var(--ws-fs))] font-medium text-primary transition-colors hover:bg-primary/10";
+
+/**
+ * One notification. Rows that have a next step open IN PLACE (owner
+ * 2026-12-03, prototype port: progressive disclosure) instead of navigating:
+ * a reply or mention shows its words in full with an inline reply field, a
+ * new ally shows Align back, and a grouped like or repost fans its faces out
+ * into names. Every opened row keeps a way to the target ("View post" /
+ * "View profile"), and the avatar and name stay links. Every other type is
+ * still the plain link it always was. Opening marks read exactly like the
+ * old tap did (`onOpen`); the page keeps one row open at a time.
+ */
 export function NotificationRow({
   group,
   unread,
@@ -89,6 +121,8 @@ export function NotificationRow({
   onFollowBack,
   followed,
   delay,
+  open = false,
+  onToggle,
 }: {
   group: NotificationGroup;
   unread: boolean;
@@ -98,8 +132,21 @@ export function NotificationRow({
   onFollowBack: (userId: string) => void;
   followed: boolean;
   delay: number;
+  /** Whether this row is the open one (the page holds one at a time). */
+  open?: boolean;
+  /** Without it the row never opens in place and stays a link. */
+  onToggle?: (open: boolean) => void;
 }) {
   const t = useT();
+  const { toast } = useToast();
+  const reduced = useReducedMotionConfig() ?? false;
+  const detailId = useId();
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  const replyRef = useRef<HTMLInputElement>(null);
+  /** Set by the Reply quick action, so the field takes focus on any pointer. */
+  const focusReply = useRef(false);
+  const [draft, setDraft] = useState("");
+  const [sending, setSending] = useState(false);
   const { type, senders, post } = group;
   // Never index this map blind. The gateway's enum is the source of truth and
   // it already had a type this client did not know ("quote"): CHIP[type] came
@@ -144,6 +191,68 @@ export function NotificationRow({
   const excerpt = post?.content;
   const thumb = post?.images?.[0];
 
+  // What opening the row reveals. A chat @mention (no post) keeps its link
+  // to the thread; quotes keep theirs (which post they carry is not certain
+  // enough to reply to).
+  const replyable = (type === "reply" || type === "mention") && Boolean(post?._id);
+  const allyRow = type === "follow" && Boolean(lead?.username);
+  const fans = (type === "like" || type === "repost") && senders.length > 1 && Boolean(post?._id);
+  const expandable = Boolean(onToggle) && (replyable || allyRow || fans);
+
+  // Escape closes the open row and hands focus back to it.
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape" || e.defaultPrevented) return;
+      onToggle?.(false);
+      toggleRef.current?.focus();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [open, onToggle]);
+
+  // The inline reply takes focus once the row has opened: always from the
+  // Reply quick action, and on a mouse from a plain open. Never on a touch
+  // open, where it would throw the keyboard up over the row being read.
+  useEffect(() => {
+    if (!open || !replyable) return;
+    const asked = focusReply.current;
+    focusReply.current = false;
+    if (!asked && !window.matchMedia("(pointer: fine)").matches) return;
+    const id = window.setTimeout(
+      () => replyRef.current?.focus({ preventScroll: true }),
+      reduced ? 0 : 300,
+    );
+    return () => window.clearTimeout(id);
+  }, [open, replyable, reduced]);
+
+  const toggle = () => {
+    const next = !open;
+    // Opening is the tap the old link was: it marks the group read.
+    if (next) onOpen(group);
+    onToggle?.(next);
+  };
+
+  // Same door as CommentComposer: straight to the gateway's reply route.
+  const sendReply = async (e?: FormEvent) => {
+    e?.preventDefault();
+    const text = draft.trim();
+    if (!text || sending || !post?._id) return;
+    setSending(true);
+    const fd = new FormData();
+    fd.append("content", text);
+    const res = await sendFormDirect(`/api/posts/${post._id}/reply`, fd);
+    setSending(false);
+    if (res.success) {
+      setDraft("");
+      toast(t("notif.expand.sent").replace("{name}", senderName(lead)), { type: "success" });
+      onToggle?.(false);
+      toggleRef.current?.focus();
+    } else {
+      toast(res.message || t("notif.expand.failed"), { type: "error" });
+    }
+  };
+
   // Callers hand over a 30ms-per-row delay, capped; that is the row's index
   // in disguise. Only the first screenful rises (animate-rise, which this
   // replaces, is switched off once the app intro has played). Everything
@@ -152,186 +261,398 @@ export function NotificationRow({
   const order = Math.round(delay / 30);
   const rises = order < 6;
 
+  // 48x48 cluster: avatar (or a pile, when grouped) plus the type chip.
+  const avatars = (
+    <>
+      {senders.length > 1 ? (
+        senders
+          .slice(0, 3)
+          .reverse()
+          .map((s, i) => (
+            <span
+              key={s.userId}
+              className="absolute h-9 w-9 overflow-hidden rounded-pill bg-raised ring-2 ring-page"
+              // Intra-row stacking only, far below the z-sticky floor.
+              style={{ left: i * 6, top: i * 4, zIndex: i }}
+            >
+              <SafeAvatar src={s.avatar} />
+            </span>
+          ))
+      ) : (
+        <span className="relative block h-12 w-12 overflow-hidden rounded-pill bg-raised">
+          <SafeAvatar src={lead.avatar} />
+        </span>
+      )}
+      <span
+        className={clsx(
+          "absolute -bottom-0.5 -right-0.5 z-[3] flex h-5 w-5 items-center justify-center rounded-pill ring-2 ring-page",
+          chip.classes,
+        )}
+      >
+        <Glyph size={11} weight={chip.weight} />
+      </span>
+    </>
+  );
+
+  const name = ownRecap ? "Your space ended" : senderName(lead);
+
+  // The words of the row. `linked`: the avatar and name are their own links
+  // (an opening row); inside the plain link they are just text.
+  const body = (linked: boolean) => (
+    <span className="flex min-w-0 flex-1 flex-col gap-1 pt-0.5">
+      <span className="font-sans text-[calc(15px*var(--ws-fs))] leading-snug text-primary">
+        {linked ? (
+          <Link
+            href={profileHref(lead.username)}
+            onClick={() => onOpen(group)}
+            className="pointer-events-auto relative font-semibold hover:underline"
+          >
+            {name}
+          </Link>
+        ) : (
+          <span className="font-semibold">{name}</span>
+        )}
+        {/* No isVerified guard: UserBadges already returns null when there
+            is nothing to show, so the guard only ever hid Wolf and
+            developer marks from people who had not also bought a tick. */}
+        {!ownRecap && (
+          <span className="mx-0.5 inline-flex translate-y-[1px]">
+            <UserBadges
+              isVerified={lead.isVerified}
+              verification={(lead as any).verification}
+              badges={lead.badges}
+              size={12}
+            />
+          </span>
+        )}
+        {others > 0 && (
+          <span className="text-primary">
+            {" "}
+            {others === 1
+              ? t("notif.others.one")
+              : t("notif.others.many").replace("{n}", formatCompact(others))}
+          </span>
+        )}
+        {!ownRecap && (
+          <span className="text-primary/85">
+            {" "}
+            {type === "space_recap"
+              ? "ended a space you listened to"
+              : t(`notif.verb.${type}`)}
+          </span>
+        )}
+        {/* The figure IS the notification for a money event; a sale that
+            does not say how much is a riddle. */}
+        {(type === "sale" || type === "gift") && money(group.amountMinor) && (
+          <span className="font-semibold text-success">
+            {" "}
+            {money(group.amountMinor)}
+          </span>
+        )}
+        <span className="tabular-nums text-subtle"> {formatTimeAgo(group.createdAt)}</span>
+      </span>
+
+      {type === "announcement" && group.title && (
+        <span className="font-sans text-[calc(15px*var(--ws-fs))] font-semibold leading-snug text-primary">
+          {group.title}
+        </span>
+      )}
+      {(type === "moderation" ||
+        type === "message" ||
+        type === "announcement" ||
+        type === "space_recap") &&
+        group.body && (
+        <span className="font-sans text-[calc(14px*var(--ws-fs))] leading-snug text-primary/85 whitespace-pre-line">
+          {group.body}
+        </span>
+      )}
+
+      {excerpt && (
+        <span
+          className={clsx(
+            "font-sans leading-snug",
+            type === "like" || type === "repost"
+              ? clsx("text-[calc(14px*var(--ws-fs))] text-muted", !open && CLAMP_1)
+              : // A reply or mention quotes the words in a wash bubble; an
+                // opened row shows them whole.
+                clsx(
+                  "mt-0.5 w-fit max-w-full rounded-xl bg-primary/5 px-3 py-2 text-[calc(14px*var(--ws-fs))] text-primary/85",
+                  open ? "whitespace-pre-line" : CLAMP_2,
+                ),
+          )}
+        >
+          {type === "mention" ? renderRichText(excerpt) : excerpt}
+        </span>
+      )}
+
+      {/* The live set loads after the rows, and a stream can start or end
+          while the list is open: the pill lands and leaves. initial={false}
+          so a row that mounts already live does not pop on top of its rise. */}
+      <AnimatePresence initial={false}>
+        {type === "live" && isLive && (
+          <motion.span
+            key="live"
+            {...pop}
+            className="mt-1 flex h-5 w-fit items-center gap-1 rounded-pill bg-danger px-2 font-sans text-[calc(10px*var(--ws-fs))] font-semibold tracking-wide text-white"
+          >
+            <span className="h-1 w-1 animate-pulse rounded-pill bg-white" />
+            {t("live.badge")}
+          </motion.span>
+        )}
+      </AnimatePresence>
+    </span>
+  );
+
+  const thumbEl = thumb && (
+    <span className="relative h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-raised">
+      <Image src={thumb} alt="" fill sizes="48px" className="object-cover" />
+    </span>
+  );
+
+  const followBackButton = (
+    <motion.button
+      {...press}
+      type="button"
+      onClick={(e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        // Profile id, not the Clerk id: this is the key
+        // `followingIdsAtom` is built from everywhere else, and a
+        // mismatch here is why the button never turned to "Aligned".
+        if (lead?._id) onFollowBack(lead._id);
+      }}
+      disabled={alreadyFollowing}
+      className={clsx(
+        "h-9 w-fit shrink-0 rounded-pill px-4 font-sans text-[calc(14px*var(--ws-fs))] font-semibold transition-colors",
+        alreadyFollowing
+          ? "cursor-default bg-primary/5 text-muted ring-1 ring-inset ring-hairline"
+          : "cursor-pointer bg-primary text-page hover:bg-primary/85",
+      )}
+    >
+      {/* You align with a person; you JOIN a community. Borrowing the
+          community string made an alignment read "Joined". */}
+      {/* The person's own action, so the label rolls to its new state.
+          inline-block: an inline box ignores transforms. */}
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.span
+          key={alreadyFollowing ? "following" : "follow-back"}
+          {...swap}
+          className="inline-block"
+        >
+          {alreadyFollowing ? t("profile.followingState") : t("notif.followBack")}
+        </motion.span>
+      </AnimatePresence>
+    </motion.button>
+  );
+
+  const viewLink = (
+    <Link
+      href={href}
+      onClick={() => onOpen(group)}
+      className={QUICK}
+    >
+      {type === "follow" ? t("notif.expand.viewProfile") : t("notif.expand.viewPost")}
+      <ArrowUpRight size={14} weight="bold" />
+    </Link>
+  );
+
+  if (!expandable) {
+    return (
+      <motion.div
+        initial={rises ? reveal(order).initial : false}
+        animate={reveal(rises ? order : 0).animate}
+      >
+        <Link
+          href={href}
+          onClick={() => onOpen(group)}
+          className={clsx(
+            "relative flex gap-3 rounded-xl px-3 py-3 transition-colors",
+            // Figma I · Notifications: unread rows sit on a faint brand wash.
+            unread ? "bg-brand/[0.07] hover:bg-brand/10" : "hover:bg-primary/5",
+          )}
+        >
+          <span className="relative h-12 w-12 shrink-0">{avatars}</span>
+          {body(false)}
+          {thumbEl}
+        </Link>
+      </motion.div>
+    );
+  }
+
+  // A plain-text name for the toggle, since its visible words sit in
+  // sibling links above it.
+  const toggleLabel = `${ownRecap ? name : senderName(lead)}${
+    others > 0
+      ? ` ${others === 1 ? t("notif.others.one") : t("notif.others.many").replace("{n}", formatCompact(others))}`
+      : ""
+  } ${t(`notif.verb.${type}`)}`;
+
   return (
     <motion.div
       initial={rises ? reveal(order).initial : false}
       animate={reveal(rises ? order : 0).animate}
     >
-    <Link
-      href={href}
-      onClick={() => onOpen(group)}
-      className={clsx(
-        "relative flex gap-3 rounded-xl px-3 py-3 transition-colors",
-        // Figma I · Notifications: unread rows sit on a faint brand wash.
-        unread ? "bg-brand/[0.07] hover:bg-brand/10" : "hover:bg-primary/5",
-      )}
-    >
-      {/* 48x48 cluster: avatar (or a pile, when grouped) plus the type chip. */}
-      <span className="relative h-12 w-12 shrink-0">
-        {senders.length > 1 ? (
-          senders
-            .slice(0, 3)
-            .reverse()
-            .map((s, i) => (
-              <span
-                key={s.userId}
-                className="absolute h-9 w-9 overflow-hidden rounded-pill bg-raised ring-2 ring-page"
-                // Intra-row stacking only, far below the z-sticky floor.
-                style={{ left: i * 6, top: i * 4, zIndex: i }}
-              >
-                <SafeAvatar src={s.avatar} />
-              </span>
-            ))
-        ) : (
-          <span className="relative block h-12 w-12 overflow-hidden rounded-pill bg-raised">
-            <SafeAvatar src={lead.avatar} />
-          </span>
+      <div
+        className={clsx(
+          "group relative rounded-xl transition-colors",
+          open
+            ? "bg-primary/5"
+            : // Figma I · Notifications: unread rows sit on a faint brand wash.
+              unread
+              ? "bg-brand/[0.07] hover:bg-brand/10"
+              : "hover:bg-primary/5",
         )}
-        <span
-          className={clsx(
-            "absolute -bottom-0.5 -right-0.5 z-[3] flex h-5 w-5 items-center justify-center rounded-pill ring-2 ring-page",
-            chip.classes,
-          )}
-        >
-          <Glyph size={11} weight={chip.weight} />
-        </span>
-      </span>
-
-      <span className="flex min-w-0 flex-1 flex-col gap-1 pt-0.5">
-        <span className="font-sans text-[calc(15px*var(--ws-fs))] leading-snug text-primary">
-          <span className="font-semibold">
-            {ownRecap ? "Your space ended" : senderName(lead)}
-          </span>
-          {/* No isVerified guard: UserBadges already returns null when there
-              is nothing to show, so the guard only ever hid Wolf and
-              developer marks from people who had not also bought a tick. */}
-          {!ownRecap && (
-            <span className="mx-0.5 inline-flex translate-y-[1px]">
-              <UserBadges
-                isVerified={lead.isVerified}
-                verification={(lead as any).verification}
-                badges={lead.badges}
-                size={12}
-              />
-            </span>
-          )}
-          {others > 0 && (
-            <span className="text-primary">
-              {" "}
-              {others === 1
-                ? t("notif.others.one")
-                : t("notif.others.many").replace("{n}", formatCompact(others))}
-            </span>
-          )}
-          {!ownRecap && (
-            <span className="text-primary/85">
-              {" "}
-              {type === "space_recap"
-                ? "ended a space you listened to"
-                : t(`notif.verb.${type}`)}
-            </span>
-          )}
-          {/* The figure IS the notification for a money event; a sale that
-              does not say how much is a riddle. */}
-          {(type === "sale" || type === "gift") && money(group.amountMinor) && (
-            <span className="font-semibold text-success">
-              {" "}
-              {money(group.amountMinor)}
-            </span>
-          )}
-          <span className="tabular-nums text-subtle"> {formatTimeAgo(group.createdAt)}</span>
-        </span>
-
-        {type === "announcement" && group.title && (
-          <span className="font-sans text-[calc(15px*var(--ws-fs))] font-semibold leading-snug text-primary">
-            {group.title}
-          </span>
-        )}
-        {(type === "moderation" ||
-          type === "message" ||
-          type === "announcement" ||
-          type === "space_recap") &&
-          group.body && (
-          <span className="font-sans text-[calc(14px*var(--ws-fs))] leading-snug text-primary/85 whitespace-pre-line">
-            {group.body}
-          </span>
-        )}
-
-        {excerpt && (
-          <span
-            className={clsx(
-              "font-sans leading-snug",
-              type === "like" || type === "repost"
-                ? `text-[calc(14px*var(--ws-fs))] text-muted ${CLAMP_1}`
-                : // A reply or mention quotes the words in a wash bubble.
-                  `mt-0.5 w-fit max-w-full rounded-xl bg-primary/5 px-3 py-2 text-[calc(14px*var(--ws-fs))] text-primary/85 ${CLAMP_2}`,
-            )}
-          >
-            {type === "mention" ? renderRichText(excerpt) : excerpt}
-          </span>
-        )}
-
-        {/* The live set loads after the rows, and a stream can start or end
-            while the list is open: the pill lands and leaves. initial={false}
-            so a row that mounts already live does not pop on top of its rise. */}
-        <AnimatePresence initial={false}>
-          {type === "live" && isLive && (
-            <motion.span
-              key="live"
-              {...pop}
-              className="mt-1 flex h-5 w-fit items-center gap-1 rounded-pill bg-danger px-2 font-sans text-[calc(10px*var(--ws-fs))] font-semibold tracking-wide text-white"
+      >
+        <div className="relative">
+          {/* The whole head is one toggle; the avatar, name and quick
+              actions sit above it as their own controls (the PostCard
+              overlay pattern, so no control nests inside another). */}
+          <button
+            ref={toggleRef}
+            type="button"
+            onClick={toggle}
+            aria-expanded={open}
+            aria-controls={detailId}
+            aria-label={toggleLabel}
+            className="absolute inset-0 cursor-pointer rounded-xl"
+          />
+          <div className="pointer-events-none relative flex gap-3 px-3 py-3">
+            <Link
+              href={profileHref(lead.username)}
+              onClick={() => onOpen(group)}
+              aria-label={senderName(lead)}
+              tabIndex={-1}
+              className="pointer-events-auto relative h-12 w-12 shrink-0"
             >
-              <span className="h-1 w-1 animate-pulse rounded-pill bg-white" />
-              {t("live.badge")}
-            </motion.span>
+              {avatars}
+            </Link>
+            {body(true)}
+            {thumbEl}
+          </div>
+
+          {/* Hover quick actions, mouse only (a touch screen has no hover;
+              it opens the row). Keyboard focus inside the row shows them
+              too. Hidden while the row is open: the detail has the same. */}
+          {!open && (
+            <div className="pointer-events-none absolute right-2 top-1/2 hidden -translate-y-1/2 translate-x-2 items-center gap-1 rounded-pill bg-surface p-1 opacity-0 shadow-card transition-[opacity,transform] duration-[var(--ws-motion-base)] group-focus-within:pointer-events-auto group-focus-within:translate-x-0 group-focus-within:opacity-100 group-hover:pointer-events-auto group-hover:translate-x-0 group-hover:opacity-100 [@media(hover:hover)]:flex">
+              {replyable && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    focusReply.current = true;
+                    if (!open) toggle();
+                  }}
+                  className={QUICK}
+                >
+                  {t("notif.expand.reply")}
+                </button>
+              )}
+              {allyRow && !alreadyFollowing && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (lead?._id) onFollowBack(lead._id);
+                  }}
+                  className={QUICK}
+                >
+                  {t("notif.followBack")}
+                </button>
+              )}
+              {viewLink}
+            </div>
+          )}
+        </div>
+
+        <AnimatePresence initial={false}>
+          {open && (
+            <motion.div
+              key="detail"
+              id={detailId}
+              {...unfold(reduced)}
+              className="overflow-hidden"
+            >
+              <div className="flex flex-col gap-3 pb-3 pl-[72px] pr-3">
+                {fans && (
+                  <motion.ul {...discloseItem(0, reduced)} className="flex flex-col gap-1">
+                    {senders.slice(0, FAN_LIMIT).map((s, j) => (
+                      <motion.li key={s.userId} {...fanFace(j, reduced)}>
+                        <Link
+                          href={profileHref(s.username)}
+                          onClick={() => onOpen(group)}
+                          className="-mx-2 flex items-center gap-2.5 rounded-lg px-2 py-1.5 transition-colors hover:bg-primary/5"
+                        >
+                          <span className="relative h-8 w-8 shrink-0 overflow-hidden rounded-pill bg-raised">
+                            <SafeAvatar src={s.avatar} />
+                          </span>
+                          <span className="min-w-0 truncate font-sans text-[calc(14px*var(--ws-fs))] font-medium text-primary">
+                            {senderName(s)}
+                          </span>
+                          <span className="min-w-0 truncate font-sans text-[calc(13px*var(--ws-fs))] text-muted">
+                            @{s.username}
+                          </span>
+                        </Link>
+                      </motion.li>
+                    ))}
+                    {senders.length > FAN_LIMIT && (
+                      <li className="px-0 py-1 font-sans text-[calc(13px*var(--ws-fs))] tabular-nums text-muted">
+                        {t("notif.expand.more").replace(
+                          "{n}",
+                          formatCompact(senders.length - FAN_LIMIT),
+                        )}
+                      </li>
+                    )}
+                  </motion.ul>
+                )}
+
+                {replyable && (
+                  <motion.form
+                    {...discloseItem(0, reduced)}
+                    onSubmit={sendReply}
+                    className="flex items-center gap-2"
+                  >
+                    <input
+                      ref={replyRef}
+                      value={draft}
+                      onChange={(e) => setDraft(e.target.value)}
+                      placeholder={t("notif.expand.replyPlaceholder").replace(
+                        "{name}",
+                        senderName(lead),
+                      )}
+                      aria-label={t("notif.expand.replyPlaceholder").replace(
+                        "{name}",
+                        senderName(lead),
+                      )}
+                      disabled={sending}
+                      className="h-11 min-w-0 flex-1 rounded-pill border border-[var(--cx-field-border)] bg-[var(--cx-field)] px-4 font-sans text-[calc(14px*var(--ws-fs))] text-primary transition-[background-color,border-color,box-shadow] placeholder:text-subtle hover:bg-[var(--cx-field-hover)] focus-visible:border-[var(--cx-focus-border)] focus-visible:shadow-[var(--cx-focus-halo)] focus-visible:outline-none disabled:opacity-60"
+                    />
+                    <motion.button
+                      {...press}
+                      type="submit"
+                      disabled={!draft.trim() || sending}
+                      aria-label={t("notif.expand.send")}
+                      className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-pill bg-primary text-page transition-colors hover:bg-primary/85 disabled:cursor-default disabled:opacity-40"
+                    >
+                      {sending ? (
+                        <span className="h-4 w-4 animate-spin rounded-pill border-2 border-current border-t-transparent" />
+                      ) : (
+                        <PaperPlaneRight size={18} weight="fill" />
+                      )}
+                    </motion.button>
+                  </motion.form>
+                )}
+
+                <motion.div
+                  {...discloseItem(1, reduced)}
+                  className="flex flex-wrap items-center gap-2"
+                >
+                  {allyRow && followBackButton}
+                  {viewLink}
+                </motion.div>
+              </div>
+            </motion.div>
           )}
         </AnimatePresence>
-
-        {type === "follow" && (
-          <motion.button
-            {...press}
-            type="button"
-            onClick={(e) => {
-              e.preventDefault();
-              e.stopPropagation();
-              // Profile id, not the Clerk id: this is the key
-              // `followingIdsAtom` is built from everywhere else, and a
-              // mismatch here is why the button never turned to "Aligned".
-              if (lead?._id) onFollowBack(lead._id);
-            }}
-            disabled={alreadyFollowing}
-            className={clsx(
-              "mt-1 h-9 w-fit shrink-0 rounded-pill px-4 font-sans text-[calc(14px*var(--ws-fs))] font-semibold transition-colors",
-              alreadyFollowing
-                ? "cursor-default bg-primary/5 text-muted ring-1 ring-inset ring-hairline"
-                : "cursor-pointer bg-primary text-page hover:bg-primary/85",
-            )}
-          >
-            {/* You align with a person; you JOIN a community. Borrowing the
-                community string made an alignment read "Joined". */}
-            {/* The person's own action, so the label rolls to its new state.
-                inline-block: an inline box ignores transforms. */}
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.span
-                key={alreadyFollowing ? "following" : "follow-back"}
-                {...swap}
-                className="inline-block"
-              >
-                {alreadyFollowing
-                  ? t("profile.followingState")
-                  : t("notif.followBack")}
-              </motion.span>
-            </AnimatePresence>
-          </motion.button>
-        )}
-      </span>
-
-      {thumb && (
-        <span className="relative h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-raised">
-          <Image src={thumb} alt="" fill sizes="48px" className="object-cover" />
-        </span>
-      )}
-    </Link>
+      </div>
     </motion.div>
   );
 }

@@ -1,9 +1,20 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
+import Link from "next/link";
 import clsx from "clsx";
 import { AnimatePresence, motion, useReducedMotionConfig } from "framer-motion";
-import { thumbSpring } from "@/lib/motion-presets";
+import { useSetAtom } from "jotai";
+import { CaretDown, MagnifyingGlass, PencilSimple } from "@phosphor-icons/react";
+import {
+  discloseItem,
+  fanFace,
+  press,
+  thumbSpring,
+  unfold,
+} from "@/lib/motion-presets";
+import { composeOpenAtom } from "@/store/ui.atom";
+import { pendingDraftAtom } from "@/store/drafts.atom";
 import { compactTrendPosts } from "@/lib/utils";
 import { SafeAvatar } from "@/components/ui/SafeAvatar";
 import { useT } from "@/i18n/client";
@@ -26,8 +37,13 @@ const EXPANDED = 8;
  * the same list, no extra fetch) and its five-then-Show-more fold, so the
  * page opens short and grows only on a click.
  *
- * Rows are buttons, not links: they drive the search box on
- * this page rather than navigating, so the rank number stays meaningful.
+ * Rows open in place (owner 2026-12-03, prototype port: progressive
+ * disclosure): a tap unfolds the faces into names, the post count and two
+ * doors, "See posts" (what the tap used to do: drive the search box on this
+ * page) and "Post about" (the compose window prefilled through
+ * `pendingDraftAtom`, the channel the drafts sheet and Vivid already use).
+ * One row open at a time; Escape folds it. No chart: there is no series
+ * behind a trend to draw one from.
  *
  * Rows carry framer `layout` so a background refresh reads as the list
  * reordering, not a repaint: moved rows glide, new ones rise in 8px.
@@ -53,6 +69,26 @@ export function TrendingList({
   const chipThumbId = useId();
   const [category, setCategory] = useState<string>("all");
   const [expanded, setExpanded] = useState(false);
+  // The one row open in place, by title.
+  const [openTitle, setOpenTitle] = useState<string | null>(null);
+  const setPendingDraft = useSetAtom(pendingDraftAtom);
+  const setComposeOpen = useSetAtom(composeOpenAtom);
+  const listRef = useRef<HTMLDivElement>(null);
+
+  // Escape folds the open row and puts focus back on its head.
+  useEffect(() => {
+    if (!openTitle) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape" || e.defaultPrevented) return;
+      const head = listRef.current?.querySelector<HTMLElement>(
+        '[aria-expanded="true"][data-trend-head]',
+      );
+      setOpenTitle(null);
+      head?.focus();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [openTitle]);
   const categories = [
     "all",
     ...Array.from(
@@ -80,7 +116,10 @@ export function TrendingList({
             <button
               key={c}
               type="button"
-              onClick={() => setCategory(c)}
+              onClick={() => {
+                setCategory(c);
+                setOpenTitle(null);
+              }}
               aria-pressed={category === c}
               className={clsx(
                 "relative h-8 cursor-pointer rounded-pill bg-primary/5 px-3.5 font-sans text-[calc(13px*var(--ws-fs))] font-medium transition-colors",
@@ -121,21 +160,42 @@ export function TrendingList({
       ) : visible.length === 0 ? (
         <p className="px-2 py-3 font-sans text-[calc(14px*var(--ws-fs))] text-muted">{t("rail.noTrends")}</p>
       ) : (
-        <div className="-mx-2 flex flex-col">
+        <div ref={listRef} className="-mx-2 flex flex-col">
           <AnimatePresence initial={false}>
           {visible.slice(0, expanded ? EXPANDED : FIRST_VIEW).map((trend, i) => {
             const title = trend.title.replace(/^#/, "");
+            const isOpen = openTitle === trend.title;
+            const detailId = `${chipThumbId}-trend-${i}`;
+            // A one-word trend posts as a hashtag; a phrase posts as itself
+            // (a "#" in front of a phrase would tag only its first word).
+            const tag = /\s/.test(title) ? title : `#${title}`;
+            const people = trend.people ?? [];
+            const peopleCount = Math.max(trend.peopleCount ?? 0, people.length);
             return (
-              <motion.button
+              <motion.div
                 key={trend.title}
-                layout={!reduced}
+                // Position only: the open row grows by its own height
+                // animation, and a size layout would stretch it on the way.
+                layout={reduced ? false : "position"}
                 initial={reduced ? false : { opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={reduced ? undefined : { opacity: 0 }}
                 transition={LIST_TRANSITION}
+                className={clsx(
+                  "rounded-xl transition-colors",
+                  isOpen && "bg-primary/5",
+                )}
+              >
+              <button
                 type="button"
-                onClick={() => onPick(title)}
-                className="flex w-full cursor-pointer items-start gap-3.5 rounded-xl px-2 py-3 text-left transition-colors hover:bg-primary/5"
+                data-trend-head
+                aria-expanded={isOpen}
+                aria-controls={detailId}
+                onClick={() => setOpenTitle(isOpen ? null : trend.title)}
+                className={clsx(
+                  "flex w-full cursor-pointer items-start gap-3.5 rounded-xl px-2 py-3 text-left transition-colors",
+                  !isOpen && "hover:bg-primary/5",
+                )}
               >
                 <span className="select-none pt-0.5 font-sans text-[calc(14px*var(--ws-fs))] font-semibold tabular-nums text-gold">
                   {String(i + 1).padStart(2, "0")}
@@ -151,10 +211,10 @@ export function TrendingList({
                 </span>
 
                 {/* Who is posting into this tag: five faces, then the rest as
-                    a count. */}
-                {trend.people && trend.people.length > 0 && (
+                    a count. They fan out into names when the row opens. */}
+                {!isOpen && people.length > 0 && (
                   <span className="flex shrink-0 items-center self-center pl-1">
-                    {trend.people.slice(0, 5).map((person, pi) => (
+                    {people.slice(0, 5).map((person, pi) => (
                       <span
                         key={person.username}
                         title={`@${person.username}`}
@@ -171,7 +231,86 @@ export function TrendingList({
                     )}
                   </span>
                 )}
-              </motion.button>
+                <CaretDown
+                  size={14}
+                  weight="bold"
+                  aria-hidden
+                  className={clsx(
+                    "mt-1 shrink-0 self-start text-subtle transition-transform duration-[var(--ws-motion-base)]",
+                    isOpen && "rotate-180",
+                  )}
+                />
+              </button>
+
+              <AnimatePresence initial={false}>
+                {isOpen && (
+                  <motion.div
+                    key="detail"
+                    id={detailId}
+                    {...unfold(reduced ?? false)}
+                    className="overflow-hidden"
+                  >
+                    <div className="flex flex-col gap-3 pb-3 pl-[46px] pr-2">
+                      {people.length > 0 && (
+                        <motion.div {...discloseItem(0, reduced ?? false)} className="flex flex-col gap-1.5">
+                          <span className="font-sans text-[calc(13px*var(--ws-fs))] tabular-nums text-muted">
+                            {peopleCount === 1
+                              ? t("explore.trend.peopleOne")
+                              : t("explore.trend.peopleMany").replace(
+                                  "{n}",
+                                  String(peopleCount),
+                                )}
+                          </span>
+                          <ul className="flex flex-wrap gap-1.5">
+                            {people.slice(0, 5).map((person, j) => (
+                              <motion.li key={person.username} {...fanFace(j, reduced ?? false)}>
+                                <Link
+                                  href={`/profile/${person.username}`}
+                                  className="flex h-8 items-center gap-1.5 rounded-pill bg-primary/5 pl-1 pr-3 font-sans text-[calc(13px*var(--ws-fs))] font-medium text-primary transition-colors hover:bg-primary/10"
+                                >
+                                  <span className="relative h-6 w-6 shrink-0 overflow-hidden rounded-pill bg-raised">
+                                    <SafeAvatar src={person.avatar} />
+                                  </span>
+                                  @{person.username}
+                                </Link>
+                              </motion.li>
+                            ))}
+                          </ul>
+                        </motion.div>
+                      )}
+                      <motion.div
+                        {...discloseItem(1, reduced ?? false)}
+                        className="flex flex-wrap items-center gap-2"
+                      >
+                        <motion.button
+                          {...press}
+                          type="button"
+                          onClick={() => onPick(title)}
+                          className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-pill bg-primary px-4 font-sans text-[calc(14px*var(--ws-fs))] font-semibold text-page transition-colors hover:bg-primary/85"
+                        >
+                          <MagnifyingGlass size={15} weight="bold" />
+                          {t("explore.trend.seePosts")}
+                        </motion.button>
+                        <motion.button
+                          {...press}
+                          type="button"
+                          onClick={() => {
+                            setPendingDraft(`${tag} `);
+                            setComposeOpen(true);
+                          }}
+                          className="inline-flex h-9 max-w-full cursor-pointer items-center gap-1.5 rounded-pill bg-primary/5 px-4 font-sans text-[calc(14px*var(--ws-fs))] font-medium text-primary ring-1 ring-inset ring-hairline transition-colors hover:bg-primary/10"
+                        >
+                          <PencilSimple size={15} />
+                          <span className="truncate">
+                            {t("explore.trend.postAbout").replace("{tag}", tag)}
+                          </span>
+                        </motion.button>
+                      </motion.div>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+              </motion.div>
             );
           })}
           </AnimatePresence>

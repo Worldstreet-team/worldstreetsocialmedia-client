@@ -612,6 +612,7 @@
   "quote.posting": "Publicando…",
   "composer.video": "Añadir vídeo",
   "wallet.title": "Billetera",
+  "wallet.hideBalance": "Ocultar saldo",
   "wallet.topUp": "Recargar",
   "wallet.unavailable": "Billetera no disponible",
   "rail.trendPosts": "publicaciones",
@@ -845,5 +846,17 @@
   "nav.main": "Principal",
   "products.hubCaption": "Tu inicio en WorldStreet",
   "pulse.view": "Ver",
-  "pulse.dismiss": "Descartar"
+  "pulse.dismiss": "Descartar",
+  "notif.expand.viewPost": "Ver publicación",
+  "notif.expand.viewProfile": "Ver perfil",
+  "notif.expand.reply": "Responder",
+  "notif.expand.replyPlaceholder": "Responder a {name}",
+  "notif.expand.send": "Enviar respuesta",
+  "notif.expand.sent": "Respuesta enviada a {name}",
+  "notif.expand.failed": "No se pudo enviar tu respuesta",
+  "notif.expand.more": "y {n} más",
+  "explore.trend.seePosts": "Ver publicaciones",
+  "explore.trend.postAbout": "Publicar sobre {tag}",
+  "explore.trend.peopleOne": "1 persona publicando",
+  "explore.trend.peopleMany": "{n} personas publicando"
 }

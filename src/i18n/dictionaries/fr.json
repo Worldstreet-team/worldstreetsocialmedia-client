@@ -612,6 +612,7 @@
   "quote.posting": "Publication…",
   "composer.video": "Ajouter une vidéo",
   "wallet.title": "Portefeuille",
+  "wallet.hideBalance": "Masquer le solde",
   "wallet.topUp": "Recharger",
   "wallet.unavailable": "Portefeuille indisponible",
   "rail.trendPosts": "posts",
@@ -845,5 +846,17 @@
   "nav.main": "Principal",
   "products.hubCaption": "Votre accueil WorldStreet",
   "pulse.view": "Voir",
-  "pulse.dismiss": "Ignorer"
+  "pulse.dismiss": "Ignorer",
+  "notif.expand.viewPost": "Voir la publication",
+  "notif.expand.viewProfile": "Voir le profil",
+  "notif.expand.reply": "Répondre",
+  "notif.expand.replyPlaceholder": "Répondre à {name}",
+  "notif.expand.send": "Envoyer la réponse",
+  "notif.expand.sent": "Réponse envoyée à {name}",
+  "notif.expand.failed": "Impossible d’envoyer votre réponse",
+  "notif.expand.more": "et {n} de plus",
+  "explore.trend.seePosts": "Voir les publications",
+  "explore.trend.postAbout": "Publier sur {tag}",
+  "explore.trend.peopleOne": "1 personne en parle",
+  "explore.trend.peopleMany": "{n} personnes en parlent"
 }
