@@ -12,11 +12,13 @@ import { haptic } from "@/lib/haptics";
 import {
 	useState,
 	useEffect,
+	useLayoutEffect,
 	useRef,
 	useSyncExternalStore,
 } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { press, swap } from "@/lib/motion-presets";
+import { FRESH_GROW, press, swap } from "@/lib/motion-presets";
+import { motionReduced } from "@/lib/motion";
 import { useAtom, useAtomValue, useSetAtom, useStore } from "jotai";
 import { feedAtom } from "@/store/feed.atom";
 import { type FeedTab, feedTabAtom } from "@/store/ui.atom";
@@ -137,6 +139,65 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL || BACKEND_URL;
 
 /** The reader's locale, straight from the cookie the middleware maintains —
  *  the gateway pre-translates the page when it knows the language. */
+/**
+ * A post that arrives during the session grows into place (owner
+ * 2026-12-03, prototype port, PROTOTYPE-NOTES 3.8): height from 0 with a
+ * 10px rise, 460ms, `order` steps it 70ms behind the one above. One-shot
+ * WAAPI on this wrapper at mount, so nothing re-renders per frame and no
+ * layout prop rides the list (the feed is a plain map, not virtualised, but
+ * the rule holds anyway). The height animation ends with `fill: backwards`,
+ * so the wrapper returns to auto height: an image landing later still
+ * grows the card. Reduced motion (either trigger): no grow, the post is
+ * simply there.
+ */
+function FreshGrow({
+	order,
+	onGrown,
+	children,
+}: {
+	/** Stagger slot; undefined = an ordinary row, no grow. */
+	order?: number;
+	onGrown?: () => void;
+	children: React.ReactNode;
+}) {
+	const ref = useRef<HTMLDivElement>(null);
+	// Mount only: a row that is already on screen never grows again.
+	// biome-ignore lint/correctness/useExhaustiveDependencies: one-shot at mount
+	useLayoutEffect(() => {
+		const el = ref.current;
+		if (order === undefined || !el) return;
+		onGrown?.();
+		if (motionReduced() || typeof el.animate !== "function") return;
+		const h = el.offsetHeight;
+		el.style.overflow = "hidden";
+		const anim = el.animate(
+			[
+				{
+					height: "0px",
+					opacity: 0,
+					transform: `translateY(-${FRESH_GROW.rise}px) scale(${FRESH_GROW.scale})`,
+				},
+				{ height: `${h}px`, opacity: 1, transform: "none" },
+			],
+			{
+				duration: FRESH_GROW.duration,
+				delay: order * FRESH_GROW.stagger,
+				easing: FRESH_GROW.easing,
+				fill: "backwards",
+			},
+		);
+		const done = () => {
+			el.style.overflow = "";
+		};
+		anim.onfinish = done;
+		return () => {
+			anim.cancel();
+			done();
+		};
+	}, []);
+	return <div ref={ref}>{children}</div>;
+}
+
 function localeParam(): string {
 	const m = document.cookie.match(
 		new RegExp(`(?:^|; )${LOCALE_COOKIE}=([^;]+)`),
@@ -239,6 +300,49 @@ export default function Feed({
 	 * quietly delete the very posts the click just delivered.
 	 */
 	const prependedRef = useRef<PostProps[]>([]);
+	/**
+	 * Posts that arrived during this session (your own, or the "N new posts"
+	 * reveal), by id, with their stagger slot. They grow in and wear the
+	 * fresh wash; the entry drops once the wash has faded. `grownRef` keeps a
+	 * remount (a tab switch inside the window) from growing them twice.
+	 * Initial load and pagination never land here.
+	 */
+	const [freshPosts, setFreshPosts] = useState<Map<string, number>>(
+		() => new Map(),
+	);
+	const grownRef = useRef<Set<string>>(new Set());
+	const freshTimersRef = useRef<Set<ReturnType<typeof setTimeout>>>(
+		new Set(),
+	);
+	useEffect(() => {
+		const timers = freshTimersRef.current;
+		return () => {
+			for (const timer of timers) clearTimeout(timer);
+			timers.clear();
+		};
+	}, []);
+	const markFresh = (ids: string[]) => {
+		if (ids.length === 0) return;
+		setFreshPosts((prev) => {
+			const next = new Map(prev);
+			ids.forEach((id, i) => next.set(id, i));
+			return next;
+		});
+		const timer = setTimeout(
+			() => {
+				freshTimersRef.current.delete(timer);
+				setFreshPosts((prev) => {
+					const next = new Map(prev);
+					for (const id of ids) next.delete(id);
+					return next;
+				});
+			},
+			FRESH_GROW.duration +
+				FRESH_GROW.stagger * (ids.length - 1) +
+				FRESH_GROW.wash,
+		);
+		freshTimersRef.current.add(timer);
+	};
 	const me = useAtomValue(userAtom);
 	const { getToken } = useAuth();
 	const read = useGatewayRead();
@@ -910,6 +1014,10 @@ export default function Feed({
 	/** Put posts on top, and remember them so a reset cannot drop them. */
 	const prependPosts = (fresh: PostProps[]) => {
 		if (fresh.length === 0) return;
+		// Only what is new to the list grows in; a post already on screen
+		// stays where it is.
+		const onScreen = new Set(feedState.posts.map((p) => p.id));
+		markFresh(fresh.filter((p) => !onScreen.has(p.id)).map((p) => p.id));
 		prependedRef.current = mergeById([
 			...fresh,
 			...prependedRef.current,
@@ -1012,6 +1120,7 @@ export default function Feed({
 					...prev.posts.filter((p) => p.id !== mappedPost.id),
 				],
 			}));
+			markFresh([mappedPost.id]);
 
 			// The feed prepends the new post, but the profile keeps its own
 			// cached tab lists. Without this, posting and then opening your
@@ -1130,14 +1239,30 @@ export default function Feed({
 						// Cards now (WorldStreet DS redesign, 2026-12-02): each
 						// post is its own rounded block and PostCard pads the
 						// 8px between them, so no rule under each row.
-						className="animate-rise"
+						// A post that arrived this session grows in instead of
+						// rising, and never picks the rise up later (adding the
+						// class after the wash would replay it).
+						className={
+							freshPosts.has(post.id) || grownRef.current.has(post.id)
+								? undefined
+								: "animate-rise"
+						}
 						style={{
 							animationDelay: introPlayedRef.current
 								? "0ms"
 								: `${Math.min(160 + index * 60, 520)}ms`,
 						}}
 					>
-						<PostCard post={post} />
+						<FreshGrow
+							order={
+								freshPosts.has(post.id) && !grownRef.current.has(post.id)
+									? freshPosts.get(post.id)
+									: undefined
+							}
+							onGrown={() => grownRef.current.add(post.id)}
+						>
+							<PostCard post={post} fresh={freshPosts.has(post.id)} />
+						</FreshGrow>
 					</ImpressionSensor>
 				))}
 

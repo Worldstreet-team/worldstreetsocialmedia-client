@@ -55,15 +55,22 @@ import {
 import { useAtom, useAtomValue, useSetAtom } from "jotai";
 import { selectAtom } from "jotai/utils";
 import { TimeAgo } from "@/components/ui/TimeAgo";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotionConfig } from "framer-motion";
 import {
+    bookmarkDrop,
     collapse,
+    LIKE_BURST,
+    likeSquash,
     menuStagger,
-    pop,
     press,
+    repostSpin,
     staggerItem,
     swap,
+    tapSettle,
+    tapWash,
+    pop,
 } from "@/lib/motion-presets";
+import { RollingNumber } from "@/components/ui/RollingNumber";
 import { useRouter } from "next/navigation";
 import { userAtom } from "@/store/user.atom";
 import { bookmarksAtom } from "@/store/bookmarks.atom";
@@ -292,22 +299,62 @@ export interface PostProps {
 const formatCount = (n: number) => (!n ? "" : formatCompact(n));
 
 /**
- * A live count that rolls when it changes, the same grammar the like count
- * already had. Other people's actions tick a number; they never pop. Keyed by
- * the LABEL, so 1,204 to 1,205 behind the same "1.2K" does not move, and
- * initial={false} keeps a card's first paint still.
+ * A live count that rolls when it changes (the shared RollingNumber: old and
+ * new move together in one clipped cell, in the direction of the change).
+ * Other people's actions tick a number; they never pop. A card's first paint
+ * and a remount stay still.
  */
 function RollingCount({ value }: { value: number }) {
     const label = formatCount(value);
     return (
         // No number, no slot: an empty count would leave the pill's gap
         // hanging after the glyph.
-        <span className={clsx("relative overflow-hidden text-[calc(14px*var(--ws-fs))] font-medium font-sans tabular-nums", !label && "hidden")}>
-            <AnimatePresence mode="wait" initial={false}>
-                <motion.span key={label} {...swap} className="inline-block">
-                    {label}
-                </motion.span>
-            </AnimatePresence>
+        <span className={clsx("relative text-[calc(14px*var(--ws-fs))] font-medium font-sans tabular-nums", !label && "hidden")}>
+            <RollingNumber value={value} format={formatCount} />
+        </span>
+    );
+}
+
+/** The views metric never empties: zero reads "0". */
+const formatViews = (n: number) => formatCount(n) || "0";
+
+/**
+ * The burst around the heart on the person's OWN like (owner 2026-12-03,
+ * prototype port, PROTOTYPE-NOTES 3.5): one ring and eight small dots in the
+ * danger ink, gone in about half a second. Keyed by the tap at the call
+ * site, so each like plays it once; never rendered under reduced motion.
+ */
+function LikeBurst() {
+    return (
+        <span
+            aria-hidden
+            className="pointer-events-none absolute left-1/2 top-1/2 size-0"
+        >
+            <motion.span
+                className="absolute -left-[11px] -top-[11px] size-[22px] rounded-pill border-danger"
+                initial={{ scale: 0.2, opacity: 1, borderWidth: 5 }}
+                animate={{ scale: 1.5, opacity: 0, borderWidth: 0 }}
+                transition={LIKE_BURST.ring}
+            />
+            {Array.from({ length: LIKE_BURST.dots }, (_, i) => {
+                const a = (i / LIKE_BURST.dots) * Math.PI * 2 + 0.3;
+                const r = LIKE_BURST.radius[i % 2];
+                return (
+                    <motion.span
+                        // biome-ignore lint/suspicious/noArrayIndexKey: a fixed ring of dots
+                        key={i}
+                        className="absolute -left-[2px] -top-[2px] size-1 rounded-pill bg-danger"
+                        initial={{ x: 0, y: 0, scale: 1, opacity: 1 }}
+                        animate={{
+                            x: Math.cos(a) * r,
+                            y: Math.sin(a) * r,
+                            scale: 0,
+                            opacity: 0.2,
+                        }}
+                        transition={LIKE_BURST.dot}
+                    />
+                );
+            })}
         </span>
     );
 }
@@ -332,9 +379,14 @@ export const PostCard = memo(
         replyingTo,
         variant = "post",
         onReply,
+        fresh,
     }: {
         post: PostProps;
         replyingTo?: string;
+        /** The post arrived during this session (your own new post, or the
+         *  "N new posts" reveal): the card holds a brand wash and fades it
+         *  (`ws-fresh`, owner 2026-12-03, prototype port). */
+        fresh?: boolean;
         /** "reply": the compact row under a post (owner pick A + C,
          *  2026-09-28): a 36px avatar, name and time only, 15px text, and a
          *  smaller action row without bookmark, views or the vote. */
@@ -359,6 +411,7 @@ export const PostCard = memo(
                     repostedBy={{ name: post.author.name, username: post.author.username }}
                     variant={variant}
                     onReply={onReply}
+                    fresh={fresh}
                 />
             );
         }
@@ -368,6 +421,7 @@ export const PostCard = memo(
                 replyingTo={replyingTo}
                 variant={variant}
                 onReply={onReply}
+                fresh={fresh}
             />
         );
     },
@@ -381,9 +435,11 @@ const PostCardBody = memo(
         repostedBy,
         variant = "post",
         onReply,
+        fresh,
     }: {
         post: PostProps;
         variant?: CardVariant;
+        fresh?: boolean;
         onReply?: (post: PostProps) => void;
         /** Handle this card answers — renders the "Replying to @x" cue that
          *  turns a card sitting under a post into a visible reply to it. */
@@ -418,6 +474,14 @@ const PostCardBody = memo(
     // Bumped only by the viewer's own repost, so the glyph pops for their tap
     // and stays still when the shared store flips it on a remount.
     const [repostPulse, setRepostPulse] = useState(0);
+    // The viewer's own like and save taps (owner 2026-12-03, prototype
+    // port): `n` keys the one-shot motion, `on` says which way it went. A
+    // count of 0 is a mount (or a remount), which stays still; a like or
+    // save arriving from another device or the shared store never bumps it.
+    const [likeTap, setLikeTap] = useState({ n: 0, on: false });
+    const [bookmarkTap, setBookmarkTap] = useState({ n: 0, on: false });
+    const [repostOn, setRepostOn] = useState(false);
+    const reducedMotion = useReducedMotionConfig();
     const [isLiked, setIsLiked] = useState(post.isLiked);
     const [likeCount, setLikeCount] = useState(post.stats.likes);
 
@@ -636,6 +700,7 @@ const PostCardBody = memo(
 
         const newIsLiked = !isLiked;
         if (newIsLiked) haptic(8);
+        setLikeTap((t) => ({ n: t.n + 1, on: newIsLiked }));
         // Optimistic, and written THROUGH to the shared store. Without that,
         // a like that had already arrived from someone else would keep winning
         // and the viewer's own tap would look like it did nothing.
@@ -725,6 +790,7 @@ const PostCardBody = memo(
         }
 
         const newIsBookmarked = !isBookmarked;
+        setBookmarkTap((t) => ({ n: t.n + 1, on: newIsBookmarked }));
         setIsBookmarked(newIsBookmarked);
         applyMyEngagement(post.id, { bookmarked: newIsBookmarked });
 
@@ -1045,6 +1111,7 @@ const PostCardBody = memo(
                 "relative block rounded-2xl bg-sunken",
                 // The hover is an edge, not a lighter fill (ws-ds.css).
                 !post.isDetail && "ws-card-hover",
+                fresh && "ws-fresh",
                 compact ? "px-3.5 pt-3.5 pb-3" : "px-4 pt-5 pb-4",
             )}
             // The whole card opens the post (owner 2026-09-28: "the entire
@@ -1378,7 +1445,7 @@ const PostCardBody = memo(
                                     <span aria-hidden>·</span>
                                     <PhPulse aria-hidden size={14} />
                                     <span className="sr-only">{t("post.views")}</span>
-                                    {formatCount(post.stats.views ?? 0) || "0"}
+                                    <RollingNumber value={post.stats.views ?? 0} format={formatViews} />
                                 </span>
                             )}
                             {/* The Weekly Vote rides beside the time (owner
@@ -1990,37 +2057,46 @@ const PostCardBody = memo(
                                 handleLike();
                             }}
                             className={clsx(
-                                "relative flex h-9 min-w-9 shrink-0 items-center justify-center gap-1.5 overflow-hidden rounded-pill bg-primary/5 px-3 transition-colors cursor-pointer active:translate-y-px",
+                                // No overflow-hidden: the burst reaches a little
+                                // past the pill. The wash is rounded itself.
+                                "relative flex h-9 min-w-9 shrink-0 items-center justify-center gap-1.5 rounded-pill bg-primary/5 px-3 transition-colors cursor-pointer active:translate-y-px",
                                 isLiked ? "bg-danger/10 text-danger" : "hover:bg-primary/10 hover:text-danger",
                             )}
                         >
-                            <span className="flex shrink-0 items-center justify-center">
-                                {/* One-shot danger wash on like opacity-only,
-                                    fades out over motion-slow and stays gone. */}
-                                <AnimatePresence>
-                                    {isLiked && (
-                                        <motion.span
-                                            key="like-wash"
-                                            className="absolute inset-0 rounded-pill bg-danger/20"
-                                            initial={{ opacity: 0.7 }}
-                                            animate={{ opacity: 0 }}
-                                            exit={{ opacity: 0 }}
-                                            transition={{
-                                                duration: 0.32,
-                                                ease: [0.2, 0, 0, 1],
-                                            }}
-                                        />
-                                    )}
-                                </AnimatePresence>
-                                {/* Micro-settle on like: scale stays inside the
-                                    spec's 0.98–1 budget; the fill+color swap is
-                                    the real feedback. */}
+                            {/* One-shot danger wash on the viewer's own like,
+                                opacity only, fading out and staying gone. */}
+                            {likeTap.on && likeTap.n > 0 && (
                                 <motion.span
-                                    animate={{ scale: isLiked ? [0.98, 1] : 1 }}
-                                    transition={{
-                                        duration: 0.2,
-                                        ease: [0.2, 0, 0, 1],
-                                    }}
+                                    key={`like-wash-${likeTap.n}`}
+                                    aria-hidden
+                                    className="pointer-events-none absolute inset-0 rounded-pill bg-danger/20"
+                                    {...tapWash}
+                                />
+                            )}
+                            <span className="relative flex shrink-0 items-center justify-center">
+                                {likeTap.on && likeTap.n > 0 && !reducedMotion && (
+                                    <LikeBurst key={`like-burst-${likeTap.n}`} />
+                                )}
+                                {/* The viewer's own like squashes 0.55, overshoots
+                                    1.3 and lands, with the burst; an unlike only
+                                    settles (owner 2026-12-03, prototype port:
+                                    this replaces the old 0.98-1 budget for the
+                                    person's own tap). A like arriving from
+                                    elsewhere changes the fill and nothing else. */}
+                                <motion.span
+                                    key={likeTap.n}
+                                    initial={
+                                        likeTap.n > 0
+                                            ? likeTap.on && !reducedMotion
+                                                ? likeSquash.initial
+                                                : tapSettle.initial
+                                            : false
+                                    }
+                                    animate={
+                                        likeTap.on && !reducedMotion
+                                            ? likeSquash.animate
+                                            : tapSettle.animate
+                                    }
                                     className="flex"
                                 >
                                     {isLiked ? (
@@ -2045,27 +2121,10 @@ const PostCardBody = memo(
                                     if (e.key === "Enter" && (shownLikes ?? 0) > 0)
                                         setLikersOpen(true);
                                 }}
-                                className={clsx("relative cursor-pointer overflow-hidden text-[calc(14px*var(--ws-fs))] font-medium font-sans tabular-nums hover:underline", !formatCount(shownLikes) && "hidden")}
+                                className={clsx("relative cursor-pointer text-[calc(14px*var(--ws-fs))] font-medium font-sans tabular-nums hover:underline", !formatCount(shownLikes) && "hidden")}
                             >
-                                <AnimatePresence mode="wait" initial={false}>
-                                    {/* Count rolls 8px in the direction of change. */}
-                                    <motion.span
-                                        key={shownLikes}
-                                        initial={{ opacity: 0, y: isLiked ? 8 : -8 }}
-                                        animate={{ opacity: 1, y: 0 }}
-                                        exit={{
-                                            opacity: 0,
-                                            transition: { duration: 0.12 },
-                                        }}
-                                        transition={{
-                                            duration: 0.2,
-                                            ease: [0.2, 0, 0, 1],
-                                        }}
-                                        className="inline-block"
-                                    >
-                                        {formatCount(shownLikes)}
-                                    </motion.span>
-                                </AnimatePresence>
+                                {/* Rolls in the direction of change. */}
+                                <RollingNumber value={shownLikes} format={formatCount} />
                             </span>
                         </button>
                         {onReply ? (
@@ -2119,13 +2178,25 @@ const PostCardBody = memo(
                                 )}
                             >
                                 <span className="flex shrink-0 items-center justify-center">
-                                    {/* The glyph lands when the viewer's own
-                                        repost comes back. Pulse 0 is a mount,
-                                        and a mount is still. */}
+                                    {/* The viewer's own repost turns the arrows
+                                        half a revolution (owner 2026-12-03,
+                                        prototype port); undoing it only
+                                        settles. Pulse 0 is a mount, and a
+                                        mount is still. */}
                                     <motion.span
                                         key={repostPulse}
-                                        initial={repostPulse ? pop.initial : false}
-                                        animate={pop.animate}
+                                        initial={
+                                            repostPulse
+                                                ? repostOn && !reducedMotion
+                                                    ? repostSpin.initial
+                                                    : tapSettle.initial
+                                                : false
+                                        }
+                                        animate={
+                                            repostOn && !reducedMotion
+                                                ? repostSpin.animate
+                                                : tapSettle.animate
+                                        }
                                         className="flex"
                                     >
                                         {reposted ? (
@@ -2159,6 +2230,7 @@ const PostCardBody = memo(
                                                 post.id,
                                             );
                                             if (res.success) {
+                                                setRepostOn(Boolean(res.reposted));
                                                 setRepostPulse((n) => n + 1);
                                                 setReposted(
                                                     Boolean(res.reposted),
@@ -2218,27 +2290,31 @@ const PostCardBody = memo(
                             )}
                         >
                             <span className="flex shrink-0 items-center justify-center">
-                                <AnimatePresence>
-                                    {isBookmarked && (
-                                        <motion.span
-                                            key="bookmark-wash"
-                                            className="absolute inset-0 rounded-pill bg-gold/20"
-                                            initial={{ opacity: 0.7 }}
-                                            animate={{ opacity: 0 }}
-                                            exit={{ opacity: 0 }}
-                                            transition={{
-                                                duration: 0.32,
-                                                ease: [0.2, 0, 0, 1],
-                                            }}
-                                        />
-                                    )}
-                                </AnimatePresence>
+                                {bookmarkTap.on && bookmarkTap.n > 0 && (
+                                    <motion.span
+                                        key={`bookmark-wash-${bookmarkTap.n}`}
+                                        aria-hidden
+                                        className="pointer-events-none absolute inset-0 rounded-pill bg-gold/20"
+                                        {...tapWash}
+                                    />
+                                )}
+                                {/* The viewer's own save drops the bookmark in
+                                    from 6px up (owner 2026-12-03, prototype
+                                    port); un-saving only settles. */}
                                 <motion.span
-                                    animate={{ scale: isBookmarked ? [0.98, 1] : 1 }}
-                                    transition={{
-                                        duration: 0.2,
-                                        ease: [0.2, 0, 0, 1],
-                                    }}
+                                    key={bookmarkTap.n}
+                                    initial={
+                                        bookmarkTap.n > 0
+                                            ? bookmarkTap.on && !reducedMotion
+                                                ? bookmarkDrop.initial
+                                                : tapSettle.initial
+                                            : false
+                                    }
+                                    animate={
+                                        bookmarkTap.on && !reducedMotion
+                                            ? bookmarkDrop.animate
+                                            : tapSettle.animate
+                                    }
                                     className="flex"
                                 >
                                     {isBookmarked ? (
@@ -2250,7 +2326,10 @@ const PostCardBody = memo(
                             </span>
                             {(post.stats.bookmarks ?? 0) > 0 && (
                                 <span className="text-[calc(13px*var(--ws-fs))] font-medium font-sans tabular-nums">
-                                    {formatCount(post.stats.bookmarks ?? 0)}
+                                    <RollingNumber
+                                        value={post.stats.bookmarks ?? 0}
+                                        format={formatCount}
+                                    />
                                 </span>
                             )}
                         </button>
@@ -2375,7 +2454,7 @@ const PostCardBody = memo(
                         >
                             <PhPulse size={19} className="size-[calc(19px*var(--ws-fs))]" />
                             <span className="text-[calc(13px*var(--ws-fs))] font-medium font-sans tabular-nums">
-                                {formatCount(post.stats.views ?? 0) || "0"}
+                                <RollingNumber value={post.stats.views ?? 0} format={formatViews} />
                             </span>
                         </div>
                         )}
