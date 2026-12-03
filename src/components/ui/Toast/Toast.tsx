@@ -1,30 +1,13 @@
 "use client";
 
-import type { Ref } from "react";
-import { motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotionConfig } from "framer-motion";
+import type { ReactNode, Ref } from "react";
 // 03-icons: `check`, `x`, `bell` are in-set. `alert-triangle` is a justified
 // deviation — the standardized set has no warning glyph.
-import { X, Check, Bell, AlertTriangle } from "@/components/ui/icons";
-import { menuStagger, snappySpring, staggerPop } from "@/lib/motion-presets";
-import type { Toast, ToastPosition } from "./ToastContext";
-
-interface ToastProps {
-	toast: Toast;
-	removeToast: (id: string) => void;
-	/** AnimatePresence (popLayout) measures the pill through this. */
-	ref?: Ref<HTMLOutputElement>;
-}
-
-// A toast unfolds from the screen corner it is pinned to, so the six
-// positions map straight onto the menu preset's origins.
-const ORIGIN: Record<ToastPosition, Parameters<typeof menuStagger>[0]> = {
-	"top-left": "top-left",
-	"top-center": "top",
-	"top-right": "top-right",
-	"bottom-left": "bottom-left",
-	"bottom-center": "bottom",
-	"bottom-right": "bottom-right",
-};
+import { AlertTriangle, Bell, Check, X } from "@/components/ui/icons";
+import { useT } from "@/i18n/client";
+import { pulse } from "@/lib/motion-presets";
+import type { PulseEntry, ToastType } from "./ToastContext";
 
 /*
  * Tone -> token: success = status/success, error = status/danger,
@@ -37,7 +20,7 @@ const ORIGIN: Record<ToastPosition, Parameters<typeof menuStagger>[0]> = {
  * same near-black in both themes) on the bright fills; white on red, like
  * the unread badge, because the red does not change with the theme.
  */
-const icons = {
+const icons: Record<ToastType, ReactNode> = {
 	success: (
 		<span className="flex h-6 w-6 items-center justify-center rounded-pill bg-success">
 			<Check className="h-[13px] w-[13px] text-brand-on" strokeWidth={2.6} />
@@ -60,58 +43,143 @@ const icons = {
 	),
 };
 
-export const ToastItem = ({ toast, removeToast, ref }: ToastProps) => {
-	// No timer and no visible flag any more: the container's AnimatePresence
-	// plays the exit for EVERY removal. The old hand-rolled fade only ran for
-	// a click; the 4s auto-dismiss pulled the toast from state directly and
-	// it simply vanished.
-	const handleDismiss = () => removeToast(toast.id);
+interface PulsePillProps {
+	entry: PulseEntry;
+	onDismiss: (key: string) => void;
+	/** Hover or focus inside the pill holds its countdown. */
+	onHold: (held: boolean) => void;
+	pillRef?: Ref<HTMLDivElement>;
+}
 
-	// Danger interrupts; everything else is polite.
-	const isDanger = toast.type === "error";
+/** Pill radius as a number: framer corrects a style radius while it
+ *  morphs the size (a class radius would stretch). DS `rounded-3xl`. */
+const PILL_RADIUS = 30;
+/** The expanded card, DS `rounded-2xl`. */
+const CARD_RADIUS = 20;
+
+const SENTENCE =
+	"font-sans text-[calc(14px*var(--ws-fs))] font-medium leading-snug text-primary break-words";
+
+/**
+ * The Pulse (owner 2026-12-03, prototype port): the one feedback pill.
+ * Visual is the DS toast pill (solid surface, hairline rim, pop shadow,
+ * tone disc on the right); the motion is the prototype's bead drop, size
+ * morph and drain (`pulse` in motion-presets). The outer shell plays the
+ * enter and exit; the inner pill carries `layout`, so the two transforms
+ * never fight; the words cross-fade inside it, keyed by message.
+ *
+ * Replaces the per-toast `ToastItem`, the floating corner stacks and the
+ * glass island (the 2026-10-12 "Toasts · islands" pick): the pill is solid
+ * now, like the Figma toast, because it sits over the column's content.
+ */
+export const PulsePill = ({ entry, onDismiss, onHold, pillRef }: PulsePillProps) => {
+	const t = useT();
+	const reduce = useReducedMotionConfig() ?? false;
+	const shell = reduce ? pulse.fade : pulse.shell;
+	const content = reduce ? pulse.fade : pulse.content;
+
+	const actions = (entry.actions ?? []).slice(0, 2);
+	const dismiss = () => onDismiss(entry.key);
+	const trailing = actions.length > 0 || Boolean(entry.tone) || entry.dismissible;
+
+	const body = (
+		<>
+			{entry.lead && <span className="flex shrink-0 items-center">{entry.lead}</span>}
+			<span className={`min-w-0 flex-1 ${SENTENCE}`}>{entry.content ?? entry.text}</span>
+		</>
+	);
 
 	return (
-		<motion.output
-			ref={ref}
-			// Position only: when a neighbour leaves, the rest glide into the
-			// gap instead of jumping. A spring, because a second toast can
-			// leave while the first reflow is still in flight.
-			layout="position"
-			{...menuStagger(ORIGIN[toast.position ?? "bottom-right"])}
-			transition={{ layout: snappySpring }}
-			className={
-				// min-w-0 on phones (the container stretches it full-width);
-				// the 280px floor only applies once there's room for it.
-				// The island shape (owner pick 2026-10-12, "Toasts · islands"),
-				// drawn as the WorldStreet DS floating status pill: the page
-				// ground at partial alpha under a strong blur (blur at the
-				// usage site, one blur per stack), a hairline rim and the DS
-				// pop shadow. 56px tall, 20px leading / 12px trailing inset.
-				"flex items-center gap-3 pl-5 pr-2 py-3 min-h-14 w-full sm:w-auto sm:min-w-[300px] max-w-full sm:max-w-[416px] rounded-3xl bg-page/70 ring-1 ring-inset ring-hairline shadow-pop backdrop-blur-2xl backdrop-saturate-150 pointer-events-auto cursor-pointer"
-			}
-			onClick={handleDismiss}
-			role={isDanger ? "alert" : "status"}
-			aria-live={isDanger ? "assertive" : "polite"}
+		<motion.div
+			initial={shell.initial}
+			animate={shell.animate}
+			exit={shell.exit}
+			style={reduce ? undefined : pulse.shell.style}
+			className="pointer-events-auto flex max-w-full justify-center sm:max-w-[480px]"
 		>
-			<p className="flex-1 min-w-0 font-sans text-[calc(15px*var(--ws-fs))] font-medium leading-snug text-primary break-words">
-				{toast.message}
-			</p>
-			{/* The indicator lands a beat after the pill, with the small-glyph
-			    overshoot: it is 24px, the pill itself never bounces. */}
-			<motion.span variants={staggerPop} className="shrink-0">
-				{icons[toast.type]}
-			</motion.span>
-			<button
-				type="button"
-				aria-label="Dismiss notification"
-				onClick={(e) => {
-					e.stopPropagation();
-					handleDismiss();
+			<motion.div
+				ref={pillRef}
+				layout={!reduce}
+				transition={{ layout: pulse.resize }}
+				style={{ borderRadius: entry.card ? CARD_RADIUS : PILL_RADIUS }}
+				className="relative max-w-full overflow-hidden bg-surface shadow-pop ring-1 ring-inset ring-hairline"
+				onMouseEnter={() => onHold(true)}
+				onMouseLeave={() => onHold(false)}
+				onFocus={() => onHold(true)}
+				onBlur={(e) => {
+					if (!e.currentTarget.contains(e.relatedTarget as Node | null)) onHold(false);
 				}}
-				className="shrink-0 flex h-10 w-10 -my-2 items-center justify-center rounded-pill text-subtle hover:bg-primary/5 hover:text-primary transition-colors cursor-pointer"
 			>
-				<X className="w-[13px] h-[13px]" />
-			</button>
-		</motion.output>
+				<AnimatePresence mode="popLayout" initial={false}>
+					<motion.div
+						key={entry.card ? `${entry.key}:card` : entry.key}
+						layout={reduce ? false : "position"}
+						initial={content.initial}
+						animate={content.animate}
+						exit={content.exit}
+					>
+						{entry.card ?? (
+							<div
+								className={`flex min-h-12 items-center gap-3 py-1 ${
+									entry.lead ? "pl-1.5" : "pl-4"
+								} ${trailing ? "pr-1.5" : "pr-4"}`}
+							>
+								{entry.onPress ? (
+									<button
+										type="button"
+										onClick={entry.onPress}
+										disabled={entry.busy}
+										aria-busy={entry.busy}
+										className="-my-1 flex min-h-12 min-w-0 flex-1 cursor-pointer items-center gap-3 text-left disabled:cursor-default"
+									>
+										{body}
+									</button>
+								) : (
+									// A tap on the words dismisses, as the toast always
+									// did. The keyboard has the dismiss button and Escape.
+									// biome-ignore lint/a11y/noStaticElementInteractions: keyboard path is the dismiss button and Escape
+									// biome-ignore lint/a11y/useKeyWithClickEvents: same
+									<span
+										className={`flex min-w-0 flex-1 items-center gap-3 ${
+											entry.dismissible ? "cursor-pointer" : ""
+										}`}
+										onClick={entry.dismissible ? dismiss : undefined}
+									>
+										{body}
+									</span>
+								)}
+								{actions.map((a, i) => (
+									<button
+										key={a.label}
+										type="button"
+										onClick={() => {
+											a.onClick();
+											// An action answers the message.
+											dismiss();
+										}}
+										className={`h-10 shrink-0 cursor-pointer rounded-pill px-3.5 font-sans text-[calc(14px*var(--ws-fs))] font-semibold transition-colors hover:bg-primary/10 ${
+											i === 0 ? "bg-primary/5 text-gold" : "text-primary"
+										}`}
+									>
+										{a.label}
+									</button>
+								))}
+								{entry.tone && <span className="shrink-0">{icons[entry.tone]}</span>}
+								{entry.dismissible && (
+									<button
+										type="button"
+										aria-label={t("pulse.dismiss")}
+										onClick={dismiss}
+										className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-pill text-subtle transition-colors hover:bg-primary/5 hover:text-primary"
+									>
+										<X className="h-[13px] w-[13px]" />
+									</button>
+								)}
+							</div>
+						)}
+					</motion.div>
+				</AnimatePresence>
+			</motion.div>
+		</motion.div>
 	);
 };

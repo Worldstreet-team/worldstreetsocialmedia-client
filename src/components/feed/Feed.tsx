@@ -39,7 +39,7 @@ import { BACKEND_URL } from "@/const";
 import { LOCALE_COOKIE } from "@/i18n/config";
 // 03-icons: `plus`, `user-plus` and `arrow-up` are all in the standardized set.
 import { ArrowUp, Plus, UserPlus } from "@/components/ui/icons";
-import { useToast } from "@/components/ui/Toast/ToastContext";
+import { usePulse, useToast } from "@/components/ui/Toast/ToastContext";
 import { PostSkeleton } from "@/components/feed/PostSkeleton";
 import { ImpressionSensor } from "@/components/feed/ImpressionSensor";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -103,6 +103,9 @@ const MAX_PENDING_FETCH = 20;
  * twitch: a reader mid-sentence is not interrupted by someone else typing.
  */
 const PILL_DELAY_MS = 120_000;
+
+/** The Pulse key for the "N new posts" note. */
+const NEW_POSTS_PULSE = "feed:new-posts";
 /** Ceiling on the preload map — a tab left open must not grow without bound. */
 const MAX_PRELOADED = 30;
 
@@ -702,6 +705,84 @@ export default function Feed({
 		faces.push({ key, avatar: resolved[i] ?? "" });
 	}
 
+	/*
+	 * The "N new posts" note rides the Pulse (owner 2026-12-03, prototype
+	 * port): the one pill at the top of the column, shared with every toast
+	 * and the notification island, so a receipt and this note morph into
+	 * each other instead of stacking. Same contents as the old sticky pill
+	 * (who posted, the count rolling, the spinner while it loads), same tap.
+	 * It is a "state": it stays while posts wait and steps aside for a
+	 * one-off receipt, then comes back.
+	 */
+	const { show: showPulse, clear: clearPulse } = usePulse();
+	const pendingCount = pending.length;
+	// biome-ignore lint/correctness/useExhaustiveDependencies: faces derive from pendingAvatars + pending
+	useEffect(() => {
+		if (pendingCount === 0) {
+			clearPulse(NEW_POSTS_PULSE);
+			return;
+		}
+		const label = `${pendingCount} ${
+			pendingCount === 1 ? t("feed.newPosts.one") : t("feed.newPosts")
+		}`;
+		showPulse(
+			{
+				key: NEW_POSTS_PULSE,
+				text: refreshing ? t("feed.newPosts.loading") : label,
+				onPress: () => showNewPostsRef.current(),
+				busy: refreshing,
+				lead: (
+					<span className="flex items-center gap-2 pl-1.5">
+						{refreshing ? (
+							<span
+								aria-hidden
+								className="h-[14px] w-[14px] rounded-pill border-2 border-hairline border-t-gold animate-spin"
+							/>
+						) : (
+							<ArrowUp className="h-[14px] w-[14px] text-gold" />
+						)}
+						{faces.length > 0 && (
+							<span className="flex items-center">
+								{faces.slice(0, MAX_FACES).map((face) => (
+									<span
+										key={face.key}
+										className="relative -ml-2 h-7 w-7 shrink-0 overflow-hidden rounded-pill bg-raised ring-2 ring-surface first:ml-0"
+									>
+										<SafeAvatar src={face.avatar} />
+									</span>
+								))}
+								{/* min-w, not a fixed w, so "+12" cannot spill out of
+								    its circle. */}
+								{faces.length > MAX_FACES && (
+									<span className="relative -ml-2 flex h-7 min-w-7 shrink-0 items-center justify-center rounded-pill bg-raised px-1.5 text-[calc(11px*var(--ws-fs))] font-semibold tabular-nums text-primary ring-2 ring-surface">
+										+{faces.length - MAX_FACES}
+									</span>
+								)}
+							</span>
+						)}
+					</span>
+				),
+				// Other people posting rolls the number; nothing pops.
+				content: refreshing ? (
+					t("feed.newPosts.loading")
+				) : (
+					<span className="tabular-nums">
+						<span className="relative inline-flex">
+							<AnimatePresence mode="popLayout" initial={false}>
+								<motion.span key={pendingCount} {...swap} className="inline-block">
+									{pendingCount}
+								</motion.span>
+							</AnimatePresence>
+						</span>{" "}
+						{pendingCount === 1 ? t("feed.newPosts.one") : t("feed.newPosts")}
+					</span>
+				),
+			},
+			"state",
+		);
+	}, [pendingCount, pendingAvatars, refreshing, t, showPulse, clearPulse]);
+	useEffect(() => () => clearPulse(NEW_POSTS_PULSE), [clearPulse]);
+
 	const fetchFeed = async (
 		reset = false,
 		opts?: { silent?: boolean; retried?: boolean },
@@ -999,84 +1080,8 @@ export default function Feed({
 				/>
 			</div>
 			{/* New posts announce themselves; the reader decides when to jump.
-			    The stack says WHO posted before the click — a name you follow is
-			    worth interrupting a read for, a count on its own isn't. */}
-			{/* Sticky under the column header rather than `fixed` at a guessed
-			    offset: fixed positioning knows nothing about the stories rail
-			    or the tab bar above it, so the pill landed ON TOP of the rail.
-			    h-0 keeps it out of the flow so nothing below shifts down. */}
-			<div className="sticky top-14 z-sticky flex h-0 justify-center">
-			<AnimatePresence>
-				{pending.length > 0 && (
-					<motion.button
-						type="button"
-						initial={{ opacity: 0, y: -8 }}
-						animate={{ opacity: 1, y: 0 }}
-						exit={{ opacity: 0, transition: { duration: 0.12 } }}
-						transition={{ duration: 0.2, ease: [0.2, 0, 0, 1] }}
-						onClick={showNewPosts}
-						disabled={refreshing}
-						aria-busy={refreshing}
-						className="mt-2 flex items-center gap-2 h-10 pl-2.5 pr-4 rounded-pill bg-brand text-brand-on shadow-nav font-sans text-[calc(13px*var(--ws-fs))] font-semibold hover:bg-brand-active transition-colors cursor-pointer disabled:cursor-default"
-					>
-						{refreshing ? (
-							<span
-								aria-hidden
-								className="w-[14px] h-[14px] rounded-pill border-2 border-brand-on/30 border-t-brand-on animate-spin"
-							/>
-						) : (
-							<ArrowUp className="w-[14px] h-[14px]" />
-						)}
-
-						{faces.length > 0 && (
-							<span className="flex items-center">
-								{faces.slice(0, MAX_FACES).map((face) => (
-									<span
-										key={face.key}
-										className="relative w-6 h-6 shrink-0 overflow-hidden rounded-pill bg-raised ring-2 ring-page -ml-2 first:ml-0"
-									>
-										<SafeAvatar src={face.avatar} />
-									</span>
-								))}
-								{/* min-w, not a fixed w, so "+12" cannot spill out of
-								    its circle. */}
-								{faces.length > MAX_FACES && (
-									<span className="relative flex h-6 min-w-6 shrink-0 items-center justify-center rounded-pill bg-raised px-1.5 text-primary text-[calc(11px*var(--ws-fs))] font-semibold tabular-nums ring-2 ring-page -ml-2">
-										+{faces.length - MAX_FACES}
-									</span>
-								)}
-							</span>
-						)}
-
-						{/* Other people posting rolls the number; nothing pops. Not on
-						    the pill's own entrance, which is already the event. */}
-						<span className="tabular-nums">
-							{refreshing ? (
-								t("feed.newPosts.loading")
-							) : (
-								<>
-									<span className="relative inline-flex">
-										<AnimatePresence mode="popLayout" initial={false}>
-											<motion.span
-												key={pending.length}
-												{...swap}
-												className="inline-block"
-											>
-												{pending.length}
-											</motion.span>
-										</AnimatePresence>
-									</span>{" "}
-									{pending.length === 1
-										? t("feed.newPosts.one")
-										: t("feed.newPosts")}
-								</>
-							)}
-						</span>
-					</motion.button>
-				)}
-			</AnimatePresence>
-			</div>
-
+			    The note is drawn by the Pulse now (see the effect beside
+			    `faces`), not a sticky pill under the tabs. */}
 
 			{/* Live audio rooms surface where everyone actually is — the top
 			    of the timeline (X's Spacebar position). Renders nothing when

@@ -1,9 +1,23 @@
 "use client";
 
-import React, { createContext, useContext, useState, useCallback } from "react";
+import type React from "react";
+import type { ReactNode } from "react";
+import {
+	createContext,
+	useCallback,
+	useContext,
+	useMemo,
+	useRef,
+	useState,
+} from "react";
 import { ToastContainer } from "./ToastContainer";
 
 export type ToastType = "success" | "error" | "info" | "warning";
+/**
+ * Kept so every existing call site still type-checks. Since the Pulse
+ * (owner 2026-12-03, prototype port) every toast lands in the one pill at
+ * the top of the column, whatever position it asked for.
+ */
 export type ToastPosition =
 	| "top-left"
 	| "top-center"
@@ -12,67 +26,177 @@ export type ToastPosition =
 	| "bottom-center"
 	| "bottom-right";
 
+/** A text action on a toast ("Undo", "View"). One or two at most. */
+export interface ToastAction {
+	label: string;
+	onClick: () => void;
+}
+
 export interface Toast {
 	id: string;
 	message: string;
 	type: ToastType;
 	duration?: number;
 	position?: ToastPosition;
+	actions?: ToastAction[];
+}
+
+interface ToastOptions {
+	type?: ToastType;
+	duration?: number;
+	/** Accepted and ignored: the Pulse has one place. */
+	position?: ToastPosition;
+	actions?: ToastAction[];
 }
 
 interface ToastContextType {
-	toast: (
-		message: string,
-		options?: {
-			type?: ToastType;
-			duration?: number;
-			position?: ToastPosition;
-		},
-	) => void;
+	toast: (message: string, options?: ToastOptions) => void;
 	removeToast: (id: string) => void;
 }
 
+/**
+ * One thing the Pulse can say. Toasts become these; other sources (the
+ * notification island, the feed's "N new posts") hand them in through
+ * `usePulse().show`.
+ */
+export interface PulseEntry {
+	/** Stable per source. Showing the same key again updates it in place
+	 *  (the pill morphs), never stacks a second one. */
+	key: string;
+	/** The sentence as plain text: what a screen reader hears, and what the
+	 *  pill shows unless `content` draws it richer. */
+	text: string;
+	content?: ReactNode;
+	/** The DS tone disc on the right. */
+	tone?: ToastType;
+	/** A leading avatar, avatar stack or glyph. */
+	lead?: ReactNode;
+	actions?: ToastAction[];
+	/** Makes the lead and the sentence one button. */
+	onPress?: () => void;
+	busy?: boolean;
+	/** Shows the dismiss control and lets Escape dismiss it. */
+	dismissible?: boolean;
+	/** Auto-dismiss after this many ms of being SHOWN (hover and focus hold
+	 *  it). 0 or unset: stays until dismissed or cleared. */
+	duration?: number;
+	/** Called when the person dismisses it or its time runs out (not on a
+	 *  plain `clear`). */
+	onDismiss?: () => void;
+	/** When set the pill grows into this card instead of the one line. */
+	card?: ReactNode;
+	/** Escape or a click outside folds the card back. */
+	onCollapse?: () => void;
+	/** Announced assertively (errors). */
+	urgent?: boolean;
+}
+
+/**
+ * - "message": a one-off receipt. Messages queue in arrival order and each
+ *   takes the pill in turn.
+ * - "state": something that stays true for a while (posts waiting, new
+ *   notifications, an error waiting for the person). States show when no
+ *   message is queued; the most recently changed one wins.
+ */
+export type PulseKind = "message" | "state";
+
+interface PulseContextType {
+	show: (entry: PulseEntry, kind?: PulseKind) => void;
+	clear: (key: string) => void;
+}
+
 const ToastContext = createContext<ToastContextType | undefined>(undefined);
+const PulseContext = createContext<PulseContextType | undefined>(undefined);
+
+type Store = { queue: PulseEntry[]; states: PulseEntry[] };
+
+function upsert(list: PulseEntry[], entry: PulseEntry, toEnd: boolean) {
+	const i = list.findIndex((e) => e.key === entry.key);
+	if (i < 0) return [...list, entry];
+	if (!toEnd) {
+		const next = [...list];
+		next[i] = entry;
+		return next;
+	}
+	return [...list.slice(0, i), ...list.slice(i + 1), entry];
+}
 
 export function ToastProvider({ children }: { children: React.ReactNode }) {
-	const [toasts, setToasts] = useState<Toast[]>([]);
+	const [store, setStore] = useState<Store>({ queue: [], states: [] });
+	// A mirror for reading an entry's callbacks outside a state updater.
+	const storeRef = useRef(store);
+	storeRef.current = store;
 
-	const removeToast = useCallback((id: string) => {
-		setToasts((prev) => prev.filter((toast) => toast.id !== id));
+	const show = useCallback((entry: PulseEntry, kind: PulseKind = "message") => {
+		setStore((s) =>
+			kind === "message"
+				? { ...s, queue: upsert(s.queue, entry, false) }
+				: // A state that changes moves to the front of the states.
+					{ ...s, states: upsert(s.states, entry, true) },
+		);
 	}, []);
 
-	const toast = useCallback(
-		(
-			message: string,
-			options: {
-				type?: ToastType;
-				duration?: number;
-				position?: ToastPosition;
-			} = {},
-		) => {
-			const id = Math.random().toString(36).substring(2, 9);
-			const { type = "info", position = "bottom-right" } = options;
-			// 04-components: auto-dismiss 4s, except Danger which waits for the
-			// user. Callers can still pass an explicit duration.
-			const duration =
-				options.duration ?? (type === "error" ? 0 : 4000);
+	const clear = useCallback((key: string) => {
+		setStore((s) => {
+			const queue = s.queue.filter((e) => e.key !== key);
+			const states = s.states.filter((e) => e.key !== key);
+			return queue.length === s.queue.length && states.length === s.states.length
+				? s
+				: { queue, states };
+		});
+	}, []);
 
-			const newToast: Toast = { id, message, type, duration, position };
-			setToasts((prev) => [...prev, newToast]);
-
-			if (duration > 0) {
-				setTimeout(() => {
-					removeToast(id);
-				}, duration);
-			}
+	/** The person dismissed it, or its time ran out. */
+	const dismiss = useCallback(
+		(key: string) => {
+			const { queue, states } = storeRef.current;
+			const entry = queue.find((e) => e.key === key) ?? states.find((e) => e.key === key);
+			clear(key);
+			entry?.onDismiss?.();
 		},
-		[removeToast],
+		[clear],
 	);
 
+	const toast = useCallback(
+		(message: string, options: ToastOptions = {}) => {
+			const id = Math.random().toString(36).substring(2, 9);
+			const { type = "info" } = options;
+			// 04-components: auto-dismiss 4s, except Danger which waits for the
+			// user. Callers can still pass an explicit duration.
+			const duration = options.duration ?? (type === "error" ? 0 : 4000);
+			show(
+				{
+					key: id,
+					text: message,
+					tone: type,
+					actions: options.actions,
+					dismissible: true,
+					duration,
+					urgent: type === "error",
+				},
+				// One that waits for the person is a state: it would otherwise
+				// hold every receipt behind it until it was dismissed.
+				duration > 0 ? "message" : "state",
+			);
+		},
+		[show],
+	);
+
+	const toastValue = useMemo(() => ({ toast, removeToast: clear }), [toast, clear]);
+	const pulseValue = useMemo(() => ({ show, clear }), [show, clear]);
+
+	const current = store.queue[0] ?? store.states[store.states.length - 1] ?? null;
+
 	return (
-		<ToastContext.Provider value={{ toast, removeToast }}>
-			{children}
-			<ToastContainer toasts={toasts} removeToast={removeToast} />
+		<ToastContext.Provider value={toastValue}>
+			<PulseContext.Provider value={pulseValue}>
+				{children}
+				<ToastContainer
+					current={current}
+					waiting={store.queue.length > 1}
+					onDismiss={dismiss}
+				/>
+			</PulseContext.Provider>
 		</ToastContext.Provider>
 	);
 }
@@ -81,6 +205,16 @@ export function useToast() {
 	const context = useContext(ToastContext);
 	if (!context) {
 		throw new Error("useToast must be used within a ToastProvider");
+	}
+	return context;
+}
+
+/** For sources that are not one-off toasts: they keep one keyed entry in
+ *  the Pulse up to date and clear it when it stops being true. */
+export function usePulse() {
+	const context = useContext(PulseContext);
+	if (!context) {
+		throw new Error("usePulse must be used within a ToastProvider");
 	}
 	return context;
 }
