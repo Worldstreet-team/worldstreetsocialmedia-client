@@ -83,7 +83,7 @@ WORLDSTREET-BRANCH Figma (Greatness). Visual only: every behaviour, route,
 action, atom and prefs key was kept. Where a rule further down this file
 contradicts this section (black ground, Lagoon/cyan default, Poppins /
 Instrument Sans, "radii are tight", "never rounded-2xl", "only two shadows",
-"cards get no shadow", flat settings groups, circle stories), THIS section
+"cards get no shadow", flat settings groups), THIS section
 wins. Architecture, behaviour, a11y and
 performance notes below still hold.
 
@@ -120,13 +120,17 @@ performance notes below still hold.
   on purpose, never delete them), "Back to the Hub" →
   `https://www.worldstreetgold.com`. Right rail kept as `ws-card` sections.
   Phone: floating pill tab bar, gold + beside it, Figma side drawer.
-  Messages keeps its own layout (no top bar) until the owner decides.
+  Messages wears the top bar too on desktop (owner 2026-12-03); its
+  MessageBox and loading skeleton are `md:h-[calc(100dvh-4rem)]`.
 - **Language of components:** posts are rounded-20 cards on `bg-sunken`
   with wash action pills (like stays `text-danger`); one gold primary per
   view, repeated actions (Follow, Join) are neutral pills; chips select
   gold or `bg-primary/10`; DS fields are 48px, radius 16, `--cx-field` +
   focus border/halo; settings groups are hairline cards; stories are
-  rounded squares with a gold-to-red live ring; toasts are the Figma pill
+  CIRCLES (owner 2026-12-03, never rounded squares) with a gold-to-red
+  live ring; a post card's hover is an edge, not a lighter fill
+  (`ws-card-hover` in ws-ds.css: hairline ring + corner-lit edge, mouse
+  only); the voice house art is stone + gold, kept quiet behind text; toasts are the Figma pill
   with the tone disc on the right; sticky headers are solid, never blurred.
   Labels are sentence case; uppercase survives only on badges.
 - **Creator glass stays fixed dark** over media (MediaEditor, VideoEditor,
