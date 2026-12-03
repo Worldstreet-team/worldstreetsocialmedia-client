@@ -61,7 +61,11 @@ const EmojiPicker = dynamic(() => import("emoji-picker-react"), {
 });
 import { useTheme } from "next-themes";
 import clsx from "clsx";
-import { AnimatePresence, motion } from "framer-motion";
+import {
+	AnimatePresence,
+	motion,
+	useReducedMotionConfig,
+} from "framer-motion";
 import {
 	collapse,
 	menu,
@@ -71,6 +75,8 @@ import {
 	staggerItem,
 	staggerParent,
 	swap,
+	unfold,
+	unfoldTransition,
 } from "@/lib/motion-presets";
 // Loaded on first open, not on page load: the editors are the heaviest
 // client code in the app and they render only when someone opens one. The
@@ -104,6 +110,11 @@ interface PostComposerProps {
 	 * becomes a static "Posting in <name>" line.
 	 */
 	community?: AudienceCommunity;
+	/**
+	 * Show every piece of chrome from the start. The ComposeSheet is a
+	 * composer someone already reached for, so it never rests as one line.
+	 */
+	alwaysOpen?: boolean;
 }
 
 interface MediaItem {
@@ -301,6 +312,7 @@ export const PostComposer = ({
 	onPostSuccess,
 	onPostStart,
 	community,
+	alwaysOpen = false,
 }: PostComposerProps) => {
 	const t = useT();
 	// The rotating prompt is painted on a canvas, which cannot read a CSS
@@ -631,7 +643,7 @@ export const PostComposer = ({
 	// Named drafts — the autosave above is crash recovery for ONE in-flight
 	// post; these are the ones you deliberately keep.
 	const [drafts, setDrafts] = useAtom(draftsAtom);
-	const setDraftsOpen = useSetAtom(draftsOpenAtom);
+	const [draftsOpen, setDraftsOpen] = useAtom(draftsOpenAtom);
 	const [pendingDraft, setPendingDraft] = useAtom(pendingDraftAtom);
 
 	useEffect(() => {
@@ -817,6 +829,55 @@ export const PostComposer = ({
 	};
 
 	const isOverLimit = content.length > charBudget;
+
+	// Calm at rest (owner 2026-12-03, prototype port): until someone reaches
+	// for it the composer is one line, avatar, prompt, tools and a quiet
+	// Post. Focus unfolds the rest (handle, audience, the bigger writing
+	// room, drafts, the hairline). It folds back only when focus has left
+	// AND there is nothing to lose or nothing open: any text, attachment,
+	// poll, sale, link card, a chosen audience, or a menu, picker, sheet or
+	// editor the composer opened keeps it unfolded.
+	const rootRef = useRef<HTMLDivElement>(null);
+	const [focusInside, setFocusInside] = useState(false);
+	// A click on something that cannot take focus (Safari does not focus a
+	// clicked button) blurs with no relatedTarget, so blur alone cannot say
+	// "left". A pointer going down outside the composer can.
+	useEffect(() => {
+		if (!focusInside) return;
+		const onDown = (e: PointerEvent) => {
+			if (rootRef.current && !rootRef.current.contains(e.target as Node)) {
+				setFocusInside(false);
+			}
+		};
+		document.addEventListener("pointerdown", onDown);
+		return () => document.removeEventListener("pointerdown", onDown);
+	}, [focusInside]);
+	const reducedMotion = useReducedMotionConfig() ?? false;
+	const [wideComposer, setWideComposer] = useState(false);
+	useEffect(() => {
+		const mq = window.matchMedia("(min-width: 640px)");
+		const sync = () => setWideComposer(mq.matches);
+		sync();
+		mq.addEventListener("change", sync);
+		return () => mq.removeEventListener("change", sync);
+	}, []);
+	const unfolded =
+		alwaysOpen ||
+		focusInside ||
+		content.length > 0 ||
+		mediaItems.length > 0 ||
+		!!poll ||
+		selling ||
+		!!linkPreview ||
+		isFetchingPreview ||
+		isPosting ||
+		showEmojiPicker ||
+		recordOpen ||
+		editingIndex !== null ||
+		pollDurOpen ||
+		!!mention ||
+		draftsOpen ||
+		(!community && audience !== null);
 
 	// A poll posts when at least two options carry text; a half-filled one
 	// blocks the Post button rather than silently dropping options.
@@ -1007,7 +1068,15 @@ export const PostComposer = ({
 		// The composer is one card on the page (Figma 02, composer
 		// foundations): a DS wash with 20px corners, inset by the gutter
 		// the cards below it use.
-		<div className="relative px-3 pt-2 pb-1">
+		<div
+			ref={rootRef}
+			className="relative px-3 pt-2 pb-1"
+			onFocus={() => setFocusInside(true)}
+			onBlur={(e) => {
+				const next = e.relatedTarget as Node | null;
+				if (next && !e.currentTarget.contains(next)) setFocusInside(false);
+			}}
+		>
 			<RecordVoiceSheet
 				open={recordOpen}
 				maxSeconds={audioLimit}
@@ -1023,10 +1092,11 @@ export const PostComposer = ({
 				}}
 			/>
 			<div className="ws-card p-4">
-				{/* Identity row (Figma 02): the face, the handle, and under it
-				    who this post goes to. The audience is settled before the
-				    first keystroke (post flow, state 01). */}
-				<div className="flex items-center gap-3">
+				{/* Identity row (Figma 02), calmed (owner 2026-12-03, prototype
+				    port): the face sits beside the words, and the handle and the
+				    audience unfold above them once someone reaches for the
+				    composer. At rest it is one line: face, prompt. */}
+				<div className="flex items-start gap-3">
 					<div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-pill bg-raised">
 						<SafeAvatar
 							src={(profileUser as any)?.avatar || user?.imageUrl}
@@ -1034,54 +1104,82 @@ export const PostComposer = ({
 							eager
 						/>
 					</div>
-					<div className="flex min-w-0 flex-1 flex-col items-start gap-1">
-						{profileUser?.username && (
-							<span className="max-w-full truncate font-sans text-[calc(15px*var(--ws-fs))] font-medium text-primary">
-								@{profileUser.username}
+					<div className="flex min-h-11 min-w-0 flex-1 flex-col justify-center">
+						<AnimatePresence initial={false}>
+							{unfolded &&
+								(profileUser?.username ||
+									community ||
+									myCommunities.length > 0) && (
+									<motion.div
+										key="composer-identity"
+										{...unfold(reducedMotion)}
+										className="overflow-hidden"
+									>
+										<div className="flex min-w-0 flex-col items-start gap-1 pb-2">
+											{profileUser?.username && (
+												<span className="max-w-full truncate font-sans text-[calc(15px*var(--ws-fs))] font-medium text-primary">
+													@{profileUser.username}
+												</span>
+											)}
+											{(community || myCommunities.length > 0) && (
+												<div className="flex items-center">
+													{community ? (
+														<AudienceLock community={community} />
+													) : (
+														<AudiencePicker
+															communities={myCommunities}
+															value={audience}
+															onChange={setAudience}
+														/>
+													)}
+												</div>
+											)}
+										</div>
+									</motion.div>
+								)}
+						</AnimatePresence>
+						{/* The writing room grows from one line to its full height
+						    with the unfold; the editor inherits the animated floor
+						    so the whole room stays a click target. */}
+						<motion.div
+							className="relative"
+							initial={false}
+							animate={{
+								minHeight: unfolded ? (wideComposer ? 84 : 60) : 30,
+							}}
+							transition={unfoldTransition(reducedMotion)}
+						>
+						{!content && (
+							<span className="pointer-events-none absolute left-0 top-0 h-[30px] w-full">
+								<VanishingPlaceholder
+									texts={PROMPTS.map((k) => t(k))}
+									font={placeholderFont}
+								/>
 							</span>
 						)}
-						{(community || myCommunities.length > 0) && (
-							<div className="flex items-center">
-								{community ? (
-									<AudienceLock community={community} />
-								) : (
-									<AudiencePicker
-										communities={myCommunities}
-										value={audience}
-										onChange={setAudience}
-									/>
-								)}
-							</div>
+						<MentionInput
+							id="post-composer-input"
+							ref={editorRef}
+							ariaLabel="Write a post"
+							onChange={setContent}
+							onQueryChange={setMention}
+							onPaste={handlePaste}
+							className="w-full bg-transparent text-[calc(17px*var(--ws-fs))] leading-[1.75] text-primary caret-[var(--ws-brand-primary)] outline-none min-h-[inherit] font-sans whitespace-pre-wrap break-words"
+						/>
+						{mention && (
+							<MentionAutocomplete
+								query={mention.query}
+								onPick={insertMention}
+								onDismiss={() => setMention(null)}
+							/>
 						)}
+						</motion.div>
 					</div>
 				</div>
-				<div className="mt-3 min-w-0">
-					<div className="relative">
-					{!content && (
-						<span className="pointer-events-none absolute left-0 top-0 h-[30px] w-full">
-							<VanishingPlaceholder
-								texts={PROMPTS.map((k) => t(k))}
-								font={placeholderFont}
-							/>
-						</span>
-					)}
-					<MentionInput
-						id="post-composer-input"
-						ref={editorRef}
-						ariaLabel="Write a post"
-						onChange={setContent}
-						onQueryChange={setMention}
-						onPaste={handlePaste}
-						className="w-full bg-transparent text-[calc(17px*var(--ws-fs))] leading-[1.75] text-primary caret-[var(--ws-brand-primary)] outline-none min-h-[60px] sm:min-h-[84px] font-sans whitespace-pre-wrap break-words"
-					/>
-					{mention && (
-						<MentionAutocomplete
-							query={mention.query}
-							onPick={insertMention}
-							onDismiss={() => setMention(null)}
-						/>
-					)}
-					</div>
+				{/* Everything the draft grows (attachments, topics, sale, poll)
+				    and the toolbar line up under the words from sm up; a phone
+				    gives them the card's full width. */}
+				<div className="min-w-0 sm:pl-14">
 
 					{/* Media Preview Grid. The region opens instead of snapping the
 					    composer taller; the first tile rides that, later ones rise.
@@ -1659,7 +1757,14 @@ export const PostComposer = ({
 					)}
 					</AnimatePresence>
 
-					<div className="flex items-center justify-between gap-2 mt-3">
+					{/* The hairline over the tools arrives with the unfold
+					    (prototype: `.composer.focus` toolbar rule). */}
+					<div
+						className={clsx(
+							"mt-3 flex items-center justify-between gap-2 border-t pt-2 transition-colors",
+							unfolded ? "border-hairline" : "border-transparent",
+						)}
+					>
 						<div className="-ml-2 flex items-center gap-0.5 sm:gap-1 relative">
 							{/* Faded word-chips from sm up: the toolbar says what it does.
 							    Below sm the words come off — three labelled chips plus the
@@ -1777,7 +1882,7 @@ export const PostComposer = ({
 
 							{/* Drafts stay reachable here the FAB only appears once you
 							    have scrolled past this composer. */}
-							{!content.trim() && drafts.length > 0 && (
+							{unfolded && !content.trim() && drafts.length > 0 && (
 								<button
 									type="button"
 									onClick={() => setDraftsOpen(true)}

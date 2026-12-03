@@ -24,6 +24,7 @@
  *   <motion.span key={value} {...swap} />           a label / counter swapping
  *   <motion.section {...reveal(i)} />               a card rising on first paint
  *   <motion.div {...collapse} />                    a region opening (inside AnimatePresence)
+ *   <motion.div {...unfold(reduced)} />             resting chrome unfolding on intent
  */
 
 /*
@@ -213,6 +214,13 @@ export const thumbSpring = {
  *  Use springs for anything that can be re-triggered mid-flight; beziers
  *  for one-shot enters and exits; never a spring on opacity or colour. */
 export const snappySpring = { type: "spring", stiffness: 439, damping: 35.6 } as const;
+/** The sidebar's one sliding wash behind the active nav row (prototype
+ *  port, owner 2026-12-03). The prototype's "liquid" indicator stretched
+ *  across both rows and caught up over ~620ms; this is the spring that
+ *  reads like it: a long, soft travel (about 0.6s to rest) with a trace of
+ *  overshoot as the back edge catches up. Softer than `thumbSpring` because
+ *  a nav jump can cross the whole rail, not one segment. */
+export const navSlide = { type: "spring", stiffness: 170, damping: 21, mass: 1 } as const;
 export const sheetSpring = { type: "spring", stiffness: 700, damping: 48 } as const;
 
 /* ── swap: content changing in place ──────────────────────────────────── */
@@ -261,6 +269,54 @@ export const collapse = {
 	},
 } as const;
 
+/* ── unfold: chrome that waits for intent ─────────────────────────────── */
+
+/*
+ * The feed composer rests as one line and unfolds its secondary chrome
+ * (who it goes to, the draft room) when someone reaches for it (owner
+ * 2026-12-03, prototype port: `.aud` / `.reply-note`, height .35s on the
+ * house curve, opacity .25s). Slower than `collapse` on purpose: this is a
+ * change of mode, not a row appearing. Pass the framer reduced-motion
+ * answer (`useReducedMotionConfig()`): framer's MotionConfig only stills
+ * transforms, and height and opacity would otherwise still play.
+ */
+export const DUR_UNFOLD = 0.35;
+
+/** Transition for a value (e.g. a min-height) that rides the unfold. */
+export function unfoldTransition(reduced = false) {
+	return reduced ? { duration: 0 } : { duration: DUR_UNFOLD, ease: EASE };
+}
+
+/** On a wrapper with `overflow-hidden`, inside AnimatePresence. */
+export function unfold(reduced = false) {
+	if (reduced) {
+		return {
+			initial: { height: "auto", opacity: 1 },
+			animate: { height: "auto", opacity: 1, transition: { duration: 0 } },
+			exit: { height: 0, opacity: 0, transition: { duration: 0 } },
+		} as const;
+	}
+	return {
+		initial: { height: 0, opacity: 0 },
+		animate: {
+			height: "auto",
+			opacity: 1,
+			transition: {
+				height: { duration: DUR_UNFOLD, ease: EASE },
+				opacity: { duration: 0.25, delay: 0.05 },
+			},
+		},
+		exit: {
+			height: 0,
+			opacity: 0,
+			transition: {
+				height: { duration: DUR_UNFOLD, ease: EASE },
+				opacity: { duration: DUR.fast },
+			},
+		},
+	} as const;
+}
+
 /* ── morph: the one-line SVG art (src/lib/morph) ──────────────────────── */
 
 /*
@@ -303,3 +359,69 @@ export const MORPH = {
 	/** After landing, before the idle beats and live carriers start. */
 	rest: 40,
 } as const;
+
+/* ── pulse: the one feedback pill (prototype port, owner 2026-12-03) ───── */
+
+/*
+ * Every toast, the notification island and the feed's "N new posts" note
+ * share ONE pill at the top of the column (src/components/ui/Toast). Its
+ * motion is the prototype's (design-ref/PROTOTYPE-NOTES.md 3.13):
+ * - enters like a bead of liquid dropping in: narrow and tall, it lands
+ *   wide and short, then settles (660ms);
+ * - a new message never stacks: the SAME pill morphs its size (framer
+ *   `layout`, 420ms on the bounce-settle curve) while the new words fade in
+ *   from a slight blur, 110ms behind the resize;
+ * - leaves up and inward, accelerating, with a blur (340ms).
+ * Reduced motion (either trigger): a plain fade, no blur, no size morph.
+ */
+
+/** The bead drop: a firm start that lands soft. */
+export const EASE_BEAD = [0.25, 0.9, 0.3, 1] as const;
+/** About 6% overshoot on a size change: FLIP reorders, the Pulse resizing. */
+export const EASE_SETTLE = [0.3, 1.2, 0.5, 1] as const;
+/** Draining away: slow to start, gone fast. */
+export const EASE_DRAIN = [0.5, 0, 0.75, 0] as const;
+
+/** Not `as const`: framer wants mutable keyframe arrays. */
+export const pulse = {
+	/** On the pill's outer shell, inside AnimatePresence. */
+	shell: {
+		initial: { opacity: 0, y: -26, scaleX: 0.32, scaleY: 1.25, filter: "blur(6px)" },
+		animate: {
+			opacity: [0, 1, 1, 1],
+			y: [-26, 3, -1, 0],
+			scaleX: [0.32, 1.07, 0.98, 1],
+			scaleY: [1.25, 0.9, 1.03, 1],
+			filter: ["blur(6px)", "blur(0px)", "blur(0px)", "blur(0px)"],
+			transition: { duration: 0.66, ease: EASE_BEAD, times: [0, 0.5, 0.76, 1] },
+		},
+		exit: {
+			opacity: 0,
+			y: -14,
+			scaleX: 0.55,
+			scaleY: 0.8,
+			filter: "blur(8px)",
+			transition: { duration: 0.34, ease: EASE_DRAIN },
+		},
+		style: { transformOrigin: "50% 0%" },
+	},
+	/** The size morph between two messages (the pill's `layout` transition). */
+	resize: { duration: 0.42, ease: EASE_SETTLE },
+	/** The words inside, keyed per message, in AnimatePresence popLayout. */
+	content: {
+		initial: { opacity: 0, scale: 0.96, filter: "blur(4px)" },
+		animate: {
+			opacity: 1,
+			scale: 1,
+			filter: "blur(0px)",
+			transition: { duration: 0.3, delay: 0.11, ease: EASE },
+		},
+		exit: { opacity: 0, transition: { duration: 0.1, ease: EASE_IN } },
+	},
+	/** Reduced motion: every phase is a fade. */
+	fade: {
+		initial: { opacity: 0 },
+		animate: { opacity: 1, transition: { duration: DUR.base } },
+		exit: { opacity: 0, transition: { duration: DUR.fast } },
+	},
+};

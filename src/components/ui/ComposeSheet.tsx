@@ -142,7 +142,7 @@ export function ComposeSheet() {
 							</div>
 						</div>
 						<div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
-							<PostComposer onPostSuccess={close} />
+							<PostComposer onPostSuccess={close} alwaysOpen />
 						</div>
 					</OverlayPanel>
 				</div>
