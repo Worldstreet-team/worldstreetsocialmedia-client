@@ -11,13 +11,20 @@ import {
 	Plus,
 } from "@phosphor-icons/react";
 import clsx from "clsx";
-import { AnimatePresence, motion } from "framer-motion";
-import { pop, press as pressTap, staggerParent, staggerPop } from "@/lib/motion-presets";
+import { AnimatePresence, motion, useReducedMotionConfig } from "framer-motion";
+import {
+	collapse as collapseRegion,
+	navSlide,
+	pop,
+	press as pressTap,
+	staggerParent,
+	staggerPop,
+} from "@/lib/motion-presets";
 import { BadgedIcon } from "@/components/ui/Badge";
 import { getVoteLeaders } from "@/lib/votes";
 import { usePressPrefetch } from "@/hooks/usePressPrefetch";
 import { VoteBox } from "@/components/votes/VoteBox";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { mainNav, youNav, type SidebarItem } from "@/data/sidebar";
 import { useAtomValue, useSetAtom } from "jotai";
 import { userAtom } from "@/store/user.atom";
@@ -52,8 +59,21 @@ const PRIMARY = ["nav.home", "nav.explore", "nav.videos", "nav.voice", "nav.mess
 const YOURS_BEFORE_VOTES = ["nav.communities", "nav.bookmarks"];
 const YOURS_AFTER_VOTES = ["nav.profile", "nav.bm", "nav.studio"];
 
-/** Row text: 15px, the DS label weight on the active row. */
-const LABEL = "truncate font-sans text-[calc(15px*var(--ws-fs))]";
+/** Row text: 15px, the DS label weight on the active row. Clipped, never
+ *  ellipsised: while the rail folds the text is cut by the row's edge and
+ *  fades, it never re-lays out letter by letter. */
+const LABEL = "min-w-0 overflow-hidden whitespace-nowrap font-sans text-[calc(15px*var(--ws-fs))]";
+
+/** Routes with their own second column: the rail folds there by itself
+ *  (prototype port, owner 2026-12-03, `body.collapse` on messages and
+ *  settings), so the two panes get the room. */
+const AUTO_FOLD = ["/messages", "/settings"] as const;
+
+/* What a fold does to text: it fades in place (quick out, a beat to come
+   back) while the width animates and the row's edge clips it. Durations
+   are the house tokens; the global reduced-motion flatten zeroes them. */
+const SHOWN = "opacity-100 transition-opacity duration-[var(--ws-motion-base)]";
+const HIDDEN = "pointer-events-none opacity-0 transition-opacity duration-[var(--ws-motion-fast)]";
 
 /**
  * The WorldSpace web sidebar (Figma NAVIGATION / "WordlSpace / Web Sidebar").
@@ -66,7 +86,15 @@ const LABEL = "truncate font-sans text-[calc(15px*var(--ws-fs))]";
  *
  * Collapsed, it is the 72px icon rail: every label becomes a tooltip and
  * stays the accessible name. On The Space (/live) the page frames the rail in
- * a fixed 264px column, so it never collapses there.
+ * a fixed 264px column, so it never collapses there. On Messages and Settings
+ * it folds by itself (prototype port, owner 2026-12-03) without touching the
+ * saved preference; expanding it there lasts until you leave that route.
+ *
+ * Nothing is re-laid out by a fold: icons sit 10px into a row in both
+ * states, so they stay put while the width animates on the DS curve, and
+ * labels stay mounted, clipped by the row and faded. The active row wears
+ * ONE wash that slides from row to row (`layoutId`, `navSlide`), the
+ * prototype's liquid indicator.
  *
  * Notifications and the account (view profile, theme, language, log out)
  * live in the Web Top Bar on the (main) shell and Messages. Business and
@@ -94,7 +122,45 @@ export function LeftSidebar() {
 	const noTopBar = onSpace || under("/bm");
 
 	const [collapsedPref, setCollapsed] = useSidebarCollapsed();
-	const collapsed = collapsedPref && !onSpace;
+	// Auto-fold: the route's own key, so moving between the two fold routes
+	// folds again. `expandedOn` is the person's "open it here anyway"; it is
+	// route-local and resets the moment the route changes (state adjusted
+	// during render, React's documented pattern), and it never writes
+	// `prefs.advanced.sidebarCollapsed`.
+	const foldRoute = AUTO_FOLD.find((r) => under(r)) ?? null;
+	const [expandedOn, setExpandedOn] = useState<string | null>(null);
+	if (expandedOn !== null && expandedOn !== foldRoute) setExpandedOn(null);
+	const expandedHere = foldRoute !== null && expandedOn === foldRoute;
+	const collapsed =
+		!onSpace && (collapsedPref || foldRoute !== null) && !expandedHere;
+	const fade = collapsed ? HIDDEN : SHOWN;
+
+	const collapseRail = () => {
+		// Expanded only for this visit: fold back, the saved choice untouched.
+		if (expandedHere) setExpandedOn(null);
+		else setCollapsed(true);
+	};
+	const expandRail = () => {
+		if (foldRoute !== null) setExpandedOn(foldRoute);
+		else setCollapsed(false);
+	};
+
+	// One wash per sidebar instance: the document can hold a second, hidden
+	// copy of the shell, and two washes sharing a layoutId would fly between
+	// them.
+	const washId = `ws-nav-wash-${useId()}`;
+	const reduced = useReducedMotionConfig();
+	/** The active row's wash. A plain element call, never an inner component
+	 *  (a component defined in render remounts every render). */
+	const wash = () => (
+		<motion.span
+			layoutId={washId}
+			aria-hidden
+			initial={false}
+			transition={reduced ? { duration: 0 } : navSlide}
+			className="absolute inset-0 -z-10 rounded-xl bg-primary/10"
+		/>
+	);
 
 	const [productsOpen, setProductsOpen] = useState(false);
 	const productsRef = useRef<HTMLButtonElement>(null);
@@ -113,13 +179,16 @@ export function LeftSidebar() {
 		};
 	}, []);
 
-	/** One row's shell: a 44px pill expanded, a 40px tile on the rail. */
+	/** One row's shell: 44px tall, stretched to the column (a 40px-wide
+	 *  tile on the rail). The icon sits 10px in either way, which is the
+	 *  rail's centre, so it never moves while the rail folds. `isolate`
+	 *  keeps the sliding wash (z -10) above the row's own hover fill. */
 	const rowClass = (active: boolean) =>
 		clsx(
-			"group relative flex items-center rounded-xl text-primary transition-colors animate-rise",
-			collapsed ? "h-10 w-10 justify-center" : "h-11 gap-3 px-3",
-			// Active = the raised pill (Figma), the filled glyph, label weight.
-			active ? "bg-primary/10 font-medium" : "font-normal hover:bg-primary/5",
+			"group relative isolate flex h-11 w-full items-center gap-3 rounded-xl px-2.5 text-primary transition-colors animate-rise",
+			// Active = the sliding wash (prototype port), the filled glyph,
+			// label weight.
+			active ? "font-medium" : "font-normal hover:bg-primary/5",
 		);
 
 	const renderItem = (item: SidebarItem, index: number, offset: number) => {
@@ -153,10 +222,11 @@ export function LeftSidebar() {
 				style={{ animationDelay: `${offset + index * 30}ms` }}
 				className={rowClass(isActive)}
 			>
-				<BadgedIcon count={badgeCount} label={label} size={20}>
+				{isActive && wash()}
+				<BadgedIcon count={badgeCount} label={label} size={20} className="shrink-0">
 					<item.icon isActive={isActive} />
 				</BadgedIcon>
-				{!collapsed && <span className={LABEL}>{label}</span>}
+				<span className={clsx(LABEL, fade)}>{label}</span>
 				{voice && (
 					// initial={false}: a dot that is there on load just is; one
 					// that arrives while you watch lands.
@@ -167,9 +237,12 @@ export function LeftSidebar() {
 							<motion.span
 								key="live-dot"
 								{...pop}
+								// Always absolute, so it travels with the fold
+								// (row centre at the right, the tile's corner on
+								// the rail) instead of jumping between layouts.
 								className={clsx(
-									"flex h-2 w-2 shrink-0",
-									collapsed ? "absolute right-1.5 top-1.5" : "relative ml-auto",
+									"absolute flex h-2 w-2 shrink-0 transition-[top,right] duration-[var(--ws-motion-base)]",
+									collapsed ? "right-1.5 top-1.5" : "right-3 top-[18px]",
 								)}
 								title={`${liveSpaces} ${t("voice.liveNow")}`}
 							>
@@ -200,18 +273,16 @@ export function LeftSidebar() {
 	return (
 		<header
 			data-ws-rail=""
+			// The width animates on the DS curve; everything inside is laid out
+			// the same in both states, so only clipping and fades change.
 			className={clsx(
-				"sticky top-0 hidden h-dvh shrink-0 flex-col border-r border-hairline bg-page p-4 md:flex",
-				collapsed ? "w-[72px] items-center" : "w-[264px]",
+				"sticky top-0 hidden h-dvh shrink-0 flex-col overflow-hidden border-r border-hairline bg-page p-4 transition-[width] duration-[var(--ws-motion-base)] ease-[var(--ws-ease)] md:flex",
+				collapsed ? "w-[72px]" : "w-[264px]",
 			)}
 		>
-			{/* Header: the product switcher + the collapse control. */}
-			<div
-				className={clsx(
-					"flex shrink-0 animate-rise items-center",
-					collapsed ? "flex-col gap-3" : "h-10 justify-between gap-2",
-				)}
-			>
+			{/* Header: the product switcher + the collapse control. The mark
+			    sits 4px in either way (the rail's centre), the rest fades. */}
+			<div className="relative flex h-10 shrink-0 animate-rise items-center">
 				<button
 					ref={productsRef}
 					type="button"
@@ -221,8 +292,8 @@ export function LeftSidebar() {
 					aria-label={collapsed ? t("nav.switchProductLabel") : undefined}
 					title={collapsed ? t("nav.switchProduct") : undefined}
 					className={clsx(
-						"flex min-w-0 cursor-pointer items-center rounded-xl transition-colors hover:bg-primary/5",
-						collapsed ? "h-10 w-10 justify-center" : "h-10 gap-2 pl-1 pr-2",
+						"flex h-10 min-w-0 max-w-full cursor-pointer items-center gap-2 overflow-hidden rounded-xl pl-1 pr-2 transition-colors hover:bg-primary/5",
+						!collapsed && "mr-12",
 					)}
 				>
 					{/* WorldSpace's own mark, the space helmet (owner 2026-10-15). */}
@@ -234,29 +305,35 @@ export function LeftSidebar() {
 						aria-hidden
 						className="h-8 w-8 shrink-0 rounded-[9px] object-cover"
 					/>
-					{!collapsed && (
-						<>
-							<BrandRitual wordSize={17} className="min-w-0" />
-							<span className="sr-only">, switch product</span>
-							<CaretDown
-								size={14}
-								weight="bold"
-								aria-hidden
-								className={clsx(
-									"shrink-0 text-muted transition-transform",
-									productsOpen && "rotate-180",
-								)}
-							/>
-						</>
-					)}
+					<span
+						aria-hidden={collapsed || undefined}
+						className={clsx("flex shrink-0 items-center gap-2 whitespace-nowrap", fade)}
+					>
+						<BrandRitual wordSize={17} className="min-w-0" />
+						{!collapsed && <span className="sr-only">, switch product</span>}
+						<CaretDown
+							size={14}
+							weight="bold"
+							aria-hidden
+							className={clsx(
+								"shrink-0 text-muted transition-transform",
+								productsOpen && "rotate-180",
+							)}
+						/>
+					</span>
 				</button>
+				{/* Absolute, so it never takes width from the mark while the
+				    rail folds; it leaves the moment it is pressed. */}
 				{!collapsed && !onSpace && (
 					<button
 						type="button"
-						onClick={() => setCollapsed(true)}
+						onClick={collapseRail}
 						aria-label={t("nav.collapseSidebar")}
 						title={t("nav.collapseSidebar")}
-						className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-pill text-muted transition-colors hover:bg-primary/5 hover:text-primary"
+						className={clsx(
+							"absolute right-0 top-0 flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-pill text-muted transition-colors hover:bg-primary/5 hover:text-primary",
+							fade,
+						)}
 					>
 						<List size={20} />
 					</button>
@@ -277,32 +354,50 @@ export function LeftSidebar() {
 				aria-label={collapsed ? t("composer.post") : undefined}
 				title={collapsed ? t("composer.post") : undefined}
 				style={{ animationDelay: "40ms" }}
+				// Stretched to the column: a 44px pill expanded, a 40px disc on
+				// the rail; the word and the plus cross-fade in place.
 				className={clsx(
-					"mt-6 flex shrink-0 animate-rise cursor-pointer items-center justify-center bg-brand font-sans font-semibold text-brand-on transition-[background-color,box-shadow] hover:bg-brand-active hover:glow-cta",
-					collapsed
-						? "h-10 w-10 rounded-pill"
-						: "h-11 w-full rounded-pill text-[calc(15px*var(--ws-fs))]",
+					"relative mt-6 flex w-full shrink-0 animate-rise cursor-pointer items-center justify-center overflow-hidden rounded-pill bg-brand font-sans text-[calc(15px*var(--ws-fs))] font-semibold text-brand-on transition-[background-color,box-shadow,height] duration-[var(--ws-motion-base)] hover:bg-brand-active hover:glow-cta",
+					collapsed ? "h-10" : "h-11",
 				)}
 			>
-				{collapsed ? <Plus size={20} weight="bold" /> : t("composer.post")}
+				<span aria-hidden={collapsed || undefined} className={clsx("whitespace-nowrap", fade)}>
+					{t("composer.post")}
+				</span>
+				<Plus
+					size={20}
+					weight="bold"
+					aria-hidden
+					className={clsx("absolute", collapsed ? SHOWN : HIDDEN)}
+				/>
 			</motion.button>
 
 			<nav
 				aria-label={t("nav.main")}
-				className={clsx(
-					"mt-4 flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto no-scrollbar",
-					collapsed && "items-center",
-				)}
+				className="mt-4 flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto overflow-x-hidden no-scrollbar"
 			>
 				{primary.map((item, i) => renderItem(item, i, 60))}
 
-				{collapsed ? (
-					<div aria-hidden className="my-2 h-px w-6 shrink-0 bg-hairline" />
-				) : (
-					<p className="px-3 pb-1 pt-4 font-sans text-[calc(13px*var(--ws-fs))] font-medium text-muted select-none">
+				{/* The section label and the rail's hairline share one slot of
+				    fixed height, so the rows below never move on a fold. */}
+				<div className="relative h-[38px] w-full shrink-0">
+					<p
+						aria-hidden={collapsed || undefined}
+						className={clsx(
+							"absolute bottom-1 left-2.5 whitespace-nowrap font-sans text-[calc(13px*var(--ws-fs))] font-medium text-muted select-none",
+							fade,
+						)}
+					>
 						{t("nav.yourWorldSpace")}
 					</p>
-				)}
+					<div
+						aria-hidden
+						className={clsx(
+							"absolute left-2 top-1/2 h-px w-6 bg-hairline",
+							collapsed ? SHOWN : HIDDEN,
+						)}
+					/>
+				</div>
 
 				{yoursBefore.map((item, i) => renderItem(item, i, 240))}
 
@@ -318,43 +413,45 @@ export function LeftSidebar() {
 					style={{ animationDelay: "300ms" }}
 					className={rowClass(votesActive)}
 				>
-					<span className="relative inline-flex h-5 w-5 items-center justify-center">
+					{votesActive && wash()}
+					<span className="relative inline-flex h-5 w-5 shrink-0 items-center justify-center">
 						<VoteBox open={votesActive} size={20} />
 					</span>
-					{!collapsed && (
-						<>
-							<span className={LABEL}>Votes</span>
-							<span className="relative ml-auto flex items-center gap-1.5">
-								<Flame size={16} weight="fill" className="animate-flicker text-gold" />
-								{voteLeaders.length > 0 && (
-									// Mounts once, when the one fetch lands: the faces
-									// arrive in order instead of snapping in together.
-									<motion.span
-										variants={staggerParent}
-										initial="hidden"
-										animate="show"
-										className="flex -space-x-2"
-										title={
-											voteLeaders[0]?.username
-												? `@${voteLeaders[0].username} is leading`
-												: "This week's leaders"
-										}
-									>
-										{voteLeaders.map((l, i) => (
-											<motion.span
-												key={l.username ?? i}
-												variants={staggerPop}
-												className="relative block h-6 w-6 shrink-0 overflow-hidden rounded-pill ring-2 ring-page"
-												style={{ zIndex: 3 - i }}
-											>
-												<SafeAvatar src={l.avatar} />
-											</motion.span>
-										))}
-									</motion.span>
-								)}
-							</span>
-						</>
-					)}
+					<span
+						aria-hidden={collapsed || undefined}
+						className={clsx("flex min-w-0 flex-1 items-center self-stretch gap-3 overflow-hidden", fade)}
+					>
+						<span className={LABEL}>Votes</span>
+						<span className="relative ml-auto flex shrink-0 items-center gap-1.5">
+							<Flame size={16} weight="fill" className="animate-flicker text-gold" />
+							{voteLeaders.length > 0 && (
+								// Mounts once, when the one fetch lands: the faces
+								// arrive in order instead of snapping in together.
+								<motion.span
+									variants={staggerParent}
+									initial="hidden"
+									animate="show"
+									className="flex -space-x-2"
+									title={
+										voteLeaders[0]?.username
+											? `@${voteLeaders[0].username} is leading`
+											: "This week's leaders"
+									}
+								>
+									{voteLeaders.map((l, i) => (
+										<motion.span
+											key={l.username ?? i}
+											variants={staggerPop}
+											className="relative block h-6 w-6 shrink-0 overflow-hidden rounded-pill ring-2 ring-page"
+											style={{ zIndex: 3 - i }}
+										>
+											<SafeAvatar src={l.avatar} />
+										</motion.span>
+									))}
+								</motion.span>
+							)}
+						</span>
+					</span>
 				</Link>
 
 				{yoursAfter.map((item, i) => renderItem(item, i, 330))}
@@ -367,58 +464,70 @@ export function LeftSidebar() {
 					aria-label={collapsed ? t("nav.premium") : undefined}
 					title={collapsed ? t("nav.premium") : undefined}
 					style={{ animationDelay: "420ms" }}
-					className={clsx(rowClass(false), "cursor-pointer text-left", !collapsed && "w-full")}
+					className={clsx(rowClass(false), "cursor-pointer text-left")}
 				>
-					<span className="inline-flex h-5 w-5 items-center justify-center">
+					<span className="inline-flex h-5 w-5 shrink-0 items-center justify-center">
 						<VerifiedIcon size={{ width: "20", height: "20" }} />
 					</span>
-					{!collapsed && <span className={LABEL}>{t("nav.premium")}</span>}
+					<span className={clsx(LABEL, fade)}>{t("nav.premium")}</span>
 				</button>
 			</nav>
 
 			{/* Foot: expand (rail only), Settings, the account where there is
 			    no top bar, and the capsule back to the Hub. */}
 			<div
-				className={clsx(
-					"mt-3 flex shrink-0 animate-rise flex-col gap-1",
-					collapsed && "items-center",
-				)}
+				className="mt-3 flex shrink-0 animate-rise flex-col gap-1"
 				style={{ animationDelay: "450ms" }}
 			>
-				{collapsed && (
-					<button
-						type="button"
-						onClick={() => setCollapsed(false)}
-						aria-label={t("nav.expandSidebar")}
-						title={t("nav.expandSidebar")}
-						className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl text-primary transition-colors hover:bg-primary/5"
-					>
-						<List size={20} />
-					</button>
-				)}
+				{/* The expand control opens its own height rather than
+				    appearing, so Settings above the Hub glides, never hops. */}
+				<AnimatePresence initial={false}>
+					{collapsed && (
+						<motion.div
+							key="expand"
+							// Height is not a transform, so MotionConfig would
+							// still play it: reduced motion cuts instead.
+							{...(reduced ? {} : collapseRegion)}
+							className="shrink-0 overflow-hidden"
+						>
+							<button
+								type="button"
+								onClick={expandRail}
+								aria-label={t("nav.expandSidebar")}
+								title={t("nav.expandSidebar")}
+								className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl text-primary transition-colors hover:bg-primary/5"
+							>
+								<List size={20} />
+							</button>
+						</motion.div>
+					)}
+				</AnimatePresence>
 				{settings && renderItem(settings, 0, 450)}
 				{noTopBar && user && (
 					<AccountMenu variant={collapsed ? "rail" : "row"} />
 				)}
-				{collapsed ? (
-					<a
-						href={HUB_URL}
-						target="_blank"
-						rel="noopener noreferrer"
-						aria-label={t("nav.backToHubLabel")}
-						title={t("nav.backToHub")}
-						className="mt-2 flex h-10 w-10 items-center justify-center rounded-xl"
-					>
+				{/* One capsule in both states: on the rail its padding, border
+				    and wash ease away and it settles to the bare tile. */}
+				<a
+					href={HUB_URL}
+					target="_blank"
+					rel="noopener noreferrer"
+					aria-label={collapsed ? t("nav.backToHubLabel") : undefined}
+					title={collapsed ? t("nav.backToHub") : undefined}
+					className={clsx(
+						"group mt-2 flex items-center gap-3 overflow-hidden border transition-[padding,background-color,border-color,border-radius] duration-[var(--ws-motion-base)]",
+						collapsed
+							? "rounded-xl border-transparent bg-transparent p-0"
+							: "rounded-2xl border-hairline bg-primary/5 p-2.5 hover:bg-primary/10",
+					)}
+				>
+					<span className="shrink-0">
 						<WorldStreetTile size={40} />
-					</a>
-				) : (
-					<a
-						href={HUB_URL}
-						target="_blank"
-						rel="noopener noreferrer"
-						className="group mt-2 flex items-center gap-3 rounded-2xl border border-hairline bg-primary/5 p-2.5 transition-colors hover:bg-primary/10"
+					</span>
+					<span
+						aria-hidden={collapsed || undefined}
+						className={clsx("flex min-w-0 flex-1 items-center gap-3 whitespace-nowrap", fade)}
 					>
-						<WorldStreetTile size={40} />
 						<span className="flex min-w-0 flex-1 flex-col">
 							<span className="truncate font-sans text-[calc(14.5px*var(--ws-fs))] font-semibold leading-tight text-primary">
 								WorldStreet
@@ -432,8 +541,8 @@ export function LeftSidebar() {
 							aria-hidden
 							className="shrink-0 text-primary transition-transform group-hover:translate-x-0.5"
 						/>
-					</a>
-				)}
+					</span>
+				</a>
 			</div>
 		</header>
 	);
