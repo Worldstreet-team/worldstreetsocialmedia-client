@@ -10,6 +10,7 @@ import { useT } from "@/i18n/client";
 import { XSTREAM_WEB_URL } from "@/const";
 import { MarketSquareLockup } from "@/assets/icons/MarketMark";
 import { PROMO_STRIP } from "@/lib/motion-presets";
+import { RollingNumber } from "@/components/ui/RollingNumber";
 import { PremiumScene, WolfScene, XstreamScene } from "./promo/PromoScenes";
 
 /**
@@ -36,7 +37,7 @@ import { PremiumScene, WolfScene, XstreamScene } from "./promo/PromoScenes";
  * through state, so a swipe never re-renders the comps. Reduced motion
  * (either trigger): every card at rest, the dots switch by class.
  */
-export function PromoBanners() {
+export function PromoBanners({ header }: { header?: string } = {}) {
 	const t = useT();
 	const setPremiumOpen = useSetAtom(premiumOpenAtom);
 	const [index, setIndex] = useState(0);
@@ -220,15 +221,29 @@ export function PromoBanners() {
 
 	return (
 		<div>
+			{/* The prototype's bare header (owner 2026-12-03, Round 2): the
+			    name, then where you are in the strip, rolling as it moves. */}
+			{header && (
+				<div className="mx-1 mt-0.5 mb-2.5 flex items-center gap-2">
+					<h3 className="m-0 font-sans text-[calc(16px*var(--ws-fs))] font-semibold text-primary">
+						{header}
+					</h3>
+					<span className="ml-auto font-sans text-[calc(12.5px*var(--ws-fs))] tabular-nums text-muted">
+						<RollingNumber value={index + 1} /> / {count}
+					</span>
+				</div>
+			)}
 			<div
 				ref={track}
 				onScroll={schedule}
-				className="flex snap-x snap-mandatory gap-2.5 overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+				// The next card fades under the right edge (the prototype's
+				// viewport mask), so the strip reads as "more this way".
+				className="flex snap-x snap-mandatory gap-2.5 overflow-x-auto overscroll-x-contain rounded-2xl [mask-image:linear-gradient(90deg,#000_86%,rgb(0_0_0/0.35))] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
 			>
 				{cards.map((c) => c.node)}
 			</div>
 
-			<div className="mt-3 flex items-center justify-center gap-1.5">
+			<div className="mt-2.5 flex items-center justify-center gap-1.5">
 				{cards.map((c, i) => (
 					<button
 						key={c.key}
@@ -242,10 +257,10 @@ export function PromoBanners() {
 						className={clsx(
 							// Width is written per frame from the scroll (see paint);
 							// the classes are the resting and reduced-motion state.
-							"h-[5px] cursor-pointer rounded-pill transition-colors",
+							"h-1.5 cursor-pointer rounded-pill transition-colors",
 							i === index
-								? "w-4 bg-primary"
-								: "w-[5px] bg-primary/20 hover:bg-primary/40",
+								? "w-6 bg-primary"
+								: "w-1.5 bg-primary/20 hover:bg-primary/40",
 						)}
 					/>
 				))}

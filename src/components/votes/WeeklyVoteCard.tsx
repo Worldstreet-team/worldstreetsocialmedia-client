@@ -1,22 +1,26 @@
 "use client";
 
 import Link from "next/link";
-import { useAtomValue } from "jotai";
 import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { motion } from "framer-motion";
+import { CaretRight } from "@phosphor-icons/react";
+import clsx from "clsx";
+import { RailCard, RailCardTitle } from "@/components/layout/RailCard";
+import { RollingNumber } from "@/components/ui/RollingNumber";
 import { SafeAvatar } from "@/components/ui/SafeAvatar";
-import { UserBadges } from "@/components/ui/UserBadges";
 import { VoteBox } from "@/components/votes/VoteBox";
+import { useT } from "@/i18n/client";
 import { getVoteCycle, getVoteLeaderboard, type VoteCycleInfo } from "@/lib/votes";
-import { motionReduced } from "@/lib/motion";
-import { press, swap } from "@/lib/motion-presets";
-import { userAtom } from "@/store/user.atom";
+import { rankReorder } from "@/lib/motion-presets";
 
 interface BoardRow {
 	post: { id: string; content: string };
 	author: { id: string; username: string; name: string; avatar?: string; isVerified?: boolean; verification?: any };
 	votes: number;
 }
+
+/** How many rows of the board the rail shows (the prototype's four). */
+const BOARD_ROWS = 4;
 
 /** "2d 14h", "6h 12m", "14m": the two largest units. */
 function leftText(ms: number) {
@@ -31,19 +35,25 @@ function leftText(ms: number) {
 const n = (v: number) => v.toLocaleString();
 
 /**
- * The Weekly Vote on the right rail, Concept B "Leader preview" (owner pick
- * 2026-10-16, the light check board bM5KB): who is leading and with what,
- * then where YOUR post sits and one button to vote. It trades the ticking
- * clock for what people act on. The ballot box keeps its small drop every
- * few seconds (owner 2026-10-15), never in a hidden tab or reduced motion.
+ * The Weekly Vote on the right rail, the prototype's card (owner
+ * 2026-12-03, prototype port, Round 2; it replaces Concept B "Leader
+ * preview" from 2026-10-16). The title with the ballot box and the time
+ * left, one prize line, the board's top four (rank, face, name, the first
+ * line of the post, votes), and your free vote's state under a hairline,
+ * which is the door to /votes. "Where your post sits" is on /votes, not
+ * here: the rail shows little by default.
+ *
+ * The ballot box no longer drops a ballot every few seconds (that was the
+ * 2026-10-15 ruling; the port brief bans endless decorative motion). Rows
+ * re-sort with `rankReorder` when the board changes under the card, and a
+ * new leader's row flashes once. Reduced motion: framer's MotionConfig
+ * flattens the re-sort, and `ws-row-flash` is flattened in CSS.
  */
-export function WeeklyVoteCard() {
-	const me = useAtomValue(userAtom);
+export function WeeklyVoteCard({ delay }: { delay?: number }) {
+	const t = useT();
 	const [cycle, setCycle] = useState<VoteCycleInfo | null>(null);
 	const [board, setBoard] = useState<BoardRow[] | null>(null);
 	const [now, setNow] = useState(() => Date.now());
-	const [open, setOpen] = useState(false);
-	const [ballot, setBallot] = useState(0);
 
 	useEffect(() => {
 		let alive = true;
@@ -58,33 +68,12 @@ export function WeeklyVoteCard() {
 		};
 	}, []);
 
-	useEffect(() => {
-		let shut = 0;
-		const drop = () => {
-			if (document.visibilityState === "hidden" || motionReduced()) return;
-			setOpen(true);
-			setBallot((b) => b + 1);
-			shut = window.setTimeout(() => setOpen(false), 1100);
-		};
-		const first = window.setTimeout(drop, 1500);
-		const id = window.setInterval(drop, 7000);
-		return () => {
-			window.clearTimeout(first);
-			window.clearTimeout(shut);
-			window.clearInterval(id);
-		};
-	}, []);
-
 	const left = cycle ? new Date(cycle.endsAt).getTime() - now : null;
+	const rows = board?.slice(0, BOARD_ROWS) ?? null;
 	const leader = board?.[0];
-	const second = board?.[1];
-	const mineAt = board && me?._id ? board.findIndex((r) => r.author.id === me._id) : -1;
-	const mine = mineAt >= 0 ? board?.[mineAt] : undefined;
-	const tenth = board?.[9];
 
 	// A new leader after a vote (the board changing under the card) flashes
-	// the leader block once, and the standing line rolls rather than cuts
-	// (prototype port, owner 2026-12-03). The first board is the baseline.
+	// the top row once. The first board is the baseline.
 	const lastLeader = useRef<string | null | undefined>(undefined);
 	const [leaderFlash, setLeaderFlash] = useState(0);
 	const leaderId = board === null ? undefined : (leader?.post.id ?? null);
@@ -95,109 +84,120 @@ export function WeeklyVoteCard() {
 		if (prev !== undefined && prev !== leaderId && leaderId) setLeaderFlash((k) => k + 1);
 	}, [leaderId]);
 
-	let standing: { title: string; line: string };
-	if (mine && mineAt < 10) standing = { title: `Your post is #${mineAt + 1}`, line: mineAt === 0 ? "You're leading" : "In the top 10" };
-	else if (mine && tenth) standing = { title: `Your post is #${mineAt + 1}`, line: `${n(tenth.votes - mine.votes + 1)} votes from the top 10` };
-	else standing = { title: "Not on the board yet", line: "Votes this week put a post here" };
+	const used = cycle?.freeAvailable === false;
 
 	return (
-		<section className="ws-card px-2 py-4">
-			<Link href="/votes" className="flex min-h-7 items-center gap-2 px-3">
-				<span className="flex size-5 shrink-0 items-center justify-center text-gold">
-					<VoteBox open={open} ballotKey={ballot} size={17} />
-				</span>
-				<span className="font-sans text-[calc(15px*var(--ws-fs))] font-semibold tracking-[-0.01em] text-primary">Weekly vote</span>
-				<span className="ml-auto truncate font-sans text-[calc(12.5px*var(--ws-fs))] tabular-nums text-muted">
-					{left === null ? "" : left > 0 ? `${leftText(left)} left · up to $200` : "Closed · winner incoming"}
-				</span>
+		<RailCard delay={delay}>
+			<Link href="/votes" className="block no-underline!">
+				<RailCardTitle
+					lead={
+						<span className="flex shrink-0 items-center text-gold">
+							<VoteBox open={false} size={17} />
+						</span>
+					}
+					trailing={
+						<span
+							suppressHydrationWarning
+							className="font-sans text-[calc(12.5px*var(--ws-fs))] font-medium tabular-nums text-muted"
+						>
+							{left === null ? "" : left > 0 ? leftText(left) : t("rail.vote.closed")}
+						</span>
+					}
+				>
+					{t("rail.vote.title")}
+				</RailCardTitle>
 			</Link>
 
-			{board === null ? (
-				<div className="mx-3 mt-3 flex flex-col gap-3 rounded-xl bg-primary/5 p-4">
-					<span className="skeleton h-9 w-40 rounded-pill" />
-					<span className="skeleton h-3.5 w-full rounded-sm" />
-					<span className="skeleton h-3.5 w-3/4 rounded-sm" />
+			{/* One prize line; the full ladder lives on /votes. */}
+			<p className="mt-1 mb-2.5 font-sans text-[calc(12.5px*var(--ws-fs))] text-muted">
+				{t("rail.vote.prizeLead")} ·{" "}
+				<b className="font-semibold text-gold">{t("rail.vote.prizeGold")}</b>
+			</p>
+
+			{rows === null ? (
+				<div className="flex flex-col gap-0.5" aria-hidden>
+					{Array.from({ length: BOARD_ROWS }, (_, i) => (
+						<div key={i} className="flex items-center gap-2.5 p-2">
+							<span className="w-[18px] shrink-0" />
+							<span className="skeleton size-8 shrink-0 rounded-pill" />
+							<span className="flex flex-1 flex-col gap-1.5">
+								<span className="skeleton h-3 w-24 rounded-sm" />
+								<span className="skeleton h-2.5 w-36 rounded-sm" />
+							</span>
+						</div>
+					))}
 				</div>
-			) : leader ? (
-				<Link
-					href={`/post/${leader.post.id}`}
-					className="relative isolate mx-3 mt-3 flex flex-col gap-3 rounded-xl bg-primary/5 p-4 transition-colors hover:bg-primary/10"
-				>
-					{leaderFlash > 0 && (
-						<span
-							key={leaderFlash}
-							aria-hidden
-							className="ws-row-flash pointer-events-none absolute inset-0 -z-10 rounded-xl"
-						/>
-					)}
-					<span className="flex min-w-0 items-center gap-2.5">
-						<span className="relative h-10 w-10 shrink-0 overflow-hidden rounded-pill bg-raised">
-							<SafeAvatar src={leader.author.avatar} />
-						</span>
-						<span className="flex min-w-0 flex-1 flex-col">
-							<span className="flex min-w-0 items-center gap-1">
-								<span className="truncate font-sans text-[calc(14px*var(--ws-fs))] font-medium text-primary">
-									{leader.author.name}
-								</span>
-								<UserBadges isVerified={leader.author.isVerified} verification={leader.author.verification} size={12} />
-							</span>
-							<span className="truncate font-sans text-[calc(13px*var(--ws-fs))] text-muted">
-								Leading · @{leader.author.username}
-							</span>
-						</span>
-						<span className="shrink-0 rounded-pill bg-primary/10 px-2 py-0.5 font-sans text-[calc(12px*var(--ws-fs))] font-semibold tabular-nums text-gold">
-							#1
-						</span>
-					</span>
-					{leader.post.content && (
-						<span className="line-clamp-2 font-sans text-[calc(14px*var(--ws-fs))] leading-snug text-primary/85">
-							{leader.post.content}
-						</span>
-					)}
-					<span className="flex items-baseline justify-between gap-2">
-						<span className="flex items-baseline gap-1.5">
-							<span className="font-display text-[calc(20px*var(--ws-fs))] font-medium tabular-nums text-primary">
-								{n(leader.votes)}
-							</span>
-							<span className="font-sans text-[calc(13px*var(--ws-fs))] text-muted">votes</span>
-						</span>
-						{second && (
-							<span className="font-sans text-[calc(12.5px*var(--ws-fs))] tabular-nums text-muted">
-								{n(leader.votes - second.votes)} ahead of #2
-							</span>
-						)}
-					</span>
-				</Link>
-			) : (
-				<p className="mx-3 mt-3 rounded-xl bg-primary/5 p-4 font-sans text-[calc(14px*var(--ws-fs))] text-muted">
-					No votes yet this week. The first one leads.
+			) : rows.length === 0 ? (
+				<p className="px-2 py-2 font-sans text-[calc(13px*var(--ws-fs))] text-muted">
+					{t("rail.vote.empty")}
 				</p>
+			) : (
+				<ol className="m-0 flex list-none flex-col gap-0.5 p-0">
+					{rows.map((row, i) => {
+						const firstLine = row.post.content?.split("\n")[0] ?? "";
+						return (
+							<motion.li
+								key={row.post.id}
+								layout="position"
+								transition={{ layout: rankReorder }}
+								className="relative isolate"
+							>
+								{i === 0 && leaderFlash > 0 && (
+									<span
+										key={leaderFlash}
+										aria-hidden
+										className="ws-row-flash pointer-events-none absolute inset-0 -z-10 rounded-lg"
+									/>
+								)}
+								<Link
+									href={`/post/${row.post.id}`}
+									className="flex items-center gap-2.5 rounded-lg p-2 no-underline! transition-colors hover:bg-primary/5"
+								>
+									<span
+										className={clsx(
+											"w-[18px] shrink-0 text-center font-sans text-[calc(14px*var(--ws-fs))] font-semibold tabular-nums",
+											i === 0 ? "text-gold" : "text-muted",
+										)}
+									>
+										{i + 1}
+									</span>
+									<span className="relative size-8 shrink-0 overflow-hidden rounded-pill bg-raised">
+										<SafeAvatar src={row.author.avatar} />
+									</span>
+									<span className="min-w-0 flex-1">
+										<span className="block truncate font-sans text-[calc(14px*var(--ws-fs))] font-semibold text-primary">
+											{row.author.name}
+										</span>
+										{firstLine && (
+											<span className="block truncate font-sans text-[calc(12.5px*var(--ws-fs))] text-muted">
+												{firstLine}
+											</span>
+										)}
+									</span>
+									<span className="shrink-0 font-sans text-[calc(14px*var(--ws-fs))] font-semibold text-primary">
+										<RollingNumber value={row.votes} format={n} />
+									</span>
+								</Link>
+							</motion.li>
+						);
+					})}
+				</ol>
 			)}
 
-			<div className="mt-4 flex items-center gap-3 px-3">
-				<span className="flex min-w-0 flex-1 flex-col">
-					<span className="relative overflow-hidden">
-						<AnimatePresence mode="wait" initial={false}>
-							<motion.span
-								key={standing.title}
-								{...swap}
-								className="block truncate font-sans text-[calc(14px*var(--ws-fs))] font-medium text-primary"
-							>
-								{standing.title}
-							</motion.span>
-						</AnimatePresence>
-					</span>
-					<span className="truncate font-sans text-[calc(13px*var(--ws-fs))] tabular-nums text-muted">{standing.line}</span>
+			{/* Your free vote this week: the door to the full board. */}
+			<Link
+				href="/votes"
+				className="group mt-2.5 flex items-center gap-2 border-t border-hairline pt-2.5 font-sans text-[calc(13px*var(--ws-fs))] text-muted no-underline! transition-colors hover:text-primary"
+			>
+				<span
+					aria-hidden
+					className={clsx("size-2 shrink-0 rounded-pill transition-colors", used ? "bg-primary/30" : "bg-brand")}
+				/>
+				<span className="min-w-0 flex-1 truncate">
+					{used ? t("rail.vote.freeUsed") : t("rail.vote.freeUnused")}
 				</span>
-				<motion.span {...press} className="shrink-0">
-					<Link
-						href="/votes"
-						className="flex h-9 items-center rounded-pill bg-primary px-4 font-sans text-[calc(13.5px*var(--ws-fs))] font-medium text-page transition-colors hover:bg-primary/90"
-					>
-						{cycle?.freeAvailable === false ? "Vote" : "Vote free"}
-					</Link>
-				</motion.span>
-			</div>
-		</section>
+				<CaretRight size={14} aria-hidden className="shrink-0 transition-transform group-hover:translate-x-0.5" />
+			</Link>
+		</RailCard>
 	);
 }
