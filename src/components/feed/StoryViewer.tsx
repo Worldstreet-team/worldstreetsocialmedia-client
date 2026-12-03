@@ -1,7 +1,7 @@
 "use client";
 
 import { formatCompact } from "@/lib/utils";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import clsx from "clsx";
 import { Download, Eye, Send, Trash2, Volume2, VolumeX, X } from "@/components/ui/icons";
@@ -21,11 +21,18 @@ import { useT } from "@/i18n/client";
 import { useOverlayDismiss } from "@/components/ui/Overlay";
 import { SafeAvatar } from "@/components/ui/SafeAvatar";
 import {
+	EASE,
+	EASE_GROW,
+	EASE_IN,
+	OPEN_FROM,
+	cssEase,
 	press,
 	staggerItem,
 	staggerParentFast,
 	swap,
 } from "@/lib/motion-presets";
+import { motionReduced } from "@/lib/motion";
+import { cancelAnimations, liveRect, originTransform } from "@/lib/origin";
 
 /** Only the rows the viewers sheet can show at once cascade. */
 const CASCADE_VIEWERS = 8;
@@ -77,12 +84,106 @@ const STORY_MS = 5_000;
  */
 export function StoryViewer({
 	entry,
-	onClose,
+	onClose: closeNow,
+	origin,
 }: {
 	entry: RailEntry;
 	onClose: () => void;
+	/**
+	 * The ring this story was opened from (owner 2026-12-03, prototype port,
+	 * PROTOTYPE-NOTES 3.15): the card grows out of it and shrinks back into
+	 * it. Without one (or with the ring scrolled away) the card opens with
+	 * the plain fade and closes by dropping 40px.
+	 */
+	origin?: Element | null;
 }) {
 	const t = useT();
+	const backdropRef = useRef<HTMLDivElement | null>(null);
+	const cardRef = useRef<HTMLDivElement | null>(null);
+	const closingRef = useRef(false);
+
+	// Grow out of the ring: the card is laid over the ring (scaled on both
+	// axes, clipped to an ellipse that reads as the circle) and opens out to
+	// its own box and corners.
+	// biome-ignore lint/correctness/useExhaustiveDependencies: the entrance plays once, from the ring tapped to open it.
+	useLayoutEffect(() => {
+		const card = cardRef.current;
+		const from = liveRect(origin);
+		if (!card || !from || motionReduced()) return;
+		const to = card.getBoundingClientRect();
+		const radius = getComputedStyle(card).borderTopLeftRadius || "0px";
+		card.animate(
+			[
+				{
+					transform: originTransform(from, to).transform,
+					clipPath: "inset(0px round 50%)",
+					opacity: 0.4,
+				},
+				{ transform: "none", clipPath: `inset(0px round ${radius})`, opacity: 1 },
+			],
+			{ duration: OPEN_FROM.storyOpen, easing: cssEase(EASE_GROW) },
+		);
+	}, []);
+
+	// Every close goes back into the ring when it is still on screen, else
+	// drops away; the viewer unmounts when that lands.
+	const onClose = useCallback(() => {
+		if (closingRef.current) return;
+		closingRef.current = true;
+		const card = cardRef.current;
+		// The blurred backdrop fades on its own; fading the whole ground
+		// would take the card down with it before it reaches the ring.
+		const ground = backdropRef.current;
+		if (!card || !ground) {
+			closeNow();
+			return;
+		}
+		cancelAnimations(card, ground);
+		const reduced = motionReduced();
+		const into = reduced ? null : liveRect(origin);
+		const ms = reduced
+			? OPEN_FROM.fade
+			: into
+				? OPEN_FROM.storyClose
+				: OPEN_FROM.storyPlain;
+		ground.animate([{ opacity: 1 }, { opacity: 0 }], {
+			duration: ms,
+			easing: cssEase(EASE),
+			fill: "forwards",
+		});
+		let anim: Animation;
+		if (into) {
+			const from = card.getBoundingClientRect();
+			const radius = getComputedStyle(card).borderTopLeftRadius || "0px";
+			anim = card.animate(
+				[
+					{ transform: "none", clipPath: `inset(0px round ${radius})`, opacity: 1 },
+					{ opacity: 1, offset: 0.6 },
+					{
+						transform: originTransform(into, from).transform,
+						clipPath: "inset(0px round 50%)",
+						opacity: 0,
+					},
+				],
+				{ duration: ms, easing: cssEase(EASE), fill: "forwards" },
+			);
+		} else if (!reduced) {
+			anim = card.animate(
+				[
+					{ transform: "none", opacity: 1 },
+					{ transform: "translateY(40px) scale(0.92)", opacity: 0 },
+				],
+				{ duration: ms, easing: cssEase(EASE_IN), fill: "forwards" },
+			);
+		} else {
+			anim = card.animate([{ opacity: 1 }, { opacity: 0 }], {
+				duration: ms,
+				fill: "forwards",
+			});
+		}
+		const done = () => closeNow();
+		anim.finished.then(done, done);
+	}, [closeNow, origin]);
 	const { toast } = useToast();
 	// Screen-class surface: Android back / iOS swipe-back dismiss the viewer
 	// instead of leaving the app (mounted only while open, so `true`).
@@ -305,7 +406,7 @@ export function StoryViewer({
 				    same asset the frame is already showing, so it costs one
 				    extra paint and no extra fetch. Video falls back to a flat
 				    field rather than decoding a second stream. */}
-				<div aria-hidden className="absolute inset-0">
+				<div ref={backdropRef} aria-hidden className="absolute inset-0">
 					{story.media.type === "image" ? (
 						// eslint-disable-next-line @next/next/no-img-element
 						<img
@@ -321,6 +422,7 @@ export function StoryViewer({
 				</div>
 
 				<div
+					ref={cardRef}
 					className="relative h-full w-full select-none overflow-hidden bg-black sm:h-[86vh] sm:w-[420px] sm:rounded-2xl"
 					onClick={(e) => e.stopPropagation()}
 					onContextMenu={(e) => e.preventDefault()}

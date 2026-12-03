@@ -196,6 +196,11 @@ export function StoriesRail({ compact }: { compact?: boolean | "thumbs" } = {}) 
 	];
 	const router = useRouter();
 	const [open, setOpen] = useState<RailEntry | null>(null);
+	// The ring a story was opened from: the viewer grows out of it and
+	// shrinks back into it (owner 2026-12-03, prototype port).
+	const [openRing, setOpenRing] = useState<Element | null>(null);
+	const ringOf = (e: { currentTarget: Element }) =>
+		e.currentTarget.querySelector("[data-story-ring]") ?? e.currentTarget;
 	// Posting now runs through the Story Studio (crop/filters/text/stickers/
 	// draw), which owns its own picker, preview and posting state. The plus
 	// first opens the frosted create sheet, which picks the studio's lane
@@ -326,13 +331,13 @@ export function StoriesRail({ compact }: { compact?: boolean | "thumbs" } = {}) 
 				ref={selfRef}
 				{...press}
 				type="button"
-				onClick={() =>
-					upload && upload.status !== "done"
-						? setUploadMenu((v) => !v)
-						: self && self.stories.length > 0
-							? setOpen(self)
-							: setCreateOpen(true)
-				}
+				onClick={(e) => {
+					if (upload && upload.status !== "done") setUploadMenu((v) => !v);
+					else if (self && self.stories.length > 0) {
+						setOpenRing(ringOf(e));
+						setOpen(self);
+					} else setCreateOpen(true);
+				}}
 				className={clsx(
 						"flex shrink-0 cursor-pointer flex-col items-center",
 						// With no name beneath it, the column is just the circle —
@@ -344,6 +349,7 @@ export function StoriesRail({ compact }: { compact?: boolean | "thumbs" } = {}) 
 				aria-label={t("story.add")}
 			>
 				<span
+					data-story-ring
 					className={clsx(
 						"relative block h-16 w-16 rounded-pill p-[3px]",
 							card &&
@@ -461,7 +467,7 @@ export function StoriesRail({ compact }: { compact?: boolean | "thumbs" } = {}) 
 						variants={i < CASCADE_RINGS ? staggerItem : undefined}
 						{...press}
 						type="button"
-						onClick={() => {
+						onClick={(e) => {
 							if (entry.isLive && liveStory?.streamRef) {
 								// Client navigation. location.assign was a full
 								// document load: every cache and socket died,
@@ -473,6 +479,7 @@ export function StoriesRail({ compact }: { compact?: boolean | "thumbs" } = {}) 
 								);
 								return;
 							}
+							setOpenRing(ringOf(e));
 							setOpen(entry);
 						}}
 						className={clsx(
@@ -486,6 +493,7 @@ export function StoriesRail({ compact }: { compact?: boolean | "thumbs" } = {}) 
 						aria-label={name}
 					>
 						<span
+							data-story-ring
 							className={clsx(
 								"relative block h-16 w-16 rounded-pill",
 							card &&
@@ -629,7 +637,11 @@ export function StoriesRail({ compact }: { compact?: boolean | "thumbs" } = {}) 
 
 			{open &&
 				createPortal(
-					<StoryViewer entry={open} onClose={() => setOpen(null)} />,
+					<StoryViewer
+						entry={open}
+						origin={openRing}
+						onClose={() => setOpen(null)}
+					/>,
 					document.body,
 				)}
 			{createOpen &&

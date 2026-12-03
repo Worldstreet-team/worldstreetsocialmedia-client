@@ -4,7 +4,7 @@ import { motionReduced } from "@/lib/motion";
 import { navigationInFlight } from "@/lib/pending-nav";
 
 import clsx from "clsx";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, type MotionProps, motion } from "framer-motion";
 import { X } from "@phosphor-icons/react";
 import { useEffect, useRef } from "react";
 import {
@@ -265,6 +265,7 @@ export function OverlayPanel({
 	label,
 	role = "dialog",
 	dragClose,
+	motionOverride,
 	children,
 }: {
 	variant?: OverlayVariant;
@@ -302,9 +303,17 @@ export function OverlayPanel({
 	 * fought over. No-op on desktop pointers and on the centred plate.
 	 */
 	dragClose?: () => void;
+	/**
+	 * Replaces the variant's enter/exit, for a caller that animates the
+	 * panel itself (the compose window pours out of its button with WAAPI,
+	 * owner 2026-12-03 prototype port). Omit it everywhere else.
+	 */
+	motionOverride?: Pick<MotionProps, "initial" | "animate" | "exit">;
 	children: React.ReactNode;
 }) {
-	const motionProps = variant === "center" ? centerMotion : anchoredMotion;
+	const motionProps =
+		motionOverride ??
+		(variant === "center" ? centerMotion : anchoredMotion);
 	const panelRef = useRef<HTMLDivElement | null>(null);
 	const dragRef = useRef<{ y: number; t: number; dy: number } | null>(null);
 	const closingRef = useRef(false);
