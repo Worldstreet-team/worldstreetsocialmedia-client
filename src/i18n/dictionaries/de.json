@@ -733,6 +733,8 @@
   "post.translated": "Übersetzt",
   "rail.spaces.prev": "Vorheriger Space",
   "rail.spaces.next": "Nächster Space",
+  "rail.spaces.liveIn": "Jetzt live in Space Voice",
+  "rail.spaces.upNext": "Als Nächstes in Space Voice",
   "messages.empty": "Noch keine Unterhaltungen. Starte eine, sie erscheint hier.",
   "messages.noMatches": "Keine Treffer.",
   "messages.you": "Du:",
@@ -841,5 +843,7 @@
   "nav.collapseSidebar": "Seitenleiste einklappen",
   "nav.expandSidebar": "Seitenleiste ausklappen",
   "nav.main": "Hauptnavigation",
-  "products.hubCaption": "Dein WorldStreet-Zuhause"
+  "products.hubCaption": "Dein WorldStreet-Zuhause",
+  "pulse.view": "Ansehen",
+  "pulse.dismiss": "Schließen"
 }

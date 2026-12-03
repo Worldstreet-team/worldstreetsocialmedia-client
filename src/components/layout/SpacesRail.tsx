@@ -1,91 +1,30 @@
 "use client";
 
 import { formatCompact } from "@/lib/utils";
-import clsx from "clsx";
-import { AnimatePresence, motion, useReducedMotionConfig } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import { swap } from "@/lib/motion-presets";
 import Link from "next/link";
 import { useAtomValue } from "jotai";
-import { useEffect, useMemo, useRef, useState } from "react";
 import { PersonName } from "@/components/ui/PersonName";
-import { CaretLeft, CaretRight, Waveform } from "@phosphor-icons/react";
+import { Waveform } from "@phosphor-icons/react";
 import { SectionHead } from "@/components/layout/SectionHead";
-import { EqBars, SpaceArt } from "@/components/voice/SpaceCard";
+import {
+	EqBars,
+	SpaceArt,
+	spaceGoingCount,
+	spaceListenerCount,
+	spaceStage,
+	type SpaceRow,
+} from "@/components/voice/SpaceCard";
 import { SafeAvatar } from "@/components/ui/SafeAvatar";
 import { useAppPathname } from "@/i18n/useAppPathname";
 import { useT } from "@/i18n/client";
 import { spacesLiveAtom, spacesUpcomingAtom } from "@/store/spaces.atom";
 
-interface SpaceHost {
-	_id?: string;
-	username?: string;
-	avatar?: string;
-	isVerified?: boolean;
-	firstName?: string;
-	lastName?: string;
-}
+/** How many stage faces the card shows before "+N". */
+const MAX_FACES = 3;
 
-interface Space {
-	id: string;
-	title: string;
-	status: "scheduled" | "live" | "ended";
-	scheduledFor?: string;
-	host?: SpaceHost;
-	community?: { name?: string; slug?: string } | null;
-	membersCount?: number;
-	/** The canvas the host picked in the create sheet. */
-	cover?: string;
-	/** A custom upload, which wins over the preset. */
-	coverImage?: string;
-}
-
-/* How many of each tier the rail shows before deferring to /voice. Live
-   rooms earn more slots than scheduled ones — a room you can join now is
-   worth more rail than one you can only diarise. */
-const MAX_LIVE = 3;
-const MAX_UPCOMING = 2;
-
-/**
- * Three-bar equaliser — the "this is audio, and it is happening" signal that
- * a static dot can't carry. Transform-only (scaleY on a bottom origin), and
- * it flattens to a static meter under reduced motion (OS or in-app).
- *
- * The loop runs longer than the three UI durations on purpose: those govern
- * state transitions, while ambient loops already sit outside them (the
- * skeleton shimmer is 1.6s, the sidebar shine 5s).
- */
-function LiveBars() {
-	const reduced = useReducedMotionConfig();
-	return (
-		<span
-			className="flex h-3.5 shrink-0 items-end gap-[2px]"
-			aria-hidden="true"
-		>
-			{[0, 1, 2].map((i) => (
-				<motion.span
-					key={i}
-					className="h-full w-[3px] origin-bottom rounded-pill bg-danger"
-					initial={{ scaleY: 0.4 }}
-					animate={
-						reduced ? { scaleY: 0.5 } : { scaleY: [0.35, 1, 0.5, 0.85, 0.35] }
-					}
-					transition={
-						reduced
-							? undefined
-							: {
-									duration: 1.2,
-									repeat: Number.POSITIVE_INFINITY,
-									ease: "easeInOut",
-									delay: i * 0.16,
-								}
-					}
-				/>
-			))}
-		</span>
-	);
-}
-
-/** "in 12m" / "in 3h" / "Tue" — short enough for the rail's right edge. */
+/** "in 12m" / "in 3h" / "Tue" — short enough for the card's corner. */
 function startsIn(iso?: string): string | null {
 	if (!iso) return null;
 	const ms = new Date(iso).getTime() - Date.now();
@@ -98,252 +37,149 @@ function startsIn(iso?: string): string | null {
 	return new Date(iso).toLocaleDateString(undefined, { weekday: "short" });
 }
 
-
-
-function SpaceRow({ space, live }: { space: Space; live: boolean }) {
+/**
+ * Space Voice in the right rail: ONE card (owner 2026-12-03, prototype
+ * port, "Live in Space Voice"). It replaced a carousel of up to five rooms
+ * with paging arrows: the calm rail shows the single room most worth your
+ * attention and leaves the directory to /voice and Explore.
+ *
+ * The top live room, with its stage faces, the listener count, the host
+ * and Join. Nothing live: the next booked room, with when it starts and
+ * how many are going. Nothing at all: no card, because an empty section is
+ * worse than no section.
+ *
+ * The listing does not say who is talking right now (that lives in the
+ * LiveKit room, not the gateway's list), so the card names the host
+ * rather than guessing a speaker.
+ *
+ * The rail is a pure reader of the shared spaces cache: SpacesLiveSync
+ * (root layout) is the one fetcher, wired to the `spaces` channel and the
+ * refresh tick. Same atoms as before; only the presentation changed.
+ */
+export function SpacesRail({ delay = 210 }: { delay?: number }) {
 	const t = useT();
-	const count = space.membersCount ?? 0;
-	const when = startsIn(space.scheduledFor);
+	const live = useAtomValue(spacesLiveAtom) as SpaceRow[];
+	const upcoming = useAtomValue(spacesUpcomingAtom) as SpaceRow[];
+	const onVoice = useAppPathname().startsWith("/voice");
+
+	const space = live[0] ?? upcoming[0];
+	if (!space) return null;
+	const isLive = live.length > 0;
+
+	return (
+		<section
+			className="ws-card shrink-0 animate-rise px-2 py-4"
+			style={{ animationDelay: `${delay}ms` }}
+		>
+			<SectionHead
+				icon={<Waveform size={15} weight="duotone" />}
+				label={isLive ? t("rail.spaces.liveIn") : t("rail.spaces.upNext")}
+				live={isLive}
+				trailing={
+					// A link to where you already are is a dead end dressed as a
+					// way out, so it is absent on /voice.
+					!onVoice && (
+						<Link
+							href="/voice"
+							className="shrink-0 font-sans text-[calc(13px*var(--ws-fs))] font-medium text-muted transition-colors hover:text-primary"
+						>
+							{t("rail.seeAll")}
+						</Link>
+					)
+				}
+			/>
+			<div className="px-3 pt-1">
+				{/* A different room taking the top slot swaps in place; a
+				    listener count ticking does not (same key). */}
+				<AnimatePresence mode="popLayout" initial={false}>
+					<motion.div key={space.id} {...swap}>
+						<SpaceCardBody space={space} live={isLive} />
+					</motion.div>
+				</AnimatePresence>
+			</div>
+		</section>
+	);
+}
+
+function SpaceCardBody({ space, live }: { space: SpaceRow; live: boolean }) {
+	const t = useT();
+	const { faces, extra } = spaceStage(space, MAX_FACES);
+	const count = live ? spaceListenerCount(space) : spaceGoingCount(space);
+	const when = live ? null : startsIn(space.scheduledFor);
 
 	return (
 		<Link
 			href="/voice"
-			className="group relative block overflow-hidden rounded-2xl p-3.5 transition-opacity hover:opacity-95"
+			className="group relative flex flex-col gap-4 overflow-hidden rounded-xl p-4 transition-opacity hover:opacity-95"
 		>
 			{/* The room's art under a veil of the theme's surface (owner
-			    2026-10-14): a photo, a legacy swatch, or the house picture,
-			    which is lit for the mode. The ink follows the theme, because
-			    the house picture does; fixed light ink went unreadable on its
-			    day version. */}
+			    2026-10-14). The ink follows the theme, because the house
+			    picture does. */}
 			<SpaceArt row={space} />
 
-			<span className="relative flex items-center justify-between gap-2">
-				{live ? (
-					<span className="flex items-center gap-1.5 rounded-sm bg-danger px-1.5 py-px font-sans text-[calc(9px*var(--ws-fs))] font-bold tracking-wide text-white">
-						{t("live.badge")}
-					</span>
-				) : (
-					<span
-						// "in 12m" is counted from a different moment on the
-						// server, and the weekday is in another timezone.
-						suppressHydrationWarning
-						className="relative rounded-sm bg-primary/10 px-1.5 py-px font-sans text-[calc(9px*var(--ws-fs))] font-bold uppercase tracking-wide text-primary"
-					>
-						{when}
-					</span>
-				)}
-				{live && <EqBars className="text-primary" />}
-			</span>
-
-			<span className="relative mt-2 block truncate font-display text-[calc(14px*var(--ws-fs))] font-semibold leading-snug text-primary">
-				{space.title}
-			</span>
-
-			<span className="relative mt-2 flex items-center gap-1.5">
-				<span className="relative h-5 w-5 shrink-0 overflow-hidden rounded-pill bg-raised">
-					<SafeAvatar src={space.host?.avatar} />
+			<span className="relative flex items-start gap-3">
+				<span className="line-clamp-2 min-w-0 flex-1 font-sans text-[calc(15px*var(--ws-fs))] font-semibold leading-snug text-primary">
+					{space.title}
 				</span>
+				{live ? (
+					<EqBars className="mt-1 shrink-0 text-danger" />
+				) : (
+					when && (
+						<span
+							// "in 12m" is counted from a different moment on the
+							// server, and the weekday is in another timezone.
+							suppressHydrationWarning
+							className="shrink-0 rounded-pill bg-primary/10 px-2.5 py-0.5 font-sans text-[calc(12px*var(--ws-fs))] font-medium tabular-nums text-primary"
+						>
+							{when}
+						</span>
+					)
+				)}
+			</span>
+
+			{/* One quiet meta line: the host, then the count. Only the name
+			    may truncate; the count never wraps. */}
+			<span className="relative -mt-2 flex min-w-0 items-center gap-1.5 font-sans text-[calc(13px*var(--ws-fs))] text-muted">
 				<PersonName
 					person={space.host as any}
-					size={11}
-					className="min-w-0 font-sans text-[calc(11.5px*var(--ws-fs))] text-muted"
+					size={12}
+					className="min-w-0 truncate font-medium text-primary"
 				/>
-				<span className="ml-auto shrink-0 font-sans text-[calc(11px*var(--ws-fs))] font-semibold tabular-nums text-muted">
-					{formatCompact(count)} {live ? t("rail.spaces.listening") : t("rail.spaces.going")}
+				<span aria-hidden className="shrink-0">·</span>
+				<span className="shrink-0 whitespace-nowrap tabular-nums">
+					{formatCompact(count)}{" "}
+					{live ? t("rail.spaces.listening") : t("rail.spaces.going")}
 				</span>
 			</span>
-		</Link>
-	);
-}
 
-/**
- * Space Voice in the right rail: live audio rooms first, then what's
- * scheduled next. Sits directly under Live now so everything happening
- * right now is one block of the column, and borrows that section's
- * grammar — same eyebrow, same ringed avatar, same row hover — so it reads
- * as part of the rail rather than a widget bolted on.
- *
- * A CAROUSEL rather than a stack: five stacked rooms ate most of the rail's
- * height and pushed everything below it off-screen. One room at a time, paged
- * by hand, so the section costs one row however many rooms are running.
- *
- * Absent entirely when there is nothing live and nothing scheduled; an
- * empty section is worse than no section.
- */
-export function SpacesRail({ delay = 210 }: { delay?: number }) {
-	const t = useT();
-	// The rail is a pure reader of the shared spaces cache: SpacesLiveSync
-	// (root layout) is the one fetcher, wired to the `spaces` channel and
-	// the refresh tick. The rail fetching for itself was a third identical
-	// listing call on every app load.
-	const liveAll = useAtomValue(spacesLiveAtom);
-	const upcomingAll = useAtomValue(spacesUpcomingAtom);
-	const live = useMemo(
-		() => (liveAll as Space[]).slice(0, MAX_LIVE),
-		[liveAll],
-	);
-	const upcoming = useMemo(
-		() => (upcomingAll as Space[]).slice(0, MAX_UPCOMING),
-		[upcomingAll],
-	);
-	const trackRef = useRef<HTMLDivElement>(null);
-	const [page, setPage] = useState(0);
-	// Smooth paging is motion; honour the reader's setting like everything else.
-	const reduced = useReducedMotionConfig();
-	const onVoice = useAppPathname().startsWith("/voice");
-
-	// A room ending can shorten the list under a reader parked on the last
-	// page, which would leave the counter reading "3/2" and both arrows dead.
-	const slideCount = live.length + upcoming.length;
-	useEffect(() => {
-		setPage((current) => Math.max(0, Math.min(current, slideCount - 1)));
-	}, [slideCount]);
-
-	/**
-	 * Hold the carousel where the reader left it.
-	 *
-	 * This section re-renders often and for reasons that have nothing to do
-	 * with the reader: a listener count ticks, the `spaces` channel fires, and
-	 * the live rail above it polls every 20 seconds. Under
-	 * `scroll-snap-type: mandatory` the browser re-snaps whenever the content
-	 * inside the scroller changes, which slid the carousel back on its own —
-	 * it read as autoplay. Re-assert the page we are supposed to be on after
-	 * a CONTENT update, without animation so a correction is never mistaken
-	 * for a deliberate move.
-	 *
-	 * Deliberately not keyed on `page`: paging scrolls smoothly and `syncPage`
-	 * updates `page` part-way through, so correcting on that would snap the
-	 * animation dead half-way. The page is read from a ref instead — this
-	 * effect only ever runs when the rooms themselves changed.
-	 */
-	const pageRef = useRef(0);
-	pageRef.current = page;
-	useEffect(() => {
-		const el = trackRef.current;
-		if (!el) return;
-		const target = pageRef.current * slideStep();
-		if (Math.abs(el.scrollLeft - target) > 1) {
-			el.scrollTo({ left: target, behavior: "auto" });
-		}
-	}, [live, upcoming]);
-
-	// Live rooms first, then scheduled — one flat list so paging is linear.
-	const slides = [
-		...live.map((space) => ({ space, live: true })),
-		...upcoming.map((space) => ({ space, live: false })),
-	];
-
-	// One page of travel: the distance between two slides' left edges, which
-	// is slide width PLUS the gap. Measuring the gap rather than assuming it
-	// means the number stays right if the spacing is ever retuned. Falls back
-	// to the slide's own width for a single slide, where there is no gap to
-	// measure and no paging to do. Never the scroller's clientWidth — the
-	// track carries px-3, so that is 24px too wide and drifts every press.
-	const slideStep = () => {
-		const el = trackRef.current;
-		if (!el) return 1;
-		const first = el.children[0] as HTMLElement | undefined;
-		const second = el.children[1] as HTMLElement | undefined;
-		if (first && second) return second.offsetLeft - first.offsetLeft;
-		return first?.offsetWidth || el.clientWidth || 1;
-	};
-
-	// The scroller is the source of truth for which page we are on: it also
-	// moves under trackpad swipes and keyboard, so reading it back keeps the
-	// counter and arrows honest however the reader got there.
-	const syncPage = () => {
-		const el = trackRef.current;
-		if (!el) return;
-		setPage(Math.round(el.scrollLeft / slideStep()));
-	};
-
-	const goTo = (index: number) => {
-		const el = trackRef.current;
-		if (!el) return;
-		const clamped = Math.max(0, Math.min(index, slides.length - 1));
-		el.scrollTo({
-			left: clamped * slideStep(),
-			behavior: reduced ? "auto" : "smooth",
-		});
-	};
-
-	if (slides.length === 0) return null;
-
-	const atStart = page <= 0;
-	const atEnd = page >= slides.length - 1;
-	const arrow =
-		"flex h-7 w-7 items-center justify-center rounded-pill text-muted transition-colors hover:bg-primary/5 hover:text-primary disabled:pointer-events-none disabled:opacity-30";
-
-	return (
-		<section className="ws-card shrink-0 animate-rise px-1 py-3" style={{ animationDelay: `${delay}ms` }}>
-			<SectionHead
-				icon={<Waveform size={13} weight="duotone" />}
-				label={t("rail.spaces")}
-				live={live.length > 0}
-				trailing={
-					<span className="flex items-center gap-1">
-						{/* Controls only exist when there is somewhere to go. */}
-						{slides.length > 1 && (
-							<>
-								<button
-									type="button"
-									onClick={() => goTo(page - 1)}
-									disabled={atStart}
-									aria-label={t("rail.spaces.prev")}
-									className={arrow}
-								>
-									<CaretLeft size={13} weight="bold" />
-								</button>
-								<span className="flex font-sans text-[calc(11px*var(--ws-fs))] tabular-nums text-subtle">
-									{/* Only the page digit rolls; the total stays put. */}
-									<span className="relative inline-flex overflow-hidden">
-										<AnimatePresence mode="popLayout" initial={false}>
-											<motion.span key={page} {...swap} className="inline-block">
-												{page + 1}
-											</motion.span>
-										</AnimatePresence>
-									</span>
-									/{slides.length}
-								</span>
-								<button
-									type="button"
-									onClick={() => goTo(page + 1)}
-									disabled={atEnd}
-									aria-label={t("rail.spaces.next")}
-									className={arrow}
-								>
-									<CaretRight size={13} weight="bold" />
-								</button>
-							</>
-						)}
-						{/* "See all" is a link to where you already are when the
-						    reader is on /voice — offering it there is a dead end
-						    dressed as a way out. The carousel controls stay. */}
-						{!onVoice && (
-							<Link
-								href="/voice"
-								className="ml-1 font-sans text-[calc(12.5px*var(--ws-fs))] font-medium text-muted transition-colors hover:text-primary"
-							>
-								{t("rail.seeAll")}
-							</Link>
-						)}
+			{/* Faces on the left (stage, or the host alone when booked), Join
+			    on the right. */}
+			<span className="relative flex items-center justify-between gap-3">
+				<span className="flex shrink-0 items-center">
+					{(live ? faces : faces.slice(0, 1)).map((face, i) => (
+						<span
+							key={face.id}
+							title={`@${face.username}`}
+							className="relative -ml-2.5 h-8 w-8 shrink-0 overflow-hidden rounded-pill bg-raised ring-2 ring-surface first:ml-0"
+							// Intra-card stacking only: earlier faces sit on top.
+							style={{ zIndex: MAX_FACES - i }}
+						>
+							<SafeAvatar src={face.avatar} />
+						</span>
+					))}
+					{live && extra > 0 && (
+						<span className="relative -ml-2.5 flex h-8 min-w-8 shrink-0 items-center justify-center rounded-pill bg-raised px-1.5 font-sans text-[calc(12px*var(--ws-fs))] font-medium tabular-nums text-muted ring-2 ring-surface">
+							+{extra}
+						</span>
+					)}
+				</span>
+				{live && (
+					// Neutral, not gold: the feed's one gold CTA is the composer.
+					<span className="flex h-9 shrink-0 items-center rounded-pill bg-primary px-4 font-sans text-[calc(13.5px*var(--ws-fs))] font-medium text-page transition-colors group-hover:bg-primary/90">
+						{t("voice.join")}
 					</span>
-				}
-			/>
-			{/* One room per page. Snap keeps a hand-swipe landing on a room
-			    rather than between two, and the scroller stays the source of
-			    truth for `page`. */}
-			<div
-				ref={trackRef}
-				onScroll={syncPage}
-				className="flex snap-x snap-mandatory gap-2 overflow-x-auto px-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-			>
-				{slides.map(({ space, live: isLive }) => (
-					<div key={space.id} className="w-full shrink-0 snap-start">
-						<SpaceRow space={space} live={isLive} />
-					</div>
-				))}
-			</div>
-		</section>
+				)}
+			</span>
+		</Link>
 	);
 }

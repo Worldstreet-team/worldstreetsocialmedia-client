@@ -31,7 +31,9 @@ export function StreetGrid({
   delay: number;
 }) {
   const t = useT();
-  const withVideo = posts.filter((p) => p.videos?.[0]).slice(0, 6);
+  // One row of three (owner 2026-12-03, prototype port: a short first
+  // view per section); See all opens the full reel.
+  const withVideo = posts.filter((p) => p.videos?.[0]).slice(0, 3);
 
   if (!loading && withVideo.length === 0) return null;
 
@@ -43,7 +45,7 @@ export function StreetGrid({
     >
       <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
         {loading
-          ? [0, 1, 2, 3, 4, 5].map((i) => (
+          ? [0, 1, 2].map((i) => (
               <div key={i} className="skeleton aspect-[9/16] rounded-xl" />
             ))
           : (

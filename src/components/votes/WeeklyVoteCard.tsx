@@ -88,7 +88,7 @@ export function WeeklyVoteCard() {
 	else standing = { title: "Not on the board yet", line: "Votes this week put a post here" };
 
 	return (
-		<section className="ws-card px-1 py-3">
+		<section className="ws-card px-2 py-4">
 			<Link href="/votes" className="flex min-h-7 items-center gap-2 px-3">
 				<span className="flex size-5 shrink-0 items-center justify-center text-gold">
 					<VoteBox open={open} ballotKey={ballot} size={17} />
@@ -100,7 +100,7 @@ export function WeeklyVoteCard() {
 			</Link>
 
 			{board === null ? (
-				<div className="mx-2 mt-2.5 flex flex-col gap-3 rounded-xl bg-primary/5 p-3.5">
+				<div className="mx-3 mt-3 flex flex-col gap-3 rounded-xl bg-primary/5 p-4">
 					<span className="skeleton h-9 w-40 rounded-pill" />
 					<span className="skeleton h-3.5 w-full rounded-sm" />
 					<span className="skeleton h-3.5 w-3/4 rounded-sm" />
@@ -108,7 +108,7 @@ export function WeeklyVoteCard() {
 			) : leader ? (
 				<Link
 					href={`/post/${leader.post.id}`}
-					className="mx-2 mt-2.5 flex flex-col gap-2.5 rounded-xl bg-primary/5 p-3.5 transition-colors hover:bg-primary/10"
+					className="mx-3 mt-3 flex flex-col gap-3 rounded-xl bg-primary/5 p-4 transition-colors hover:bg-primary/10"
 				>
 					<span className="flex min-w-0 items-center gap-2.5">
 						<span className="relative h-10 w-10 shrink-0 overflow-hidden rounded-pill bg-raised">
@@ -149,12 +149,12 @@ export function WeeklyVoteCard() {
 					</span>
 				</Link>
 			) : (
-				<p className="mx-2 mt-2.5 rounded-xl bg-primary/5 p-3.5 font-sans text-[calc(14px*var(--ws-fs))] text-muted">
+				<p className="mx-3 mt-3 rounded-xl bg-primary/5 p-4 font-sans text-[calc(14px*var(--ws-fs))] text-muted">
 					No votes yet this week. The first one leads.
 				</p>
 			)}
 
-			<div className="mt-3 flex items-center gap-3 px-3">
+			<div className="mt-4 flex items-center gap-3 px-3">
 				<span className="flex min-w-0 flex-1 flex-col">
 					<span className="truncate font-sans text-[calc(14px*var(--ws-fs))] font-medium text-primary">{standing.title}</span>
 					<span className="truncate font-sans text-[calc(13px*var(--ws-fs))] tabular-nums text-muted">{standing.line}</span>

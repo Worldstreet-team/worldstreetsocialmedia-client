@@ -42,7 +42,9 @@ export function CommunityStrip({
   delay: number;
 }) {
   const t = useT();
-  const open = communities.filter((c) => !c.joined).slice(0, 4);
+  // One row of two on a wide column (owner 2026-12-03, prototype port: a
+  // short first view per section); See all opens the directory.
+  const open = communities.filter((c) => !c.joined).slice(0, 2);
 
   // Rows only re-measure when the set of cards changes. Without this, a
   // strip loading above would send these gliding down the page after it.

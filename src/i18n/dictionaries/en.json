@@ -176,6 +176,8 @@
   "rail.spaces.going": "going",
   "rail.spaces.prev": "Previous space",
   "rail.spaces.next": "Next space",
+  "rail.spaces.liveIn": "Live in Space Voice",
+  "rail.spaces.upNext": "Next in Space Voice",
   "rail.stories": "Stories",
   "composer.media": "Media",
   "composer.emoji": "Emoji",
@@ -962,5 +964,7 @@
   "nav.collapseSidebar": "Collapse sidebar",
   "nav.expandSidebar": "Expand sidebar",
   "nav.main": "Main",
-  "products.hubCaption": "Your WorldStreet home"
+  "products.hubCaption": "Your WorldStreet home",
+  "pulse.view": "View",
+  "pulse.dismiss": "Dismiss"
 }

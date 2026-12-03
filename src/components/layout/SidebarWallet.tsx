@@ -43,7 +43,7 @@ export function SidebarWallet() {
 	if (!ready || !balances) return null;
 
 	return (
-		<motion.div {...reveal()} className="ws-card flex items-end justify-between gap-3 px-4 py-3.5">
+		<motion.div {...reveal()} className="ws-card flex items-end justify-between gap-4 px-5 py-4">
 			<a
 				href="https://worldstreetgold.com/welcome"
 				target="_blank"

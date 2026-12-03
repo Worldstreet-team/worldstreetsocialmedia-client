@@ -334,20 +334,17 @@ export default function ExploreClient({
 
           <TopicBrowser onPick={runSearch} delay={280} />
 
-          {/* Trending lives in the right rail — but that rail is hidden below
-              lg, which left trending unreachable on a phone entirely. Render
-              it here for exactly those widths, so it still never appears
-              twice on one screen. */}
-          <div className="lg:hidden">
-            <TrendingList
-              trends={trends}
-              loading={loading.trends}
-              failed={trendsFailed}
-              onRetry={retryTrends}
-              onPick={runSearch}
-              delay={340}
-            />
-          </div>
+          {/* Trending's one home (owner 2026-12-03, prototype port): the
+              right rail went calm and its "Happening now" moved here, chips
+              and fold included, so it shows at every width now. */}
+          <TrendingList
+            trends={trends}
+            loading={loading.trends}
+            failed={trendsFailed}
+            onRetry={retryTrends}
+            onPick={runSearch}
+            delay={340}
+          />
 
           <CommunityStrip
             communities={communities}

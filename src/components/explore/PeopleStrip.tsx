@@ -3,6 +3,7 @@
 import type { ProfileBadge } from "@/components/ui/UserBadges";
 
 import Link from "next/link";
+import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useT } from "@/i18n/client";
 import { SafeAvatar } from "@/components/ui/SafeAvatar";
@@ -16,8 +17,16 @@ import {
   staggerParent,
 } from "@/lib/motion-presets";
 
+/** How many people the section opens with. */
+const FIRST_VIEW = 3;
+
 /**
  * Follow suggestions, minus anyone already followed this session.
+ *
+ * Explore is their one home since the right rail went calm (owner
+ * 2026-12-03, prototype port): the rail's "Suggested for you" read the same
+ * atom and endpoint, so it moved here as this section's fold. Three people
+ * first; Show more reveals the rest in place.
  *
  * Follow is bg-primary, never gold: it is a repeated action, and gold is
  * reserved for the one CTA per surface.
@@ -34,7 +43,8 @@ export function PeopleStrip({
   delay: number;
 }) {
   const t = useT();
-  const shown = people.slice(0, 4);
+  const [expanded, setExpanded] = useState(false);
+  const shown = expanded ? people : people.slice(0, FIRST_VIEW);
 
   // Rows only re-measure when the set of people changes. Without this, a
   // strip loading above would send these gliding down the page after it.
@@ -126,6 +136,16 @@ export function PeopleStrip({
             </AnimatePresence>
             </motion.div>
           )}
+        {!loading && people.length > FIRST_VIEW && (
+          <button
+            type="button"
+            onClick={() => setExpanded((v) => !v)}
+            aria-expanded={expanded}
+            className="cursor-pointer self-start rounded-pill px-2 py-2.5 text-left font-sans text-[calc(14px*var(--ws-fs))] font-medium text-muted transition-colors hover:text-primary"
+          >
+            {expanded ? t("rail.showLess") : t("rail.showMore")}
+          </button>
+        )}
       </div>
     </ExploreSection>
   );

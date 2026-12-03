@@ -2,7 +2,8 @@
 
 import { cacheKeys, fetchCached, readCache } from "@/lib/cache";
 
-/** Same window the right rail uses — they are reading the same two endpoints. */
+/** Shared-cache window for the explore and who-to-follow reads (the right
+ *  rail used to read them too, until it went calm on 2026-12-03). */
 const SHARED_TTL = 5 * 60_000;
 
 import { useAtom } from "jotai";
