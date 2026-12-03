@@ -6,6 +6,10 @@ import { getVoteCycle } from "@/lib/votes";
 import { swap } from "@/lib/motion-presets";
 
 /**
+ * The /votes size (lg) was made smaller and quieter in the prototype port
+ * (owner 2026-12-03): 22px digits on the rest wash instead of 32px on the
+ * raised fill, so the clock heads the page without outweighing the board.
+ *
  * The clock, redesigned (owner note: the flat gold line read bland).
  * Each unit sits in its own quiet raised tile — gold tabular digits, tiny
  * uppercase labels — over a hairline track that fills as the week burns
@@ -44,7 +48,7 @@ export function VoteCountdown({
 			<span
 				className={
 					lg
-						? "skeleton inline-block h-14 w-72 rounded-lg"
+						? "skeleton inline-block h-[66px] w-60 rounded-lg"
 						: "skeleton inline-block h-9 w-44 rounded-md"
 				}
 			/>
@@ -57,7 +61,7 @@ export function VoteCountdown({
 			<span
 				className={
 					lg
-						? "font-display text-2xl font-semibold text-gold"
+						? "font-display text-xl font-semibold text-gold"
 						: "font-display text-sm font-semibold text-gold"
 				}
 			>
@@ -80,18 +84,18 @@ export function VoteCountdown({
 
 	return (
 		<div
-			className={lg ? "inline-flex flex-col gap-2.5" : "inline-flex flex-col gap-2"}
+			className={lg ? "inline-flex flex-col gap-2" : "inline-flex flex-col gap-2"}
 			role="timer"
 			aria-label="Time left in this week's vote"
 		>
-			<div className={lg ? "flex items-center gap-2" : "flex items-center gap-1.5"}>
+			<div className={lg ? "flex items-center gap-1.5" : "flex items-center gap-1.5"}>
 				{cells.map(([v, l], i) => (
 					<span key={l} className="flex items-center gap-1.5">
 						{i > 0 && (
 							<span
 								className={
 									lg
-										? "-mt-5 font-display text-xl font-medium text-subtle"
+										? "-mt-5 font-display text-base font-medium text-subtle"
 										: "-mt-4 font-display text-[calc(13px*var(--ws-fs))] font-medium text-subtle"
 								}
 							>
@@ -102,7 +106,7 @@ export function VoteCountdown({
 							<span
 								className={
 									lg
-										? "relative flex min-w-[62px] items-center justify-center overflow-hidden rounded-lg bg-raised px-2.5 py-2.5 font-display text-[calc(32px*var(--ws-fs))] font-medium leading-none tabular-nums text-gold"
+										? "relative flex min-w-[48px] items-center justify-center overflow-hidden rounded-lg bg-primary/5 px-2 py-2 font-display text-[calc(22px*var(--ws-fs))] font-medium leading-none tabular-nums text-gold"
 										: "relative flex min-w-[36px] items-center justify-center overflow-hidden rounded-md bg-raised px-1.5 py-1.5 font-display text-[calc(16px*var(--ws-fs))] font-medium leading-none tabular-nums text-gold"
 								}
 							>
@@ -122,7 +126,7 @@ export function VoteCountdown({
 							<span
 								className={
 									lg
-										? "font-sans text-[calc(12px*var(--ws-fs))] font-medium text-muted"
+										? "font-sans text-[calc(11.5px*var(--ws-fs))] font-medium text-muted"
 										: "font-sans text-[calc(10.5px*var(--ws-fs))] font-medium text-muted"
 								}
 							>

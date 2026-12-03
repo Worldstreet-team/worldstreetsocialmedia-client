@@ -31,7 +31,7 @@ const BIO_TRUNCATE_LENGTH = 160;
  *  No overflow clip: that would move the baseline the label aligns to. */
 function RollingCount({ value }: { value: number }) {
   return (
-    <span className="relative inline-flex font-sans text-[calc(22px*var(--ws-fs))] font-semibold leading-7 tabular-nums text-primary">
+    <span className="relative inline-flex font-sans text-[calc(15px*var(--ws-fs))] font-semibold leading-5 tabular-nums text-primary">
       <AnimatePresence mode="popLayout" initial={false}>
         <motion.span key={value} {...swap} className="inline-block">
           {formatCompact(value)}
@@ -103,10 +103,13 @@ export function ProfileAbout({
   const setPremiumOpen = useSetAtom(premiumOpenAtom);
 
   return (
-    <div className="mt-4 flex flex-col items-center gap-4 px-4 text-center">
-      <div className="flex min-w-0 max-w-full flex-col items-center">
-        <div className="flex max-w-full flex-wrap items-center justify-center gap-2">
-          <h2 className="flex min-w-0 items-center gap-1.5 font-display text-[calc(28px*var(--ws-fs))] font-semibold leading-9 tracking-[-0.01em] text-primary">
+    // Left-aligned and compact (owner 2026-12-03, prototype port): name and
+    // badges, handle, bio, ONE meta line, the counts on one row. It used to
+    // be a centred stack with a 28px name and number-over-label counts.
+    <div className="mt-2 flex flex-col items-start gap-3 px-4 text-left">
+      <div className="flex min-w-0 max-w-full flex-col items-start">
+        <div className="flex max-w-full flex-wrap items-center gap-2">
+          <h2 className="flex min-w-0 items-center gap-1.5 font-display text-[calc(22px*var(--ws-fs))] font-semibold leading-7 tracking-[-0.01em] text-primary">
             <span className="truncate">{fullName}</span>
             {/* This was declared as a prop and never rendered, so the one
                 place a person's marks matter most showed none of them. */}
@@ -114,7 +117,7 @@ export function ProfileAbout({
               isVerified={isVerified}
               verification={verification}
               badges={badges}
-              size={20}
+              size={18}
             />
           </h2>
           {followsYou && (
@@ -136,39 +139,12 @@ export function ProfileAbout({
             </motion.button>
           )}
         </div>
-        <div className="max-w-full truncate font-sans text-[calc(15px*var(--ws-fs))] text-muted">@{username}</div>
-      </div>
-
-      {/* Allies first. It is the count people look for, and the follows modal
-          opens its tabs in this same order — a profile that reads
-          Allies-then-Aligned while the modal reads the reverse makes the
-          reader re-find their place every time. Figma: number over label. */}
-      <div className="flex items-start justify-center gap-10 font-sans">
-        <button
-          type="button"
-          onClick={() => onOpenFollows("followers")}
-          className="group flex cursor-pointer flex-col items-center gap-0.5 rounded-md border-none bg-transparent p-0"
-        >
-          <RollingCount value={followersCount} />
-          <span className="text-[calc(14px*var(--ws-fs))] text-muted transition-colors group-hover:text-primary">
-            {t("profile.followers")}
-          </span>
-        </button>
-        <button
-          type="button"
-          onClick={() => onOpenFollows("following")}
-          className="group flex cursor-pointer flex-col items-center gap-0.5 rounded-md border-none bg-transparent p-0"
-        >
-          <RollingCount value={followingCount} />
-          <span className="text-[calc(14px*var(--ws-fs))] text-muted transition-colors group-hover:text-primary">
-            {t("profile.following")}
-          </span>
-        </button>
+        <div className="max-w-full truncate font-sans text-[calc(14px*var(--ws-fs))] text-muted">@{username}</div>
       </div>
 
       {/* break-words: one long unbroken token (a URL, a wallet address) used to
           push the whole column past the viewport. */}
-      <div className="max-w-[52ch] break-words font-sans text-[calc(16px*var(--ws-fs))] leading-relaxed text-primary/85">
+      <div className="max-w-[60ch] break-words font-sans text-[calc(15px*var(--ws-fs))] leading-relaxed text-primary/85">
         {bio ? (
           <>
             {renderRichText(
@@ -180,7 +156,7 @@ export function ProfileAbout({
               <button
                 type="button"
                 onClick={() => setIsBioExpanded((prev) => !prev)}
-                className="mx-auto mt-1 block cursor-pointer font-medium text-gold hover:underline"
+                className="mt-1 block cursor-pointer font-medium text-gold hover:underline"
               >
                 {isBioExpanded ? t("profile.bioSeeLess") : t("profile.bioSeeMore")}
               </button>
@@ -191,36 +167,66 @@ export function ProfileAbout({
         )}
       </div>
 
-      <div className="flex flex-wrap justify-center gap-x-4 gap-y-2 font-sans text-[calc(14px*var(--ws-fs))] text-muted">
+      {/* One line: location and website truncate before the line wraps, and
+          joined never shrinks (it is always there). */}
+      <div className="flex w-full min-w-0 items-center gap-x-4 overflow-hidden whitespace-nowrap font-sans text-[calc(13.5px*var(--ws-fs))] text-muted">
         {location && (
-          <span className="flex items-center gap-1">
-            <MapPin className="h-4 w-4" />
-            {location}
+          <span className="flex min-w-0 items-center gap-1">
+            <MapPin className="h-4 w-4 shrink-0" />
+            <span className="truncate">{location}</span>
           </span>
         )}
         {website && (
-          <span className="flex items-center gap-1">
-            <LinkIcon className="h-4 w-4" />
+          <span className="flex min-w-0 items-center gap-1">
+            <LinkIcon className="h-4 w-4 shrink-0" />
             <a
               href={website.startsWith("http") ? website : `https://${website}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="break-all text-gold hover:underline"
+              title={website}
+              className="truncate text-gold hover:underline"
             >
               {website.replace(/^https?:\/\//, "")}
             </a>
           </span>
         )}
-        <span className="flex items-center gap-1">
+        <span className="flex shrink-0 items-center gap-1">
           <Calendar className="h-4 w-4" />
           {t("profile.joined")} {joined}
         </span>
       </div>
 
+      {/* Allies first. It is the count people look for, and the follows modal
+          opens its tabs in this same order — a profile that reads
+          Allies-then-Aligned while the modal reads the reverse makes the
+          reader re-find their place every time. One row, number then label
+          (prototype port, owner 2026-12-03); each pair is still a button. */}
+      <div className="flex items-center gap-5 font-sans">
+        <button
+          type="button"
+          onClick={() => onOpenFollows("followers")}
+          className="group flex min-h-10 cursor-pointer items-center gap-1.5 rounded-md border-none bg-transparent p-0"
+        >
+          <RollingCount value={followersCount} />
+          <span className="text-[calc(14px*var(--ws-fs))] text-muted transition-colors group-hover:text-primary">
+            {t("profile.followers")}
+          </span>
+        </button>
+        <button
+          type="button"
+          onClick={() => onOpenFollows("following")}
+          className="group flex min-h-10 cursor-pointer items-center gap-1.5 rounded-md border-none bg-transparent p-0"
+        >
+          <RollingCount value={followingCount} />
+          <span className="text-[calc(14px*var(--ws-fs))] text-muted transition-colors group-hover:text-primary">
+            {t("profile.following")}
+          </span>
+        </button>
+      </div>
+
       {actions && <div className="w-full">{actions}</div>}
 
-      {/* Ad slot and communities keep the full column's left edge: they are
-          cards and chips, not part of the centred identity. */}
+      {/* Ad slot and communities keep the full column's left edge. */}
       <div className="flex w-full flex-col gap-3 text-left">
       {/* The ad slot lives where Topics does: a live campaign takes the
           space over, the Gold owner sees the sell affordance, and everyone

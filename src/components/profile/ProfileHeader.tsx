@@ -68,7 +68,9 @@ export type ProfileHeaderProps = {
   onShare: () => void;
   onAvatarClick?: () => void;
   /** Leave the action row out here; the caller places `ProfileActions`
-   *  itself (the profile puts it under the identity block). */
+   *  itself (e.g. through ProfileAbout's `actions` slot). Since the
+   *  prototype port (owner 2026-12-03) the profile renders it HERE, on the
+   *  avatar's band, so this is off there; the prop stays for other hosts. */
   hideActions?: boolean;
 };
 
@@ -95,12 +97,12 @@ export function ProfileHeader(props: ProfileHeaderProps) {
 
   return (
     <>
-      <header className="sticky top-0 z-sticky flex h-16 items-center gap-3 border-b border-hairline bg-page px-3 sm:px-4 md:top-0">
+      <header className="sticky top-0 z-sticky flex h-14 items-center gap-3 border-b border-hairline bg-page px-3 sm:px-4 md:top-0">
         <button
           type="button"
           aria-label={t("common.back")}
           onClick={onBack}
-          className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-pill bg-primary/5 text-primary ring-1 ring-inset ring-hairline transition-colors hover:bg-primary/10"
+          className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-pill text-primary transition-colors hover:bg-primary/5"
         >
           <ArrowLeft className="h-5 w-5" />
         </button>
@@ -111,18 +113,23 @@ export function ProfileHeader(props: ProfileHeaderProps) {
               navigation (back, whose profile, how many posts); the marks
               belong with the identity block that carries the handle, bio and
               counts. */}
-          <h1 className="min-w-0 truncate font-sans text-[calc(16px*var(--ws-fs))] font-semibold leading-5 text-primary">
+          <h1 className="min-w-0 truncate font-sans text-[calc(15px*var(--ws-fs))] font-semibold leading-5 text-primary">
             {fullName}
           </h1>
-          <span className="font-sans text-[calc(13px*var(--ws-fs))] tabular-nums text-muted">
+          <span className="font-sans text-[calc(12.5px*var(--ws-fs))] tabular-nums text-muted">
             {formatCompact(postsCount)} {t("profile.posts")}
           </span>
         </div>
       </header>
 
+      {/* Compact and left-aligned (owner 2026-12-03, prototype port): a
+          shorter cover, the avatar hanging off its bottom-LEFT corner, and
+          the action row on the right of that same band, so the identity
+          block below starts straight away instead of under a centred
+          avatar and a full-width action row. */}
       <div className="relative">
-        {/* 3:1, so a banner uploaded at the usual aspect isn't cropped to a strip. */}
-        <div className="relative aspect-[3/1] max-h-[220px] w-full overflow-hidden bg-sunken">
+        {/* 3:1, capped lower than before (170px, the prototype's cover). */}
+        <div className="relative aspect-[3/1] max-h-[170px] w-full overflow-hidden bg-sunken">
           {/* No banner is the sunken ground alone: the astronaut helmet that
               used to sit here was retired 2026-09-22. */}
           {banner && (
@@ -132,17 +139,17 @@ export function ProfileHeader(props: ProfileHeaderProps) {
               hero's fade, so the identity block reads as one piece. */}
           <span
             aria-hidden
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-b from-transparent to-page"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-b from-transparent to-page"
           />
         </div>
 
-        <div className="absolute -bottom-[52px] left-1/2 -translate-x-1/2 rounded-pill border-4 border-page bg-page sm:-bottom-[60px]">
+        <div className="absolute -bottom-[40px] left-4 rounded-pill border-4 border-page bg-page sm:-bottom-[48px]">
           <button
             type="button"
             onClick={onAvatarClick}
             disabled={!onAvatarClick}
             className={clsx(
-              "relative block h-[104px] w-[104px] overflow-hidden rounded-pill bg-raised sm:h-[120px] sm:w-[120px]",
+              "relative block h-[80px] w-[80px] overflow-hidden rounded-pill bg-raised sm:h-[96px] sm:w-[96px]",
               ring,
               onAvatarClick && "cursor-pointer",
             )}
@@ -170,21 +177,22 @@ export function ProfileHeader(props: ProfileHeaderProps) {
         </div>
       </div>
 
-      {hideActions ? (
-        <div aria-hidden className="h-[52px] sm:h-[60px]" />
-      ) : (
-        <div className="mt-[52px] sm:mt-[60px]">
-          <ProfileActions {...props} />
-        </div>
-      )}
+      {/* The band beside the hanging avatar: the actions sit at its right,
+          clear of the avatar (left padding = avatar + gutter). Without
+          actions it only reserves the overlap. */}
+      <div className="flex min-h-[44px] items-start justify-end pl-[108px] pr-4 pt-3 sm:min-h-[52px] sm:pl-[124px]">
+        {!hideActions && <ProfileActions {...props} />}
+      </div>
     </>
   );
 }
 
 /**
- * The action row: the one primary (Follow / Edit profile) as a wide pill,
- * then round 48px icon buttons (message, ad space, overflow). Figma 08 ·
- * Profile → Profile Actions.
+ * The action row: the one primary (Follow / Edit profile) as a pill, then
+ * round 40px icon buttons (message, ad space, overflow). Figma 08 ·
+ * Profile → Profile Actions. Compact and right-aligned since the
+ * prototype port (owner 2026-12-03): it sits on the avatar's band, so it
+ * no longer stretches to 48px and the full column width.
  */
 export function ProfileActions({
   username,
@@ -232,12 +240,12 @@ export function ProfileActions({
   // next render.
   const [hoveringFollow, setHoveringFollow] = useState(false);
 
-  // Figma Profile Actions: 48px round icon buttons on the wash with a
-  // hairline ring, beside one wide pill.
+  // Figma Profile Actions: round icon buttons on the wash with a hairline
+  // ring, beside one pill. 40px, the hit-target floor (prototype port).
   const iconButton =
-    "h-12 w-12 shrink-0 rounded-pill bg-primary/5 ring-1 ring-inset ring-hairline flex items-center justify-center transition-colors hover:bg-primary/10 cursor-pointer text-primary";
+    "h-10 w-10 shrink-0 rounded-pill bg-primary/5 ring-1 ring-inset ring-hairline flex items-center justify-center transition-colors hover:bg-primary/10 cursor-pointer text-primary";
   const pill =
-    "flex h-12 min-w-0 flex-1 items-center justify-center rounded-pill px-6 font-sans text-[calc(15px*var(--ws-fs))] font-semibold transition-[background-color,box-shadow,color] active:translate-y-px";
+    "flex h-10 min-w-0 shrink items-center justify-center whitespace-nowrap rounded-pill px-4 sm:px-5 font-sans text-[calc(14px*var(--ws-fs))] font-semibold transition-[background-color,box-shadow,color] active:translate-y-px";
   const menuItem =
     "flex h-11 w-full cursor-pointer items-center gap-3 rounded-[10px] px-3 text-left font-sans text-[calc(14px*var(--ws-fs))] font-medium text-primary transition-colors hover:bg-primary/5";
   const menuIcon = "h-[17px] w-[17px] shrink-0 text-muted";
@@ -274,18 +282,18 @@ export function ProfileActions({
         aria-hidden
         className="absolute inset-y-0 left-0 w-1/2 -translate-x-full bg-gradient-to-r from-transparent via-gold/25 to-transparent transition-transform duration-[320ms] group-hover/adicon:translate-x-[300%]"
       />
-      <Megaphone size={19} weight="fill" className="relative text-gold" />
+      <Megaphone size={17} weight="fill" className="relative text-gold" />
     </>
   );
   // Bordered like its neighbours: the message and overflow chips and the
   // Edit profile pill all carry border-hairline, so an unbordered chip in
   // the same row read as a floating blob rather than a control.
   const adIconClass =
-    "group/adicon relative flex h-12 w-12 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-pill ring-1 ring-inset ring-hairline";
+    "group/adicon relative flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-pill ring-1 ring-inset ring-hairline";
 
   return (
     <>
-      <div className="mx-auto flex w-full max-w-[460px] items-center justify-center gap-3 px-4 py-2">
+      <div className="flex min-w-0 items-center justify-end gap-1.5 sm:gap-2">
         {isMe ? (
           <button
             type="button"
@@ -398,7 +406,7 @@ export function ProfileActions({
             onClick={onMessage}
             className={iconButton}
           >
-            <Mail className="h-5 w-5" />
+            <Mail className="h-[18px] w-[18px]" />
           </button>
         )}
 
@@ -415,7 +423,7 @@ export function ProfileActions({
             onClick={() => setMenuOpen((v) => !v)}
             className={clsx(iconButton, menuOpen && "bg-primary/10 text-primary")}
           >
-            <MoreHorizontal className="h-5 w-5" />
+            <MoreHorizontal className="h-[18px] w-[18px]" />
           </button>
           {/* Unfolds from the trigger's corner and cascades its rows.
               animate-rise did nothing here: the intro kill-switch turns it

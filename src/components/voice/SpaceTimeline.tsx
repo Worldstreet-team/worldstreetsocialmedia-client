@@ -58,42 +58,67 @@ function NextCountdown({ target }: { target: string }) {
   const ms = new Date(target).getTime() - now;
   // Holds the clock's height until the first client tick, so nothing
   // under it jumps when the digits arrive.
-  if (!now) return <div aria-hidden className="h-[60px]" />;
+  // One line since the prototype port (owner 2026-12-03): the clock and
+  // its caption side by side, 24px instead of 30px over a second line.
+  if (!now) return <div aria-hidden className="mt-1.5 h-7" />;
   if (ms <= 0) {
     return (
-      <p className="mt-1.5 font-display text-[calc(20px*var(--ws-fs))] font-semibold text-gold">
+      <p className="mt-1.5 flex h-7 items-center font-display text-[calc(18px*var(--ws-fs))] font-semibold text-gold">
         Starting now
       </p>
     );
   }
   return (
-    <div className="mt-1.5">
-      <p
+    <p className="mt-1.5 flex h-7 items-baseline gap-2">
+      <span
         role="timer"
-        className="font-mono text-[calc(30px*var(--ws-fs))] font-semibold leading-none tracking-tight text-primary tabular-nums"
+        className="font-mono text-[calc(24px*var(--ws-fs))] font-semibold leading-none tracking-tight text-primary tabular-nums"
       >
         {formatCountdown(ms)}
-      </p>
-      <p className="mt-1.5 font-sans text-[calc(12.5px*var(--ws-fs))] text-muted">
+      </span>
+      <span className="font-sans text-[calc(12.5px*var(--ws-fs))] text-muted">
         until it starts
-      </p>
-    </div>
-  );
-}
-
-/** "in 2d 4h" for every room after the next one. */
-function StartsIn({ target }: { target: string }) {
-  const now = useNow();
-  if (!now) return <div aria-hidden className="h-[18px]" />;
-  return (
-    <p className="mt-0.5 font-sans text-[calc(12.5px*var(--ws-fs))] text-muted tabular-nums">
-      {formatStartsIn(new Date(target).getTime() - now)}
+      </span>
     </p>
   );
 }
 
-/** A few faces of the people going, and how many in all. */
-function GoingFaces({ row }: { row: SpaceRow }) {
+/** "in 2d 4h" for every room after the next one, inline on the date line
+ *  (prototype port, owner 2026-12-03: it used to be a line of its own). */
+function StartsIn({ target }: { target: string }) {
+  const now = useNow();
+  if (!now) return null;
+  return (
+    <>
+      <span aria-hidden className="text-subtle">
+        ·
+      </span>
+      <span className="tabular-nums">
+        {formatStartsIn(new Date(target).getTime() - now)}
+      </span>
+    </>
+  );
+}
+
+/** "N going" on the date line. Nobody yet: nothing, the button is the
+ *  invitation. */
+function GoingCount({ row }: { row: SpaceRow }) {
+  const count = spaceGoingCount(row);
+  if (count === 0) return null;
+  return (
+    <>
+      <span aria-hidden className="text-subtle">
+        ·
+      </span>
+      <span className="tabular-nums">{formatCompact(count)} going</span>
+    </>
+  );
+}
+
+/** A few faces of the people going, and how many in all. Since the
+ *  prototype port (owner 2026-12-03) the count rides the date line
+ *  (GoingCount) and this shows only the faces, from a wide card up. */
+function GoingFaces({ row, facesOnly = false }: { row: SpaceRow; facesOnly?: boolean }) {
   const faces = row.goingSample ?? [];
   const count = spaceGoingCount(row);
   // Nobody yet: say nothing rather than "0 going". The button beside this
@@ -113,9 +138,11 @@ function GoingFaces({ row }: { row: SpaceRow }) {
           ))}
         </span>
       )}
-      <span className="truncate font-sans text-[calc(12.5px*var(--ws-fs))] text-muted tabular-nums">
-        {formatCompact(count)} going
-      </span>
+      {!facesOnly && (
+        <span className="truncate font-sans text-[calc(12.5px*var(--ws-fs))] text-muted tabular-nums">
+          {formatCompact(count)} going
+        </span>
+      )}
     </span>
   );
 }
@@ -191,7 +218,7 @@ function LaterEntry({
   const parts = when ? whenParts(when) : null;
 
   return (
-    <div className={clsx("relative pl-6", !last && "pb-6")}>
+    <div className={clsx("relative pl-6", !last && "pb-8")}>
       {/* The wire between this room and the next. */}
       {!last && (
         <span
@@ -207,36 +234,41 @@ function LaterEntry({
         )}
       />
 
+      {/* One meta line (prototype port, owner 2026-12-03): when, how far
+          off, how many are going. */}
       {parts && (
-        <p className="font-sans text-[calc(13px*var(--ws-fs))] text-muted">
-          <span
-            className={clsx(
-              "font-semibold",
-              next ? "text-gold" : "text-primary",
-            )}
-          >
-            {parts.day}
-          </span>{" "}
-          <span className="tabular-nums">{parts.time}</span>
-          {parts.zone && ` ${parts.zone}`}
+        <p className="flex min-w-0 flex-wrap items-center gap-x-1.5 font-sans text-[calc(13px*var(--ws-fs))] text-muted">
+          <span>
+            <span
+              className={clsx(
+                "font-semibold",
+                next ? "text-gold" : "text-primary",
+              )}
+            >
+              {parts.day}
+            </span>{" "}
+            <span className="tabular-nums">{parts.time}</span>
+            {parts.zone && ` ${parts.zone}`}
+          </span>
+          {row.scheduledFor && !next && <StartsIn target={row.scheduledFor} />}
+          <GoingCount row={row} />
         </p>
       )}
-      {row.scheduledFor &&
-        (next ? (
-          <NextCountdown target={row.scheduledFor} />
-        ) : (
-          <StartsIn target={row.scheduledFor} />
-        ))}
+      {row.scheduledFor && next && <NextCountdown target={row.scheduledFor} />}
 
       <h3 className="mt-2 line-clamp-2 font-sans text-[calc(15px*var(--ws-fs))] font-semibold leading-snug text-primary">
         {row.title}
       </h3>
-      <div className="mt-2">
-        <SpaceHostLine host={row.host} />
-      </div>
 
+      {/* The host and the action share a row; the faces of who is going
+          join them when the column is wide enough. */}
       <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2">
-        <GoingFaces row={row} />
+        <div className="flex min-w-0 flex-1 basis-[150px] items-center gap-3">
+          <SpaceHostLine host={row.host} />
+          <span className="hidden @md:inline-flex">
+            <GoingFaces row={row} facesOnly />
+          </span>
+        </div>
         <div className="ml-auto flex shrink-0 items-center gap-1">
           {row.isHost ? (
             <>
@@ -286,7 +318,7 @@ export function LaterTimeline({
 }) {
   const reduced = useReducedMotionConfig();
   return (
-    <ol className="@container lit rounded-2xl bg-surface p-4 md:p-5">
+    <ol className="@container lit rounded-2xl bg-surface p-5 md:p-6">
       <AnimatePresence initial={false}>
         {rows.map((row, i) => (
           <motion.li
@@ -317,33 +349,25 @@ export function LaterTimeline({
  *  clock on the first entry, and an action on every one. */
 export function LaterTimelineSkeleton({ count = 3 }: { count?: number }) {
   return (
-    <div aria-hidden className="lit rounded-2xl bg-surface p-4 md:p-5">
+    <div aria-hidden className="lit rounded-2xl bg-surface p-5 md:p-6">
       {Array.from({ length: count }, (_, i) => (
         <div
           // biome-ignore lint/suspicious/noArrayIndexKey: placeholder rows
           key={i}
-          className={clsx("relative pl-6", i < count - 1 && "pb-6")}
+          className={clsx("relative pl-6", i < count - 1 && "pb-8")}
         >
           {i < count - 1 && (
             <span className="absolute bottom-0 left-[4px] top-[18px] w-px bg-hairline" />
           )}
           <span className="absolute left-0 top-[5px] h-[9px] w-[9px] rounded-pill bg-primary/15" />
-          <span className="block skeleton h-3 w-32 rounded-pill" />
-          {i === 0 ? (
-            <>
-              <span className="mt-2.5 block skeleton h-8 w-40 rounded-md" />
-              <span className="mt-2 block skeleton h-3 w-24 rounded-pill" />
-            </>
-          ) : (
-            <span className="mt-1.5 block skeleton h-3 w-16 rounded-pill" />
+          <span className="block skeleton h-3 w-40 rounded-pill" />
+          {i === 0 && (
+            <span className="mt-2 block skeleton h-6 w-44 rounded-md" />
           )}
-          <span className="mt-3 block skeleton h-4 w-4/5 rounded-md" />
-          <div className="mt-2.5 flex items-center gap-2">
+          <span className="mt-2.5 block skeleton h-4 w-4/5 rounded-md" />
+          <div className="mt-3 flex items-center gap-2">
             <span className="skeleton h-5 w-5 rounded-pill" />
             <span className="skeleton h-3 w-24 rounded-pill" />
-          </div>
-          <div className="mt-3 flex items-center gap-2">
-            <span className="skeleton h-6 w-16 rounded-pill" />
             <span className="ml-auto skeleton h-10 w-[116px] rounded-pill" />
           </div>
         </div>

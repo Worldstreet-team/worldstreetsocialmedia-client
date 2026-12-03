@@ -235,7 +235,7 @@ function ColumnHead({
   children?: React.ReactNode;
 }) {
   return (
-    <div className="mb-3 flex min-h-10 items-center justify-between gap-3">
+    <div className="mb-4 flex min-h-10 items-center justify-between gap-3">
       <h2
         id={id}
         className="flex items-baseline gap-2 font-display text-[calc(20px*var(--ws-fs))] font-semibold tracking-[-0.01em] text-primary"
@@ -733,6 +733,21 @@ function VoiceDirectory() {
               </span>
             )}
           </h1>
+          {/* The live / upcoming summary sits under the title now; beside
+              the topic chips it crowded that row (owner 2026-12-03,
+              prototype port). */}
+          {!showSkeleton && !offline && (
+            <p className="mt-1.5 flex items-center gap-1.5 font-sans text-[calc(13px*var(--ws-fs))] text-muted tabular-nums">
+              <span className="h-1.5 w-1.5 rounded-pill bg-danger" />
+              <span className="font-semibold text-primary">
+                {live.length} live
+              </span>
+              <span aria-hidden className="text-subtle">
+                ·
+              </span>
+              {upcoming.length} upcoming
+            </p>
+          )}
         </div>
         <div className="flex w-full items-center gap-2 md:w-auto">
           <label className="relative block min-w-0 flex-1 md:w-[280px] md:flex-none">
@@ -776,7 +791,8 @@ function VoiceDirectory() {
         </div>
       </header>
 
-      <div className="mt-4 flex items-center gap-3">
+      {/* The topic chips have the row to themselves. */}
+      <div className="mt-6">
         <Tabs
           items={topicItems}
           value={vertical}
@@ -784,20 +800,8 @@ function VoiceDirectory() {
           ariaLabel={t("voice.topics")}
           // Fourteen verticals never fit: Tabs fades whichever edge has
           // more and puts an arrow there (it used to be a fixed fade here).
-          rootClassName="-mx-2 min-w-0 flex-1"
+          rootClassName="-mx-2 min-w-0"
         />
-        {!showSkeleton && !offline && (
-          <p className="hidden shrink-0 items-center gap-1.5 font-sans text-[calc(12.5px*var(--ws-fs))] text-muted tabular-nums sm:flex">
-            <span className="h-1.5 w-1.5 rounded-pill bg-danger" />
-            <span className="font-semibold text-primary">
-              {live.length} live
-            </span>
-            <span aria-hidden className="text-subtle">
-              ·
-            </span>
-            {upcoming.length} upcoming
-          </p>
-        )}
       </div>
 
       {/* A refresh failed but the last answer is still on screen: say so,
@@ -825,7 +829,7 @@ function VoiceDirectory() {
           />
         </div>
       ) : (
-        <div className="mt-5 grid items-start gap-x-6 gap-y-9 lg:grid-cols-[minmax(0,1fr)_minmax(300px,340px)] xl:grid-cols-[minmax(0,1fr)_380px] xl:gap-x-8">
+        <div className="mt-8 grid items-start gap-x-8 gap-y-12 lg:grid-cols-[minmax(0,1fr)_minmax(300px,340px)] xl:grid-cols-[minmax(0,1fr)_380px] xl:gap-x-10">
           {/* ── Now ─────────────────────────────────────────────────── */}
           <section aria-labelledby="voice-now" className="min-w-0">
             <ColumnHead
@@ -837,13 +841,13 @@ function VoiceDirectory() {
             </ColumnHead>
 
             {showSkeleton ? (
-              <div className="flex flex-col gap-3">
+              <div className="flex flex-col gap-5">
                 <NowSpaceCardSkeleton featured />
                 <NowSpaceCardSkeleton />
                 <NowSpaceCardSkeleton />
               </div>
             ) : (
-              <div className="flex flex-col gap-3 animate-content-in">
+              <div className="flex flex-col gap-5 animate-content-in">
                 {yourRoom && (
                   <YourRoomBar
                     row={yourRoom.row}

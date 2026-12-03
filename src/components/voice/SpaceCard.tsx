@@ -473,6 +473,42 @@ function StageFaces({
   );
 }
 
+/** The stage folded into an overlapping stack, for the smaller Now cards
+ *  (prototype port, owner 2026-12-03): the same faces and "+N", no names
+ *  (the room itself lists them). The names show on the lead card. */
+function StageStack({
+  faces,
+  extra,
+}: {
+  faces: SpaceStageMember[];
+  extra: number;
+}) {
+  const t = useT();
+  if (faces.length === 0) return null;
+  return (
+    <ul
+      aria-label={t("voice.onStageLabel")}
+      className="flex shrink-0 items-center -space-x-2"
+    >
+      {faces.map((person) => (
+        <li
+          key={String(person.id)}
+          title={firstNameOf(person)}
+          className="relative block h-7 w-7 overflow-hidden rounded-pill bg-raised ring-2 ring-surface"
+        >
+          <SafeAvatar src={person.avatar} sizes="28px" />
+          <span className="sr-only">{firstNameOf(person)}</span>
+        </li>
+      ))}
+      {extra > 0 && (
+        <li className="relative flex h-7 min-w-7 items-center justify-center rounded-pill bg-raised px-1.5 font-sans text-[calc(11px*var(--ws-fs))] font-semibold text-muted tabular-nums ring-2 ring-surface">
+          +{formatCompact(extra)}
+        </li>
+      )}
+    </ul>
+  );
+}
+
 /* ── the Now column ───────────────────────────────────────────────────── */
 
 /**
@@ -483,6 +519,11 @@ function StageFaces({
  *
  * The whole card opens the room through one overlay button, so a keyboard
  * stops once per room and the visible Join pill is the button's face.
+ *
+ * Calmer since the prototype port (owner 2026-12-03): one meta line, the
+ * title, then one row. The smaller cards fold the stage into a face stack
+ * beside the host (names on the lead card only) and the lead card's
+ * description is one line.
  */
 export function NowSpaceCard({
   row,
@@ -517,7 +558,7 @@ export function NowSpaceCard({
       <div
         className={clsx(
           "relative flex flex-col",
-          featured ? "gap-3 p-4 @md:p-5" : "gap-2.5 p-4",
+          featured ? "gap-3 p-5 @md:p-6" : "gap-3 p-4 @md:p-5",
         )}
       >
         <div className="flex min-w-0 items-center gap-1.5 font-sans text-[calc(12px*var(--ws-fs))] text-muted">
@@ -558,17 +599,29 @@ export function NowSpaceCard({
           {row.title}
         </h3>
         {featured && row.description && (
-          <p className="-mt-1 line-clamp-2 font-sans text-[calc(13px*var(--ws-fs))] leading-relaxed text-muted">
+          <p className="-mt-1 line-clamp-1 font-sans text-[calc(13px*var(--ws-fs))] leading-relaxed text-muted">
             {row.description}
           </p>
         )}
 
-        <SpaceHostLine host={row.host} />
+        {featured && <SpaceHostLine host={row.host} />}
 
         {/* Wraps instead of squeezing: on a narrow card the headcount and
             Join drop under the faces rather than crushing them. */}
-        <div className="mt-1 flex flex-wrap items-end gap-x-4 gap-y-3">
-          <StageFaces faces={faces} extra={extra} large={featured} />
+        <div
+          className={clsx(
+            "mt-1 flex flex-wrap gap-x-4 gap-y-3",
+            featured ? "items-end" : "items-center",
+          )}
+        >
+          {featured ? (
+            <StageFaces faces={faces} extra={extra} large />
+          ) : (
+            <div className="flex min-w-0 flex-1 basis-[180px] items-center gap-3">
+              <StageStack faces={faces} extra={extra} />
+              <SpaceHostLine host={row.host} />
+            </div>
+          )}
           <div className="ml-auto flex items-center gap-3">
             <ListenerCount count={spaceListenerCount(row)} />
             <span
@@ -598,12 +651,14 @@ export function NowSpaceCard({
 /** A live card's shape while the directory loads: the same badge line,
  *  title, host row and stage, so the real card lands where this was. */
 export function NowSpaceCardSkeleton({ featured = false }: { featured?: boolean }) {
+  // The outer box is the container the inner padding queries, as the
+  // card's article is for its content.
   return (
+    <div aria-hidden className="@container">
     <div
-      aria-hidden
       className={clsx(
         "flex flex-col rounded-2xl bg-primary/5",
-        featured ? "gap-3 p-5" : "gap-2.5 p-4",
+        featured ? "gap-3 p-5 @md:p-6" : "gap-3 p-4 @md:p-5",
       )}
     >
       <div className="flex items-center gap-2">
@@ -616,13 +671,30 @@ export function NowSpaceCardSkeleton({ featured = false }: { featured?: boolean 
           featured ? "h-6 w-4/5" : "h-5 w-3/4",
         )}
       />
-      {featured && <span className="skeleton h-6 w-1/2 rounded-md" />}
-      <div className="flex items-center gap-2">
-        <span className="skeleton h-5 w-5 rounded-pill" />
-        <span className="skeleton h-3 w-28 rounded-pill" />
-      </div>
+      {featured && (
+        <>
+          <span className="skeleton h-3.5 w-1/2 rounded-md" />
+          <div className="flex items-center gap-2">
+            <span className="skeleton h-5 w-5 rounded-pill" />
+            <span className="skeleton h-3 w-28 rounded-pill" />
+          </div>
+        </>
+      )}
+      {!featured && (
+        <div className="mt-1 flex items-center gap-3">
+          <span className="flex -space-x-2">
+            {[0, 1, 2].map((i) => (
+              <span key={i} className="skeleton h-7 w-7 rounded-pill ring-2 ring-surface" />
+            ))}
+          </span>
+          <span className="skeleton h-5 w-5 rounded-pill" />
+          <span className="skeleton h-3 w-24 rounded-pill" />
+          <span className="ml-auto skeleton h-10 w-[76px] rounded-pill" />
+        </div>
+      )}
+      {featured && (
       <div className="mt-1 flex items-end gap-1.5">
-        {Array.from({ length: featured ? 5 : 3 }, (_, i) => (
+        {Array.from({ length: 5 }, (_, i) => (
           <span
             // biome-ignore lint/suspicious/noArrayIndexKey: placeholder faces
             key={i}
@@ -642,6 +714,8 @@ export function NowSpaceCardSkeleton({ featured = false }: { featured?: boolean 
         ))}
         <span className="ml-auto skeleton h-10 w-[76px] rounded-pill" />
       </div>
+      )}
+    </div>
     </div>
   );
 }

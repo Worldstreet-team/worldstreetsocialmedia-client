@@ -26,7 +26,6 @@ import { useToast } from "@/components/ui/Toast/ToastContext";
 import EditProfileModal from "@/components/profile/EditProfileModal";
 import FollowsModal from "@/components/profile/FollowsModal";
 import {
-	ProfileActions,
 	ProfileHeader,
 	type ProfileHeaderProps,
 } from "@/components/profile/ProfileHeader";
@@ -666,7 +665,9 @@ export default function Profile({ username }: { username?: string }) {
 				/>
 			)}
 
-			<ProfileHeader {...headerProps} hideActions />
+			{/* The actions ride the avatar's band (prototype port, owner
+			    2026-12-03), so ProfileAbout's `actions` slot is left empty. */}
+			<ProfileHeader {...headerProps} />
 
 			<ShareProfileSheet
 				open={isShareOpen}
@@ -740,7 +741,6 @@ export default function Profile({ username }: { username?: string }) {
 				onEditTopics={() => setIsEditProfileOpen(true)}
 				isMe={isMe}
 				profileId={profileUser._id ? String(profileUser._id) : undefined}
-				actions={<ProfileActions {...headerProps} />}
 			/>
 
 			<FollowsModal

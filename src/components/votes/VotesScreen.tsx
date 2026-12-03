@@ -90,18 +90,34 @@ export function VotesScreen() {
 				</div>
 			</header>
 
-			<div className="animate-rise flex flex-col items-center gap-2 px-4 pb-6 pt-4 text-center">
+			{/* The countdown and one short prize line, then the board (owner
+			    2026-12-03, prototype port): the deadline is a quiet line over
+			    the clock and the prize a plain muted line under it, where it
+			    used to be a shining gold pill. */}
+			<div className="animate-rise flex flex-col items-center gap-3 px-4 pb-8 pt-4 text-center">
+				<p className="font-sans text-[calc(13px*var(--ws-fs))] text-muted">
+					Ends Friday 11:59 PM
+				</p>
 				<VoteCountdown size="lg" />
-				<p className="shine-pill inline-block rounded-pill px-4 py-2 font-sans text-[calc(13px*var(--ws-fs))] font-medium text-gold">
-					Ends Friday 11:59 PM · winner paid by tick — Bronze $50 · Silver
-					$100 · Gold $200
+				<p className="font-sans text-[calc(13px*var(--ws-fs))] text-muted">
+					Winner paid by tick:{" "}
+					<span className="tabular-nums">
+						Bronze $50 · Silver $100 ·{" "}
+						<span className="font-medium text-gold">Gold $200</span>
+					</span>
 				</p>
 			</div>
 
 			{board === null ? (
-				<div className="flex flex-col gap-3 px-4">
-					{[0, 1, 2].map((i) => (
-						<div key={i} className="skeleton h-20 w-full rounded-2xl" />
+				<div className="flex flex-col gap-2 px-3">
+					<div className="skeleton h-[124px] w-full rounded-2xl" />
+					{[0, 1].map((i) => (
+						<div key={i} className="flex h-16 items-center gap-3 px-3">
+							<span className="skeleton h-4 w-5 rounded-pill" />
+							<span className="skeleton h-10 w-10 shrink-0 rounded-pill" />
+							<span className="skeleton h-4 w-2/5 rounded-pill" />
+							<span className="ml-auto skeleton h-4 w-10 rounded-pill" />
+						</div>
 					))}
 				</div>
 			) : board.length === 0 ? (
@@ -119,13 +135,13 @@ export function VotesScreen() {
 					variants={staggerParentFast}
 					initial="hidden"
 					animate="show"
-					className="flex flex-col gap-2 px-3"
+					className="flex flex-col gap-1 px-3"
 				>
 					{leader && (
-						<motion.div variants={staggerItem}>
+						<motion.div variants={staggerItem} className="mb-2">
 						<Link
 							href={`/post/${leader.post.id}`}
-							className="relative block overflow-hidden rounded-2xl bg-surface p-5 transition-colors hover:bg-raised"
+							className="relative block overflow-hidden rounded-2xl bg-surface p-4 transition-colors hover:bg-raised"
 						>
 							<div className="flex items-center gap-2 font-sans text-[calc(13px*var(--ws-fs))] font-medium text-gold">
 								{/* The crown lands with the card it sits on. */}
@@ -135,12 +151,12 @@ export function VotesScreen() {
 								Leading this week
 							</div>
 							<div className="mt-3 flex items-center gap-3">
-								<span className="relative block h-14 w-14 shrink-0 overflow-hidden rounded-pill bg-raised">
+								<span className="relative block h-12 w-12 shrink-0 overflow-hidden rounded-pill bg-raised">
 									<SafeAvatar src={leader.author.avatar} />
 								</span>
 								<div className="min-w-0 flex-1">
 									<span className="flex items-center gap-1.5">
-										<span className="truncate font-display text-[calc(18px*var(--ws-fs))] font-semibold text-primary">
+										<span className="truncate font-display text-[calc(17px*var(--ws-fs))] font-semibold text-primary">
 											{leader.author.name}
 										</span>
 										<UserBadges
@@ -155,8 +171,8 @@ export function VotesScreen() {
 									</span>
 								</div>
 								<div className="flex flex-col items-end">
-									<span className="flex items-center gap-1.5 font-display text-[calc(30px*var(--ws-fs))] font-medium leading-none tabular-nums text-gold">
-										<Lightning size={20} weight="fill" />
+									<span className="flex items-center gap-1 font-display text-[calc(24px*var(--ws-fs))] font-medium leading-none tabular-nums text-gold">
+										<Lightning size={17} weight="fill" />
 										{formatCompact(leader.votes)}
 									</span>
 									<span className="mt-1 font-sans text-[calc(13px*var(--ws-fs))] text-muted">
@@ -167,7 +183,7 @@ export function VotesScreen() {
 							{(leader.post.content || leader.post.image) && (
 								<div className="mt-3 flex items-center gap-3">
 									{leader.post.image && (
-										<span className="block h-14 w-14 shrink-0 overflow-hidden rounded-lg bg-raised">
+										<span className="block h-10 w-10 shrink-0 overflow-hidden rounded-lg bg-raised">
 											{/* eslint-disable-next-line @next/next/no-img-element */}
 											<img
 												src={leader.post.image}
@@ -176,7 +192,7 @@ export function VotesScreen() {
 											/>
 										</span>
 									)}
-									<p className="line-clamp-2 font-sans text-[calc(15px*var(--ws-fs))] text-primary/85">
+									<p className="line-clamp-1 font-sans text-[calc(14px*var(--ws-fs))] text-primary/85">
 										{leader.post.content ||
 											(leader.post.video
 												? "Video post"
@@ -194,17 +210,21 @@ export function VotesScreen() {
 						<motion.div key={row.post.id} variants={staggerItem}>
 						<Link
 							href={`/post/${row.post.id}`}
-							className="flex items-center gap-3 rounded-2xl bg-surface px-4 py-3.5 transition-colors hover:bg-raised"
+							// One line per row on the bare page (owner 2026-12-03,
+							// prototype port): rank, face, name, the post's first
+							// words, votes. The handle shows from sm up; the leader
+							// alone keeps a card.
+							className="flex min-h-16 items-center gap-3 rounded-xl px-3 py-3 transition-colors hover:bg-primary/5"
 						>
 							<span className="w-7 shrink-0 text-center font-sans text-[calc(15px*var(--ws-fs))] font-medium tabular-nums text-muted">
 								{i + 2}
 							</span>
-							<span className="relative block h-11 w-11 shrink-0 overflow-hidden rounded-pill bg-raised">
+							<span className="relative block h-10 w-10 shrink-0 overflow-hidden rounded-pill bg-raised">
 								<SafeAvatar src={row.author.avatar} />
 							</span>
 							<div className="min-w-0 flex-1">
-								<span className="flex items-center gap-1.5">
-									<span className="truncate font-sans text-[calc(15px*var(--ws-fs))] font-medium text-primary">
+								<span className="flex min-w-0 items-center gap-1.5">
+									<span className="max-w-[55%] shrink-0 truncate font-sans text-[calc(15px*var(--ws-fs))] font-medium text-primary">
 										{row.author.name}
 									</span>
 									<UserBadges
@@ -213,20 +233,25 @@ export function VotesScreen() {
 							badges={(row.author as any)?.badges}
 										size={13}
 									/>
-									<span className="min-w-0 truncate font-sans text-[calc(13px*var(--ws-fs))] text-subtle">
+									<span className="hidden min-w-0 shrink-[2] truncate font-sans text-[calc(13px*var(--ws-fs))] text-subtle sm:inline">
 										@{row.author.username}
 									</span>
+									{(row.post.content ||
+										row.post.video ||
+										row.post.hasAudio) && (
+										<>
+											<span aria-hidden className="text-subtle">
+												·
+											</span>
+											<span className="min-w-0 flex-1 truncate font-sans text-[calc(14px*var(--ws-fs))] text-muted">
+												{row.post.content ||
+													(row.post.video ? "Video post" : "Voice post")}
+											</span>
+										</>
+									)}
 								</span>
-								<p className="mt-0.5 truncate font-sans text-[calc(14px*var(--ws-fs))] text-muted">
-									{row.post.content ||
-										(row.post.video
-											? "Video post"
-											: row.post.hasAudio
-												? "Voice post"
-												: "")}
-								</p>
 							</div>
-							<span className="flex h-8 shrink-0 items-center gap-1 rounded-pill bg-primary/5 px-3 font-sans text-[calc(14px*var(--ws-fs))] font-medium tabular-nums text-gold">
+							<span className="flex h-8 shrink-0 items-center gap-1 px-1 font-sans text-[calc(14px*var(--ws-fs))] font-medium tabular-nums text-gold">
 								<Lightning size={15} weight="fill" />
 								{formatCompact(row.votes)}
 							</span>
