@@ -280,7 +280,7 @@ export default function NotificationsPage() {
             animate={{ opacity: 1, y: 0, x: "-50%" }}
             exit={{ opacity: 0, x: "-50%", transition: { duration: 0.12 } }}
             transition={{ duration: 0.2, ease: [0.2, 0, 0, 1] }}
-            className="fixed left-1/2 top-[72px] z-sticky flex h-10 cursor-pointer items-center gap-1.5 rounded-pill bg-brand pl-4 pr-5 font-sans text-[calc(14px*var(--ws-fs))] font-semibold text-brand-on shadow-pop transition-[background-color,box-shadow] hover:bg-brand-active hover:glow-cta md:top-16"
+            className="fixed left-1/2 top-[72px] z-sticky flex h-10 cursor-pointer items-center gap-1.5 rounded-pill bg-brand pl-4 pr-5 font-sans text-[calc(14px*var(--ws-fs))] font-semibold text-brand-on shadow-pop transition-[background-color,box-shadow] hover:bg-brand-active hover:glow-cta md:top-4"
           >
             {/* Other people's activity rolls the number; it never pops. */}
             <span className="relative inline-block tabular-nums">

@@ -574,9 +574,10 @@ export const PROMO_STRIP = {
 	parallaxPx: 14,
 	/** The art's overscale so the drift never shows the card's edge. */
 	artScale: 1.1,
-	/** The dots: resting width, and the active pill's width, in px. */
-	dot: 5,
-	dotActive: 16,
+	/** The dots: resting width, and the active pill's width, in px (the
+	 *  prototype's 6px dots, Round 2). */
+	dot: 6,
+	dotActive: 24,
 } as const;
 
 /** The wallet's hide-balance blur, in place (nothing moves, only blurs). */
@@ -608,6 +609,15 @@ export const shake = {
 
 /** Leaderboard rows re-sorting after a vote: the `layout` transition. */
 export const rankReorder = { duration: 0.56, ease: EASE_SETTLE } as const;
+
+/** The rail's Align pill (Round 2, the prototype's `.align`): on a toggle
+ *  its width springs from Align to Aligned (WAAPI, ms) and the new label
+ *  rises 6px into place. One button, one shot; skipped under reduced
+ *  motion. */
+export const ALIGN_MORPH = {
+	width: { ms: 380, ease: EASE_SETTLE },
+	label: { ms: 260, rise: 6, ease: EASE },
+} as const;
 
 /* ── opens out of what you tapped (owner 2026-12-03, prototype port) ──── */
 

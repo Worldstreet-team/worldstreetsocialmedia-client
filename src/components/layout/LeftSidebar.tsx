@@ -53,8 +53,19 @@ import { SafeAvatar } from "@/components/ui/SafeAvatar";
 const ALL: Record<string, SidebarItem> = Object.fromEntries(
 	[...mainNav, ...youNav].map((item) => [item.labelKey, item]),
 );
-/** The mobile tab destinations, plus the places you go every day. */
-const PRIMARY = ["nav.home", "nav.explore", "nav.videos", "nav.voice", "nav.messages", "nav.vivid"];
+/** The mobile tab destinations, plus the places you go every day.
+ *  Notifications sits among them on every route, before Messages like the
+ *  prototype (owner 2026-12-03, prototype port: the bell left with the Web
+ *  Top Bar). */
+const PRIMARY = [
+	"nav.home",
+	"nav.explore",
+	"nav.videos",
+	"nav.voice",
+	"nav.notifications",
+	"nav.messages",
+	"nav.vivid",
+];
 /** "Your WorldSpace": the mobile drawer's destinations. */
 const YOURS_BEFORE_VOTES = ["nav.communities", "nav.bookmarks"];
 const YOURS_AFTER_VOTES = ["nav.profile", "nav.bm", "nav.studio"];
@@ -80,9 +91,11 @@ const HIDDEN = "pointer-events-none opacity-0 transition-opacity duration-[var(-
  *
  * 264px, 16px padding, a hairline on its right edge, on the page ground.
  * Header: the product switcher (WorldSpace + chevron, opening the
- * WorldStreet grid) and the collapse control. Then Create post as the one
- * full-width gold button, the everyday destinations, "Your WorldSpace", and
- * at the foot Settings and the capsule back to the Hub.
+ * WorldStreet grid) and the collapse control. Then the everyday
+ * destinations (Notifications among them, with its unread badge), "Your
+ * WorldSpace", and at the foot Settings, the capsule back to the Hub, the
+ * one full-width gold Post button and the account row, in the prototype's
+ * order (owner 2026-12-03, prototype port, Round 2).
  *
  * Collapsed, it is the 72px icon rail: every label becomes a tooltip and
  * stays the accessible name. On The Space (/live) the page frames the rail in
@@ -96,10 +109,12 @@ const HIDDEN = "pointer-events-none opacity-0 transition-opacity duration-[var(-
  * ONE wash that slides from row to row (`layoutId`, `navSlide`), the
  * prototype's liquid indicator.
  *
- * Notifications and the account (view profile, theme, language, log out)
- * live in the Web Top Bar on the (main) shell and Messages. Business and
- * The Space have no top bar, so on those routes the rail carries a Notifications
- * row and the account row itself, and nothing becomes unreachable.
+ * There is no Web Top Bar any more (owner 2026-12-03, prototype port,
+ * Round 2), so the rail carries what it had on EVERY route: the
+ * Notifications row (the notification island points at it) and, at the
+ * bottom, the account row (avatar, name, handle) that opens the account
+ * menu (view profile, theme, language, log out). Search moved to the top
+ * of the right rail; `/` still opens it from anywhere.
  */
 export function LeftSidebar() {
 	const t = useT();
@@ -117,9 +132,6 @@ export function LeftSidebar() {
 
 	const under = (base: string) => pathname === base || pathname.startsWith(`${base}/`);
 	const onSpace = under("/live");
-	// The routes whose layout has no Web Top Bar.
-	// Messages wears the Web Top Bar since 2026-12-03, so it is not here.
-	const noTopBar = onSpace || under("/bm");
 
 	const [collapsedPref, setCollapsed] = useSidebarCollapsed();
 	// Auto-fold: the route's own key, so moving between the two fold routes
@@ -257,9 +269,7 @@ export function LeftSidebar() {
 		);
 	};
 
-	const primary = [...PRIMARY, ...(noTopBar ? ["nav.notifications"] : [])]
-		.map((k) => ALL[k])
-		.filter(Boolean);
+	const primary = PRIMARY.map((k) => ALL[k]).filter(Boolean);
 	const yoursBefore = YOURS_BEFORE_VOTES.map((k) => ALL[k]).filter(Boolean);
 	const yoursAfter = YOURS_AFTER_VOTES.map((k) => ALL[k])
 		.filter(Boolean)
@@ -345,36 +355,9 @@ export function LeftSidebar() {
 				/>
 			</div>
 
-			{/* The one gold CTA: the compose WINDOW, from any route (owner
-			    ruling 2026-09-03). */}
-			<motion.button
-				type="button"
-				{...pressTap}
-				onClick={() => setComposeOpen(true)}
-				aria-label={collapsed ? t("composer.post") : undefined}
-				title={collapsed ? t("composer.post") : undefined}
-				style={{ animationDelay: "40ms" }}
-				// Stretched to the column: a 44px pill expanded, a 40px disc on
-				// the rail; the word and the plus cross-fade in place.
-				className={clsx(
-					"relative mt-6 flex w-full shrink-0 animate-rise cursor-pointer items-center justify-center overflow-hidden rounded-pill bg-brand font-sans text-[calc(15px*var(--ws-fs))] font-semibold text-brand-on transition-[background-color,box-shadow,height] duration-[var(--ws-motion-base)] hover:bg-brand-active hover:glow-cta",
-					collapsed ? "h-10" : "h-11",
-				)}
-			>
-				<span aria-hidden={collapsed || undefined} className={clsx("whitespace-nowrap", fade)}>
-					{t("composer.post")}
-				</span>
-				<Plus
-					size={20}
-					weight="bold"
-					aria-hidden
-					className={clsx("absolute", collapsed ? SHOWN : HIDDEN)}
-				/>
-			</motion.button>
-
 			<nav
 				aria-label={t("nav.main")}
-				className="mt-4 flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto overflow-x-hidden no-scrollbar"
+				className="mt-6 flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto overflow-x-hidden no-scrollbar"
 			>
 				{primary.map((item, i) => renderItem(item, i, 60))}
 
@@ -473,8 +456,9 @@ export function LeftSidebar() {
 				</button>
 			</nav>
 
-			{/* Foot: expand (rail only), Settings, the account where there is
-			    no top bar, and the capsule back to the Hub. */}
+			{/* Foot: expand (rail only), Settings, the capsule back to the
+			    Hub, the Post button and the account row at the very bottom
+			    (owner 2026-12-03, prototype port). */}
 			<div
 				className="mt-3 flex shrink-0 animate-rise flex-col gap-1"
 				style={{ animationDelay: "450ms" }}
@@ -503,9 +487,6 @@ export function LeftSidebar() {
 					)}
 				</AnimatePresence>
 				{settings && renderItem(settings, 0, 450)}
-				{noTopBar && user && (
-					<AccountMenu variant={collapsed ? "rail" : "row"} />
-				)}
 				{/* One capsule in both states: on the rail its padding, border
 				    and wash ease away and it settles to the bare tile. */}
 				<a
@@ -543,6 +524,38 @@ export function LeftSidebar() {
 						/>
 					</span>
 				</a>
+				{/* The one gold CTA: the compose WINDOW, from any route (owner
+				    ruling 2026-09-03). Above the account row, like the
+				    prototype's post button (owner 2026-12-03, prototype port). */}
+				<motion.button
+					type="button"
+					{...pressTap}
+					onClick={() => setComposeOpen(true)}
+					aria-label={collapsed ? t("composer.post") : undefined}
+					title={collapsed ? t("composer.post") : undefined}
+					style={{ animationDelay: "480ms" }}
+					// Stretched to the column: a 44px pill expanded, a 40px disc on
+					// the rail; the word and the plus cross-fade in place.
+					className={clsx(
+						"relative mt-3 flex w-full shrink-0 animate-rise cursor-pointer items-center justify-center overflow-hidden rounded-pill bg-brand font-sans text-[calc(15px*var(--ws-fs))] font-semibold text-brand-on transition-[background-color,box-shadow,height] duration-[var(--ws-motion-base)] hover:bg-brand-active hover:glow-cta",
+						collapsed ? "h-10" : "h-11",
+					)}
+				>
+					<span aria-hidden={collapsed || undefined} className={clsx("whitespace-nowrap", fade)}>
+						{t("composer.post")}
+					</span>
+					<Plus
+						size={20}
+						weight="bold"
+						aria-hidden
+						className={clsx("absolute", collapsed ? SHOWN : HIDDEN)}
+					/>
+				</motion.button>
+				{user && (
+					<div className="mt-1.5 shrink-0">
+						<AccountMenu variant={collapsed ? "rail" : "row"} />
+					</div>
+				)}
 			</div>
 		</header>
 	);

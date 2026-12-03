@@ -3145,7 +3145,7 @@ export const MessageBox = ({
 		// so the composer sat below the fold until the bar collapsed.
 		<div
 			style={themeVars(sectionTheme, themeMode)}
-			className="ws-chat-scale relative flex h-[100dvh] md:h-[calc(100dvh-4rem)] bg-page text-primary overflow-hidden"
+			className="ws-chat-scale relative flex h-[100dvh] bg-page text-primary overflow-hidden"
 		>
 			{/* The section's own ground, when the profile theme has one. */}
 			<ThemeBackdrop wallpaper={sectionTheme.wallpaper} />

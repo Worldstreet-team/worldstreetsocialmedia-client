@@ -12,7 +12,7 @@ import { InboxThumb } from "@/components/messages/ConversationList";
  */
 export default function MessagesLoading() {
 	return (
-		<div className="flex h-dvh items-stretch md:h-[calc(100dvh-4rem)]" aria-busy="true">
+		<div className="flex h-dvh items-stretch" aria-busy="true">
 			<div className="flex w-full shrink-0 flex-col gap-2 p-2 md:w-[372px] md:gap-3 md:p-3">
 				<div className="shrink-0 rounded-2xl glass-frost backdrop-blur-xl px-4 pb-3 pt-4">
 					<div className="mb-3 flex items-center gap-2">

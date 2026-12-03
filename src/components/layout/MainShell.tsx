@@ -3,7 +3,6 @@
 import { LeftSidebar } from "@/components/layout/LeftSidebar";
 import { MobileNavigation } from "@/components/layout/MobileNavigation";
 import { RightSidebar } from "@/components/layout/RightSidebar";
-import { WebTopBar } from "@/components/layout/WebTopBar";
 import { StoriesRail } from "@/components/feed/StoriesRail";
 import { PostLayer, PostLayerContext } from "@/components/feed/PostLayer";
 import { useAppPathname } from "@/i18n/useAppPathname";
@@ -15,9 +14,11 @@ import { useRouteTransition } from "@/components/layout/useRouteTransition";
  * The (main) three-column shell, made route-aware.
  *
  * Every route in the group is Left rail + a 620px feed column + the 350px
- * discovery rail, with the stories rail fixed on top. Two surfaces want the
- * whole canvas instead, so on them the shell hands over the width the
- * discovery rail would have taken and drops the stories rail:
+ * discovery rail. The stories rail sits on top of the column on Home only
+ * (owner 2026-12-03, prototype port: "Stories only on Home"); every other
+ * page starts with its own header. Two surfaces want the whole canvas, so
+ * on them the shell hands over the width the discovery rail would have
+ * taken:
  *
  * - Settings runs its own two-pane (a section list beside the open section),
  *   and a settings screen is not a place you browse stories from.
@@ -40,9 +41,10 @@ export function MainShell({ children }: { children: React.ReactNode }) {
 	// The Vivid window takes the rail's space too and centres itself in it.
 	const onVivid = pathname === "/vivid" || pathname.startsWith("/vivid/");
 	const fullCanvas = onSettings || onVoice || onVivid;
-	// Communities v2 (owner 2026-10-15): no stories bar there; the page is
-	// about communities, and Explore is "just the communities".
-	const noStories = fullCanvas || pathname === "/communities" || pathname.startsWith("/communities/");
+	// Stories only on Home (owner 2026-12-03, prototype port). This also
+	// covers the older carve-outs (Settings, Space Voice, Vivid and
+	// Communities v2, owner 2026-10-15), which never showed them.
+	const showStories = pathname === "/";
 	// Page transitions (owner 2026-12-03, prototype port): only the scroll
 	// column's content moves on a route change; the shell around it, the
 	// stories rail and the post layer stay still. No remount, see the hook.
@@ -51,8 +53,12 @@ export function MainShell({ children }: { children: React.ReactNode }) {
 
 	return (
 		<PostLayerContext.Provider value={!onSettings}>
-		{/* The Web App Shell (Figma NAVIGATION): the sidebar on the left
-		    edge, the 64px top bar beside it, and the content under the bar.
+		{/* The Web App Shell: the sidebar on the left edge and the content
+		    beside it, starting at the top of the viewport. There is no Web
+		    Top Bar (owner 2026-12-03, prototype port, Round 2): its bell and
+		    account moved into the sidebar, its search to the top of the
+		    right rail (`/` still opens it from anywhere). The WebTopBar file
+		    is kept, unrendered.
 		    The feed column and the discovery rail stay a centred pair in the
 		    room the sidebar leaves, so the column never jumps between routes.
 		    The whole shell is one centred block (owner 2026-12-03: "it was
@@ -63,7 +69,6 @@ export function MainShell({ children }: { children: React.ReactNode }) {
 			<MobileNavigation />
 			<LeftSidebar />
 			<div className="flex h-dvh min-w-0 flex-1 flex-col">
-				<WebTopBar />
 				<div
 					className={clsx(
 						"mx-auto flex min-h-0 w-full flex-1 justify-center",
@@ -84,7 +89,7 @@ export function MainShell({ children }: { children: React.ReactNode }) {
 						: "max-w-[var(--ws-feed-width)] lg:border-r lg:border-hairline",
 				)}
 			>
-				{!noStories && (
+				{showStories && (
 					<div className="shrink-0">
 						<StoriesRail />
 					</div>
