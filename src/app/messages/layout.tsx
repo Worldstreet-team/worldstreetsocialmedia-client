@@ -8,7 +8,9 @@ import { MessagesFeatureTour } from "@/components/messages/MessagesFeatureTour";
  * sidebar"): the sidebar, then a column of the 64px top bar over the inbox
  * and thread. The top bar is md+ only, so on a phone the chat still owns
  * the whole screen; MessageBox and the loading skeleton take
- * `md:h-[calc(100dvh-4rem)]` to leave room for it.
+ * `md:h-[calc(100dvh-4rem)]` to leave room for it. The block is the same
+ * centred width as the (main) shell, so the sidebar never jumps between
+ * Home and Messages.
  */
 export default function MessagesLayout({
 	children,
@@ -16,7 +18,7 @@ export default function MessagesLayout({
 	children: React.ReactNode;
 }) {
 	return (
-		<div className="max-w-[1600px] mx-auto flex min-h-dvh">
+		<div className="mx-auto flex min-h-dvh w-full max-w-[calc(264px+var(--ws-feed-width)+350px)]">
 			<LeftSidebar />
 			<div className="flex min-h-dvh min-w-0 flex-1 flex-col">
 				<WebTopBar />

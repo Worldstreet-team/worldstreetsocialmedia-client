@@ -47,8 +47,12 @@ export function MainShell({ children }: { children: React.ReactNode }) {
 		{/* The Web App Shell (Figma NAVIGATION): the sidebar on the left
 		    edge, the 64px top bar beside it, and the content under the bar.
 		    The feed column and the discovery rail stay a centred pair in the
-		    room the sidebar leaves, so the column never jumps between routes. */}
-		<div className="flex min-h-dvh">
+		    room the sidebar leaves, so the column never jumps between routes.
+		    The whole shell is one centred block (owner 2026-12-03: "it was
+		    supposed to have a max width, and everything was supposed to sit
+		    in the middle"): sidebar 264 + feed + rail, never a sidebar pinned
+		    to the far edge with an empty strip before the column. */}
+		<div className="mx-auto flex min-h-dvh w-full max-w-[calc(264px+var(--ws-feed-width)+350px)]">
 			<MobileNavigation />
 			<LeftSidebar />
 			<div className="flex h-dvh min-w-0 flex-1 flex-col">

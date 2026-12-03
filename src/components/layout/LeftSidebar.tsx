@@ -69,8 +69,8 @@ const LABEL = "truncate font-sans text-[calc(15px*var(--ws-fs))]";
  * a fixed 264px column, so it never collapses there.
  *
  * Notifications and the account (view profile, theme, language, log out)
- * live in the Web Top Bar on the (main) shell. Messages, Business and The
- * Space have no top bar, so on those routes the rail carries a Notifications
+ * live in the Web Top Bar on the (main) shell and Messages. Business and
+ * The Space have no top bar, so on those routes the rail carries a Notifications
  * row and the account row itself, and nothing becomes unreachable.
  */
 export function LeftSidebar() {
@@ -90,7 +90,8 @@ export function LeftSidebar() {
 	const under = (base: string) => pathname === base || pathname.startsWith(`${base}/`);
 	const onSpace = under("/live");
 	// The routes whose layout has no Web Top Bar.
-	const noTopBar = onSpace || under("/messages") || under("/bm");
+	// Messages wears the Web Top Bar since 2026-12-03, so it is not here.
+	const noTopBar = onSpace || under("/bm");
 
 	const [collapsedPref, setCollapsed] = useSidebarCollapsed();
 	const collapsed = collapsedPref && !onSpace;
