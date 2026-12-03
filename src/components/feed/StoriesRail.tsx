@@ -345,7 +345,7 @@ export function StoriesRail({ compact }: { compact?: boolean | "thumbs" } = {}) 
 			>
 				<span
 					className={clsx(
-						"relative block h-16 w-16 rounded-[18px] p-[3px]",
+						"relative block h-16 w-16 rounded-pill p-[3px]",
 							card &&
 								"sm:h-[152px] sm:w-[100px] sm:rounded-xl sm:p-0",
 						upload
@@ -356,7 +356,7 @@ export function StoriesRail({ compact }: { compact?: boolean | "thumbs" } = {}) 
 					)}
 				>
 					{upload && <UploadRing upload={upload} />}
-					<span className={clsx("relative block h-full w-full overflow-hidden rounded-[15px] bg-sunken", card && "sm:rounded-xl")}>
+					<span className={clsx("relative block h-full w-full overflow-hidden rounded-pill bg-sunken", card && "sm:rounded-xl")}>
 						{upload?.thumb ? (
 							// eslint-disable-next-line @next/next/no-img-element
 							<img
@@ -487,7 +487,7 @@ export function StoriesRail({ compact }: { compact?: boolean | "thumbs" } = {}) 
 					>
 						<span
 							className={clsx(
-								"relative block h-16 w-16 rounded-[18px]",
+								"relative block h-16 w-16 rounded-pill",
 							card &&
 								"sm:h-[152px] sm:w-[100px] sm:rounded-xl sm:p-0",
 								// The ring is the unseen state; live outranks it.
@@ -501,7 +501,7 @@ export function StoriesRail({ compact }: { compact?: boolean | "thumbs" } = {}) 
 										: "p-[3px] ring-1 ring-hairline",
 							)}
 						>
-							<span className={clsx("relative block h-full w-full overflow-hidden bg-sunken", entry.isLive ? "rounded-[14px] ring-2 ring-page" : "rounded-[15px]", card && "sm:rounded-xl")}>
+							<span className={clsx("relative block h-full w-full overflow-hidden bg-sunken", "rounded-pill", entry.isLive && "ring-2 ring-page", card && "sm:rounded-xl")}>
 								{cover?.type === "video" ? (
 									// eslint-disable-next-line jsx-a11y/media-has-caption
 									<video
@@ -577,9 +577,9 @@ export function StoriesRail({ compact }: { compact?: boolean | "thumbs" } = {}) 
 					label={t("story.posting")}
 				>
 					<div className="flex items-center gap-3 pb-3">
-						<span className="relative block h-11 w-11 shrink-0 rounded-[13px] p-[3px]">
+						<span className="relative block h-11 w-11 shrink-0 rounded-pill p-[3px]">
 							<UploadRing upload={upload} />
-							<span className="relative block h-full w-full overflow-hidden rounded-[10px] bg-sunken">
+							<span className="relative block h-full w-full overflow-hidden rounded-pill bg-sunken">
 								{upload.thumb ? (
 									// eslint-disable-next-line @next/next/no-img-element
 									<img src={upload.thumb} alt="" className="absolute inset-0 h-full w-full object-cover" />
@@ -667,22 +667,20 @@ export function StoriesRail({ compact }: { compact?: boolean | "thumbs" } = {}) 
 function UploadRing({ upload }: { upload: StoryUpload }) {
 	const done = upload.status === "done";
 	const failed = upload.status === "failed";
-	// The tile is a rounded square now (Figma story avatar), so the ring is
-	// the same shape: pathLength 1 lets the dash run as a plain fraction.
+	// Stories are circles (owner 2026-12-03), so the ring is a circle;
+	// pathLength 1 lets the dash run as a plain fraction.
 	return (
 		<svg
 			aria-hidden="true"
 			role="presentation"
 			viewBox="0 0 64 64"
-			className="pointer-events-none absolute inset-0 h-full w-full"
+			className="pointer-events-none absolute inset-0 h-full w-full -rotate-90"
 		>
-			<rect x="1.5" y="1.5" width="61" height="61" rx="16.5" fill="none" strokeWidth="3" className="stroke-hairline" />
-			<rect
-				x="1.5"
-				y="1.5"
-				width="61"
-				height="61"
-				rx="16.5"
+			<circle cx="32" cy="32" r="30" fill="none" strokeWidth="3" className="stroke-hairline" />
+			<circle
+				cx="32"
+				cy="32"
+				r="30"
 				fill="none"
 				strokeWidth="3"
 				strokeLinecap="round"
