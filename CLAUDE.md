@@ -137,6 +137,24 @@ performance notes below still hold.
   StoryStudio, StoryViewer, StoryPaywall, CallSurface, PremiumSheet,
   app/live, the voice room). Creator Studio follows the theme (owner
   2026-10-16), flat, no borders, no gradients.
+- **Prototype port (owner 2026-12-03)**: calm + motion ported from the
+  owner's prototype (`design-ref/PROTOTYPE-NOTES.md`, `PORT-BRIEF.md`).
+  The shell is ONE centred block (`max-w: 264 + feed + 350`), Messages
+  too. The right rail is four cards only (Wallet with hide-balance blur
+  `prefs.advanced.hideBalance`, WorldStreet banners, one Space Voice
+  card, Weekly vote); Live now, Trending (chips, fold) and Suggested live
+  on Explore. The composer rests as one quiet row and unfolds on focus
+  (`alwaysOpen` in ComposeSheet). The sidebar auto-folds on /messages and
+  /settings without writing the pref; one sliding highlight (`navSlide`).
+  ALL feedback is the Pulse: one pill over the column (`useToast`,
+  `usePulse`) that morphs instead of stacking. Motion: page-in on route
+  change via WAAPI on `#ws-main-scroll` (never remount, never
+  template.tsx), posts/stories/compose open from their origin
+  (`lib/origin.ts`), own-action like burst / repost spin / bookmark drop
+  (this overrides the old "0.98-1 settle" budget for the person's OWN
+  taps only), `RollingNumber` for counts, fresh posts grow in, rows
+  (notifications, trends) open in place. Not ported on purpose: orange,
+  liquid glass, ripples, endless motion, hover zoom.
 - **Reference pack** (git-ignored, local only): `design-ref/REDESIGN-BRIEF.md`,
   `design-ref/FIGMA-SPEC.md`, `design-ref/figma/**` (655 captures; the Figma
   is view-only and the MCP cannot read it), `design-ref/ds/` (DS CSS).
