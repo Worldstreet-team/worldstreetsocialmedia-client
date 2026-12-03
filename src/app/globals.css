@@ -1463,7 +1463,7 @@ video,
       color-mix(in srgb, var(--ws-bg-page) 45%, transparent) 50%,
       color-mix(in srgb, var(--ws-bg-page) 85%, transparent) 68%,
       var(--ws-bg-page) 84%
-    ), url("/images/onboarding/backdrop-dark.webp");
+    ), url("/images/onboarding/backdrop-dark.webp?v=gold");
   /* `cover` anchored to the TOP, not the centre: the art fills the width as a
      header band and the gradient takes the lower half back to page colour.
      Sizing by height instead made a 333px strip the 420px card sat right on
@@ -1485,7 +1485,7 @@ video,
       color-mix(in srgb, var(--ws-bg-page) 45%, transparent) 50%,
       color-mix(in srgb, var(--ws-bg-page) 85%, transparent) 68%,
       var(--ws-bg-page) 84%
-    ), url("/images/onboarding/backdrop-light.webp");
+    ), url("/images/onboarding/backdrop-light.webp?v=gold");
 }
 
 /* Tried a widened canvas so the whole 2:3 composition would fit a landscape

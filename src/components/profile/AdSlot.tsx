@@ -366,7 +366,7 @@ export function AdSlot({
 					    arbitrary variant WelcomeTour uses. */}
 					<span
 						aria-hidden
-						className="absolute inset-0 scale-110 bg-[url('/images/onboarding/backdrop-dark.webp')] bg-cover bg-center blur-[5px] [[data-ws-theme='platform-light']_&]:bg-[url('/images/onboarding/backdrop-light.webp')]"
+						className="absolute inset-0 scale-110 bg-[url('/images/onboarding/backdrop-dark.webp?v=gold')] bg-cover bg-center blur-[5px] [[data-ws-theme='platform-light']_&]:bg-[url('/images/onboarding/backdrop-light.webp?v=gold')]"
 					/>
 					{/* Legibility wash: the image is atmosphere, the words are the
 					    point. */}
@@ -421,7 +421,7 @@ export function AdSlot({
 				    the same product from both sides of the counter. */}
 				<span
 					aria-hidden
-					className="absolute inset-0 scale-110 bg-[url('/images/onboarding/backdrop-dark.webp')] bg-cover bg-center blur-[5px] [[data-ws-theme='platform-light']_&]:bg-[url('/images/onboarding/backdrop-light.webp')]"
+					className="absolute inset-0 scale-110 bg-[url('/images/onboarding/backdrop-dark.webp?v=gold')] bg-cover bg-center blur-[5px] [[data-ws-theme='platform-light']_&]:bg-[url('/images/onboarding/backdrop-light.webp?v=gold')]"
 				/>
 				<span aria-hidden className="absolute inset-0 bg-page/70" />
 				<span

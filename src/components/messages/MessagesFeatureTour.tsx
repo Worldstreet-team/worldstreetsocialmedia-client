@@ -32,8 +32,8 @@ const DRIFT = 8;
 const SLIDES = [
   {
     key: "themes",
-    image: "/images/features/messages-themes-light-v2.webp",
-    darkImage: "/images/features/messages-themes-dark-v2.webp",
+    image: "/images/features/messages-themes-light-v2.webp?v=gold",
+    darkImage: "/images/features/messages-themes-dark-v2.webp?v=gold",
     lightGround: "#fbf4e6",
     darkGround: "#1e1e1e",
     alt: "A fan of colour palettes beside two differently themed chat bubbles",
@@ -42,8 +42,8 @@ const SLIDES = [
   },
   {
     key: "groups",
-    image: "/images/features/messages-groups-light-v2.webp",
-    darkImage: "/images/features/messages-groups-dark-v2.webp",
+    image: "/images/features/messages-groups-light-v2.webp?v=gold",
+    darkImage: "/images/features/messages-groups-dark-v2.webp?v=gold",
     lightGround: "#faf5ec",
     darkGround: "#151515",
     alt: "Multiple member conversations connected to one shared group chat",
@@ -52,8 +52,8 @@ const SLIDES = [
   },
   {
     key: "calls",
-    image: "/images/features/messages-calls-light-v2.webp",
-    darkImage: "/images/features/messages-calls-dark-v2.webp",
+    image: "/images/features/messages-calls-light-v2.webp?v=gold",
+    darkImage: "/images/features/messages-calls-dark-v2.webp?v=gold",
     lightGround: "#fbf4e8",
     darkGround: "#131313",
     alt: "A cyan telephone handset beside video-camera and microphone symbols",
@@ -62,8 +62,8 @@ const SLIDES = [
   },
   {
     key: "voice",
-    image: "/images/features/messages-voice-light-collage.webp",
-    darkImage: "/images/features/messages-voice-dark-collage.webp",
+    image: "/images/features/messages-voice-light-collage.webp?v=gold",
+    darkImage: "/images/features/messages-voice-dark-collage.webp?v=gold",
     lightGround: "#f9f2e4",
     darkGround: "#141414",
     alt: "A paper voice-note card with a cyan waveform and play symbol",

@@ -267,7 +267,7 @@ export function ProfileActions({
     <>
       <span
         aria-hidden
-        className="absolute inset-0 scale-125 bg-[url('/images/onboarding/backdrop-dark.webp')] bg-cover bg-center blur-[3px] [[data-ws-theme='platform-light']_&]:bg-[url('/images/onboarding/backdrop-light.webp')]"
+        className="absolute inset-0 scale-125 bg-[url('/images/onboarding/backdrop-dark.webp?v=gold')] bg-cover bg-center blur-[3px] [[data-ws-theme='platform-light']_&]:bg-[url('/images/onboarding/backdrop-light.webp?v=gold')]"
       />
       <span aria-hidden className="absolute inset-0 bg-page/60" />
       <span
