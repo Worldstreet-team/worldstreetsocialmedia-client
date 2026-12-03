@@ -119,13 +119,12 @@ performance notes below still hold.
   the account row live in the sidebar, search is `RailSearch` at the top of
   the right rail (prototype rail: search, wallet, bare banners, live room,
   Weekly Vote board, people to align with), stories show on Home only, and
-  a live room announces itself as a `LivePulse` pill that expands to Join, `ProductSwitcher` (replaces the products
+  a live room announces itself as a `LivePulse` pill that expands to Join. `ProductSwitcher` (replaces the products
   dial; the old ProductsOrbit/ProductsWheel/EcosystemSheet files are kept
   on purpose, never delete them), "Back to the Hub" →
-  `https://www.worldstreetgold.com`. Right rail kept as `ws-card` sections.
+  `https://www.worldstreetgold.com`. Rail cards are quiet `RailCard`s.
   Phone: floating pill tab bar, gold + beside it, Figma side drawer.
-  Messages wears the top bar too on desktop (owner 2026-12-03); its
-  MessageBox and loading skeleton are `md:h-[calc(100dvh-4rem)]`.
+  Messages has no top bar either (round 2) and auto-folds the sidebar.
 - **Language of components:** posts are rounded-20 cards on `bg-sunken`
   with wash action pills (like stays `text-danger`); one gold primary per
   view, repeated actions (Follow, Join) are neutral pills; chips select
