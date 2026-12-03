@@ -5395,7 +5395,7 @@ function SuggestedPeople({
 			<div className="flex flex-col items-center px-4 pb-3 pt-4 text-center">
 				<div className="relative h-24 w-full max-w-[220px]" aria-hidden="true">
 					<Image
-						src="/images/empty-states/start-chat.webp?v=gold"
+						src="/images/empty-states/start-chat.webp"
 						alt=""
 						fill
 						sizes="220px"

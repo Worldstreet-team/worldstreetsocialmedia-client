@@ -190,7 +190,7 @@ function handoverStage(state: "" | "ok" | "broken"): string {
 	return `<div class="stage ${state}" id="s" aria-hidden="true">
 <span class="mark"><img src="/images/wsa-mark.png" alt="" width="58" height="33"></span>
 <div class="wire"><span class="half h1"></span><span class="half h2"></span><span class="lit"></span><span class="run"><b></b></span></div>
-<span class="mark"><img class="ws" src="/images/worldspace-mark.png" alt="" width="72" height="72"></span>
+<span class="mark"><img class="ws" src="/images/worldspace-mark.png?v=gold" alt="" width="72" height="72"></span>
 </div>`;
 }
 
