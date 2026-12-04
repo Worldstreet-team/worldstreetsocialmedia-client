@@ -1,9 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useId, useState, type CSSProperties } from "react";
 import { CaretDown } from "@phosphor-icons/react";
 import clsx from "clsx";
+import { AnimatePresence, motion, useReducedMotionConfig } from "framer-motion";
 import { useT } from "@/i18n/client";
+import { unfold } from "@/lib/motion-presets";
 
 /** Per-section collapse memory. Keyed off `sectionId`, never off the label —
  *  the label is translated and would give every locale its own memory. */
@@ -29,10 +31,10 @@ type ExploreSectionProps = {
 );
 
 /** The prototype's `.sec` label (owner 2026-12-03, round 3): 12px 700
- *  muted, sentence case. md and up; phones keep the Figma 20px display
- *  title (mobile first, owner 2026-12-04). */
-const SEC_LABEL =
-  "min-w-0 font-sans text-[calc(13px*var(--ws-fs))] font-semibold text-primary md:truncate md:font-sans md:text-[calc(12px*var(--ws-fs))] md:font-bold md:text-muted";
+ *  muted, sentence case, md and up. Phones take TYPE-SPEC's phone scale
+ *  (owner 2026-12-04): 13px 600 muted. */
+export const SEC_LABEL =
+  "min-w-0 font-sans text-[calc(13px*var(--ws-fs))] font-semibold text-muted md:truncate md:font-sans md:text-[calc(12px*var(--ws-fs))] md:font-bold";
 
 /**
  * One discovery block: eyebrow, optional live dot, optional trailing link.
@@ -106,11 +108,14 @@ export function ExploreSection({
 
   return (
     <section
-      // 18px between blocks, the label 6px above its rows (prototype .sec).
-      className={clsx("animate-rise pt-8 md:pt-[18px]", !bleed && "px-4")}
+      // Breathing space (owner 2026-12-04, Explore audit: "too compacted"):
+      // 32px between blocks on a phone, 28px from md, 16px sides on a
+      // phone and 22px from md. Was 18px, the prototype's rail rhythm,
+      // which read as one packed column on a discovery page.
+      className={clsx("animate-rise pt-8 md:pt-7", !bleed && "px-4 md:px-[22px]")}
       style={{ animationDelay: `${delay}ms` }}
     >
-      <div className={clsx("mb-3 flex items-center gap-2 md:mb-1.5 md:min-h-6", bleed && "px-4")}>
+      <div className={clsx("mb-3 flex items-center gap-2 md:mb-2.5 md:min-h-6", bleed && "px-4 md:px-[22px]")}>
         {collapsible ? (
           // The row minus the trailing control is the target. `-my-3` keeps the
           // 40px hit target from adding 24px of height, so a collapsible header
@@ -178,7 +183,7 @@ export function ExploreSection({
               // overflow clips to the padding box, so the section's px-4 is
               // re-created here; without it every `-mx-*` rail inside would
               // lose its bleed the moment the section became collapsible.
-              !bleed && "-mx-4 px-4",
+              !bleed && "-mx-4 px-4 md:-mx-[22px] md:px-[22px]",
             )}
           >
             {children}
@@ -205,11 +210,138 @@ export function SectionLink({ href, children }: { href: string; children: React.
   );
 }
 
+/**
+ * A fade on whichever edge of a sideways row still has content past it.
+ *
+ * The rows hide their scrollbar, so a chip cut by the column edge looked
+ * clipped rather than scrollable (owner 2026-12-04, Explore audit: "things
+ * are cut off"). The mask says "there is more this way" and disappears at
+ * the end of the row. A callback ref, so a row that mounts late still
+ * gets measured.
+ */
+export function useEdgeFade<T extends HTMLElement>() {
+  const [el, setEl] = useState<T | null>(null);
+  const [edges, setEdges] = useState({ start: false, end: false });
+
+  useEffect(() => {
+    if (!el) return;
+    const update = () => {
+      const max = el.scrollWidth - el.clientWidth;
+      const start = el.scrollLeft > 2;
+      const end = max > 2 && el.scrollLeft < max - 2;
+      setEdges((p) => (p.start === start && p.end === end ? p : { start, end }));
+    };
+    update();
+    el.addEventListener("scroll", update, { passive: true });
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    const mo = new MutationObserver(update);
+    mo.observe(el, { childList: true, subtree: true });
+    return () => {
+      el.removeEventListener("scroll", update);
+      ro.disconnect();
+      mo.disconnect();
+    };
+  }, [el]);
+
+  let style: CSSProperties | undefined;
+  if (edges.start || edges.end) {
+    const mask = `linear-gradient(to right, ${edges.start ? "transparent 0, #000 28px" : "#000 0"}, ${
+      edges.end ? "#000 calc(100% - 36px), transparent 100%" : "#000 100%"
+    })`;
+    style = { maskImage: mask, WebkitMaskImage: mask };
+  }
+  return { ref: setEl, style };
+}
+
 /** Horizontal rail that bleeds to the column edges. */
 export function Rail({ children }: { children: React.ReactNode }) {
+  const fade = useEdgeFade<HTMLDivElement>();
   return (
-    <div className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+    <div
+      ref={fade.ref}
+      style={fade.style}
+      className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-1 [scrollbar-width:none] md:-mx-[22px] md:px-[22px] [&::-webkit-scrollbar]:hidden"
+    >
       {children}
+    </div>
+  );
+}
+
+/**
+ * One tappable row that unfolds what sits behind it (owner 2026-12-04,
+ * Explore audit: "don't pack everything at once"). The row is the whole
+ * target: a bare glyph, a 15px title with its caption under it (allowed two
+ * lines, never cut), and a caret. What it opens mounts only when opened, so
+ * a folded row costs no video decodes and no cascades.
+ */
+export function DisclosureRow({
+  icon,
+  title,
+  caption,
+  live = false,
+  open,
+  onToggle,
+  children,
+}: {
+  icon: React.ReactNode;
+  title: string;
+  caption: string;
+  live?: boolean;
+  open: boolean;
+  onToggle: () => void;
+  children: React.ReactNode;
+}) {
+  const reduced = useReducedMotionConfig() ?? false;
+  const panelId = useId();
+  return (
+    <div className="border-b border-hairline">
+      <button
+        type="button"
+        onClick={onToggle}
+        aria-expanded={open}
+        aria-controls={panelId}
+        className="flex min-h-16 w-full cursor-pointer items-center gap-3.5 px-4 py-3.5 text-left transition-colors hover:bg-primary/[0.03] md:px-[22px]"
+      >
+        <span className="relative flex w-6 shrink-0 justify-center text-primary">
+          {icon}
+          {live && (
+            <span className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-pill bg-danger ring-2 ring-page" />
+          )}
+        </span>
+        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <span className="font-sans text-[calc(15px*var(--ws-fs))] font-semibold leading-snug text-primary">
+            {title}
+          </span>
+          <span className="line-clamp-2 font-sans text-[calc(13px*var(--ws-fs))] leading-snug text-muted">
+            {caption}
+          </span>
+        </span>
+        <CaretDown
+          size={16}
+          aria-hidden
+          className={clsx(
+            "shrink-0 text-muted transition-transform duration-[var(--ws-motion-base)]",
+            open && "rotate-180",
+          )}
+        />
+      </button>
+      <AnimatePresence initial={false}>
+        {open && (
+          <motion.div
+            key="panel"
+            id={panelId}
+            {...unfold(reduced)}
+            className="overflow-hidden"
+          >
+            {/* Padding lives on this inner box: on the animated one it
+                would hold the folded height above zero. The first block
+                inside sits 16px under the row, not the 28-32px a block
+                keeps from the one above it. */}
+            <div className="pb-7 [&>section:first-child]:pt-4">{children}</div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

@@ -20,7 +20,7 @@ import { SafeAvatar } from "@/components/ui/SafeAvatar";
 import { useT } from "@/i18n/client";
 import { resolveCategoryLabel } from "@/lib/categories";
 import type { TrendingTopic } from "@/store/trends.atom";
-import { ExploreSection } from "./ExploreSection";
+import { ExploreSection, useEdgeFade } from "./ExploreSection";
 
 /** One easing for the list breathing when a revalidation lands. */
 const LIST_TRANSITION = { duration: 0.26, ease: [0.2, 0, 0, 1] as const };
@@ -74,6 +74,7 @@ export function TrendingList({
   const setPendingDraft = useSetAtom(pendingDraftAtom);
   const setComposeOpen = useSetAtom(composeOpenAtom);
   const listRef = useRef<HTMLDivElement>(null);
+  const chipFade = useEdgeFade<HTMLDivElement>();
 
   // Escape folds the open row and puts focus back on its head.
   useEffect(() => {
@@ -115,7 +116,13 @@ export function TrendingList({
       }
     >
       {!loading && !failed && categories.length > 2 && (
-        <div className="mb-2 flex flex-wrap gap-2 px-4 md:mb-1.5 md:pt-1">
+        // One sideways row, never a wrap (owner 2026-12-04, Explore audit:
+        // "one row of topic chips"); it fades at an edge with more past it.
+        <div
+          ref={chipFade.ref}
+          style={chipFade.style}
+          className="mb-3 flex gap-2 overflow-x-auto px-4 pb-0.5 [scrollbar-width:none] md:mb-2.5 md:px-[22px] md:pt-1 [&::-webkit-scrollbar]:hidden"
+        >
           {categories.map((c) => (
             <button
               key={c}
@@ -127,7 +134,7 @@ export function TrendingList({
               aria-pressed={category === c}
               // The prototype's .chip: 36px, 0 15px, 14px 500; on = inverted.
               className={clsx(
-                "relative h-8 cursor-pointer rounded-pill bg-primary/5 px-3.5 font-sans text-[calc(13px*var(--ws-fs))] font-medium transition-colors md:h-9 md:border md:border-hairline md:bg-surface md:px-[15px] md:text-[calc(14px*var(--ws-fs))]",
+                "relative h-8 shrink-0 cursor-pointer whitespace-nowrap rounded-pill bg-primary/5 px-3.5 font-sans text-[calc(13px*var(--ws-fs))] font-medium transition-colors md:h-9 md:border md:border-hairline md:bg-surface md:px-[15px] md:text-[calc(14px*var(--ws-fs))]",
                 category === c ? "text-page" : "text-muted hover:text-primary md:text-primary/80",
               )}
             >
@@ -153,7 +160,7 @@ export function TrendingList({
                 <div className="skeleton mb-1.5 h-4 w-3/4 rounded-sm" />
                 <div className="skeleton h-3.5 w-24 rounded-sm" />
               </div>
-              <div className="hidden items-center gap-3.5 px-4 py-3 md:flex">
+              <div className="hidden items-center gap-3.5 px-[22px] py-3 md:flex">
                 <div className="skeleton h-4 w-5 rounded-sm" />
                 <div className="flex-1">
                   <div className="skeleton mb-1.5 h-3 w-24 rounded-sm" />
@@ -168,12 +175,12 @@ export function TrendingList({
         <button
           type="button"
           onClick={onRetry}
-          className="mx-6 my-2 h-10 cursor-pointer md:mx-4 rounded-pill bg-primary/5 px-4 font-sans text-[calc(14px*var(--ws-fs))] font-medium text-primary ring-1 ring-inset ring-hairline transition-colors hover:bg-primary/10"
+          className="mx-6 my-2 h-10 cursor-pointer md:mx-[22px] rounded-pill bg-primary/5 px-4 font-sans text-[calc(14px*var(--ws-fs))] font-medium text-primary ring-1 ring-inset ring-hairline transition-colors hover:bg-primary/10"
         >
           {t("rail.retry")}
         </button>
       ) : visible.length === 0 ? (
-        <p className="px-6 py-3 md:px-4 font-sans text-[calc(14px*var(--ws-fs))] text-muted">{t("rail.noTrends")}</p>
+        <p className="px-6 py-3 md:px-[22px] font-sans text-[calc(14px*var(--ws-fs))] text-muted">{t("rail.noTrends")}</p>
       ) : (
         <div ref={listRef} className="flex flex-col px-2 md:px-0">
           <AnimatePresence initial={false}>
@@ -210,7 +217,7 @@ export function TrendingList({
                 onClick={() => setOpenTitle(isOpen ? null : trend.title)}
                 className={clsx(
                   // The prototype's .trend li: 12px 16px, gap 14.
-                  "flex w-full cursor-pointer items-start gap-3.5 rounded-xl px-2 py-3 text-left transition-colors md:items-center md:rounded-none md:px-4",
+                  "flex w-full cursor-pointer items-start gap-3.5 rounded-xl px-2 py-3 text-left transition-colors md:items-center md:rounded-none md:px-[22px]",
                   !isOpen && "hover:bg-primary/5 md:hover:bg-primary/[0.02]",
                 )}
               >
@@ -230,7 +237,10 @@ export function TrendingList({
                       {resolveCategoryLabel(trend.category)}
                     </span>
                   )}
-                  <span className="truncate font-sans text-[calc(15px*var(--ws-fs))] font-semibold leading-snug text-primary md:text-[calc(15.5px*var(--ws-fs))]">
+                  {/* Two lines before it ends, never one (owner 2026-12-04,
+                      Explore audit): a phrase trend lost its point to an
+                      ellipsis on a phone. */}
+                  <span className="line-clamp-2 break-words font-sans text-[calc(15px*var(--ws-fs))] font-semibold leading-snug text-primary md:text-[calc(15.5px*var(--ws-fs))]">
                     {title}
                   </span>
                   <span className="font-sans text-[calc(13px*var(--ws-fs))] tabular-nums text-muted md:text-[calc(12.5px*var(--ws-fs))]">
@@ -281,8 +291,8 @@ export function TrendingList({
                     {...unfold(reduced ?? false)}
                     className="overflow-hidden"
                   >
-                    {/* Under the words: 16 + 20 + 14 (prototype .tr-x). */}
-                    <div className="flex flex-col gap-3 pb-3 pl-[46px] pr-2 md:pb-4 md:pl-[50px] md:pr-4 md:pt-1">
+                    {/* Under the words: 22 + 20 + 14 from md. */}
+                    <div className="flex flex-col gap-3 pb-3 pl-[46px] pr-2 md:pb-4 md:pl-[56px] md:pr-[22px] md:pt-1">
                       {people.length > 0 && (
                         <motion.div {...discloseItem(0, reduced ?? false)} className="flex flex-col gap-1.5">
                           <span className="font-sans text-[calc(13px*var(--ws-fs))] tabular-nums text-muted">
@@ -333,7 +343,7 @@ export function TrendingList({
                           className="inline-flex h-9 max-w-full cursor-pointer items-center gap-1.5 rounded-pill bg-primary/5 px-4 font-sans text-[calc(14px*var(--ws-fs))] font-medium text-primary ring-1 ring-inset ring-hairline transition-colors hover:bg-primary/10"
                         >
                           <PencilSimple size={15} />
-                          <span className="truncate">
+                          <span className="truncate" title={tag}>
                             {t("explore.trend.postAbout").replace("{tag}", tag)}
                           </span>
                         </motion.button>
@@ -352,7 +362,7 @@ export function TrendingList({
               type="button"
               onClick={() => setExpanded((v) => !v)}
               aria-expanded={expanded}
-              className="cursor-pointer self-start rounded-pill px-2 py-2.5 text-left md:px-4 font-sans text-[calc(14px*var(--ws-fs))] font-medium text-muted transition-colors hover:text-primary"
+              className="cursor-pointer self-start rounded-pill px-2 py-2.5 text-left md:px-[22px] font-sans text-[calc(14px*var(--ws-fs))] font-medium text-muted transition-colors hover:text-primary"
             >
               {expanded ? t("rail.showLess") : t("rail.showMore")}
             </button>

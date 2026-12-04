@@ -107,7 +107,9 @@ export function CommunityStrip({
                 <div className="flex min-w-0 flex-1 flex-col gap-1">
                   <Link
                     href={`/communities/${row.slug}`}
-                    className="truncate font-sans text-[calc(15px*var(--ws-fs))] font-semibold text-primary hover:underline md:text-[calc(16px*var(--ws-fs))] md:font-bold"
+                    // Two lines, not one (owner 2026-12-04, Explore audit):
+                    // two cards side by side left a name about 20 characters.
+                    className="line-clamp-2 break-words font-sans text-[calc(15px*var(--ws-fs))] font-semibold leading-snug text-primary hover:underline md:text-[calc(16px*var(--ws-fs))] md:font-bold"
                   >
                     {row.name}
                   </Link>

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { followUserDirect, unfollowUserDirect } from "@/lib/upload-direct";
-import { MagnifyingGlass, X } from "@phosphor-icons/react";
+import { Broadcast, Hash, MagnifyingGlass, X } from "@phosphor-icons/react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Compass } from "@/components/ui/icons";
 import { useGatewayRead } from "@/hooks/useGateway";
@@ -24,6 +24,7 @@ import { effectiveFollowing } from "@/lib/engagementStore";
 import { useFollowVersion } from "@/hooks/useFollowState";
 import { followingIdsAtom } from "@/store/ui.atom";
 import type { SpaceRow } from "@/components/voice/SpaceCard";
+import { useLiveNow } from "@/hooks/useLiveNow";
 
 import { useExploreData } from "@/components/explore/useExploreData";
 import { LiveStrip } from "@/components/explore/LiveStrip";
@@ -33,6 +34,7 @@ import { TopicBrowser } from "@/components/explore/TopicBrowser";
 import { TrendingList } from "@/components/explore/TrendingList";
 import { CommunityStrip, type CommunityRow } from "@/components/explore/CommunityStrip";
 import { PeopleStrip } from "@/components/explore/PeopleStrip";
+import { DisclosureRow, SEC_LABEL } from "@/components/explore/ExploreSection";
 import {
   SearchResults,
   type SearchTab,
@@ -42,12 +44,18 @@ import {
 /**
  * Explore.
  *
- * Discovery is ordered by decay: what is happening right now first (live,
- * voice, street), then evergreen browsing (topics, trending), then
- * graph-building (communities, people), then reading (popular).
+ * A short first view (owner 2026-12-04: "so much content on that page,
+ * users will be overwhelmed ... make it minimal, like we did with the
+ * feed"). Open, the page is: search, Trending (one chip row, five rows),
+ * two quiet rows that unfold in place, "Happening now" (live, Space Voice,
+ * The Space, communities to join) and "Browse topics" (the taxonomy), then
+ * People to align with (three), then Popular as the reading feed. Nothing
+ * was dropped: every block that used to stack here is one tap away, with
+ * its own data, logic and "See all" link unchanged.
  *
  * Sections that have nothing to show render nothing at all — an empty
- * section is worse than no section.
+ * section is worse than no section. "Happening now" hides itself once all
+ * four of its blocks have answered empty.
  *
  * Typing replaces the entire stack with results rather than interleaving,
  * so search never competes with discovery for the same screen.
@@ -233,11 +241,44 @@ export default function ExploreClient({
     [setFollowingIds, toast, t],
   );
 
+  // What the two folded rows open. Not remembered: the page should open
+  // short every time.
+  const [nowOpen, setNowOpen] = useState(false);
+  const [topicsOpen, setTopicsOpen] = useState(false);
+  // The same shared store LiveStrip reads (one poll for the whole app), so
+  // the row can say who is live without a second request.
+  const { entries: liveEntries, loaded: liveLoaded } = useLiveNow();
+
   const isSearching = query.trim().length > 0;
   useFollowVersion();
   const unfollowed = people.filter(
     (u) => !followingIds.includes(u._id) && !effectiveFollowing(u._id, false),
   );
+
+  // The "Happening now" row's caption: the live counts when there are any,
+  // a plain description of what it opens when there are none.
+  const count = (one: string, many: string, n: number) =>
+    n === 1 ? t(one) : t(many).replace("{n}", String(n));
+  const nowParts: string[] = [];
+  if (liveEntries.length > 0)
+    nowParts.push(count("explore.now.liveOne", "explore.now.liveMany", liveEntries.length));
+  if (spaces.live.length > 0)
+    nowParts.push(count("explore.now.roomsOne", "explore.now.roomsMany", spaces.live.length));
+  else if (spaces.upcoming.length > 0)
+    nowParts.push(
+      count("explore.now.upcomingOne", "explore.now.upcomingMany", spaces.upcoming.length),
+    );
+  const nowCaption = nowParts.length > 0 ? nowParts.join(" · ") : t("explore.now.caption");
+  const nowEmpty =
+    liveLoaded &&
+    liveEntries.length === 0 &&
+    !loading.spaces &&
+    spaces.live.length === 0 &&
+    spaces.upcoming.length === 0 &&
+    !loading.street &&
+    !street.some((p) => p.videos?.[0]) &&
+    !loading.communities &&
+    !communities.some((c) => !c.joined);
 
   return (
     <div className="w-full min-w-0 pb-nav md:pb-10">
@@ -327,20 +368,6 @@ export default function ExploreClient({
         />
       ) : (
         <>
-          <LiveStrip delay={100} />
-
-          <VoiceStrip
-            live={spaces.live}
-            upcoming={spaces.upcoming}
-            loading={loading.spaces}
-            onRemind={remindSpace}
-            delay={160}
-          />
-
-          <StreetGrid posts={street} loading={loading.street} delay={220} />
-
-          <TopicBrowser onPick={runSearch} delay={280} />
-
           {/* Trending's one home (owner 2026-12-03, prototype port): the
               right rail went calm and its "Happening now" moved here, chips
               and fold included, so it shows at every width now. */}
@@ -350,30 +377,65 @@ export default function ExploreClient({
             failed={trendsFailed}
             onRetry={retryTrends}
             onPick={runSearch}
-            delay={340}
+            delay={100}
           />
 
-          <CommunityStrip
-            communities={communities}
-            loading={loading.communities}
-            onJoin={joinCommunity}
-            delay={400}
-          />
+          {/* The folded rows (owner 2026-12-04, Explore audit). Six blocks
+              used to stack here, each with its own header and rail. */}
+          <div
+            className="animate-rise mt-8 border-t border-hairline md:mt-7"
+            style={{ animationDelay: "160ms" }}
+          >
+            {!nowEmpty && (
+              <DisclosureRow
+                icon={<Broadcast size={22} weight={nowOpen ? "fill" : "regular"} />}
+                title={t("explore.now.title")}
+                caption={nowCaption}
+                live={liveEntries.length > 0 || spaces.live.length > 0}
+                open={nowOpen}
+                onToggle={() => setNowOpen((v) => !v)}
+              >
+                <LiveStrip delay={0} />
+                <VoiceStrip
+                  live={spaces.live}
+                  upcoming={spaces.upcoming}
+                  loading={loading.spaces}
+                  onRemind={remindSpace}
+                  delay={60}
+                />
+                <StreetGrid posts={street} loading={loading.street} delay={120} />
+                <CommunityStrip
+                  communities={communities}
+                  loading={loading.communities}
+                  onJoin={joinCommunity}
+                  delay={180}
+                />
+              </DisclosureRow>
+            )}
+            <DisclosureRow
+              icon={<Hash size={22} weight={topicsOpen ? "bold" : "regular"} />}
+              title={t("explore.section.topics")}
+              caption={t("explore.topics.caption")}
+              open={topicsOpen}
+              onToggle={() => setTopicsOpen((v) => !v)}
+            >
+              <TopicBrowser onPick={runSearch} delay={0} bare />
+            </DisclosureRow>
+          </div>
 
           <PeopleStrip
             people={unfollowed}
             loading={loading.people}
             onFollow={follow}
-            delay={460}
+            delay={220}
           />
 
           <section
-            className="animate-rise mt-8 md:mt-0 md:pt-[18px]"
-            style={{ animationDelay: "520ms" }}
+            className="animate-rise pt-8 md:pt-7"
+            style={{ animationDelay: "280ms" }}
           >
-            {/* The prototype's .sec: 12px 700 muted, 16px in, 6px above
-                the rows. */}
-            <h2 className="px-4 pb-2 pt-1 font-sans text-[calc(13px*var(--ws-fs))] font-semibold text-primary md:mb-1.5 md:pb-0 md:pt-0 md:font-sans md:text-[calc(12px*var(--ws-fs))] md:font-bold md:text-muted">
+            {/* The same section label as every block above it. */}
+            <h2 className={`${SEC_LABEL} mb-3 block px-4 md:mb-2.5 md:px-[22px]`}>
               {t("explore.section.popular")}
             </h2>
             {loading.trends ? (
