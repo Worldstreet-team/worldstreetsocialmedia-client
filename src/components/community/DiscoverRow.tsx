@@ -41,7 +41,7 @@ function DiscoverRowPhone({
     <div className="mx-2 flex items-center gap-3.5 rounded-2xl px-2 py-2.5 transition-colors hover:bg-primary/5">
       <Link
         href={`/communities/${row.slug}`}
-        className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-raised ring-1 ring-inset ring-hairline"
+        className="relative h-14 w-14 shrink-0 overflow-hidden rounded-pill bg-raised ring-1 ring-inset ring-hairline"
       >
         {row.avatar ? (
           <SafeAvatar src={row.avatar} className="object-cover" sizes="56px" />
@@ -162,7 +162,7 @@ export function DiscoverRow({
             href={`/communities/${row.slug}`}
             tabIndex={-1}
             aria-hidden
-            className="relative h-[54px] w-[54px] shrink-0 overflow-hidden rounded-[16px] border-[3px] border-sunken bg-surface"
+            className="relative h-[54px] w-[54px] shrink-0 overflow-hidden rounded-pill border-[3px] border-sunken bg-surface"
           >
             {row.avatar ? (
               <SafeAvatar src={row.avatar} className="object-cover" sizes="54px" />

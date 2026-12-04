@@ -264,7 +264,8 @@ export function ProfileAbout({
                 href={`/communities/${c.slug}`}
                 className="flex h-10 items-center gap-2 rounded-pill bg-primary/5 pl-1.5 pr-4 font-sans text-[calc(14px*var(--ws-fs))] font-medium text-primary ring-1 ring-inset ring-hairline transition-colors hover:bg-primary/10"
               >
-                <span className="relative h-7 w-7 shrink-0 overflow-hidden rounded-md bg-raised">
+                {/* Round, like the feed tabs' community faces (owner 2026-12-04). */}
+                <span className="relative h-7 w-7 shrink-0 overflow-hidden rounded-pill bg-raised">
                   {c.avatar ? (
                     <SafeAvatar src={c.avatar} className="object-cover" sizes="28px" />
                   ) : (

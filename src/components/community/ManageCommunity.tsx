@@ -288,7 +288,7 @@ function EditCommunitySheet({
               type="button"
               onClick={() => fileRef.current?.click()}
               aria-label={t("community.changeAvatar")}
-              className="group relative h-16 w-16 shrink-0 cursor-pointer overflow-hidden rounded-2xl bg-raised ring-1 ring-inset ring-hairline"
+              className="group relative h-16 w-16 shrink-0 cursor-pointer overflow-hidden rounded-pill bg-raised ring-1 ring-inset ring-hairline"
             >
               {avatarPreview || community.avatar ? (
                 <SafeAvatar src={avatarPreview ?? community.avatar} className="object-cover" sizes="64px" />

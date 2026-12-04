@@ -161,7 +161,7 @@ export function AudiencePicker({
                         setOpen(false);
                       }}
                       icon={
-                        <span className="relative h-11 w-11 shrink-0 overflow-hidden rounded-xl bg-raised ring-1 ring-inset ring-hairline">
+                        <span className="relative h-11 w-11 shrink-0 overflow-hidden rounded-pill bg-raised ring-1 ring-inset ring-hairline">
                           {c.avatar ? (
                             <SafeAvatar src={c.avatar} className="object-cover" sizes="44px" />
                           ) : (

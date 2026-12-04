@@ -284,8 +284,9 @@ export default function CommunityScreen({ slug }: { slug: string }) {
 					    content, then what it is, who's in it, and one wide way
 					    to join, with share beside it. */}
 					{/* Figma 09 · Community home: the picture blurred into a
-					    backdrop, the icon as a rounded square over it, then a
-					    centred identity. */}
+					    backdrop, the icon over it, then a centred identity. The
+					    icon is a circle (owner 2026-12-04: every community
+					    avatar round, like the feed tabs' faces). */}
 					<section className="animate-rise relative flex flex-col items-center overflow-hidden px-4 pb-4 pt-8 text-center">
 						{community.avatar && (
 							<span aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[260px] overflow-hidden">
@@ -295,7 +296,7 @@ export default function CommunityScreen({ slug }: { slug: string }) {
 								<span className="absolute inset-0 bg-gradient-to-b from-page/20 to-page" />
 							</span>
 						)}
-						<div className="relative size-[120px] overflow-hidden rounded-3xl bg-raised shadow-pop ring-1 ring-inset ring-hairline">
+						<div className="relative size-[120px] overflow-hidden rounded-pill bg-raised shadow-pop ring-1 ring-inset ring-hairline">
 							{community.avatar ? (
 								<SafeAvatar src={community.avatar} className="object-cover" sizes="120px" />
 							) : (

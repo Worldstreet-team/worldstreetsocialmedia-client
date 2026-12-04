@@ -155,7 +155,7 @@ export default function CreateCommunitySheet({
                 type="button"
                 onClick={() => fileRef.current?.click()}
                 aria-label={t("community.field.avatarAdd")}
-                className="relative h-[72px] w-[72px] shrink-0 cursor-pointer overflow-hidden rounded-2xl bg-primary/5 ring-1 ring-inset ring-hairline transition-colors hover:bg-primary/10"
+                className="relative h-[72px] w-[72px] shrink-0 cursor-pointer overflow-hidden rounded-pill bg-primary/5 ring-1 ring-inset ring-hairline transition-colors hover:bg-primary/10"
               >
                 <AnimatePresence mode="wait" initial={false}>
                   {avatarUrl ? (
