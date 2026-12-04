@@ -22,7 +22,7 @@ import { Badge, BadgedIcon } from "@/components/ui/Badge";
 import { getVoteLeaders } from "@/lib/votes";
 import { usePressPrefetch } from "@/hooks/usePressPrefetch";
 import { VoteBox } from "@/components/votes/VoteBox";
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { mainNav, youNav, type SidebarItem } from "@/data/sidebar";
 import { useAtomValue, useSetAtom } from "jotai";
 import { userAtom } from "@/store/user.atom";
@@ -121,6 +121,16 @@ const HIDDEN = "pointer-events-none opacity-0 transition-opacity duration-[var(-
  * menu (view profile, theme, language, log out). Search moved to the top
  * of the right rail; `/` still opens it from anywhere.
  */
+const NARROW_QUERY = "(min-width: 768px) and (max-width: 1279px)";
+function subscribeNarrow(cb: () => void) {
+	const mq = window.matchMedia(NARROW_QUERY);
+	mq.addEventListener("change", cb);
+	return () => mq.removeEventListener("change", cb);
+}
+function isNarrow() {
+	return window.matchMedia(NARROW_QUERY).matches;
+}
+
 export function LeftSidebar({
 	edge = true,
 }: {
@@ -149,7 +159,12 @@ export function LeftSidebar({
 	// route-local and resets the moment the route changes (state adjusted
 	// during render, React's documented pattern), and it never writes
 	// `prefs.advanced.sidebarCollapsed`.
-	const foldRoute = AUTO_FOLD.find((r) => under(r)) ?? null;
+	// Also folds on a narrow desktop (owner 2026-12-04, the prototype's
+	// ≤1260px rule): below 1280px the 276px sidebar + 660px column + 380px
+	// rail don't fit, and keeping the sidebar wide crushed the feed.
+	const narrow = useSyncExternalStore(subscribeNarrow, isNarrow, () => false);
+	const foldRoute =
+		AUTO_FOLD.find((r) => under(r)) ?? (narrow ? "narrow-window" : null);
 	const [expandedOn, setExpandedOn] = useState<string | null>(null);
 	if (expandedOn !== null && expandedOn !== foldRoute) setExpandedOn(null);
 	const expandedHere = foldRoute !== null && expandedOn === foldRoute;

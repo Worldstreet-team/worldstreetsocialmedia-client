@@ -29,7 +29,6 @@ import { withThemeTransition } from "@/lib/theme-transition";
 import { LanguageMenu } from "@/components/ui/LanguageMenu";
 import { useT } from "@/i18n/client";
 
-import { BrandRitual } from "@/components/layout/BrandRitual";
 import { ProductSwitcher, WorldStreetTile } from "@/components/layout/ProductSwitcher";
 import { SidebarWallet } from "@/components/layout/SidebarWallet";
 import {
@@ -119,23 +118,33 @@ export function MobileNavigation() {
 				    centred, the actions as circles on the right. Every circle is
 				    the DS icon button (40px, hairline ring, 20px glyph). */}
 				<div className="relative flex h-14 items-center justify-between px-4">
+					{/* Like X (owner 2026-12-04): your own picture opens the
+					    drawer, where a menu circle used to sit. */}
 					<button
 						type="button"
 						onClick={() => setIsOpen(true)}
 						aria-label="Open navigation menu"
-						className={CIRCLE}
+						className="relative size-9 shrink-0 cursor-pointer overflow-hidden rounded-pill bg-raised transition-opacity active:opacity-80"
 					>
-						<List size={20} />
+						{user?.avatar ? (
+							<SafeAvatar src={user.avatar} className="object-cover" alt="" />
+						) : (
+							<span className="flex size-full items-center justify-center">
+								<List size={20} />
+							</span>
+						)}
 					</button>
 
-					{/* The animated lockup, centred: absolute so it stays centred
-					    no matter how wide the action cluster grows. */}
+					{/* The WorldSpace helmet alone, centred, like X's mark (owner
+					    2026-12-04): the same mark the desktop lockup leads with.
+					    Absolute so it stays centred however wide the actions grow. */}
 					<Link
 						href="/"
 						aria-label="WorldSpace home"
-						className="absolute left-1/2 -translate-x-1/2 flex h-11 items-center justify-center px-2 rounded-pill active:bg-primary/10 transition-colors"
+						className="absolute left-1/2 -translate-x-1/2 flex size-11 items-center justify-center rounded-pill active:bg-primary/10 transition-colors"
 					>
-						<BrandRitual size={36} wordSize={18} />
+						{/* eslint-disable-next-line @next/next/no-img-element */}
+						<img src="/images/worldspace-mark.png" alt="" width={32} height={32} className="size-8 rounded-[9px] object-cover" />
 					</Link>
 
 					{/* Vivid + the bell, in identical circles on one axis. */}

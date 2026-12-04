@@ -20,14 +20,15 @@ const WIDTH = 392;
 /**
  * WorldStreet's W on its gold tile (the Figma capsule and switcher mark):
  * solid, not the self-drawing BrandMark, because a tile is a door, not a
- * moment. Follows the brand tokens so other palettes keep their colour.
+ * moment. Always WorldStreet gold (owner 2026-12-04): it is WorldStreet's
+ * mark, not WorldSpace's, so it never follows the app palette.
  */
 export function WorldStreetTile({ size = 40, className }: { size?: number; className?: string }) {
 	return (
 		<span
 			aria-hidden
 			className={clsx(
-				"flex shrink-0 items-center justify-center rounded-[28%] bg-brand text-brand-on",
+				"flex shrink-0 items-center justify-center rounded-[28%] bg-[#EAB308] text-[#0C0A09]",
 				className,
 			)}
 			style={{ width: size, height: size }}

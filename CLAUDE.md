@@ -124,6 +124,10 @@ performance notes below still hold.
   `https://www.worldstreetgold.com`. Rail cards are quiet `RailCard`s.
   Phone: floating pill tab bar, gold + beside it, Figma side drawer.
   Messages has no top bar either (round 2) and auto-folds the sidebar.
+  The sidebar also auto-folds on desktops narrower than 1280px (the
+  three columns don't fit). Phone header (owner 2026-12-04, like X): your
+  avatar on the left opens the drawer, the WorldSpace helmet is centred.
+  `WorldStreetTile` is always WorldStreet gold (it is WorldStreet's mark).
 - **Language of components:** posts are rounded-20 cards on `bg-sunken`
   with wash action pills (like stays `text-danger`); one gold primary per
   view, repeated actions (Follow, Join) are neutral pills; chips select
