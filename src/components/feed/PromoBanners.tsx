@@ -97,7 +97,7 @@ export function PromoBanners({ header }: { header?: string } = {}) {
 					target="_blank"
 					rel="noopener noreferrer"
 					aria-label={`Market Square. ${t("promo.market.cta")}`}
-					className="relative block h-[168px] w-[78%] shrink-0 snap-start cursor-pointer overflow-hidden rounded-2xl bg-surface text-left shine-soft no-underline!"
+					className="relative block h-[170px] w-[84%] shrink-0 snap-start cursor-pointer overflow-hidden rounded-2xl bg-surface text-left shine-soft no-underline!"
 				>
 					<img
 						src="/images/promo/ambience-dark.webp"
@@ -120,7 +120,7 @@ export function PromoBanners({ header }: { header?: string } = {}) {
 								wordClassName="font-display text-[calc(22px*var(--ws-fs))] font-semibold leading-none"
 							/>
 						</span>
-						<span className="mt-3 flex h-9 w-full items-center justify-center rounded-pill bg-primary font-sans text-[calc(13px*var(--ws-fs))] font-semibold text-page">
+						<span className="mt-3 flex h-8 w-full items-center justify-center rounded-pill bg-primary font-sans text-[calc(13px*var(--ws-fs))] font-semibold text-page">
 							{t("promo.market.cta")}
 						</span>
 					</span>
@@ -222,10 +222,11 @@ export function PromoBanners({ header }: { header?: string } = {}) {
 	return (
 		<div>
 			{/* The prototype's bare header (owner 2026-12-03, Round 2): the
-			    name, then where you are in the strip, rolling as it moves. */}
+			    name (16px 700, TYPE-SPEC round 3), then where you are in the
+			    strip, rolling as it moves. */}
 			{header && (
 				<div className="mx-1 mt-0.5 mb-2.5 flex items-center gap-2">
-					<h3 className="m-0 font-sans text-[calc(16px*var(--ws-fs))] font-semibold text-primary">
+					<h3 className="m-0 font-sans text-[calc(16px*var(--ws-fs))] font-bold text-primary">
 						{header}
 					</h3>
 					<span className="ml-auto font-sans text-[calc(12.5px*var(--ws-fs))] tabular-nums text-muted">
@@ -259,7 +260,7 @@ export function PromoBanners({ header }: { header?: string } = {}) {
 							// the classes are the resting and reduced-motion state.
 							"h-1.5 cursor-pointer rounded-pill transition-colors",
 							i === index
-								? "w-6 bg-primary"
+								? "w-7 bg-primary"
 								: "w-1.5 bg-primary/20 hover:bg-primary/40",
 						)}
 					/>

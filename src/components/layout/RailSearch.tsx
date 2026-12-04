@@ -37,7 +37,7 @@ export function RailSearch() {
 				setSeed(e.key);
 				setOpen(true);
 			}}
-			className="flex h-11 w-full shrink-0 cursor-pointer items-center gap-2.5 rounded-pill border border-[var(--cx-field-border)] bg-[var(--cx-field)] pl-3.5 pr-2.5 text-left font-sans text-[calc(14px*var(--ws-fs))] text-muted transition-colors hover:bg-[var(--cx-field-hover)] hover:text-primary focus-visible:border-[var(--cx-focus-border)] focus-visible:shadow-[var(--cx-focus-halo)] focus-visible:outline-none"
+			className="flex h-11 w-full shrink-0 cursor-pointer items-center gap-2.5 rounded-pill border border-[var(--cx-field-border)] bg-[var(--cx-field)] pl-3.5 pr-2.5 text-left font-sans text-[calc(15px*var(--ws-fs))] text-muted transition-colors hover:bg-[var(--cx-field-hover)] hover:text-primary focus-visible:border-[var(--cx-focus-border)] focus-visible:shadow-[var(--cx-focus-halo)] focus-visible:outline-none"
 		>
 			<MagnifyingGlass size={18} className="shrink-0" aria-hidden />
 			<span className="min-w-0 flex-1 truncate">{t("rail.search")}</span>

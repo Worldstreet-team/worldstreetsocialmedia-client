@@ -155,7 +155,7 @@ export function WeeklyVoteCard({ delay }: { delay?: number }) {
 								>
 									<span
 										className={clsx(
-											"w-[18px] shrink-0 text-center font-sans text-[calc(14px*var(--ws-fs))] font-semibold tabular-nums",
+											"w-[18px] shrink-0 text-center font-sans text-[calc(14px*var(--ws-fs))] font-bold tabular-nums",
 											i === 0 ? "text-gold" : "text-muted",
 										)}
 									>
@@ -174,7 +174,7 @@ export function WeeklyVoteCard({ delay }: { delay?: number }) {
 											</span>
 										)}
 									</span>
-									<span className="shrink-0 font-sans text-[calc(14px*var(--ws-fs))] font-semibold text-primary">
+									<span className="shrink-0 font-sans text-[calc(14px*var(--ws-fs))] font-bold tabular-nums text-primary">
 										<RollingNumber value={row.votes} format={n} />
 									</span>
 								</Link>
@@ -187,7 +187,7 @@ export function WeeklyVoteCard({ delay }: { delay?: number }) {
 			{/* Your free vote this week: the door to the full board. */}
 			<Link
 				href="/votes"
-				className="group mt-2.5 flex items-center gap-2 border-t border-hairline pt-2.5 font-sans text-[calc(13px*var(--ws-fs))] text-muted no-underline! transition-colors hover:text-primary"
+				className="group mt-2.5 flex items-center gap-2 border-t border-hairline pt-2.5 font-sans text-[calc(13px*var(--ws-fs))] text-primary/80 no-underline! transition-colors hover:text-primary"
 			>
 				<span
 					aria-hidden

@@ -964,15 +964,15 @@ function VerticalSurface() {
 	return (
 		<div
 			ref={containerRef}
-			className="fixed inset-x-0 top-0 bottom-[calc(56px+var(--ws-safe-bottom))] md:bottom-0 lg:left-[264px] z-dropdown bg-black overflow-y-auto snap-y snap-mandatory [scrollbar-width:none]"
+			className="fixed inset-x-0 top-0 bottom-[calc(56px+var(--ws-safe-bottom))] md:bottom-0 lg:left-[276px] z-dropdown bg-black overflow-y-auto snap-y snap-mandatory [scrollbar-width:none]"
 		>
 			{/* The app's own sidebar stays on desktop (owner 2026-10-16): The
 			    Space is a place in WorldSpace, not a separate app. */}
-			<div className="fixed inset-y-0 left-0 z-modal hidden w-[264px] bg-page lg:block">
+			<div className="fixed inset-y-0 left-0 z-modal hidden w-[276px] bg-page lg:block">
 				<LeftSidebar />
 			</div>
 			{/* ── top chrome ── */}
-			<div className="fixed top-0 inset-x-0 lg:left-[264px] z-modal flex items-center px-4 h-16 pt-safe box-content bg-gradient-to-b from-black/70 to-transparent pointer-events-none">
+			<div className="fixed top-0 inset-x-0 lg:left-[276px] z-modal flex items-center px-4 h-16 pt-safe box-content bg-gradient-to-b from-black/70 to-transparent pointer-events-none">
 				{/* Back, not home: entering from Explore, a live-now row or a
 				    deep link, the X used to dump you at "/" and stack a ghost
 				    history entry. Fallback home only when there is no in-app

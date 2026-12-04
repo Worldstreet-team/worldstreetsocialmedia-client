@@ -577,7 +577,7 @@ export const PROMO_STRIP = {
 	/** The dots: resting width, and the active pill's width, in px (the
 	 *  prototype's 6px dots, Round 2). */
 	dot: 6,
-	dotActive: 24,
+	dotActive: 28,
 } as const;
 
 /** The wallet's hide-balance blur, in place (nothing moves, only blurs). */

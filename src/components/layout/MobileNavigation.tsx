@@ -210,10 +210,12 @@ export function MobileNavigation() {
 								onClick={closeDrawer}
 								className="mt-3 flex min-w-0 flex-col gap-0.5 px-6 pb-4"
 							>
-								<span className="truncate font-sans text-[calc(22px*var(--ws-fs))] font-semibold leading-tight tracking-[-0.01em] text-primary">
+								{/* Phone type scale (TYPE-SPEC "Phones", owner 2026-12-04): the
+								    account block is 15px 600 over 13px. */}
+								<span className="truncate font-sans text-[calc(15px*var(--ws-fs))] font-semibold leading-tight text-primary">
 									@{user.username}
 								</span>
-								<span className="truncate font-sans text-[calc(15px*var(--ws-fs))] text-muted">
+								<span className="truncate font-sans text-[calc(13px*var(--ws-fs))] text-muted">
 									{fullName}
 								</span>
 							</Link>
@@ -250,7 +252,7 @@ export function MobileNavigation() {
 											<Link
 												href={item.link}
 												className={clsx(
-													"relative flex h-12 items-center gap-3.5 rounded-xl px-2 font-sans text-[calc(20px*var(--ws-fs))] tracking-[-0.01em] text-primary transition-colors active:bg-primary/10",
+													"relative flex h-11 items-center gap-3.5 rounded-xl px-2 font-sans text-[calc(15px*var(--ws-fs))] text-primary transition-colors active:bg-primary/10",
 													isActive ? "font-semibold" : "font-medium",
 												)}
 												onClick={closeDrawer}

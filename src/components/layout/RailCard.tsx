@@ -29,7 +29,8 @@ export function RailCard({
 	);
 }
 
-/** The card's title row: 16px semibold, an optional glyph or dot before
+/** The card's title row: 16px 700 (the prototype's `.card h3`, TYPE-SPEC
+ *  round 3), an optional glyph or dot before
  *  it, and anything trailing pushed to the right edge. */
 export function RailCardTitle({
 	lead,
@@ -41,7 +42,7 @@ export function RailCardTitle({
 	trailing?: React.ReactNode;
 }) {
 	return (
-		<h3 className="m-0 flex min-w-0 items-center gap-2 font-sans text-[calc(16px*var(--ws-fs))] font-semibold leading-tight text-primary">
+		<h3 className="m-0 flex min-w-0 items-center gap-2 font-sans text-[calc(16px*var(--ws-fs))] font-bold leading-tight text-primary">
 			{lead}
 			<span className="min-w-0 truncate">{children}</span>
 			{trailing && <span className="ml-auto shrink-0">{trailing}</span>}

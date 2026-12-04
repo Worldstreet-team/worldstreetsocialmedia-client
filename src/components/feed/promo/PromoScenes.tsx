@@ -103,7 +103,9 @@ export function PromoScene({
 	const className = clsx(
 		s.scene,
 		visible && !reduced && s.on,
-		"block h-[168px] w-[78%] shrink-0 snap-start cursor-pointer rounded-2xl text-left no-underline!",
+		// 170px high at 84% of the strip, radius 20 (the prototype's `.bc`,
+		// TYPE-SPEC round 3).
+		"block h-[170px] w-[84%] shrink-0 snap-start cursor-pointer rounded-2xl text-left no-underline!",
 	);
 
 	return href ? (

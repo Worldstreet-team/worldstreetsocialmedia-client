@@ -38,7 +38,7 @@ function startsIn(iso?: string): string | null {
 /**
  * Space Voice in the right rail: ONE card, the prototype's "Live in Space
  * Voice" (owner 2026-12-03, prototype port, Round 2). A live dot and the
- * title, the room's name at 17px, the stage faces with "N listening", then
+ * title (16px 700), the room's name at 17px 700 (TYPE-SPEC round 3), the stage faces with "N listening", then
  * the eq bars, the host line and Join. It wears the rail's quiet card; the
  * room art and the See all link it carried before are gone (the whole card
  * already goes to /voice).
@@ -116,11 +116,11 @@ function SpaceCardBody({ space, live }: { space: SpaceRow; live: boolean }) {
 
 	return (
 		<Link href="/voice" className="group block no-underline!">
-			<span className="mt-2.5 mb-1.5 block line-clamp-2 font-sans text-[calc(17px*var(--ws-fs))] font-semibold leading-snug text-primary">
+			<span className="mt-2.5 mb-1.5 block line-clamp-2 font-sans text-[calc(17px*var(--ws-fs))] font-bold leading-snug text-primary">
 				{space.title}
 			</span>
 
-			<span className="flex min-w-0 items-center gap-2 font-sans text-[calc(13px*var(--ws-fs))] text-muted">
+			<span className="flex min-w-0 items-center gap-2 font-sans text-[calc(13px*var(--ws-fs))] text-primary/80">
 				<span className="flex shrink-0 items-center">
 					{shownFaces.map((face, i) => (
 						<span

@@ -12,8 +12,8 @@ import { WeeklyVoteCard } from "@/components/votes/WeeklyVoteCard";
  * Round 2: "EXACTLY like the prototype"). In order: search, your wallet,
  * WorldStreet's banners (bare, with their own "WorldStreet  1 / 4"
  * header), Live in Space Voice, the Weekly Vote, People to align with, and
- * the footer. 18px apart, padded like the prototype's `.rail`
- * (16 / 4 / 28 / 30 at 380px, here 16 / 4 / 28 / 24 in the shell's 350px).
+ * the footer. 18px apart, 380px wide and padded like the prototype's
+ * `.rail`: 16 / 4 / 28 / 30 (owner 2026-12-03, round 3, TYPE-SPEC).
  *
  * Every card is the quiet `RailCard`: one step off the page, a hairline,
  * radius 20, 16px inside, no corner-lit edge. Trends and Live now stay on
@@ -27,7 +27,7 @@ export function RightSidebar() {
 		// height and scrolls on its own.
 		<aside
 			aria-label="Sidebar"
-			className="hidden h-full w-[350px] shrink-0 flex-col gap-[18px] overflow-y-auto no-scrollbar pt-4 pr-1 pb-7 pl-6 lg:flex"
+			className="hidden h-full w-[380px] shrink-0 flex-col gap-[18px] overflow-y-auto no-scrollbar pt-4 pr-1 pb-7 pl-[30px] lg:flex"
 		>
 			{/* Search lives here now that the Web Top Bar is gone (Round 2). */}
 			<div className="shrink-0 animate-rise" style={{ animationDelay: "60ms" }}>

@@ -71,6 +71,10 @@ const WALLET_URL = "https://worldstreetgold.com/welcome";
  * balance is worse than none. USD only (owner ruling 2026-08-28): a naira
  * line under it read as a second wallet.
  *
+ * Sizes from md up are the prototype's `.wallet` (TYPE-SPEC round 3; phones keep the Figma sizes, mobile first, owner 2026-12-04): radius 22,
+ * 16 / 16 / 14 inside, the label 13px 600, the amount 34px 700 at -0.02em
+ * with "US$" 16px 600, the line 12.5px, both buttons 42px (Top up 700).
+ *
  * The eye blurs the amount in place (prototype port, owner 2026-12-03):
  * 10px over 0.35s, the number keeps its box so nothing jumps. Kept on the
  * account as `prefs.advanced.hideBalance`, so a balance hidden on one device
@@ -103,10 +107,10 @@ export function SidebarWallet() {
 	return (
 		<motion.section
 			{...reveal()}
-			className="rounded-2xl border border-hairline bg-sunken px-4 pt-4 pb-3.5"
+			className="rounded-2xl border border-hairline md:rounded-[22px] bg-sunken px-4 pt-4 pb-3.5"
 		>
 			<div className="flex items-center gap-2">
-				<span className="inline-flex items-center gap-[7px] font-sans text-[calc(13px*var(--ws-fs))] font-semibold text-muted">
+				<span className="inline-flex items-center gap-[7px] font-sans text-[calc(13px*var(--ws-fs))] font-semibold text-muted md:text-primary/80">
 					<Wallet size={16} aria-hidden />
 					{t("wallet.title")}
 				</span>
@@ -128,12 +132,13 @@ export function SidebarWallet() {
 				aria-label={hidden ? t("wallet.title") : undefined}
 				className="mt-1.5 mb-0.5 flex items-baseline gap-1.5 tabular-nums no-underline!"
 			>
-				<span className="font-sans text-[calc(16px*var(--ws-fs))] font-semibold text-muted">
+				<span className="font-sans text-[calc(14px*var(--ws-fs))] font-semibold text-muted md:text-[calc(16px*var(--ws-fs))] md:text-primary/80">
 					US$
 				</span>
 				<span
 					aria-hidden={hidden || undefined}
-					className="font-display text-[calc(34px*var(--ws-fs))] font-semibold leading-tight tracking-[-0.02em] text-primary"
+					// 26px on a phone (TYPE-SPEC "Phones", owner 2026-12-04).
+					className="font-display text-[calc(26px*var(--ws-fs))] md:text-[calc(34px*var(--ws-fs))] font-semibold leading-tight md:font-sans md:font-bold tracking-[-0.02em] text-primary"
 					style={{
 						filter: hidden ? `blur(${BALANCE_BLUR.px}px)` : "blur(0px)",
 						transition: reduced
@@ -155,7 +160,7 @@ export function SidebarWallet() {
 					href={WALLET_URL}
 					target="_blank"
 					rel="noopener noreferrer"
-					className="inline-flex h-[42px] flex-1 items-center justify-center gap-1.5 rounded-pill bg-brand font-sans text-[calc(14px*var(--ws-fs))] font-semibold text-brand-on no-underline! transition-colors hover:bg-brand-active"
+					className="inline-flex h-[42px] flex-1 items-center justify-center gap-1.5 rounded-pill bg-brand font-sans text-[calc(14px*var(--ws-fs))] font-semibold text-brand-on md:text-[calc(15px*var(--ws-fs))] md:font-bold no-underline! transition-colors hover:bg-brand-active"
 				>
 					<Plus size={15} weight="bold" aria-hidden />
 					{t("wallet.topUp")}
@@ -164,7 +169,7 @@ export function SidebarWallet() {
 					href={WALLET_URL}
 					target="_blank"
 					rel="noopener noreferrer"
-					className="inline-flex h-[42px] shrink-0 items-center justify-center rounded-pill bg-primary/5 px-4 font-sans text-[calc(14px*var(--ws-fs))] font-semibold text-primary no-underline! transition-colors hover:bg-primary/10"
+					className="inline-flex h-[42px] shrink-0 items-center justify-center rounded-pill bg-primary/5 px-4 font-sans text-[calc(14px*var(--ws-fs))] font-semibold text-primary md:text-[calc(15px*var(--ws-fs))] no-underline! transition-colors hover:bg-primary/10"
 				>
 					{t("wallet.history")}
 				</a>

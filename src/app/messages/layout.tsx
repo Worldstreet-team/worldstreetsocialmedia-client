@@ -4,7 +4,8 @@ import { MessagesFeatureTour } from "@/components/messages/MessagesFeatureTour";
 
 /**
  * Messages sits in the same centred desktop block as every other page, so
- * the sidebar never jumps between Home and Messages. There is no Web Top
+ * the sidebar never jumps between Home and Messages: 1316px, the
+ * prototype's 276 + 660 + 380 (owner 2026-12-03, round 3, TYPE-SPEC). There is no Web Top
  * Bar (owner 2026-12-03, prototype port, Round 2): the inbox and thread
  * start at the top of the viewport and take its full height, and the
  * sidebar carries Notifications and the account row on every route.
@@ -15,7 +16,7 @@ export default function MessagesLayout({
 	children: React.ReactNode;
 }) {
 	return (
-		<div className="mx-auto flex min-h-dvh w-full max-w-[calc(264px+var(--ws-feed-width)+350px)]">
+		<div className="mx-auto flex min-h-dvh w-full max-w-[1316px]">
 			<LeftSidebar />
 			<div className="flex min-h-dvh min-w-0 flex-1 flex-col">
 				{/* Page transition on arrival from another page (owner

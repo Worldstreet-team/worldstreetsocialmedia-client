@@ -13,8 +13,11 @@ import { useRouteTransition } from "@/components/layout/useRouteTransition";
 /**
  * The (main) three-column shell, made route-aware.
  *
- * Every route in the group is Left rail + a 620px feed column + the 350px
- * discovery rail. The stories rail sits on top of the column on Home only
+ * Every route in the group is the 276px sidebar + a 660px feed column
+ * (hairlines on both sides) + the 380px discovery rail, one centred 1316px
+ * block (owner 2026-12-03, prototype port, round 3: `design-ref/TYPE-SPEC.md`,
+ * the prototype's `.app` grid). The widths are local values, not the vendored
+ * `--ws-feed-width` token (620), which other surfaces still read. The stories rail sits on top of the column on Home only
  * (owner 2026-12-03, prototype port: "Stories only on Home"); every other
  * page starts with its own header. Two surfaces want the whole canvas, so
  * on them the shell hands over the width the discovery rail would have
@@ -27,6 +30,9 @@ import { useRouteTransition } from "@/components/layout/useRouteTransition";
  *   what you can join this minute, and a timeline of what starts next. The
  *   Later column sits where the discovery rail was, and that rail would only
  *   have repeated the same rooms in its Spaces carousel.
+ *
+ * Those wide pages get the column up to 1040px (276 + 1040, the same 1316
+ * block), the prototype's `body.wide`.
  *
  * Only Settings turns the post layer off; a post opened from a room's share
  * on /voice still opens over the column like anywhere else.
@@ -63,18 +69,21 @@ export function MainShell({ children }: { children: React.ReactNode }) {
 		    room the sidebar leaves, so the column never jumps between routes.
 		    The whole shell is one centred block (owner 2026-12-03: "it was
 		    supposed to have a max width, and everything was supposed to sit
-		    in the middle"): sidebar 264 + feed + rail, never a sidebar pinned
-		    to the far edge with an empty strip before the column. */}
-		<div className="mx-auto flex min-h-dvh w-full max-w-[calc(264px+var(--ws-feed-width)+350px)]">
+		    in the middle"): sidebar 276 + feed 660 + rail 380, never a sidebar
+		    pinned to the far edge with an empty strip before the column.
+		    The column carries its own left hairline, so the sidebar drops its
+		    edge here (`edge={false}`); a folded sidebar then leaves no stray
+		    line beside the centred column. */}
+		<div className="mx-auto flex min-h-dvh w-full max-w-[1316px]">
 			<MobileNavigation />
-			<LeftSidebar />
+			<LeftSidebar edge={false} />
 			<div className="flex h-dvh min-w-0 flex-1 flex-col">
 				<div
 					className={clsx(
 						"mx-auto flex min-h-0 w-full flex-1 justify-center",
-						fullCanvas
-							? "max-w-[calc(var(--ws-container-max)-264px)]"
-							: "max-w-[calc(var(--ws-feed-width)+350px)]",
+						// 660 + 380 either way: the wide pages fill it, the
+						// feed and the rail split it.
+						"max-w-[1040px]",
 					)}
 				>
 			<main
@@ -84,9 +93,11 @@ export function MainShell({ children }: { children: React.ReactNode }) {
 					// Settings and Space Voice fill the canvas the discovery
 					// rail leaves behind; every other route keeps the fixed
 					// feed width so the column never jumps between routes.
-					fullCanvas
-						? "max-w-none"
-						: "max-w-[var(--ws-feed-width)] lg:border-r lg:border-hairline",
+					// The prototype's `main`: a hairline on both sides.
+					"md:border-x md:border-hairline",
+					// A phone 620-767px wide keeps the token width (mobile first,
+					// owner 2026-12-04).
+					fullCanvas ? "max-w-none" : "max-w-[var(--ws-feed-width)] md:max-w-[660px]",
 				)}
 			>
 				{showStories && (

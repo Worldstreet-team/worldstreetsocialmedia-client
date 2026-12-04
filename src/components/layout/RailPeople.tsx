@@ -99,7 +99,7 @@ export function RailPeople({ delay }: { delay?: number }) {
 				<div className="mt-1.5">
 					{Array.from({ length: ROWS }, (_, i) => (
 						<div key={i} className="flex items-center gap-2.5 py-2">
-							<span className="skeleton size-9 shrink-0 rounded-pill" />
+							<span className="skeleton size-8 shrink-0 rounded-pill" />
 							<span className="flex flex-1 flex-col gap-1.5">
 								<span className="skeleton h-3 w-24 rounded-sm" />
 								<span className="skeleton h-2.5 w-16 rounded-sm" />
@@ -141,7 +141,7 @@ export function RailPeople({ delay }: { delay?: number }) {
 						<div key={u._id} className="flex items-center gap-2.5 py-2">
 							<Link
 								href={`/profile/${u.username}`}
-								className="relative size-9 shrink-0 overflow-hidden rounded-pill bg-raised"
+								className="relative size-8 shrink-0 overflow-hidden rounded-pill bg-raised"
 							>
 								<SafeAvatar src={u.avatar} />
 							</Link>

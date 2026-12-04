@@ -231,7 +231,7 @@ export function ProductSwitcher({
 					>
 						<WorldStreetTile size={48} />
 						<span className="flex min-w-0 flex-1 flex-col">
-							<span className="font-sans text-[calc(17px*var(--ws-fs))] font-semibold leading-tight text-primary">
+							<span className="font-sans text-[calc(15px*var(--ws-fs))] font-semibold leading-tight text-primary md:text-[calc(17px*var(--ws-fs))]">
 								Hub
 							</span>
 							<span className="truncate font-sans text-[calc(13px*var(--ws-fs))] text-muted">
