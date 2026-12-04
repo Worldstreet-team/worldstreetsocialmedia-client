@@ -216,7 +216,7 @@ export function WelcomeTour() {
               aria-hidden
               className="pointer-events-none absolute inset-0 [-webkit-mask-image:linear-gradient(to_bottom,#000_0%,#000_34%,rgb(0_0_0/0.62)_58%,rgb(0_0_0/0.24)_78%,transparent_100%)] [mask-image:linear-gradient(to_bottom,#000_0%,#000_34%,rgb(0_0_0/0.62)_58%,rgb(0_0_0/0.24)_78%,transparent_100%)]"
             >
-              <span className="absolute inset-0 bg-cover bg-center bg-[url('/images/onboarding/backdrop-dark.webp?v=gold')] [[data-ws-theme='platform-light']_&]:bg-[url('/images/onboarding/backdrop-light.webp?v=gold')]" />
+              <span className="absolute inset-0 bg-cover bg-center bg-[url('/images/onboarding/backdrop-dark.webp')] [[data-ws-theme='platform-light']_&]:bg-[url('/images/onboarding/backdrop-light.webp')]" />
               <span className="absolute inset-0 bg-brand/10" />
             </span>
             {/* The close control rides ON the artwork, so the header no longer

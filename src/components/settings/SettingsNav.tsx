@@ -85,10 +85,10 @@ export function SettingsNav({
 			<div className="flex flex-col gap-4">
 				<div className="flex items-center gap-3 px-2">
 					<div className="min-w-0 flex-1">
-						<h1 className="font-display text-[calc(24px*var(--ws-fs))] font-semibold tracking-tight text-primary">
+						<h1 className="font-display text-[calc(17px*var(--ws-fs))] font-bold tracking-tight text-primary md:text-[calc(20px*var(--ws-fs))] md:tracking-[-0.01em]">
 							{t("settings.title")}
 						</h1>
-						<p className="truncate font-sans text-[calc(13px*var(--ws-fs))] text-muted lg:hidden">
+						<p className="truncate font-sans text-[calc(13px*var(--ws-fs))] text-muted md:text-[calc(12.5px*var(--ws-fs))] lg:hidden">
 							{name} · @{user?.username}
 						</p>
 					</div>
@@ -129,7 +129,7 @@ export function SettingsNav({
 						aria-autocomplete="list"
 						placeholder={t("settings.search.placeholder")}
 						aria-label={t("settings.search.placeholder")}
-						className="h-11 w-full rounded-pill border border-[var(--cx-field-border)] bg-[var(--cx-field)] pl-11 pr-11 font-sans text-[calc(15px*var(--ws-fs))] text-primary transition-[background-color,border-color,box-shadow] placeholder:text-muted hover:bg-[var(--cx-field-hover)] focus:border-[var(--cx-focus-border)] focus:shadow-[var(--cx-focus-halo)] focus:outline-none"
+						className="h-11 w-full rounded-pill border border-[var(--cx-field-border)] bg-[var(--cx-field)] pl-11 pr-11 font-sans text-[calc(16px*var(--ws-fs))] text-primary md:text-[calc(15px*var(--ws-fs))] transition-[background-color,border-color,box-shadow] placeholder:text-muted hover:bg-[var(--cx-field-hover)] focus:border-[var(--cx-focus-border)] focus:shadow-[var(--cx-focus-halo)] focus:outline-none"
 					/>
 					{searching && (
 						<button
@@ -239,7 +239,7 @@ export function SettingsNav({
 								<span
 									className={clsx(
 										"relative truncate font-sans text-[calc(15px*var(--ws-fs))] text-primary",
-										activeId ? "font-normal" : "font-medium",
+										activeId ? "font-normal" : "font-medium md:font-semibold",
 									)}
 								>
 									Overview
@@ -248,7 +248,7 @@ export function SettingsNav({
 						</motion.div>
 						{CATEGORIES.map((cat) => (
 							<motion.div key={cat.label} variants={staggerItem} className="flex flex-col gap-px">
-								<span className="px-3 pb-1 pt-5 font-sans text-[calc(13px*var(--ws-fs))] font-medium text-muted">
+								<span className="px-3 pb-1 pt-5 font-sans text-[calc(13px*var(--ws-fs))] font-semibold text-muted md:pb-1.5 md:pt-4 md:text-[calc(12px*var(--ws-fs))] md:font-bold">
 									{cat.label}
 								</span>
 								{cat.ids.map((id) => {
@@ -286,7 +286,7 @@ export function SettingsNav({
 												<span
 													className={clsx(
 														"relative min-w-0 flex-1 truncate py-1 font-sans text-[calc(15px*var(--ws-fs))] text-primary",
-														active ? "font-medium" : "font-normal",
+														active ? "font-medium md:font-semibold" : "font-normal",
 													)}
 												>
 													{t(labelKey)}

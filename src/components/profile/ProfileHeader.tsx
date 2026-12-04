@@ -97,12 +97,17 @@ export function ProfileHeader(props: ProfileHeaderProps) {
 
   return (
     <>
-      <header className="sticky top-0 z-sticky flex h-14 items-center gap-3 border-b border-hairline bg-page px-3 sm:px-4 md:top-0">
+      {/* The prototype's profile .vhead (owner 2026-12-03, round 3):
+          min 56px, 8px 16px, gap 14, a 38px back button, the name in 15px
+          700 over a 12.5px muted post count, hairline under. md and up;
+          phones keep the Figma bar and hero (mobile first, owner
+          2026-12-04). */}
+      <header className="sticky top-0 z-sticky flex h-14 items-center gap-3 border-b border-hairline bg-page px-3 sm:px-4 md:h-auto md:min-h-14 md:gap-3.5 md:px-4 md:py-2">
         <button
           type="button"
           aria-label={t("common.back")}
           onClick={onBack}
-          className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-pill text-primary transition-colors hover:bg-primary/5"
+          className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-pill text-primary transition-colors hover:bg-primary/5 md:-ml-1.5 md:h-[38px] md:w-[38px] md:hover:bg-surface"
         >
           <ArrowLeft className="h-5 w-5" />
         </button>
@@ -113,7 +118,7 @@ export function ProfileHeader(props: ProfileHeaderProps) {
               navigation (back, whose profile, how many posts); the marks
               belong with the identity block that carries the handle, bio and
               counts. */}
-          <h1 className="min-w-0 truncate font-sans text-[calc(15px*var(--ws-fs))] font-semibold leading-5 text-primary">
+          <h1 className="min-w-0 truncate font-sans text-[calc(15px*var(--ws-fs))] font-semibold leading-5 text-primary md:font-bold">
             {fullName}
           </h1>
           <span className="font-sans text-[calc(12.5px*var(--ws-fs))] tabular-nums text-muted">
@@ -128,28 +133,31 @@ export function ProfileHeader(props: ProfileHeaderProps) {
           block below starts straight away instead of under a centred
           avatar and a full-width action row. */}
       <div className="relative">
-        {/* 3:1, capped lower than before (170px, the prototype's cover). */}
-        <div className="relative aspect-[3/1] max-h-[170px] w-full overflow-hidden bg-sunken">
+        {/* The prototype's .cover: a fixed 170px (round 3), not 3:1. */}
+        <div className="relative aspect-[3/1] max-h-[170px] w-full overflow-hidden bg-sunken md:aspect-auto md:h-[170px] md:max-h-none">
           {/* No banner is the sunken ground alone: the astronaut helmet that
               used to sit here was retired 2026-09-22. */}
           {banner && (
             <Image src={banner} alt="" fill sizes="620px" className="object-cover" />
           )}
-          {/* The cover settles into the page under the avatar, the Figma
-              hero's fade, so the identity block reads as one piece. */}
+          {/* md and up, no fade into the page: the prototype's cover ends
+              clean and the avatar's page ring does the separating (round
+              3). A phone keeps the Figma hero's fade. */}
           <span
             aria-hidden
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-b from-transparent to-page"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-b from-transparent to-page md:hidden"
           />
         </div>
 
+        {/* 96px with a 4px page ring, half of it over the cover
+            (prototype .av.xl, margin-top -48px). */}
         <div className="absolute -bottom-[40px] left-4 rounded-pill border-4 border-page bg-page sm:-bottom-[48px]">
           <button
             type="button"
             onClick={onAvatarClick}
             disabled={!onAvatarClick}
             className={clsx(
-              "relative block h-[80px] w-[80px] overflow-hidden rounded-pill bg-raised sm:h-[96px] sm:w-[96px]",
+              "relative block h-[80px] w-[80px] overflow-hidden rounded-pill bg-raised sm:h-[96px] sm:w-[96px] md:h-[88px] md:w-[88px]",
               ring,
               onAvatarClick && "cursor-pointer",
             )}
@@ -180,7 +188,9 @@ export function ProfileHeader(props: ProfileHeaderProps) {
       {/* The band beside the hanging avatar: the actions sit at its right,
           clear of the avatar (left padding = avatar + gutter). Without
           actions it only reserves the overlap. */}
-      <div className="flex min-h-[44px] items-start justify-end pl-[108px] pr-4 pt-3 sm:min-h-[52px] sm:pl-[124px]">
+      {/* 48px: the avatar's hanging half. The actions sit on its floor,
+          like the prototype's .pf .top (align-items: flex-end). */}
+      <div className="flex min-h-[44px] items-start justify-end pl-[108px] pr-4 pt-3 sm:min-h-[52px] sm:pl-[124px] md:min-h-12 md:items-end md:pt-0">
         {!hideActions && <ProfileActions {...props} />}
       </div>
     </>
@@ -240,12 +250,13 @@ export function ProfileActions({
   // next render.
   const [hoveringFollow, setHoveringFollow] = useState(false);
 
-  // Figma Profile Actions: round icon buttons on the wash with a hairline
-  // ring, beside one pill. 40px, the hit-target floor (prototype port).
+  // The prototype's .btn-ghost (round 3): 36px, 0 16px, 600, an inset
+  // hairline. The round icon buttons match its 36px; a ::before reaches
+  // 2px past each edge so the hit target stays at the 40px floor.
   const iconButton =
-    "h-10 w-10 shrink-0 rounded-pill bg-primary/5 ring-1 ring-inset ring-hairline flex items-center justify-center transition-colors hover:bg-primary/10 cursor-pointer text-primary";
+    "relative h-10 w-10 shrink-0 rounded-pill bg-primary/5 ring-1 ring-inset ring-hairline flex items-center justify-center transition-colors hover:bg-primary/10 cursor-pointer text-primary md:h-9 md:w-9 md:bg-transparent md:hover:bg-surface md:before:absolute md:before:-inset-0.5 md:before:content-['']";
   const pill =
-    "flex h-10 min-w-0 shrink items-center justify-center whitespace-nowrap rounded-pill px-4 sm:px-5 font-sans text-[calc(14px*var(--ws-fs))] font-semibold transition-[background-color,box-shadow,color] active:translate-y-px";
+    "relative flex h-10 min-w-0 shrink items-center justify-center whitespace-nowrap rounded-pill px-4 sm:px-5 font-sans text-[calc(14px*var(--ws-fs))] font-semibold transition-[background-color,box-shadow,color] active:translate-y-px md:h-9 md:px-4 md:text-[calc(15px*var(--ws-fs))] md:before:absolute md:before:-inset-x-0 md:before:-inset-y-0.5 md:before:content-['']";
   const menuItem =
     "flex h-11 w-full cursor-pointer items-center gap-3 rounded-[10px] px-3 text-left font-sans text-[calc(14px*var(--ws-fs))] font-medium text-primary transition-colors hover:bg-primary/5";
   const menuIcon = "h-[17px] w-[17px] shrink-0 text-muted";
@@ -275,7 +286,7 @@ export function ProfileActions({
     <>
       <span
         aria-hidden
-        className="absolute inset-0 scale-125 bg-[url('/images/onboarding/backdrop-dark.webp?v=gold')] bg-cover bg-center blur-[3px] [[data-ws-theme='platform-light']_&]:bg-[url('/images/onboarding/backdrop-light.webp?v=gold')]"
+        className="absolute inset-0 scale-125 bg-[url('/images/onboarding/backdrop-dark.webp')] bg-cover bg-center blur-[3px] [[data-ws-theme='platform-light']_&]:bg-[url('/images/onboarding/backdrop-light.webp')]"
       />
       <span aria-hidden className="absolute inset-0 bg-page/60" />
       <span
@@ -289,7 +300,7 @@ export function ProfileActions({
   // Edit profile pill all carry border-hairline, so an unbordered chip in
   // the same row read as a floating blob rather than a control.
   const adIconClass =
-    "group/adicon relative flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-pill ring-1 ring-inset ring-hairline";
+    "group/adicon relative flex h-10 w-10 md:h-9 md:w-9 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-pill ring-1 ring-inset ring-hairline";
 
   return (
     <>
@@ -300,7 +311,7 @@ export function ProfileActions({
             onClick={onEdit}
             className={clsx(
               pill,
-              "cursor-pointer bg-primary/5 text-primary ring-1 ring-inset ring-hairline hover:bg-primary/10",
+              "cursor-pointer bg-primary/5 text-primary ring-1 ring-inset ring-hairline hover:bg-primary/10 md:bg-transparent md:hover:bg-surface",
             )}
           >
             {t("profile.edit")}

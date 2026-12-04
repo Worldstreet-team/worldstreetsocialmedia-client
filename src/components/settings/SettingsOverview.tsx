@@ -66,7 +66,7 @@ export function SettingsOverview({ variant = "page" }: { variant?: "page" | "hub
 						</span>
 						<div className="min-w-0 flex-1">
 							<div className="flex items-center gap-1.5">
-								<span className="truncate font-display text-[calc(17px*var(--ws-fs))] font-semibold text-primary">
+								<span className="truncate font-display text-[calc(15px*var(--ws-fs))] font-semibold text-primary md:text-[calc(17px*var(--ws-fs))]">
 									{name}
 								</span>
 								<UserBadges

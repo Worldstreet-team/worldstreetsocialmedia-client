@@ -117,12 +117,12 @@ export function SettingsHub() {
 						{...press}
 						onClick={() => setSheet(tile.key)}
 						aria-haspopup="listbox"
-						className="flex min-h-[68px] cursor-pointer flex-col justify-center gap-0.5 rounded-2xl border border-hairline bg-[var(--cx-surface)] px-4 py-3 text-left transition-colors active:bg-primary/10"
+						className="flex min-h-[68px] cursor-pointer flex-col justify-center gap-0.5 rounded-2xl md:rounded-[22px] border border-hairline bg-[var(--cx-surface)] px-4 py-3 text-left transition-colors active:bg-primary/10"
 					>
-						<span className="font-sans text-[calc(13px*var(--ws-fs))] text-muted">
+						<span className="font-sans text-[calc(13px*var(--ws-fs))] text-muted md:text-[calc(13.5px*var(--ws-fs))]">
 							{tile.label}
 						</span>
-						<span className="truncate font-sans text-[calc(16px*var(--ws-fs))] font-medium tabular-nums text-primary">
+						<span className="truncate font-sans text-[calc(15px*var(--ws-fs))] font-medium tabular-nums text-primary md:text-[calc(15px*var(--ws-fs))] md:font-semibold">
 							{tile.value}
 						</span>
 					</motion.button>
@@ -136,10 +136,10 @@ export function SettingsHub() {
 					aria-label={group.label}
 					className="flex flex-col"
 				>
-					<span className="block px-1 pb-2 font-sans text-[calc(14px*var(--ws-fs))] font-medium text-primary/85">
+					<span className="block px-1 pb-2 font-sans text-[calc(13px*var(--ws-fs))] font-semibold text-primary/85 md:text-[calc(12px*var(--ws-fs))] md:font-bold md:text-muted">
 						{group.label}
 					</span>
-					<div className="overflow-hidden rounded-2xl border border-hairline bg-[var(--cx-surface)] px-4">
+					<div className="overflow-hidden rounded-2xl border border-hairline bg-[var(--cx-surface)] px-4 md:rounded-[22px] md:px-[18px]">
 					{group.ids.map((id) => {
 						const def = SECTIONS.find((s) => s.id === id);
 						if (!def) return null;
@@ -148,13 +148,13 @@ export function SettingsHub() {
 							<Link
 								key={id}
 								href={`/settings/${id}`}
-								className="flex min-h-[56px] items-center gap-3 border-b border-hairline last:border-b-0"
+								className="flex min-h-[56px] items-center gap-3 border-b border-hairline last:border-b-0 md:gap-3.5 md:py-3.5"
 							>
 								<Icon className="h-5 w-5 shrink-0 text-primary/85" strokeWidth={2} />
-								<span className="shrink-0 font-sans text-[calc(16px*var(--ws-fs))] font-normal text-primary">
+								<span className="shrink-0 font-sans text-[calc(15px*var(--ws-fs))] font-normal text-primary md:text-[calc(15px*var(--ws-fs))] md:font-semibold">
 									{t(def.labelKey)}
 								</span>
-								<span className="ml-auto min-w-0 truncate text-right font-sans text-[calc(14px*var(--ws-fs))] tabular-nums text-muted">
+								<span className="ml-auto min-w-0 truncate text-right font-sans text-[calc(13px*var(--ws-fs))] tabular-nums text-muted md:text-[calc(13.5px*var(--ws-fs))]">
 									{summary[id]}
 								</span>
 								<CaretRight size={16} className="shrink-0 text-muted" />
@@ -173,7 +173,7 @@ export function SettingsHub() {
 					setLeaving(true);
 					void handleSignOut(signOut);
 				}}
-				className="flex min-h-[52px] cursor-pointer items-center justify-center rounded-2xl border border-hairline bg-[var(--cx-surface)] font-sans text-[calc(16px*var(--ws-fs))] font-medium text-primary transition-colors active:bg-primary/10 disabled:opacity-60"
+				className="flex min-h-[52px] cursor-pointer items-center justify-center rounded-2xl border border-hairline bg-[var(--cx-surface)] font-sans text-[calc(14px*var(--ws-fs))] font-semibold text-primary md:rounded-[22px] md:text-[calc(15px*var(--ws-fs))] md:font-semibold transition-colors active:bg-primary/10 disabled:opacity-60"
 			>
 				{leaving ? "Signing out…" : "Sign out"}
 			</motion.button>

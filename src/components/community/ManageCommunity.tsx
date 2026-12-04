@@ -332,7 +332,7 @@ function EditCommunitySheet({
               onChange={(e) => setDescription(e.target.value)}
               maxLength={280}
               rows={3}
-              className="mt-1.5 w-full resize-none rounded-xl border border-[var(--cx-field-border)] bg-[var(--cx-field)] px-4 py-3 font-sans text-[calc(15px*var(--ws-fs))] text-primary outline-none transition-[border-color,box-shadow] placeholder:text-subtle focus:border-[var(--cx-focus-border)] focus:shadow-[var(--cx-focus-halo)]"
+              className="mt-1.5 w-full resize-none rounded-xl border border-[var(--cx-field-border)] bg-[var(--cx-field)] px-4 py-3 font-sans text-base text-primary md:text-[calc(15px*var(--ws-fs))] outline-none transition-[border-color,box-shadow] placeholder:text-subtle focus:border-[var(--cx-focus-border)] focus:shadow-[var(--cx-focus-halo)]"
             />
           </label>
 

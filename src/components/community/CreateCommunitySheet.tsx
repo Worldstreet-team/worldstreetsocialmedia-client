@@ -133,7 +133,7 @@ export default function CreateCommunitySheet({
             "rubbish"): one screen, a big title, a cover, three fields and
             one button. */}
         <div className="flex shrink-0 items-center justify-between gap-3 px-5 pb-2 pt-5">
-          <h2 className="truncate font-display text-[calc(20px*var(--ws-fs))] font-semibold text-primary">
+          <h2 className="truncate font-display text-[calc(17px*var(--ws-fs))] font-bold text-primary md:text-[calc(20px*var(--ws-fs))] md:font-semibold">
             {t("community.new.title")}
           </h2>
           <motion.button

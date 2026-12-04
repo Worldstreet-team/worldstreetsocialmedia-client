@@ -189,6 +189,12 @@ export function StoriesRail({ compact }: { compact?: boolean | "thumbs" } = {}) 
 	// circle instead"). The tall cover card is retired; its sm: classes
 	// below are inert while this is false.
 	const card = false;
+	// The feed's own rail wears the prototype's sizes (owner 2026-12-03,
+	// round 3, TYPE-SPEC): 66px items 18px apart, a 62px ring of 2.5px with
+	// a 2.5px page gap round a 52px face, 12px names. The inbox thumbs and
+	// the bare circles keep their own. From md up only: a phone keeps the
+	// Figma rail (64px rings, 68px items; mobile first, owner 2026-12-04).
+	const spec = !thumbs && !circlesOnly;
 	const t = useT();
 	const [rail, setRail] = useAtom(storyRailAtom) as [
 		RailEntry[],
@@ -318,10 +324,13 @@ export function StoriesRail({ compact }: { compact?: boolean | "thumbs" } = {}) 
 			aria-hidden={collapsed}
 		>
 			<div className="min-h-0 overflow-hidden">
-				<div className={clsx(thumbs ? "py-1" : "py-2")}>
+				<div className={clsx(thumbs ? "py-1" : spec ? "py-2 md:py-0" : "py-2")}>
 					<div
 						ref={rootRef}
-						className={clsx("flex overflow-x-auto py-1.5 [scrollbar-width:none]", thumbs ? "gap-1 px-1" : "gap-3 px-3")}
+						className={clsx(
+							"flex overflow-x-auto [scrollbar-width:none]",
+							thumbs ? "gap-1 px-1 py-1.5" : spec ? "gap-3 px-3 py-1.5 md:gap-[18px] md:px-[22px] md:pb-3 md:pt-[18px]" : "gap-3 px-3 py-1.5",
+						)}
 					>
 			{/* self / add.
 			    Two shapes, one markup: a ringed circle with the name beneath it
@@ -343,7 +352,7 @@ export function StoriesRail({ compact }: { compact?: boolean | "thumbs" } = {}) 
 						// With no name beneath it, the column is just the circle —
 						// the 68px width and the gap were both reserving room for
 						// a label that is no longer rendered.
-						circlesOnly ? "w-16 gap-0" : thumbs ? "w-[72px] gap-1.5" : "w-[68px] gap-1.5",
+						circlesOnly ? "w-16 gap-0" : thumbs ? "w-[72px] gap-1.5" : "w-[68px] gap-1.5 md:w-[66px]",
 						card && "sm:w-[100px] sm:gap-0",
 					)}
 				aria-label={t("story.add")}
@@ -351,18 +360,23 @@ export function StoriesRail({ compact }: { compact?: boolean | "thumbs" } = {}) 
 				<span
 					data-story-ring
 					className={clsx(
-						"relative block h-16 w-16 rounded-pill p-[3px]",
+						"relative block rounded-pill",
+						spec ? "h-16 w-16 p-[3px] md:h-[62px] md:w-[62px] md:p-[5px]" : "h-16 w-16 p-[3px]",
 							card &&
 								"sm:h-[152px] sm:w-[100px] sm:rounded-xl sm:p-0",
 						upload
 							? ""
-							: self?.hasUnseen
-								? "ring-2 ring-brand"
-								: "ring-1 ring-hairline",
+							: spec
+								? self?.hasUnseen
+									? "ring-2 ring-brand md:bg-brand md:ring-0"
+									: "ring-1 ring-hairline md:bg-hairline md:ring-0"
+								: self?.hasUnseen
+									? "ring-2 ring-brand"
+									: "ring-1 ring-hairline",
 					)}
 				>
 					{upload && <UploadRing upload={upload} />}
-					<span className={clsx("relative block h-full w-full overflow-hidden rounded-pill bg-sunken", card && "sm:rounded-xl")}>
+					<span className={clsx("relative block h-full w-full overflow-hidden rounded-pill bg-sunken", spec && !upload && "md:ring-[2.5px] md:ring-page", card && "sm:rounded-xl")}>
 						{upload?.thumb ? (
 							// eslint-disable-next-line @next/next/no-img-element
 							<img
@@ -428,8 +442,9 @@ export function StoriesRail({ compact }: { compact?: boolean | "thumbs" } = {}) 
 				{/* Circle-only: name beneath. */}
 				<span
 					className={clsx(
-						"w-full truncate text-center font-sans text-[calc(12px*var(--ws-fs))] font-medium tabular-nums",
-						upload?.status === "failed" ? "text-danger" : upload ? "text-primary" : "text-muted",
+						"w-full truncate text-center font-sans text-[calc(12px*var(--ws-fs))] tabular-nums",
+						spec ? "font-medium md:font-normal" : "font-medium",
+						upload?.status === "failed" ? "text-danger" : upload ? "text-primary" : spec ? "text-muted md:text-primary/80" : "text-muted",
 						card && "sm:hidden",
 						circlesOnly ? "hidden" : "block",
 					)}
@@ -487,7 +502,7 @@ export function StoriesRail({ compact }: { compact?: boolean | "thumbs" } = {}) 
 						// With no name beneath it, the column is just the circle —
 						// the 68px width and the gap were both reserving room for
 						// a label that is no longer rendered.
-						circlesOnly ? "w-16 gap-0" : thumbs ? "w-[72px] gap-1.5" : "w-[68px] gap-1.5",
+						circlesOnly ? "w-16 gap-0" : thumbs ? "w-[72px] gap-1.5" : "w-[68px] gap-1.5 md:w-[66px]",
 						card && "sm:w-[100px] sm:gap-0",
 					)}
 						aria-label={name}
@@ -495,7 +510,8 @@ export function StoriesRail({ compact }: { compact?: boolean | "thumbs" } = {}) 
 						<span
 							data-story-ring
 							className={clsx(
-								"relative block h-16 w-16 rounded-pill",
+								"relative block rounded-pill",
+								spec ? "h-16 w-16 md:h-[62px] md:w-[62px]" : "h-16 w-16",
 							card &&
 								"sm:h-[152px] sm:w-[100px] sm:rounded-xl sm:p-0",
 								// The ring is the unseen state; live outranks it.
@@ -503,13 +519,15 @@ export function StoriesRail({ compact }: { compact?: boolean | "thumbs" } = {}) 
 								// avatar): gold into danger, a page-coloured
 								// gap inside it.
 								entry.isLive
-									? "bg-[linear-gradient(135deg,var(--color-brand),var(--color-danger))] p-1"
-									: entry.hasUnseen
-										? "p-[3px] ring-2 ring-brand"
-										: "p-[3px] ring-1 ring-hairline",
+									? clsx("bg-[linear-gradient(135deg,var(--color-brand),var(--color-danger))]", spec ? "p-1 md:p-[5px]" : "p-1")
+									: spec
+										? clsx("p-[3px] md:p-[5px]", entry.hasUnseen ? "ring-2 ring-brand md:bg-brand md:ring-0" : "ring-1 ring-hairline md:bg-hairline md:ring-0")
+										: entry.hasUnseen
+											? "p-[3px] ring-2 ring-brand"
+											: "p-[3px] ring-1 ring-hairline",
 							)}
 						>
-							<span className={clsx("relative block h-full w-full overflow-hidden bg-sunken", "rounded-pill", entry.isLive && "ring-2 ring-page", card && "sm:rounded-xl")}>
+							<span className={clsx("relative block h-full w-full overflow-hidden bg-sunken", "rounded-pill", spec ? clsx(entry.isLive && "ring-2 ring-page", "md:ring-[2.5px] md:ring-page") : entry.isLive && "ring-2 ring-page", card && "sm:rounded-xl")}>
 								{cover?.type === "video" ? (
 									// eslint-disable-next-line jsx-a11y/media-has-caption
 									<video
@@ -554,7 +572,7 @@ export function StoriesRail({ compact }: { compact?: boolean | "thumbs" } = {}) 
 						</span>
 
 						{/* Circle-only: name beneath. */}
-						<span className={clsx("w-full truncate text-center font-sans text-[calc(12px*var(--ws-fs))] font-medium", card && "sm:hidden", circlesOnly ? "hidden" : "block", thumbs ? "text-primary" : "text-muted")}>
+						<span className={clsx("w-full truncate text-center font-sans text-[calc(12px*var(--ws-fs))]", spec ? "font-medium text-muted md:font-normal md:text-primary/80" : "font-medium", card && "sm:hidden", circlesOnly ? "hidden" : "block", thumbs ? "text-primary" : !spec && "text-muted")}>
 							{/* Thumbs: the first name, whole, in the ink the chat rows
 							    use; a truncated @handle under a face read as broken. */}
 							{thumbs ? name.split(" ")[0] : `@${name}`}

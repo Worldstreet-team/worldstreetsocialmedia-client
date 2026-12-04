@@ -235,14 +235,14 @@ function ColumnHead({
   children?: React.ReactNode;
 }) {
   return (
-    <div className="mb-4 flex min-h-10 items-center justify-between gap-3">
+    <div className="mb-4 flex min-h-10 items-center justify-between gap-3 md:mb-1.5 md:mt-2.5">
       <h2
         id={id}
-        className="flex items-baseline gap-2 font-display text-[calc(20px*var(--ws-fs))] font-semibold tracking-[-0.01em] text-primary"
+        className="flex items-baseline gap-2 font-display text-[calc(15px*var(--ws-fs))] font-semibold tracking-[-0.01em] text-primary md:font-sans md:text-[calc(12px*var(--ws-fs))] md:font-bold md:tracking-normal md:text-muted"
       >
         {title}
         {count && (
-          <span className="font-sans text-[calc(13px*var(--ws-fs))] font-normal text-muted tabular-nums">
+          <span className="font-sans text-[calc(13px*var(--ws-fs))] font-normal text-muted tabular-nums md:text-[calc(12px*var(--ws-fs))] md:text-subtle">
             {count}
           </span>
         )}
@@ -717,15 +717,19 @@ function VoiceDirectory() {
   });
 
   return (
-    <div className="w-full min-w-0 px-4 pb-nav pt-5 md:px-6 md:pb-10 md:pt-7 xl:px-8">
+    <div className="w-full min-w-0 px-4 pb-nav pt-5 md:px-0 md:pb-10 md:pt-0">
       {/* ── Header ─────────────────────────────────────────────────── */}
-      <header className="flex flex-wrap items-end gap-x-6 gap-y-4">
+      {/* The prototype's `.vhead` (owner 2026-12-03, round 3): sticky,
+          56px, 8px 16px, a 20px bold title with 12.5px lines around it and
+          a hairline under. The controls ride the same bar. md and up only:
+          a phone keeps the Figma head (mobile first, owner 2026-12-04). */}
+      <header className="flex flex-wrap items-end gap-x-6 gap-y-4 md:sticky md:top-0 md:z-sticky md:min-h-[56px] md:items-center md:gap-x-3.5 md:gap-y-2 md:border-b md:border-hairline md:bg-page md:px-4 md:py-2">
         <div className="min-w-0 flex-1 basis-[260px]">
-          <span className="flex items-center gap-1.5 font-sans text-[calc(13px*var(--ws-fs))] font-semibold text-primary">
-            <Waveform size={15} weight="bold" className="text-gold" />
+          <span className="flex items-center gap-1.5 font-sans text-[calc(13px*var(--ws-fs))] font-semibold text-primary md:text-[calc(12.5px*var(--ws-fs))] md:text-muted">
+            <Waveform size={15} weight="bold" className="text-gold md:size-[14px]" />
             {t("voice.eyebrow")}
           </span>
-          <h1 className="mt-1.5 flex flex-wrap items-center gap-2.5 font-display text-[calc(24px*var(--ws-fs))] font-semibold leading-tight tracking-[-0.02em] text-primary md:text-[calc(30px*var(--ws-fs))]">
+          <h1 className="mt-1.5 flex flex-wrap items-center gap-2.5 font-display text-[calc(17px*var(--ws-fs))] font-bold leading-tight tracking-[-0.02em] text-primary md:mt-0 md:text-[calc(20px*var(--ws-fs))] md:tracking-[-0.01em]">
             Talk markets, live.
             {demo && (
               <span className="rounded-pill bg-warning-chip px-2 py-0.5 font-sans text-[calc(10px*var(--ws-fs))] font-semibold uppercase tracking-[0.08em] text-warning">
@@ -737,7 +741,7 @@ function VoiceDirectory() {
               the topic chips it crowded that row (owner 2026-12-03,
               prototype port). */}
           {!showSkeleton && !offline && (
-            <p className="mt-1.5 flex items-center gap-1.5 font-sans text-[calc(13px*var(--ws-fs))] text-muted tabular-nums">
+            <p className="mt-1.5 flex items-center gap-1.5 font-sans text-[calc(13px*var(--ws-fs))] text-muted tabular-nums md:mt-0 md:text-[calc(12.5px*var(--ws-fs))]">
               <span className="h-1.5 w-1.5 rounded-pill bg-danger" />
               <span className="font-semibold text-primary">
                 {live.length} live
@@ -767,7 +771,7 @@ function VoiceDirectory() {
               }}
               placeholder={t("voice.searchPlaceholder")}
               aria-label={t("voice.searchPlaceholder")}
-              className="h-11 w-full rounded-pill border border-[var(--cx-field-border)] bg-[var(--cx-field)] pl-10 pr-4 font-sans text-base text-primary outline-none transition-[border-color,box-shadow] placeholder:text-subtle focus:border-[var(--cx-focus-border)] focus:shadow-[var(--cx-focus-halo)] sm:text-[calc(14px*var(--ws-fs))]"
+              className="h-11 w-full rounded-pill border border-[var(--cx-field-border)] bg-[var(--cx-field)] pl-10 pr-4 font-sans text-base text-primary outline-none transition-[border-color,box-shadow] placeholder:text-subtle focus:border-[var(--cx-focus-border)] focus:shadow-[var(--cx-focus-halo)] sm:text-[calc(14px*var(--ws-fs))] md:text-[calc(15px*var(--ws-fs))] md:placeholder:text-muted"
             />
           </label>
           <button
@@ -775,7 +779,7 @@ function VoiceDirectory() {
             onClick={() => setSettingsOpen(true)}
             aria-label="Space Voice settings"
             title="Space Voice settings"
-            className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-pill bg-primary/5 text-primary ring-1 ring-inset ring-hairline transition-colors hover:bg-primary/10"
+            className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-pill bg-primary/5 text-primary md:h-10 md:w-10 ring-1 ring-inset ring-hairline transition-colors hover:bg-primary/10"
           >
             <GearSix size={20} />
           </button>
@@ -783,7 +787,7 @@ function VoiceDirectory() {
             {...press}
             type="button"
             onClick={() => setCreating(true)}
-            className="flex h-11 shrink-0 cursor-pointer items-center gap-1.5 rounded-pill bg-brand px-5 font-sans text-[calc(14px*var(--ws-fs))] font-semibold text-brand-on transition-[background-color,box-shadow] hover:bg-brand-active hover:glow-cta"
+            className="flex h-11 shrink-0 cursor-pointer items-center gap-1.5 rounded-pill bg-brand px-5 font-sans text-[calc(14px*var(--ws-fs))] font-semibold md:h-9 md:px-[18px] md:text-[calc(15px*var(--ws-fs))] text-brand-on transition-[background-color,box-shadow] hover:bg-brand-active hover:glow-cta"
           >
             <Plus size={14} weight="bold" />
             {t("voice.create")}
@@ -791,8 +795,9 @@ function VoiceDirectory() {
         </div>
       </header>
 
-      {/* The topic chips have the row to themselves. */}
-      <div className="mt-6">
+      {/* The topic chips have the row to themselves (prototype `.chips`:
+          14px 16px). */}
+      <div className="mt-6 md:mt-0 md:px-4 md:py-3.5">
         <Tabs
           items={topicItems}
           value={vertical}
@@ -807,7 +812,7 @@ function VoiceDirectory() {
       {/* A refresh failed but the last answer is still on screen: say so,
           quietly, instead of pretending it is current. */}
       {loadFailed && !offline && !showSkeleton && (
-        <p className="mt-3 flex flex-wrap items-center gap-x-2 font-sans text-[calc(12.5px*var(--ws-fs))] text-muted">
+        <p className="mt-3 flex flex-wrap items-center gap-x-2 font-sans text-[calc(12.5px*var(--ws-fs))] text-muted md:mt-0 md:px-4">
           Couldn't refresh the rooms. This is what was on a moment ago.
           <button
             type="button"
@@ -820,7 +825,7 @@ function VoiceDirectory() {
       )}
 
       {offline ? (
-        <div className="mt-8">
+        <div className="mt-8 md:mt-4 md:px-4">
           <SpaceEmptyState
             kind="offline"
             title="Couldn't load the rooms"
@@ -829,7 +834,7 @@ function VoiceDirectory() {
           />
         </div>
       ) : (
-        <div className="mt-8 grid items-start gap-x-8 gap-y-12 lg:grid-cols-[minmax(0,1fr)_minmax(300px,340px)] xl:grid-cols-[minmax(0,1fr)_380px] xl:gap-x-10">
+        <div className="mt-8 grid items-start gap-x-8 gap-y-12 md:mt-1 md:gap-y-6 md:px-4 lg:grid-cols-[minmax(0,1fr)_minmax(300px,340px)] xl:grid-cols-[minmax(0,1fr)_380px] xl:gap-x-10">
           {/* ── Now ─────────────────────────────────────────────────── */}
           <section aria-labelledby="voice-now" className="min-w-0">
             <ColumnHead
@@ -841,13 +846,13 @@ function VoiceDirectory() {
             </ColumnHead>
 
             {showSkeleton ? (
-              <div className="flex flex-col gap-5">
+              <div className="flex flex-col gap-5 md:gap-4">
                 <NowSpaceCardSkeleton featured />
                 <NowSpaceCardSkeleton />
                 <NowSpaceCardSkeleton />
               </div>
             ) : (
-              <div className="flex flex-col gap-5 animate-content-in">
+              <div className="flex flex-col gap-5 animate-content-in md:gap-4">
                 {yourRoom && (
                   <YourRoomBar
                     row={yourRoom.row}

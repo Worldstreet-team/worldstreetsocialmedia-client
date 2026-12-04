@@ -121,9 +121,15 @@ export const PulsePill = ({ entry, onDismiss, onHold, pillRef }: PulsePillProps)
 					>
 						{entry.card ?? (
 							<div
-								className={`flex min-h-12 items-center gap-3 py-1 ${
+								// TYPE-SPEC Pulse (owner 2026-12-03, prototype port,
+								// Round 3): the `.pulse` pill is min-height 40 with
+								// padding 0 6 0 14; `.pc` adds 8px on the right, so a
+								// pill with nothing trailing ends 14px in. Gap 9px.
+								// From md up; a phone keeps HEAD's 48px Figma pill
+								// (mobile first, owner 2026-12-04).
+								className={`flex min-h-12 items-center gap-3 py-1 md:min-h-10 md:gap-[9px] md:py-0 md:pl-[14px] ${
 									entry.lead ? "pl-1.5" : "pl-4"
-								} ${trailing ? "pr-1.5" : "pr-4"}`}
+								} ${trailing ? "pr-1.5" : "pr-4 md:pr-[14px]"}`}
 							>
 								{entry.onPress ? (
 									<button
@@ -131,7 +137,7 @@ export const PulsePill = ({ entry, onDismiss, onHold, pillRef }: PulsePillProps)
 										onClick={entry.onPress}
 										disabled={entry.busy}
 										aria-busy={entry.busy}
-										className="-my-1 flex min-h-12 min-w-0 flex-1 cursor-pointer items-center gap-3 text-left disabled:cursor-default"
+										className="-my-1 flex min-h-12 min-w-0 flex-1 cursor-pointer items-center gap-3 text-left md:my-0 md:min-h-10 md:gap-[9px] disabled:cursor-default"
 									>
 										{body}
 									</button>
@@ -141,7 +147,7 @@ export const PulsePill = ({ entry, onDismiss, onHold, pillRef }: PulsePillProps)
 									// biome-ignore lint/a11y/noStaticElementInteractions: keyboard path is the dismiss button and Escape
 									// biome-ignore lint/a11y/useKeyWithClickEvents: same
 									<span
-										className={`flex min-w-0 flex-1 items-center gap-3 ${
+										className={`flex min-w-0 flex-1 items-center gap-3 md:gap-[9px] ${
 											entry.dismissible ? "cursor-pointer" : ""
 										}`}
 										onClick={entry.dismissible ? dismiss : undefined}

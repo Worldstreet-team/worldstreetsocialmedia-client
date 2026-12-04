@@ -55,7 +55,7 @@ export default function ConfirmModal({
 					
 					role={isDestructive ? "alertdialog" : "dialog"}>
 						<div className="p-6">
-							<h3 className="mb-2 font-display text-[calc(20px*var(--ws-fs))] font-semibold leading-tight tracking-[-0.01em] text-primary">
+							<h3 className="mb-2 font-display text-[calc(17px*var(--ws-fs))] font-semibold md:text-[calc(20px*var(--ws-fs))] leading-tight tracking-[-0.01em] text-primary">
 								{title}
 							</h3>
 							<p className="font-sans text-[calc(15px*var(--ws-fs))] leading-relaxed text-muted">

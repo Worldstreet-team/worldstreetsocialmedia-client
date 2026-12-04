@@ -164,11 +164,11 @@ const KIND: Record<string, { glyph: any; key: string }> = {
  *  "Messages" title uses, so every block on the column reads as a header
  *  rather than a label (owner 2026-09-19). */
 const sectionTitle =
-	"mb-3 px-4 font-display text-[calc(20px*var(--ws-fs))] font-semibold leading-6 tracking-[-0.01em] text-primary";
+	"mb-3 px-4 font-display text-[calc(15px*var(--ws-fs))] font-semibold leading-6 tracking-[-0.01em] text-primary md:text-[calc(20px*var(--ws-fs))]";
 /** The same title without the row's own padding, for a header that shares
  *  its line with a control. */
 const sectionTitleBare =
-	"font-display text-[calc(20px*var(--ws-fs))] font-semibold leading-6 tracking-[-0.01em] text-primary";
+	"font-display text-[calc(15px*var(--ws-fs))] font-semibold leading-6 tracking-[-0.01em] text-primary md:text-[calc(20px*var(--ws-fs))]";
 
 /** A store that never changes; see `clientMount` in the list. */
 const subscribeNever = () => () => {};
@@ -351,7 +351,7 @@ export function ConversationList({
 		// The stand-in is the real thing with its data missing (owner
 		// 2026-09-20: the old one did not match the layout). Same block, same
 		// heading, the faces rail, the thumb, and rows at the row's own
-		// geometry: 48px avatar, gap-3, px-3 py-2. Anything known is drawn
+		// geometry: 44px avatar, gap-3, px-2 py-3. Anything known is drawn
 		// for real; only what the network owes is grey.
 		return (
 			<div className="flex flex-col px-2">
@@ -379,20 +379,20 @@ export function ConversationList({
 					{[0, 1, 2, 3, 4, 5, 6].map((i) => (
 						<div
 							key={i}
-							className="flex w-full items-center gap-3 rounded-xl px-3 py-2"
+							className="flex w-full items-center gap-3 rounded-xl px-3 py-2 md:px-2 md:py-3"
 						>
-							<span className="skeleton h-12 w-12 shrink-0 rounded-pill" />
+							<span className="skeleton h-12 w-12 shrink-0 rounded-pill md:h-11 md:w-11" />
 							<span className="flex min-w-0 flex-1 flex-col gap-1.5">
 								<span
 									className="skeleton h-[15px] rounded-[4px]"
 									style={{ width: `${[46, 62, 38, 54, 44, 58, 40][i]}%` }}
 								/>
 								<span
-									className="skeleton h-[13px] rounded-[4px]"
+									className="skeleton h-[13px] rounded-[4px] md:h-[14px]"
 									style={{ width: `${[70, 52, 64, 44, 74, 48, 60][i]}%` }}
 								/>
 							</span>
-							<span className="skeleton h-[11px] w-7 shrink-0 rounded-[4px]" />
+							<span className="skeleton h-[11px] w-7 shrink-0 rounded-[4px] md:h-[12.5px]" />
 						</div>
 					))}
 				</div>
@@ -507,7 +507,7 @@ export function ConversationList({
 										className="ws-cue-online absolute bottom-0 right-0 h-3 w-3 rounded-pill bg-success ring-2 ring-page"
 									/>
 								</span>
-								<span className="w-full truncate font-sans text-[calc(11px*var(--ws-fs))] font-medium text-muted">
+								<span className="w-full truncate font-sans text-[calc(11px*var(--ws-fs))] font-medium text-muted md:text-[calc(12px*var(--ws-fs))] md:font-normal md:text-primary/80">
 									{first}
 								</span>
 							</motion.button>
@@ -590,12 +590,16 @@ export function ConversationList({
 							// Softer, roomier rows (owner 2026-10-16, "more modern").
 							// WorldStreet DS (2026-12-02): a 16px chip, the selected
 							// wash and a resting hover one step under it.
-							"group relative flex w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors",
+							// Prototype `.crow` spacing (owner 2026-12-03, round 3): 12px
+							// 16px from the column edge (the list's px-2 plus this px-2),
+							// a 44px face, 12px gap. md and up; phones keep the Figma
+							// row (mobile first, owner 2026-12-04).
+							"group relative flex w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors md:px-2 md:py-3",
 							active ? "bg-primary/10" : "hover:bg-primary/5",
 						)}
 					>
 						<span className="relative shrink-0">
-							<span className="relative flex h-12 w-12 items-center justify-center overflow-hidden rounded-pill bg-raised">
+							<span className="relative flex h-12 w-12 items-center justify-center overflow-hidden rounded-pill bg-raised md:h-11 md:w-11">
 								{isGroup && !identity.avatar ? (
 									<Users className="h-6 w-6 text-muted" />
 								) : (
@@ -623,8 +627,8 @@ export function ConversationList({
 									className={clsx(
 										"truncate font-sans text-[calc(15px*var(--ws-fs))]",
 										unread
-											? "font-semibold text-primary"
-											: "font-medium text-primary",
+											? "font-semibold text-primary md:font-bold"
+											: "font-medium text-primary md:font-semibold",
 									)}
 								>
 									{identity.title}
@@ -669,7 +673,7 @@ export function ConversationList({
 
 							<span
 								className={clsx(
-									"mt-0.5 flex items-center gap-1 font-sans text-[calc(13px*var(--ws-fs))]",
+									"mt-0.5 flex items-center gap-1 font-sans text-[calc(14px*var(--ws-fs))] md:mt-0",
 									unread ? "font-medium text-primary" : "text-muted",
 								)}
 							>
@@ -728,11 +732,11 @@ export function ConversationList({
 						</span>
 						{/* Figma Conversation Row (2026-12-02): the time at the top of
 						    the trailing edge, brand while unread, the unread dot under it. */}
-						<span className="ml-1 flex shrink-0 flex-col items-end gap-1 self-stretch justify-center">
+						<span className="ml-1 flex shrink-0 flex-col items-end gap-1 self-stretch md:gap-[5px] justify-center">
 							{rowTime(conv) && (
 								<span
 									className={clsx(
-										"font-sans text-[calc(12px*var(--ws-fs))] tabular-nums",
+										"font-sans text-[calc(12px*var(--ws-fs))] tabular-nums md:text-[calc(12.5px*var(--ws-fs))]",
 										unread ? "font-medium text-gold" : "text-muted",
 									)}
 								>

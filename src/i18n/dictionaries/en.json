@@ -404,6 +404,8 @@
   "explore.expandSection": "Expand section",
   "notif.eyebrow": "Activity",
   "notif.markAllRead": "Mark all read",
+  "notif.group.new": "New",
+  "notif.group.earlier": "Earlier",
   "notif.tab.follows": "Allies",
   "notif.new": "new activity",
   "notif.verb.moderation": "removed one of your posts",

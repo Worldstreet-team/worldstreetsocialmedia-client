@@ -211,7 +211,7 @@ function Option({
       )}
     >
       {icon}
-      <span className="min-w-0 flex-1 truncate font-sans text-[calc(16px*var(--ws-fs))] font-medium text-primary">
+      <span className="min-w-0 flex-1 truncate font-sans text-[calc(15px*var(--ws-fs))] font-medium text-primary md:text-[calc(16px*var(--ws-fs))]">
         {label}
       </span>
       {selected && (

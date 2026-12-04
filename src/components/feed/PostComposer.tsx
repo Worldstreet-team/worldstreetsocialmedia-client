@@ -329,7 +329,10 @@ export const PostComposer = ({
 		const family = getComputedStyle(document.documentElement)
 			.getPropertyValue("--font-manrope")
 			.trim();
-		if (family) setPlaceholderFont(`400 17px ${family}, sans-serif`);
+		// The placeholder is drawn on a canvas, so it takes the editor's size
+		// by hand: 16px on a phone, 17px from md (TYPE-SPEC "Phones").
+		const px = window.matchMedia("(max-width: 767px)").matches ? 16 : 17;
+		if (family) setPlaceholderFont(`400 ${px}px ${family}, sans-serif`);
 	}, []);
 	// Marketing psychology: the prompt rotates so the empty box keeps asking
 	// a different question. Rotation pauses once the person starts typing.
@@ -1210,7 +1213,9 @@ export const PostComposer = ({
 							onChange={setContent}
 							onQueryChange={setMention}
 							onPaste={handlePaste}
-							className="w-full bg-transparent text-[calc(17px*var(--ws-fs))] leading-[1.75] text-primary caret-[var(--ws-brand-primary)] outline-none min-h-[inherit] font-sans whitespace-pre-wrap break-words"
+							// Phones: 16px and never below it, or iOS Safari zooms the page
+							// on focus (TYPE-SPEC "Phones", owner 2026-12-04).
+							className="w-full bg-transparent text-[length:max(16px,calc(16px*var(--ws-fs)))] md:text-[calc(17px*var(--ws-fs))] leading-[1.75] text-primary caret-[var(--ws-brand-primary)] outline-none min-h-[inherit] font-sans whitespace-pre-wrap break-words"
 						/>
 						{mention && (
 							<MentionAutocomplete
@@ -1541,7 +1546,7 @@ export const PostComposer = ({
 									// state is announced, and the hint below says so.
 									aria-invalid={Boolean(saleTitleMissing && salePrice)}
 									className={clsx(
-										"h-10 w-full min-w-0 flex-1 basis-full rounded-pill border bg-[var(--cx-field)] px-4 font-sans text-[calc(13px*var(--ws-fs))] text-primary outline-none transition-colors placeholder:text-subtle sm:basis-auto",
+										"h-10 w-full min-w-0 flex-1 basis-full rounded-pill border bg-[var(--cx-field)] px-4 font-sans text-[length:max(16px,calc(16px*var(--ws-fs)))] md:text-[calc(13px*var(--ws-fs))] text-primary outline-none transition-colors placeholder:text-subtle sm:basis-auto",
 										saleTitleMissing && salePrice
 											? "border-danger/50"
 											: "border-[var(--cx-field-border)] focus:border-credit/60",
@@ -1549,7 +1554,7 @@ export const PostComposer = ({
 								/>
 								<motion.label
 									variants={staggerItem}
-									className="flex h-10 items-center gap-1 rounded-pill bg-[var(--cx-field)] border border-[var(--cx-field-border)] px-3.5 font-sans text-[calc(13px*var(--ws-fs))] text-primary focus-within:border-credit/60 transition-colors"
+									className="flex h-10 items-center gap-1 rounded-pill bg-[var(--cx-field)] border border-[var(--cx-field-border)] px-3.5 font-sans text-[length:max(16px,calc(16px*var(--ws-fs)))] md:text-[calc(13px*var(--ws-fs))] text-primary focus-within:border-credit/60 transition-colors"
 								>
 									<span className="text-muted">$</span>
 									<input
@@ -1646,7 +1651,7 @@ export const PostComposer = ({
 												)
 											}
 											placeholder={`${t("poll.option")} ${i + 1}${i >= 2 ? ` (${t("poll.optional")})` : ""}`}
-											className="h-12 min-w-0 flex-1 rounded-xl border border-[var(--cx-field-border)] bg-[var(--cx-field)] px-4 font-sans text-[calc(15px*var(--ws-fs))] text-primary outline-none transition-[border-color,box-shadow] placeholder:text-subtle focus:border-[var(--cx-focus-border)] focus:shadow-[var(--cx-focus-halo)]"
+											className="h-12 min-w-0 flex-1 rounded-xl border border-[var(--cx-field-border)] bg-[var(--cx-field)] px-4 font-sans text-[length:max(16px,calc(16px*var(--ws-fs)))] text-primary outline-none transition-[border-color,box-shadow] placeholder:text-subtle focus:border-[var(--cx-focus-border)] focus:shadow-[var(--cx-focus-halo)] md:text-[calc(15px*var(--ws-fs))]"
 										/>
 										{i >= 2 && (
 											<button
@@ -1996,7 +2001,7 @@ export const PostComposer = ({
 							type="button"
 							className={clsx(
 								// h-11 on touch (44px target), the DS's 36px pill from sm up.
-								"px-5 h-10 shrink-0 rounded-pill font-semibold text-[calc(15px*var(--ws-fs))] font-sans transition-[background-color,box-shadow,color] flex items-center gap-2 cursor-pointer",
+								"px-5 h-10 shrink-0 rounded-pill font-semibold text-[calc(14px*var(--ws-fs))] md:text-[calc(15px*var(--ws-fs))] font-sans transition-[background-color,box-shadow,color] flex items-center gap-2 cursor-pointer",
 								// While it posts the pill stays gold with its spinner
 								// (Figma 08, Publishing); otherwise disabled is a wash.
 								isPosting

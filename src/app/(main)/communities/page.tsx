@@ -240,8 +240,11 @@ export default function CommunitiesPage() {
 		.filter((r) => !r.joined)
 		.sort((a, b) => b.membersCount - a.membersCount)
 		.slice(0, 3);
+	// The prototype's `.sec` (owner 2026-12-03, round 3): 12px bold muted,
+	// 10px 16px 6px around it. Sentence case, no tracking. md and up; phones
+	// keep the Figma 20px display titles (mobile first, owner 2026-12-04).
 	const label =
-		"font-display text-[calc(20px*var(--ws-fs))] font-semibold text-primary";
+		"font-sans text-[calc(13px*var(--ws-fs))] font-semibold text-primary md:text-[calc(12px*var(--ws-fs))] md:font-bold md:text-muted";
 	const unjoined = filtered.filter((r) => !r.joined);
 
 	const TABS = [
@@ -268,7 +271,7 @@ export default function CommunitiesPage() {
 			    communities should be like the home for the for you and
 			    following ... same clean style"): the tab row IS the header, a
 			    small + at the end. */}
-			<header className="sticky top-0 z-sticky h-14 border-b border-hairline bg-page">
+			<header className="sticky top-0 z-sticky h-14 md:h-[50px] border-b border-hairline bg-page">
 				<h1 className="sr-only">{t("nav.communities")}</h1>
 				<div className="flex h-full items-stretch">
 					<Tabs
@@ -302,20 +305,20 @@ export default function CommunitiesPage() {
 					{/* Communities v2: in some, they lead as tiles; in none, the
 					    top three for you lead with one way to see them all. */}
 					{mine.length > 0 ? (
-						<section className="animate-rise px-4 pb-1 pt-5" style={{ animationDelay: "60ms" }}>
-							<h2 className={clsx(label, "mb-3")}>{t("community.yours")}</h2>
+						<section className="animate-rise px-4 pb-1 pt-5 md:px-0 md:pb-2 md:pt-4" style={{ animationDelay: "60ms" }}>
+							<h2 className={clsx(label, "mb-3 md:mx-4 md:mb-1.5 md:mt-2.5")}>{t("community.yours")}</h2>
 							<MyCommunitiesRail communities={mine} onCreate={() => setCreating(true)} />
 						</section>
 					) : (
 						top.length > 0 && (
-							<section className="animate-rise pt-5" style={{ animationDelay: "60ms" }}>
-								<div className="flex items-center justify-between gap-3 px-4 pb-2">
+							<section className="animate-rise pt-5 md:pt-[18px]" style={{ animationDelay: "60ms" }}>
+								<div className="flex items-center justify-between gap-3 px-4 pb-2 md:pb-0.5">
 									<h2 className={label}>{t("community.topForYou")}</h2>
 									<motion.button
 										type="button"
 										{...press}
 										onClick={() => setTab("explore")}
-										className="flex h-9 cursor-pointer items-center gap-1.5 rounded-pill bg-primary/5 px-4 font-sans text-[calc(14px*var(--ws-fs))] font-medium text-primary ring-1 ring-inset ring-hairline transition-colors hover:bg-primary/10"
+										className="flex h-9 cursor-pointer items-center gap-1.5 rounded-pill bg-primary/5 px-4 font-sans text-[calc(14px*var(--ws-fs))] font-medium md:h-[34px] md:px-[13px] md:text-[calc(13.5px*var(--ws-fs))] text-primary ring-1 ring-inset ring-hairline transition-colors hover:bg-primary/10"
 									>
 										{t("community.exploreAll")}
 										<ArrowRight size={14} />
@@ -329,7 +332,7 @@ export default function CommunitiesPage() {
 					)}
 
 					{posts.length > 0 && (
-						<h2 className={clsx(label, "px-4 pb-2 pt-6")}>
+						<h2 className={clsx(label, "px-4 pb-2 pt-6 md:mx-4 md:mb-1.5 md:mt-[18px] md:px-0 md:pb-0 md:pt-0")}>
 							{home?.popular ? t("community.popular") : t("community.fromYours")}
 						</h2>
 					)}
@@ -374,7 +377,7 @@ export default function CommunitiesPage() {
 				>
 					{/* Categories as solid chips; only ones that have communities. */}
 					{cats.length > 1 && (
-						<div className="flex gap-2 overflow-x-auto px-4 pb-1 pt-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+						<div className="flex gap-2 overflow-x-auto px-4 pb-1 pt-4 md:pb-3.5 md:pt-3.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
 							{[null, ...cats].map((c) => (
 								<motion.button
 									key={c ?? "all"}
@@ -383,10 +386,12 @@ export default function CommunitiesPage() {
 									onClick={() => setCat(c)}
 									aria-pressed={cat === c}
 									className={clsx(
-										"h-10 shrink-0 cursor-pointer rounded-pill px-4 font-sans text-[calc(14px*var(--ws-fs))] transition-colors",
+										// The prototype's `.chip`: 36px, 15px in, 14px 500.
+										// md and up; phones keep the Figma 40px chip.
+										"h-10 shrink-0 cursor-pointer rounded-pill px-4 font-sans text-[calc(14px*var(--ws-fs))] transition-colors md:h-9 md:px-[15px]",
 										cat === c
-											? "bg-primary font-semibold text-page"
-											: "bg-primary/5 font-medium text-muted ring-1 ring-inset ring-hairline hover:bg-primary/10 hover:text-primary",
+											? "bg-primary font-semibold text-page md:font-medium md:ring-1 md:ring-inset md:ring-primary"
+											: "bg-primary/5 font-medium text-muted ring-1 ring-inset ring-hairline hover:bg-primary/10 hover:text-primary md:bg-surface md:text-primary/80",
 									)}
 								>
 									{c ? resolveCategoryLabel(c) || c : t("community.all")}
@@ -395,7 +400,7 @@ export default function CommunitiesPage() {
 						</div>
 					)}
 
-					<div className="px-4 pb-1 pt-3">
+					<div className="px-4 pb-1 pt-3 md:pt-1">
 						<div className="group relative">
 							<MagnifyingGlass
 								size={19}
@@ -406,17 +411,17 @@ export default function CommunitiesPage() {
 								onChange={(e) => setQuery(e.target.value)}
 								placeholder={t("community.search")}
 								// text-base on mobile or iOS Safari zooms on focus.
-								className="h-12 w-full rounded-pill border border-[var(--cx-field-border)] bg-[var(--cx-field)] pl-12 pr-4 font-sans text-base text-primary outline-none transition-[border-color,box-shadow] placeholder:text-subtle focus:border-[var(--cx-focus-border)] focus:shadow-[var(--cx-focus-halo)] sm:text-[calc(15px*var(--ws-fs))]"
+								className="h-12 w-full rounded-pill border border-[var(--cx-field-border)] bg-[var(--cx-field)] pl-12 pr-4 font-sans text-base text-primary outline-none transition-[border-color,box-shadow] placeholder:text-subtle md:h-11 md:placeholder:text-muted focus:border-[var(--cx-focus-border)] focus:shadow-[var(--cx-focus-halo)] sm:text-[calc(15px*var(--ws-fs))]"
 							/>
 						</div>
 					</div>
 
-					<h2 className={clsx(label, "px-4 pb-2 pt-6")}>{t("community.discover")}</h2>
+					<h2 className={clsx(label, "px-4 pb-2 pt-6 md:mx-4 md:mb-1.5 md:mt-4 md:px-0 md:pb-0 md:pt-0")}>{t("community.discover")}</h2>
 
 					{dirLoading ? (
-						<div className="flex flex-col gap-2 p-4">
+						<div className="flex flex-col gap-2 p-4 md:gap-5 md:py-2.5">
 							{[0, 1, 2, 3].map((i) => (
-								<div key={i} className="skeleton h-[92px] rounded-2xl" />
+								<div key={i} className="skeleton h-[92px] rounded-2xl md:h-[228px] md:rounded-[22px]" />
 							))}
 						</div>
 					) : filtered.length === 0 ? (

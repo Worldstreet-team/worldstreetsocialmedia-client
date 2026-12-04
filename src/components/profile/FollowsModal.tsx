@@ -325,7 +325,7 @@ export default function FollowsModal({
 												<div className="flex flex-col flex-1 min-w-0">
 													<Link
 														href={`/profile/${user.username}`}
-														className="font-semibold text-[calc(16px*var(--ws-fs))] truncate flex items-center gap-1 hover:underline font-sans text-primary"
+														className="font-semibold text-[calc(15px*var(--ws-fs))] md:text-[calc(16px*var(--ws-fs))] truncate flex items-center gap-1 hover:underline font-sans text-primary"
 													>
 														{user.firstName} {user.lastName}
 														<UserBadges

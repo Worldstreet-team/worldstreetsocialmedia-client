@@ -240,15 +240,15 @@ function Action({
 	return (
 		// An Inspector row (settings/inspector.tsx): name, what it does, the
 		// action at the right edge. No icon; the red title carries the warning.
-		<div className="grid min-h-[56px] grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 border-b border-hairline py-2.5 first:border-t">
+		<div className="grid min-h-[56px] grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 border-b border-hairline py-2.5 first:border-t md:gap-x-3.5 md:py-3.5">
 			<span
-				className={`font-sans text-[calc(15px*var(--ws-fs))] font-medium ${
+				className={`font-sans text-[calc(15px*var(--ws-fs))] font-medium md:font-semibold ${
 					destructive ? "text-danger" : "text-primary"
 				}`}
 			>
 				{title}
 			</span>
-			<span className="col-start-1 row-start-2 pt-0.5 font-sans text-[calc(13px*var(--ws-fs))] leading-snug text-muted">
+			<span className="col-start-1 row-start-2 pt-0.5 font-sans text-[calc(13px*var(--ws-fs))] leading-snug text-muted md:text-[calc(13.5px*var(--ws-fs))]">
 				{caption}
 			</span>
 			<button

@@ -515,16 +515,18 @@ export default function Profile({ username }: { username?: string }) {
 	if (stateScene) {
 		const missing = stateScene === "missing";
 		return (
-			<div className="flex min-h-[60dvh] animate-pop flex-col items-center justify-center gap-3 px-6 py-8 text-center">
-				<StateArt scene={stateScene} className="mb-1 size-28" />
-				<h2 aria-live="polite" className="font-display text-[calc(20px*var(--ws-fs))] font-semibold text-primary">
+			// The prototype's .empty type (round 3): 17.5px 700 over 15px muted,
+			// md and up; phones keep the Figma (mobile first, owner 2026-12-04).
+			<div className="flex min-h-[60dvh] animate-pop flex-col items-center justify-center gap-3 px-6 py-8 text-center md:gap-1 md:py-14">
+				<StateArt scene={stateScene} className="mb-1 size-28 md:mb-2.5" />
+				<h2 aria-live="polite" className="font-display text-[calc(17px*var(--ws-fs))] font-bold text-primary md:font-sans md:text-[calc(17.5px*var(--ws-fs))]">
 					{retrying
 						? "Looking again"
 						: missing
 							? "This account doesn't exist"
 							: "Couldn't load this profile"}
 				</h2>
-				<p className="max-w-[36ch] font-sans text-[calc(15px*var(--ws-fs))] leading-relaxed text-muted">
+				<p className="max-w-[36ch] font-sans text-[calc(15px*var(--ws-fs))] leading-relaxed text-muted md:leading-[1.45]">
 					{missing
 						? `@${username} isn't on WorldSpace.`
 						: "Check your connection and try again."}
@@ -541,7 +543,7 @@ export default function Profile({ username }: { username?: string }) {
 									setRetrying(false);
 								}
 					}
-					className="mt-2 h-11 cursor-pointer rounded-pill bg-brand px-6 font-sans text-[calc(14px*var(--ws-fs))] font-semibold text-brand-on transition-[background-color,box-shadow] hover:bg-brand-active hover:glow-cta active:translate-y-px disabled:cursor-default disabled:opacity-60"
+					className="mt-2 h-11 cursor-pointer rounded-pill bg-brand px-6 md:mt-4 font-sans text-[calc(14px*var(--ws-fs))] font-semibold text-brand-on transition-[background-color,box-shadow] hover:bg-brand-active hover:glow-cta active:translate-y-px disabled:cursor-default disabled:opacity-60"
 				>
 					{missing ? t("common.back") : "Try again"}
 				</button>
@@ -712,11 +714,20 @@ export default function Profile({ username }: { username?: string }) {
 			</AnimatePresence>
 
 			{profileUser.isBlockedByThem && (
-				<div className="ws-card mx-4 mt-3 px-4 py-3">
+				// Phones keep the ws-card (mobile first, owner 2026-12-04); md
+				// and up the quiet card.
+				<>
+				<div className="ws-card mx-4 mt-3 px-4 py-3 md:hidden">
 					<span className="font-sans text-sm font-semibold text-muted">
 						You have been blocked by this user.
 					</span>
 				</div>
+				<div className="mx-4 mt-3 hidden rounded-[20px] border border-hairline bg-sunken px-4 py-3 md:block">
+					<span className="font-sans text-sm font-semibold text-muted">
+						You have been blocked by this user.
+					</span>
+				</div>
+				</>
 			)}
 
 			<ProfileAbout

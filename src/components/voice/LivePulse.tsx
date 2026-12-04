@@ -167,7 +167,7 @@ export function LivePulse() {
 						{LIVE_DOT}
 						{t("pulse.live.kicker")}
 					</div>
-					<div className="text-[calc(18px*var(--ws-fs))] font-semibold leading-snug text-primary">
+					<div className="text-[calc(16px*var(--ws-fs))] font-semibold leading-snug text-primary md:text-[calc(18px*var(--ws-fs))] md:font-bold md:tracking-[-0.01em]">
 						{row.title}
 					</div>
 					<div className="flex items-center gap-2 text-muted">

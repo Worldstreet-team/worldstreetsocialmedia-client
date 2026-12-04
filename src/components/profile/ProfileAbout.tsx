@@ -31,7 +31,7 @@ const BIO_TRUNCATE_LENGTH = 160;
  *  No overflow clip: that would move the baseline the label aligns to. */
 function RollingCount({ value }: { value: number }) {
   return (
-    <span className="relative inline-flex font-sans text-[calc(15px*var(--ws-fs))] font-semibold leading-5 tabular-nums text-primary">
+    <span className="relative inline-flex font-sans text-[calc(14px*var(--ws-fs))] font-semibold leading-5 tabular-nums text-primary md:text-[calc(14.5px*var(--ws-fs))] md:font-bold md:transition-colors md:duration-300 md:group-hover:text-gold">
       <AnimatePresence mode="popLayout" initial={false}>
         <motion.span key={value} {...swap} className="inline-block">
           {formatCompact(value)}
@@ -106,10 +106,14 @@ export function ProfileAbout({
     // Left-aligned and compact (owner 2026-12-03, prototype port): name and
     // badges, handle, bio, ONE meta line, the counts on one row. It used to
     // be a centred stack with a 28px name and number-over-label counts.
-    <div className="mt-2 flex flex-col items-start gap-3 px-4 text-left">
+    // The prototype's .pf (round 3): 0 16px 12px; name 10px under the
+    // avatar band, the bio 10px either side, the counts on one row.
+    // md and up; phones keep the Figma spacing (mobile first, owner
+    // 2026-12-04).
+    <div className="mt-2 flex flex-col items-start gap-3 px-4 text-left md:mt-0 md:gap-2.5 md:pb-3 md:pt-2.5">
       <div className="flex min-w-0 max-w-full flex-col items-start">
         <div className="flex max-w-full flex-wrap items-center gap-2">
-          <h2 className="flex min-w-0 items-center gap-1.5 font-display text-[calc(22px*var(--ws-fs))] font-semibold leading-7 tracking-[-0.01em] text-primary">
+          <h2 className="flex min-w-0 items-center gap-1.5 font-display text-[calc(20px*var(--ws-fs))] font-bold leading-7 md:font-sans md:text-[calc(22px*var(--ws-fs))] tracking-[-0.01em] text-primary">
             <span className="truncate">{fullName}</span>
             {/* This was declared as a prop and never rendered, so the one
                 place a person's marks matter most showed none of them. */}
@@ -139,12 +143,12 @@ export function ProfileAbout({
             </motion.button>
           )}
         </div>
-        <div className="max-w-full truncate font-sans text-[calc(14px*var(--ws-fs))] text-muted">@{username}</div>
+        <div className="max-w-full truncate font-sans text-[calc(14px*var(--ws-fs))] text-muted md:text-[calc(15px*var(--ws-fs))]">@{username}</div>
       </div>
 
       {/* break-words: one long unbroken token (a URL, a wallet address) used to
           push the whole column past the viewport. */}
-      <div className="max-w-[60ch] break-words font-sans text-[calc(15px*var(--ws-fs))] leading-relaxed text-primary/85">
+      <div className="max-w-[60ch] break-words font-sans text-[calc(15px*var(--ws-fs))] leading-relaxed text-primary/85 md:leading-[1.45] md:text-primary">
         {bio ? (
           <>
             {renderRichText(
@@ -201,24 +205,28 @@ export function ProfileAbout({
           Allies-then-Aligned while the modal reads the reverse makes the
           reader re-find their place every time. One row, number then label
           (prototype port, owner 2026-12-03); each pair is still a button. */}
-      <div className="flex items-center gap-5 font-sans">
+      {/* The prototype's .stats / .stat (round 3): 14.5px muted with the
+          number in ink, 22px apart; a hover lays a wash behind the pair and
+          turns the number brand. The wash is padded out by a negative
+          margin so the words still sit on the column's edge. */}
+      <div className="flex items-center gap-5 font-sans md:gap-[22px]">
         <button
           type="button"
           onClick={() => onOpenFollows("followers")}
-          className="group flex min-h-10 cursor-pointer items-center gap-1.5 rounded-md border-none bg-transparent p-0"
+          className="group flex min-h-10 cursor-pointer items-center gap-1.5 rounded-md border-none bg-transparent p-0 md:-mx-[9px] md:gap-[5px] md:rounded-[10px] md:px-[9px] md:py-[5px] md:transition-colors md:duration-300 md:hover:bg-primary/5"
         >
           <RollingCount value={followersCount} />
-          <span className="text-[calc(14px*var(--ws-fs))] text-muted transition-colors group-hover:text-primary">
+          <span className="text-[calc(14px*var(--ws-fs))] text-muted transition-colors group-hover:text-primary md:text-[calc(14.5px*var(--ws-fs))] md:group-hover:text-muted">
             {t("profile.followers")}
           </span>
         </button>
         <button
           type="button"
           onClick={() => onOpenFollows("following")}
-          className="group flex min-h-10 cursor-pointer items-center gap-1.5 rounded-md border-none bg-transparent p-0"
+          className="group flex min-h-10 cursor-pointer items-center gap-1.5 rounded-md border-none bg-transparent p-0 md:-mx-[9px] md:gap-[5px] md:rounded-[10px] md:px-[9px] md:py-[5px] md:transition-colors md:duration-300 md:hover:bg-primary/5"
         >
           <RollingCount value={followingCount} />
-          <span className="text-[calc(14px*var(--ws-fs))] text-muted transition-colors group-hover:text-primary">
+          <span className="text-[calc(14px*var(--ws-fs))] text-muted transition-colors group-hover:text-primary md:text-[calc(14.5px*var(--ws-fs))] md:group-hover:text-muted">
             {t("profile.following")}
           </span>
         </button>

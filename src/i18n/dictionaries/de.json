@@ -343,6 +343,8 @@
   "explore.expandSection": "Abschnitt ausklappen",
   "notif.eyebrow": "Aktivität",
   "notif.markAllRead": "Alle als gelesen markieren",
+  "notif.group.new": "Neu",
+  "notif.group.earlier": "Früher",
   "notif.tab.follows": "Verbündete",
   "notif.new": "neue Aktivität",
   "notif.verb.like": "gefällt dein Beitrag",

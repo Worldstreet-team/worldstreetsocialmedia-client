@@ -399,7 +399,7 @@ function ListenerCount({ count }: { count: number }) {
   const t = useT();
   const label = formatCompact(count);
   return (
-    <span className="flex items-center gap-1.5 font-sans text-[calc(13px*var(--ws-fs))] font-semibold text-primary tabular-nums">
+    <span className="flex items-center gap-1.5 font-sans text-[calc(13px*var(--ws-fs))] font-semibold text-primary tabular-nums md:text-[calc(13.5px*var(--ws-fs))]">
       <Headphones size={16} className="text-muted" />
       <span className="relative inline-flex overflow-hidden">
         <AnimatePresence mode="popLayout" initial={false}>
@@ -424,12 +424,15 @@ function StageFaces({
   large: boolean;
 }) {
   const t = useT();
-  const face = large ? "h-12 w-12" : "h-10 w-10";
-  const cell = large ? "w-14" : "w-12";
+  // The lead card's stage is the prototype's `.spk` (owner 2026-12-03,
+  // round 3): 64px faces, 13.5px names, 8px apart. md and up; phones keep
+  // the Figma 48px stage (mobile first, owner 2026-12-04).
+  const face = large ? "h-12 w-12 md:h-16 md:w-16" : "h-10 w-10";
+  const cell = large ? "w-14 md:w-[72px]" : "w-12";
   return (
     <ul
       aria-label={t("voice.onStageLabel")}
-      className="flex min-w-0 flex-wrap gap-x-1.5 gap-y-2"
+      className="flex min-w-0 flex-wrap gap-x-1.5 gap-y-2 md:gap-2"
     >
       {faces.map((person) => (
         <li
@@ -442,11 +445,14 @@ function StageFaces({
               face,
             )}
           >
-            <SafeAvatar src={person.avatar} sizes={large ? "48px" : "40px"} />
+            <SafeAvatar src={person.avatar} sizes={large ? "64px" : "40px"} />
           </span>
           <span
             className={clsx(
-              "w-full truncate text-center font-sans text-[calc(11.5px*var(--ws-fs))]",
+              "w-full truncate text-center font-sans",
+              large
+                ? "text-[calc(11.5px*var(--ws-fs))] md:text-[calc(13.5px*var(--ws-fs))]"
+                : "text-[calc(11.5px*var(--ws-fs))]",
               person.role === "host" ? "font-semibold text-primary" : "text-muted",
             )}
           >
@@ -464,7 +470,14 @@ function StageFaces({
           >
             +{formatCompact(extra)}
           </span>
-          <span className="w-full truncate text-center font-sans text-[calc(11.5px*var(--ws-fs))] text-muted">
+          <span
+            className={clsx(
+              "w-full truncate text-center font-sans text-muted",
+              large
+                ? "text-[calc(11.5px*var(--ws-fs))] md:text-[calc(12px*var(--ws-fs))]"
+                : "text-[calc(11.5px*var(--ws-fs))]",
+            )}
+          >
             more
           </span>
         </li>
@@ -548,7 +561,7 @@ export function NowSpaceCard({
   const loud = featured && !row.isHost && !row.joined;
 
   return (
-    <article className="@container group lit relative rounded-2xl">
+    <article className="@container group lit relative rounded-2xl md:rounded-[26px]">
       <SpaceArt row={row} hero={featured} />
       {/* Hover lightens one step, never scales. */}
       <span
@@ -557,11 +570,14 @@ export function NowSpaceCard({
       />
       <div
         className={clsx(
-          "relative flex flex-col",
-          featured ? "gap-3 p-5 @md:p-6" : "gap-3 p-4 @md:p-5",
+          // The prototype's `.room` (owner 2026-12-03, round 3): radius 26,
+          // 18px in, a 13px top line, a 23px title on the lead card. md and
+          // up; phones keep the Figma card (mobile first, owner 2026-12-04).
+          "relative flex flex-col gap-3 md:p-[18px]",
+          featured ? "p-5 max-md:@md:p-6" : "p-4 max-md:@md:p-5",
         )}
       >
-        <div className="flex min-w-0 items-center gap-1.5 font-sans text-[calc(12px*var(--ws-fs))] text-muted">
+        <div className="flex min-w-0 items-center gap-1.5 font-sans text-[calc(12px*var(--ws-fs))] text-muted md:gap-2 md:text-[calc(13px*var(--ws-fs))] md:text-primary/80">
           <LiveBadge />
           <ElapsedTimer
             since={row.startedAt}
@@ -590,10 +606,10 @@ export function NowSpaceCard({
 
         <h3
           className={clsx(
-            "line-clamp-2 font-display font-semibold leading-snug text-primary",
+            "line-clamp-2 font-display leading-snug text-primary",
             featured
-              ? "text-[calc(19px*var(--ws-fs))] @md:text-[calc(22px*var(--ws-fs))]"
-              : "text-[calc(16px*var(--ws-fs))]",
+              ? "text-[calc(17px*var(--ws-fs))] font-semibold max-md:@md:text-[calc(18px*var(--ws-fs))] md:mb-1.5 md:mt-0.5 md:text-[calc(23px*var(--ws-fs))] md:font-bold md:tracking-[-0.01em]"
+              : "text-[calc(15px*var(--ws-fs))] font-semibold md:text-[calc(16px*var(--ws-fs))]",
           )}
         >
           {row.title}
@@ -610,8 +626,8 @@ export function NowSpaceCard({
             Join drop under the faces rather than crushing them. */}
         <div
           className={clsx(
-            "mt-1 flex flex-wrap gap-x-4 gap-y-3",
-            featured ? "items-end" : "items-center",
+            "mt-1 flex flex-wrap gap-x-4 gap-y-3 md:gap-x-2.5 md:text-[calc(13.5px*var(--ws-fs))]",
+            featured ? "items-end md:mt-2" : "items-center",
           )}
         >
           {featured ? (
@@ -627,7 +643,7 @@ export function NowSpaceCard({
             <span
               aria-hidden
               className={clsx(
-                "flex h-10 items-center rounded-pill px-5 font-sans text-[calc(14px*var(--ws-fs))] font-semibold transition-[background-color,box-shadow]",
+                "flex h-10 items-center rounded-pill px-5 font-sans text-[calc(14px*var(--ws-fs))] font-semibold transition-[background-color,box-shadow] md:h-[34px] md:px-4",
                 loud
                   ? "bg-brand text-brand-on group-hover:bg-brand-active group-hover:glow-cta"
                   : "bg-primary/10 text-primary ring-1 ring-inset ring-hairline group-hover:bg-primary/15",
@@ -657,8 +673,8 @@ export function NowSpaceCardSkeleton({ featured = false }: { featured?: boolean 
     <div aria-hidden className="@container">
     <div
       className={clsx(
-        "flex flex-col rounded-2xl bg-primary/5",
-        featured ? "gap-3 p-5 @md:p-6" : "gap-3 p-4 @md:p-5",
+        "flex flex-col gap-3 rounded-2xl bg-primary/5 md:rounded-[26px] md:p-[18px]",
+        featured ? "p-5 max-md:@md:p-6" : "p-4 max-md:@md:p-5",
       )}
     >
       <div className="flex items-center gap-2">
@@ -668,7 +684,7 @@ export function NowSpaceCardSkeleton({ featured = false }: { featured?: boolean 
       <span
         className={clsx(
           "skeleton rounded-md",
-          featured ? "h-6 w-4/5" : "h-5 w-3/4",
+          featured ? "h-6 w-4/5 md:h-7" : "h-5 w-3/4",
         )}
       />
       {featured && (
@@ -689,7 +705,7 @@ export function NowSpaceCardSkeleton({ featured = false }: { featured?: boolean 
           </span>
           <span className="skeleton h-5 w-5 rounded-pill" />
           <span className="skeleton h-3 w-24 rounded-pill" />
-          <span className="ml-auto skeleton h-10 w-[76px] rounded-pill" />
+          <span className="ml-auto skeleton h-10 w-[76px] rounded-pill md:h-[34px]" />
         </div>
       )}
       {featured && (
@@ -700,19 +716,19 @@ export function NowSpaceCardSkeleton({ featured = false }: { featured?: boolean 
             key={i}
             className={clsx(
               "flex flex-col items-center gap-1",
-              featured ? "w-14" : "w-12",
+              featured ? "w-14 md:w-[72px]" : "w-12",
             )}
           >
             <span
               className={clsx(
                 "skeleton rounded-pill",
-                featured ? "h-12 w-12" : "h-10 w-10",
+                featured ? "h-12 w-12 md:h-16 md:w-16" : "h-10 w-10",
               )}
             />
             <span className="skeleton h-2.5 w-8 rounded-pill" />
           </span>
         ))}
-        <span className="ml-auto skeleton h-10 w-[76px] rounded-pill" />
+        <span className="ml-auto skeleton h-10 w-[76px] rounded-pill md:h-[34px]" />
       </div>
       )}
     </div>
@@ -756,14 +772,17 @@ export function UpcomingSpaceRow({
   const t = useT();
   const when = row.scheduledFor ? new Date(row.scheduledFor) : null;
   return (
-    <div className="lit flex items-center gap-3.5 rounded-2xl bg-primary/5 p-3.5 transition-colors hover:bg-primary/[0.08]">
-      <div className="flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-lg bg-primary/[0.08] ring-1 ring-inset ring-hairline">
+    <div className="lit flex items-center gap-3.5 rounded-2xl bg-primary/5 p-3.5 transition-colors md:px-4 md:py-[13px] hover:bg-primary/[0.08]">
+      {/* The prototype's `.ldate` (owner 2026-12-03, round 3): 52 by 56,
+          radius 14, a 10.5px month over a 20px day. md and up; phones keep
+          the Figma tile (mobile first, owner 2026-12-04). */}
+      <div className="flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-lg bg-primary/[0.08] ring-1 ring-inset ring-hairline md:w-[52px] md:rounded-[14px] md:bg-surface md:ring-0">
         {when ? (
           <>
-            <span className="font-sans text-[calc(9px*var(--ws-fs))] font-semibold uppercase tracking-[0.08em] text-gold">
+            <span className="font-sans text-[calc(9px*var(--ws-fs))] font-semibold uppercase tracking-[0.08em] text-gold md:text-[calc(10.5px*var(--ws-fs))] md:font-bold">
               {when.toLocaleString([], { month: "short" })}
             </span>
-            <span className="font-display text-[calc(17px*var(--ws-fs))] font-semibold leading-none text-primary tabular-nums">
+            <span className="font-display text-[calc(17px*var(--ws-fs))] font-semibold leading-none text-primary tabular-nums md:text-[calc(20px*var(--ws-fs))] md:font-bold md:leading-[1.1]">
               {when.getDate()}
             </span>
           </>
@@ -771,11 +790,11 @@ export function UpcomingSpaceRow({
           <CalendarBlank size={18} className="text-muted" />
         )}
       </div>
-      <div className="flex min-w-0 flex-1 flex-col">
-        <span className="truncate font-sans text-[calc(15px*var(--ws-fs))] font-semibold text-primary">
+      <div className="flex min-w-0 flex-1 flex-col md:gap-[3px]">
+        <span className="truncate font-sans text-[calc(15px*var(--ws-fs))] font-semibold text-primary md:font-bold">
           {row.title}
         </span>
-        <span className="flex min-w-0 items-center gap-1 truncate font-sans text-[calc(13px*var(--ws-fs))] text-muted">
+        <span className="flex min-w-0 items-center gap-1 truncate font-sans text-[calc(13px*var(--ws-fs))] text-muted md:text-primary/80">
           {hostName(row.host)}
           <UserBadges
             isVerified={row.host.isVerified}
@@ -809,7 +828,7 @@ export function UpcomingSpaceRow({
             {...press}
             type="button"
             onClick={() => onStart(row)}
-            className="shrink-0 rounded-pill bg-danger px-4 h-10 font-sans text-[calc(13px*var(--ws-fs))] font-semibold text-white hover:opacity-90 transition-opacity cursor-pointer"
+            className="shrink-0 rounded-pill bg-danger px-4 h-10 md:px-3.5 md:h-[34px] font-sans text-[calc(13px*var(--ws-fs))] font-semibold text-white hover:opacity-90 transition-opacity cursor-pointer"
           >
             {t("voice.start")}
           </motion.button>
@@ -821,7 +840,7 @@ export function UpcomingSpaceRow({
           disabled={row.joined}
           onClick={() => onRemind(row)}
           className={clsx(
-            "shrink-0 rounded-pill px-4 h-10 font-sans text-[calc(13px*var(--ws-fs))] font-semibold transition-colors",
+            "shrink-0 rounded-pill px-4 h-10 md:px-3.5 md:h-[34px] font-sans text-[calc(13px*var(--ws-fs))] font-semibold transition-colors",
             row.joined
               ? "bg-primary/5 text-muted ring-1 ring-inset ring-hairline cursor-default"
               : "bg-primary text-page hover:bg-muted cursor-pointer",

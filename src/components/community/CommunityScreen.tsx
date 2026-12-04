@@ -243,7 +243,7 @@ export default function CommunityScreen({ slug }: { slug: string }) {
 	return (
 		<div className="flex min-h-dvh flex-col pb-nav md:pb-20">
 			{/* Frosted, no rule (owner 2026-10-16): the cover below leads. */}
-			<header className="sticky top-0 z-sticky flex h-16 items-center gap-3 border-b border-hairline bg-page px-3 sm:px-4">
+			<header className="sticky top-0 z-sticky flex h-16 items-center gap-3 border-b border-hairline bg-page px-3 sm:px-4 md:h-auto md:min-h-[56px] md:gap-3.5 md:py-2">
 				<button
 					type="button"
 					aria-label={t("common.back")}
@@ -252,7 +252,7 @@ export default function CommunityScreen({ slug }: { slug: string }) {
 				>
 					<ArrowLeft size={20} />
 				</button>
-				<h1 className="min-w-0 flex-1 truncate font-sans text-[calc(16px*var(--ws-fs))] font-semibold text-primary">
+				<h1 className="min-w-0 flex-1 truncate font-sans text-[calc(17px*var(--ws-fs))] font-bold text-primary md:font-display md:text-[calc(20px*var(--ws-fs))] md:tracking-[-0.01em]">
 					{community?.name ?? slug.replace(/-/g, " ")}
 				</h1>
 				{community?.isOwner && (
@@ -308,11 +308,11 @@ export default function CommunityScreen({ slug }: { slug: string }) {
 						<span className="relative mt-5 flex h-8 items-center rounded-pill bg-primary/5 px-3 font-sans text-[calc(13px*var(--ws-fs))] font-medium text-primary/85 ring-1 ring-inset ring-hairline">
 							{resolveCategoryLabel(community.category) || community.category}
 						</span>
-						<h2 className="relative mt-3 max-w-full break-words font-display text-[calc(30px*var(--ws-fs))] font-semibold leading-tight tracking-[-0.01em] text-primary">
+						<h2 className="relative mt-3 max-w-full break-words font-display text-[calc(20px*var(--ws-fs))] font-bold leading-tight md:text-[calc(30px*var(--ws-fs))] md:font-semibold tracking-[-0.01em] text-primary">
 							{community.name}
 						</h2>
 						{community.description && (
-							<p className="relative mt-2 max-w-[52ch] break-words font-sans text-[calc(16px*var(--ws-fs))] leading-relaxed text-muted">
+							<p className="relative mt-2 max-w-[52ch] break-words font-sans text-[calc(15px*var(--ws-fs))] leading-relaxed text-muted md:text-[calc(16px*var(--ws-fs))]">
 								{community.description}
 							</p>
 						)}

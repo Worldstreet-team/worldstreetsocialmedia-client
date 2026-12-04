@@ -1,6 +1,6 @@
 "use client";
 
-import { Tabs } from "@/components/ui/Tabs";
+import { SegTabs } from "@/components/ui/PageHeader";
 import { useT } from "@/i18n/client";
 
 export type ProfileTab = "posts" | "replies" | "street" | "media" | "likes";
@@ -9,6 +9,11 @@ export type ProfileTab = "posts" | "replies" | "street" | "media" | "likes";
 // has MADE visually, then the words.
 const KEYS: ProfileTab[] = ["media", "posts", "replies", "street", "likes"];
 
+/**
+ * The prototype's profile `.seg` (owner 2026-12-03, round 3): a full-width
+ * strip of equal 50px tabs with one sliding 3px brand underline and a
+ * hairline under it, flush with the column, in place of the pill row.
+ */
 export function ProfileTabs({
   active,
   onChange,
@@ -18,14 +23,13 @@ export function ProfileTabs({
 }) {
   const t = useT();
   return (
-    <div className="mt-3 pb-2">
-      <Tabs
-        items={KEYS.map((key) => ({ key, label: t(`profile.tab.${key}`) }))}
-        value={active}
-        onChange={onChange}
-        ariaLabel={t("profile.tabsLabel")}
-        size="lg"
-      />
-    </div>
+    <SegTabs
+      items={KEYS.map((key) => ({ key, label: t(`profile.tab.${key}`) }))}
+      value={active}
+      onChange={onChange}
+      ariaLabel={t("profile.tabsLabel")}
+      // Phones keep the Figma pill row (mobile first, owner 2026-12-04).
+      phone={{ wrap: "mt-3 pb-2", size: "lg" }}
+    />
   );
 }

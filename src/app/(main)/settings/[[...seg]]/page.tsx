@@ -64,6 +64,7 @@ import { LOCALE_COOKIE, LOCALES, type Locale } from "@/i18n/config";
 import { MAX_INTERESTS, MIN_INTERESTS } from "@/data/categories";
 import { normalizeCategoryIds } from "@/lib/categories";
 import { useT } from "@/i18n/client";
+import { useIsPhone } from "@/hooks/useIsPhone";
 
 const LANGUAGE_NAMES: Record<Locale, string> = {
 	en: "English",
@@ -88,6 +89,7 @@ const LANGUAGE_NAMES: Record<Locale, string> = {
  */
 export default function SettingsPage() {
 	const t = useT();
+	const isPhone = useIsPhone();
 	const { toast } = useToast();
 	const [user, setUser] = useAtom(userAtom);
 	const { resolvedTheme, setTheme } = useTheme();
@@ -312,9 +314,12 @@ export default function SettingsPage() {
 				    put while the groups scroll under it. */}
 				<header
 					data-settings-header
-					className="sticky top-0 z-sticky border-b border-hairline bg-page px-2 md:px-6 lg:px-12"
+					className="sticky top-0 z-sticky border-b border-hairline bg-page px-2 md:px-4"
 				>
-					<div className="flex h-16 items-center gap-2">
+					{/* The prototype's `.vhead` size (owner 2026-12-03, round 3):
+					    56px, 8px 16px, md and up. Phones keep the Figma 64px bar
+					    (mobile first, owner 2026-12-04). */}
+					<div className="flex h-16 items-center gap-2 md:h-auto md:min-h-[56px] md:gap-3.5 md:py-2">
 						<Link
 							href="/settings"
 							aria-label="Back to settings"
@@ -347,14 +352,14 @@ export default function SettingsPage() {
 
 				<div
 					ref={detailRef}
-					className="flex w-full max-w-[880px] flex-col gap-7 px-4 pt-6 md:px-6 lg:px-12 lg:pt-8"
+					className="flex w-full max-w-[880px] flex-col gap-7 px-4 pt-6 md:gap-4 md:pb-12 md:pt-3"
 				>
 					{valid && (
 						<motion.div {...reveal(0)}>
-							<h1 className="font-display text-[calc(24px*var(--ws-fs))] font-semibold tracking-tight text-primary lg:text-[calc(28px*var(--ws-fs))]">
+							<h1 className="font-display text-[calc(17px*var(--ws-fs))] font-bold tracking-tight text-primary md:text-[calc(20px*var(--ws-fs))] md:tracking-[-0.01em]">
 								{t(activeDef.labelKey)}
 							</h1>
-							<p className="mt-2 max-w-[62ch] font-sans text-[calc(15px*var(--ws-fs))] leading-relaxed text-muted">
+							<p className="mt-2 max-w-[62ch] font-sans text-[calc(13px*var(--ws-fs))] leading-relaxed text-muted md:mt-0.5 md:text-[calc(12.5px*var(--ws-fs))] md:leading-snug">
 								{activeDef.caption}
 							</p>
 						</motion.div>
@@ -390,8 +395,9 @@ export default function SettingsPage() {
 									<motion.div
 										key="moved"
 										{...reveal(0)}
-										exit={{ opacity: 0, height: 0, marginBottom: -32 }}
-										className="flex items-center gap-3 overflow-hidden rounded-2xl border border-hairline bg-[var(--cx-surface)] px-4 py-3"
+										// The column gap it closes: 28px on a phone, 16px from md.
+										exit={{ opacity: 0, height: 0, marginBottom: isPhone ? -32 : -16 }}
+										className="flex items-center gap-3 overflow-hidden rounded-2xl border border-hairline bg-[var(--cx-surface)] px-4 py-3 md:rounded-[22px]"
 									>
 										<Info className="h-5 w-5 shrink-0 text-gold" />
 										<p className="min-w-0 flex-1 font-sans text-[calc(14px*var(--ws-fs))] leading-snug text-primary/85">
@@ -560,13 +566,13 @@ export default function SettingsPage() {
 						<>
 							{/* Identity: gives the page a subject rather than
 							    opening on a bare label/value list. */}
-							<motion.div {...reveal(0)} className="flex items-center gap-4 rounded-2xl border border-hairline bg-[var(--cx-surface)] p-4">
+							<motion.div {...reveal(0)} className="flex items-center gap-4 rounded-2xl border border-hairline bg-[var(--cx-surface)] p-4 md:rounded-[22px]">
 								<span className="relative h-14 w-14 shrink-0 overflow-hidden rounded-pill bg-sunken ring-1 ring-hairline">
 									<SafeAvatar src={user?.avatar} />
 								</span>
 								<div className="min-w-0">
 									<div className="flex items-center gap-1.5">
-										<span className="truncate font-display text-[calc(18px*var(--ws-fs))] font-semibold text-primary">
+										<span className="truncate font-display text-[calc(15px*var(--ws-fs))] font-semibold text-primary md:text-[calc(18px*var(--ws-fs))]">
 											{[user?.firstName, user?.lastName]
 												.filter(Boolean)
 												.join(" ") || user?.username}

@@ -11,6 +11,7 @@ import { userAtom } from "@/store/user.atom";
 import { bookmarksAtom, bookmarksLoadedAtom } from "@/store/bookmarks.atom";
 import { Bookmark } from "@/components/ui/icons";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { PageHeader } from "@/components/ui/PageHeader";
 import { useT } from "@/i18n/client";
 import { collapse } from "@/lib/motion-presets";
 
@@ -59,18 +60,13 @@ export default function BookmarksPage() {
 
 	return (
 		<div className="flex flex-col min-h-dvh pb-nav md:pb-20">
-			<header className="sticky top-0 z-sticky bg-page border-b border-hairline">
-				<div className="flex min-h-16 flex-col justify-center px-4 py-3">
-					<h1 className="font-display text-[calc(22px*var(--ws-fs))] font-semibold leading-tight text-primary">
-						{t("nav.bookmarks")}
-					</h1>
-					<div className="mt-0.5 font-sans text-[calc(13px*var(--ws-fs))] text-muted">
-						@{user?.username}
-					</div>
-				</div>
-			</header>
+			{/* The prototype's .vhead (owner 2026-12-03, round 3). */}
+			<PageHeader
+				title={t("nav.bookmarks")}
+				sub={user?.username ? `@${user.username}` : undefined}
+			/>
 
-			<div className="flex flex-col pt-2">
+			<div className="flex flex-col pt-2 md:pt-0">
 				{!isLoaded ? (
 					<div className="flex flex-col">
 						{[...Array(5)].map((_, i) => (
@@ -90,11 +86,13 @@ export default function BookmarksPage() {
 						</AnimatePresence>
 					</div>
 				) : (
-					<div className="py-10">
+					// The extra room is the phone's (Figma, mobile first, owner
+					// 2026-12-04); md and up the empty state carries its own.
+					<div className="py-10 md:py-0">
 						<EmptyState
 							icon={Bookmark}
 							title="Save posts for later"
- caption="Tap the bookmark on any post and it lands here only you can see your bookmarks."
+							caption="Tap the bookmark on any post and it lands here only you can see your bookmarks."
 						/>
 					</div>
 				)}

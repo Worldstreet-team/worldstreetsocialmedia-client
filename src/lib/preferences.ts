@@ -157,7 +157,9 @@ export const DEFAULTS: Preferences = {
 		// the browser's 16px on most phones here, so someone who has never
 		// opened Settings starts a step up. Anyone who chose a size keeps it,
 		// and "Match my device" is still one tap away.
-		textScale: 115,
+		// 100% since owner round 3 (2026-12-03): the prototype's type sizes
+		// (design-ref/TYPE-SPEC.md) are the design, and 115% blew them up.
+		textScale: 100,
 		colorVision: "off",
 		nonColorCues: false,
 		contrast: "auto",
@@ -261,7 +263,7 @@ function customAppearance(
  * The size someone gets before they choose one. On a phone it is their own
  * device's text size ("auto", owner 2026-10-01: "the texts are too big, the
  * default should be to match their devices on mobile"); on a desktop it
- * stays 115% (owner 2026-09-22). Only the unset case: any explicit choice,
+ * is 100% (owner 2026-12-03; it was 115% from 2026-09-22). Only the unset case: any explicit choice,
  * synced from the account, wins. Mirrored in the pre-paint script.
  */
 export const PHONE_QUERY = "(max-width: 767px), (pointer: coarse)";

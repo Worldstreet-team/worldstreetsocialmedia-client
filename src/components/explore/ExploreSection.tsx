@@ -28,6 +28,12 @@ type ExploreSectionProps = {
   | { collapsible?: false; sectionId?: never }
 );
 
+/** The prototype's `.sec` label (owner 2026-12-03, round 3): 12px 700
+ *  muted, sentence case. md and up; phones keep the Figma 20px display
+ *  title (mobile first, owner 2026-12-04). */
+const SEC_LABEL =
+  "min-w-0 font-sans text-[calc(13px*var(--ws-fs))] font-semibold text-primary md:truncate md:font-sans md:text-[calc(12px*var(--ws-fs))] md:font-bold md:text-muted";
+
 /**
  * One discovery block: eyebrow, optional live dot, optional trailing link.
  * Every section on Explore uses this so the eight blocks read as one page
@@ -100,10 +106,11 @@ export function ExploreSection({
 
   return (
     <section
-      className={clsx("animate-rise pt-8", !bleed && "px-4")}
+      // 18px between blocks, the label 6px above its rows (prototype .sec).
+      className={clsx("animate-rise pt-8 md:pt-[18px]", !bleed && "px-4")}
       style={{ animationDelay: `${delay}ms` }}
     >
-      <div className={clsx("mb-3 flex items-center gap-2", bleed && "px-4")}>
+      <div className={clsx("mb-3 flex items-center gap-2 md:mb-1.5 md:min-h-6", bleed && "px-4")}>
         {collapsible ? (
           // The row minus the trailing control is the target. `-my-3` keeps the
           // 40px hit target from adding 24px of height, so a collapsible header
@@ -117,13 +124,22 @@ export function ExploreSection({
             className="group -my-3 flex min-h-10 min-w-0 flex-1 cursor-pointer items-center gap-2 text-left"
           >
             {dot}
-            <h2 className="min-w-0 truncate font-display text-[calc(20px*var(--ws-fs))] font-semibold text-primary">
+            <h2 className={clsx(SEC_LABEL, "truncate transition-colors group-hover:text-primary")}>
               {label}
             </h2>
+            {/* 16px regular on a phone (Figma), 12px bold from md. */}
             <CaretDown
               size={16}
               className={clsx(
-                "shrink-0 text-muted transition-transform duration-200 group-hover:text-primary",
+                "shrink-0 text-muted transition-transform duration-200 group-hover:text-primary md:hidden",
+                collapsed && "-rotate-90",
+              )}
+            />
+            <CaretDown
+              size={12}
+              weight="bold"
+              className={clsx(
+                "hidden shrink-0 text-muted transition-transform duration-200 group-hover:text-primary md:block",
                 collapsed && "-rotate-90",
               )}
             />
@@ -131,7 +147,7 @@ export function ExploreSection({
         ) : (
           <>
             {dot}
-            <h2 className="min-w-0 flex-1 font-display text-[calc(20px*var(--ws-fs))] font-semibold text-primary">
+            <h2 className={clsx(SEC_LABEL, "flex-1")}>
               {label}
             </h2>
           </>
@@ -182,7 +198,7 @@ export function SectionLink({ href, children }: { href: string; children: React.
       href={href}
       // Stops a click from ever bubbling into a collapsible section's header.
       onClick={(e) => e.stopPropagation()}
-      className="shrink-0 rounded-pill px-2 py-1 font-sans text-[calc(14px*var(--ws-fs))] font-medium text-muted transition-colors hover:bg-primary/5 hover:text-primary"
+      className="shrink-0 rounded-pill px-2 py-1 font-sans text-[calc(14px*var(--ws-fs))] md:py-0.5 md:text-[calc(13px*var(--ws-fs))] font-medium text-muted transition-colors hover:bg-primary/5 hover:text-primary"
     >
       {children}
     </a>

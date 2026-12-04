@@ -343,6 +343,8 @@
   "explore.expandSection": "Expandir sección",
   "notif.eyebrow": "Actividad",
   "notif.markAllRead": "Marcar todo leído",
+  "notif.group.new": "Nuevas",
+  "notif.group.earlier": "Anteriores",
   "notif.tab.follows": "Aliados",
   "notif.new": "actividad nueva",
   "notif.verb.like": "le dio me gusta a tu publicación",

@@ -271,7 +271,7 @@ export default function EditProfileModal({
 				    without scrolling the form to its end. */}
 				<OverlayHeader onClose={onClose}>
 					<div className="min-w-0 flex-1">
-						<h2 className="truncate font-display text-[calc(18px*var(--ws-fs))] font-semibold text-primary">
+						<h2 className="truncate font-display text-[calc(17px*var(--ws-fs))] font-semibold text-primary md:text-[calc(18px*var(--ws-fs))]">
 							Edit profile
 						</h2>
 						<p className="truncate font-sans text-[calc(13px*var(--ws-fs))] text-muted">

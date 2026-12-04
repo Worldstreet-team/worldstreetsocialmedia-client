@@ -170,7 +170,9 @@ function GoingToggle({
       title={going ? "You'll get a reminder. Tap to take it back." : undefined}
       onClick={() => onToggle(row)}
       className={clsx(
-        "flex h-10 shrink-0 cursor-pointer items-center rounded-pill px-4 font-sans text-[calc(13px*var(--ws-fs))] font-semibold transition-[background-color,box-shadow]",
+        // The prototype's `.remind` (owner 2026-12-03, round 3): 34px, 14px
+        // in, md and up; phones keep 40px (mobile first, owner 2026-12-04).
+        "flex h-10 shrink-0 cursor-pointer items-center rounded-pill px-4 md:h-[34px] md:px-3.5 font-sans text-[calc(13px*var(--ws-fs))] font-semibold transition-[background-color,box-shadow]",
         going
           ? "bg-brand/10 text-gold ring-1 ring-inset ring-brand/30 hover:bg-brand/15"
           : next
@@ -218,7 +220,7 @@ function LaterEntry({
   const parts = when ? whenParts(when) : null;
 
   return (
-    <div className={clsx("relative pl-6", !last && "pb-8")}>
+    <div className={clsx("relative pl-6", !last && "pb-8 md:pb-[26px]")}>
       {/* The wire between this room and the next. */}
       {!last && (
         <span
@@ -237,7 +239,7 @@ function LaterEntry({
       {/* One meta line (prototype port, owner 2026-12-03): when, how far
           off, how many are going. */}
       {parts && (
-        <p className="flex min-w-0 flex-wrap items-center gap-x-1.5 font-sans text-[calc(13px*var(--ws-fs))] text-muted">
+        <p className="flex min-w-0 flex-wrap items-center gap-x-1.5 font-sans text-[calc(13px*var(--ws-fs))] text-muted md:text-primary/80">
           <span>
             <span
               className={clsx(
@@ -256,13 +258,13 @@ function LaterEntry({
       )}
       {row.scheduledFor && next && <NextCountdown target={row.scheduledFor} />}
 
-      <h3 className="mt-2 line-clamp-2 font-sans text-[calc(15px*var(--ws-fs))] font-semibold leading-snug text-primary">
+      <h3 className="mt-2 line-clamp-2 font-sans text-[calc(15px*var(--ws-fs))] font-semibold leading-snug text-primary md:mt-[3px] md:font-bold">
         {row.title}
       </h3>
 
       {/* The host and the action share a row; the faces of who is going
           join them when the column is wide enough. */}
-      <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2">
+      <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 md:mt-2.5 md:gap-x-3.5">
         <div className="flex min-w-0 flex-1 basis-[150px] items-center gap-3">
           <SpaceHostLine host={row.host} />
           <span className="hidden @md:inline-flex">
@@ -284,7 +286,7 @@ function LaterEntry({
                 {...press}
                 type="button"
                 onClick={() => onStart(row)}
-                className="flex h-10 shrink-0 cursor-pointer items-center rounded-pill bg-danger px-4 font-sans text-[calc(13px*var(--ws-fs))] font-semibold text-[#fafaf9] transition-opacity hover:opacity-90"
+                className="flex h-10 shrink-0 cursor-pointer items-center rounded-pill bg-danger px-4 md:h-[34px] md:px-3.5 font-sans text-[calc(13px*var(--ws-fs))] font-semibold text-[#fafaf9] transition-opacity hover:opacity-90"
               >
                 {t("voice.start")}
               </motion.button>
@@ -318,7 +320,9 @@ export function LaterTimeline({
 }) {
   const reduced = useReducedMotionConfig();
   return (
-    <ol className="@container lit rounded-2xl bg-surface p-5 md:p-6">
+    // The prototype's `.vlater` box (owner 2026-12-03, round 3): radius 22,
+    // a 1px hairline, rows 13px 16px in; md and up (phones: the Figma box).
+    <ol className="@container lit rounded-2xl bg-surface p-5 md:rounded-[22px] md:border md:border-hairline md:px-4 md:py-[13px]">
       <AnimatePresence initial={false}>
         {rows.map((row, i) => (
           <motion.li
@@ -349,12 +353,12 @@ export function LaterTimeline({
  *  clock on the first entry, and an action on every one. */
 export function LaterTimelineSkeleton({ count = 3 }: { count?: number }) {
   return (
-    <div aria-hidden className="lit rounded-2xl bg-surface p-5 md:p-6">
+    <div aria-hidden className="lit rounded-2xl bg-surface p-5 md:rounded-[22px] md:border md:border-hairline md:px-4 md:py-[13px]">
       {Array.from({ length: count }, (_, i) => (
         <div
           // biome-ignore lint/suspicious/noArrayIndexKey: placeholder rows
           key={i}
-          className={clsx("relative pl-6", i < count - 1 && "pb-8")}
+          className={clsx("relative pl-6", i < count - 1 && "pb-8 md:pb-[26px]")}
         >
           {i < count - 1 && (
             <span className="absolute bottom-0 left-[4px] top-[18px] w-px bg-hairline" />
@@ -368,7 +372,7 @@ export function LaterTimelineSkeleton({ count = 3 }: { count?: number }) {
           <div className="mt-3 flex items-center gap-2">
             <span className="skeleton h-5 w-5 rounded-pill" />
             <span className="skeleton h-3 w-24 rounded-pill" />
-            <span className="ml-auto skeleton h-10 w-[116px] rounded-pill" />
+            <span className="ml-auto skeleton h-10 w-[116px] rounded-pill md:h-[34px]" />
           </div>
         </div>
       ))}

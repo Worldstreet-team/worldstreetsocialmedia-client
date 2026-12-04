@@ -6,8 +6,9 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Check } from "@phosphor-icons/react";
 import { useAtom, useSetAtom } from "jotai";
 import { StateArt, type StateScene } from "@/components/ui/state-art/StateArt";
-import { Tabs } from "@/components/ui/Tabs";
+import { HEADER_CHIP, PageHeader, SegTabs } from "@/components/ui/PageHeader";
 import { useToast } from "@/components/ui/Toast/ToastContext";
+import { useIsPhone } from "@/hooks/useIsPhone";
 import { markNotificationsReadAction } from "@/lib/notification.actions";
 import { useGatewayRead } from "@/hooks/useGateway";
 import { cacheKeys, fetchCached,
@@ -226,21 +227,51 @@ export default function NotificationsPage() {
     [notifications, filter],
   );
 
+  // Split by the unread SNAPSHOT (not row.read, see unreadIds), keeping the
+  // list's own order inside each; `i` is the row's place on screen, which
+  // drives the first-screen rise.
+  const sections = (() => {
+    const fresh: { group: NotificationGroup; unread: boolean; i: number }[] = [];
+    const earlier: typeof fresh = [];
+    for (const group of groups) {
+      const unread = group.ids.some((id) => unreadIds.current.has(id));
+      (unread ? fresh : earlier).push({ group, unread, i: 0 });
+    }
+    [...fresh, ...earlier].forEach((row, i) => {
+      row.i = i;
+    });
+    return [
+      { key: "new", labelKey: "notif.group.new", rows: fresh },
+      { key: "earlier", labelKey: "notif.group.earlier", rows: earlier },
+    ];
+  })();
+
+  const isPhone = useIsPhone();
+  const renderRow = (group: NotificationGroup, unread: boolean, i: number) => (
+    <NotificationRow
+      key={group.key}
+      group={group}
+      unread={unread}
+      isLive={group.post?._id ? liveStreams.has(group.post._id) : false}
+      onOpen={openGroup}
+      onFollowBack={followBack}
+      open={openKey === group.key}
+      onToggle={(next) => toggleRow(group.key, next)}
+      followed={followingIds.includes(group.senders[0]?._id)}
+      delay={Math.min(i * 30, 300)}
+    />
+  );
+
   const totalUnread = unreadIds.current.size;
   const empty = EMPTY[filter];
 
   return (
     <div className="flex min-h-dvh flex-col pb-nav md:pb-20">
-      <header className="sticky top-0 z-sticky border-b border-hairline bg-page md:top-0">
-        <div className="flex min-h-16 items-center justify-between gap-3 px-4 py-3">
-          <div className="min-w-0">
-            <h1 className="font-display text-[calc(22px*var(--ws-fs))] font-semibold leading-tight text-primary">
-              {t("nav.notifications")}
-            </h1>
-            <span className="mt-0.5 block font-sans text-[calc(13px*var(--ws-fs))] text-muted">
-              {t("notif.eyebrow")}
-            </span>
-          </div>
+      {/* The prototype's .vhead + .seg (owner 2026-12-03, round 3). */}
+      <PageHeader
+        title={t("nav.notifications")}
+        sub={t("notif.eyebrow")}
+        trailing={
           <AnimatePresence>
             {totalUnread > 0 && (
               <motion.button
@@ -249,27 +280,28 @@ export default function NotificationsPage() {
                 {...press}
                 type="button"
                 onClick={markAllRead}
-                className="flex h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-pill bg-primary/5 px-4 font-sans text-[calc(14px*var(--ws-fs))] font-medium text-primary ring-1 ring-inset ring-hairline transition-colors hover:bg-primary/10"
+                className={HEADER_CHIP}
               >
-                <Check size={16} />
+                <Check size={16} className="md:size-[15px]" />
                 {t("notif.markAllRead")}
               </motion.button>
             )}
           </AnimatePresence>
-        </div>
-
-        <Tabs
-          items={FILTERS.map(({ key, labelKey }) => ({
-            key,
-            label: t(labelKey),
-            badge: counts[key],
-          }))}
-          value={filter}
-          onChange={setFilter}
-          ariaLabel={t("nav.notifications")}
-          className="px-4 pb-3"
-        />
-      </header>
+        }
+        tabs={
+          <SegTabs
+            items={FILTERS.map(({ key, labelKey }) => ({
+              key,
+              label: t(labelKey),
+              badge: counts[key],
+            }))}
+            value={filter}
+            onChange={setFilter}
+            ariaLabel={t("nav.notifications")}
+            phone={{ className: "px-4 pb-3" }}
+          />
+        }
+      />
 
       <AnimatePresence>
         {pending > 0 && (
@@ -295,21 +327,23 @@ export default function NotificationsPage() {
         )}
       </AnimatePresence>
 
-      <div className="flex flex-col gap-0.5 px-2 pt-2">
+      {/* A flat list: rows carry their own 14px 16px padding and a
+          hairline under each (prototype .nrow, owner 2026-12-03 round 3). */}
+      <div className="flex flex-col gap-0.5 px-2 pt-2 md:gap-0 md:px-0 md:pt-0">
         {loading && !retrying ? (
           [0, 1, 2, 3, 4, 5].map((i) => <NotificationRowSkeleton key={i} />)
         ) : failed || retrying || groups.length === 0 ? (
           // ONE art for every state here, so it morphs between them: the
           // filter's glyph, the cloud when the read failed, the magnifier
           // while Try again is in flight.
-          <div className="flex animate-pop flex-col items-center gap-3 px-6 py-12 text-center">
+          <div className="flex animate-pop flex-col items-center gap-3 px-6 py-12 text-center md:gap-1 md:py-14">
             <StateArt
               scene={retrying ? "search" : failed ? "offline" : empty.scene}
-              className="mb-1 size-28"
+              className="mb-1 size-28 md:mb-2.5"
             />
             <h2
               aria-live="polite"
-              className="font-display text-[calc(20px*var(--ws-fs))] font-semibold text-primary"
+              className="font-display text-[calc(17px*var(--ws-fs))] font-semibold text-primary md:font-sans md:text-[calc(17.5px*var(--ws-fs))] md:font-bold"
             >
               {retrying
                 ? "Looking again"
@@ -317,7 +351,7 @@ export default function NotificationsPage() {
                   ? t("notif.error.title")
                   : t(empty.title)}
             </h2>
-            <p className="max-w-[36ch] font-sans text-[calc(15px*var(--ws-fs))] leading-relaxed text-muted">
+            <p className="max-w-[36ch] font-sans text-[calc(14px*var(--ws-fs))] leading-relaxed text-muted md:text-[calc(15px*var(--ws-fs))] md:leading-[1.45]">
               {failed || retrying ? t("notif.error.caption") : t(empty.caption)}
             </p>
             {(failed || retrying) && (
@@ -336,21 +370,28 @@ export default function NotificationsPage() {
               </button>
             )}
           </div>
+        ) : isPhone ? (
+          // Phones keep the Figma list (mobile first, owner 2026-12-04):
+          // one list in the gateway's order, no section labels.
+          groups.map((group, i) =>
+            renderRow(group, group.ids.some((id) => unreadIds.current.has(id)), i),
+          )
         ) : (
-          groups.map((group, i) => (
-            <NotificationRow
-              key={group.key}
-              group={group}
-              unread={group.ids.some((id) => unreadIds.current.has(id))}
-              isLive={group.post?._id ? liveStreams.has(group.post._id) : false}
-              onOpen={openGroup}
-              onFollowBack={followBack}
-              open={openKey === group.key}
-              onToggle={(next) => toggleRow(group.key, next)}
-              followed={followingIds.includes(group.senders[0]?._id)}
-              delay={Math.min(i * 30, 300)}
-            />
-          ))
+          // "New" then "Earlier" (prototype .ngroup), each in its own
+          // order; a section with nothing in it shows no label.
+          sections.map((section) =>
+            section.rows.length === 0 ? null : (
+              <section key={section.key} aria-labelledby={`notif-group-${section.key}`}>
+                <h2
+                  id={`notif-group-${section.key}`}
+                  className="px-4 pb-1.5 pt-4 font-sans text-[calc(12px*var(--ws-fs))] font-bold text-muted"
+                >
+                  {t(section.labelKey)}
+                </h2>
+                {section.rows.map(({ group, unread, i }) => renderRow(group, unread, i))}
+              </section>
+            ),
+          )
         )}
       </div>
 

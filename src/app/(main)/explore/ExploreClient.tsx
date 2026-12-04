@@ -13,7 +13,7 @@ import { PostCard, type PostProps } from "@/components/feed/PostCard";
 import { ImpressionSensor } from "@/components/feed/ImpressionSensor";
 import { PostSkeleton } from "@/components/feed/PostSkeleton";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { Tabs } from "@/components/ui/Tabs";
+import { PageHeader, SegTabs } from "@/components/ui/PageHeader";
 import { useToast } from "@/components/ui/Toast/ToastContext";
 import { useT } from "@/i18n/client";
 import { mapApiPost } from "@/lib/post-mapper";
@@ -241,8 +241,10 @@ export default function ExploreClient({
 
   return (
     <div className="w-full min-w-0 pb-nav md:pb-10">
-      <div className="animate-rise px-4 pt-6" style={{ animationDelay: "40ms" }}>
-        <h1 className="font-display text-[calc(22px*var(--ws-fs))] font-semibold leading-tight text-primary">
+      {/* Phones keep the Figma head (mobile first, owner 2026-12-04): the
+          title scrolls away and only the search stays pinned. */}
+      <div className="animate-rise px-4 pt-6 md:hidden" style={{ animationDelay: "40ms" }}>
+        <h1 className="font-display text-[calc(17px*var(--ws-fs))] font-bold leading-tight text-primary">
           {t("nav.explore")}
         </h1>
         <span className="mt-0.5 block font-sans text-[calc(13px*var(--ws-fs))] text-muted">
@@ -250,63 +252,68 @@ export default function ExploreClient({
         </span>
       </div>
 
-      <div className="sticky top-0 z-sticky bg-page md:top-0">
-        <div className="px-4 pb-3 pt-3">
-          <div className="group relative">
-            <MagnifyingGlass
-              size={19}
-              className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted transition-colors group-focus-within:text-primary"
+      {/* The prototype's .vhead, column form (owner 2026-12-03, round 3):
+          title and its line, then the search inside the same sticky bar. */}
+      <PageHeader
+        title={t("nav.explore")}
+        sub={t("explore.eyebrow")}
+        phoneTitle={false}
+        tabs={
+          isSearching ? (
+            <SegTabs
+              items={[
+                { key: "top" as const, label: t("explore.tab.top") },
+                { key: "users" as const, label: t("explore.tab.users") },
+                { key: "posts" as const, label: t("explore.tab.posts") },
+              ]}
+              value={tab}
+              onChange={setTab}
+              ariaLabel={t("nav.explore")}
+              phone={{ className: "px-4 pb-3" }}
             />
-            <input
-              ref={inputRef}
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder={t("explore.placeholder")}
-              // text-base on mobile or iOS Safari zooms the page on focus.
-              className="h-12 w-full rounded-pill border border-[var(--cx-field-border)] bg-[var(--cx-field)] pl-12 pr-12 font-sans text-base text-primary outline-none transition-[border-color,box-shadow] placeholder:text-subtle focus:border-[var(--cx-focus-border)] focus:shadow-[var(--cx-focus-halo)] sm:text-[calc(15px*var(--ws-fs))]"
-            />
-            {/* The X answers a keystroke, so it cuts in (initial={false})
-                and only the leaving is animated. Centred with auto margins,
-                not a translate class: framer owns the transform here. */}
-            <AnimatePresence initial={false}>
-              {query && (
-                <motion.button
-                  key="clear"
-                  {...pop}
-                  initial={false}
-                  type="button"
-                  onClick={() => {
-                    setQuery("");
-                    inputRef.current?.focus();
-                  }}
-                  aria-label={t("explore.clear")}
-                  className="absolute inset-y-0 right-1 my-auto flex h-10 w-10 cursor-pointer items-center justify-center rounded-pill text-muted transition-colors hover:text-primary"
-                >
-                  <span className="flex h-6 w-6 items-center justify-center rounded-pill bg-primary/10">
-                    <X size={12} weight="bold" />
-                  </span>
-                </motion.button>
-              )}
-            </AnimatePresence>
-          </div>
-        </div>
-
-        {isSearching && (
-          <Tabs
-            items={[
-              { key: "top" as const, label: t("explore.tab.top") },
-              { key: "users" as const, label: t("explore.tab.users") },
-              { key: "posts" as const, label: t("explore.tab.posts") },
-            ]}
-            value={tab}
-            onChange={setTab}
-            ariaLabel={t("nav.explore")}
-            className="px-4 pb-3"
+          ) : undefined
+        }
+      >
+        <div className="group relative">
+          <MagnifyingGlass
+            size={19}
+            className="pointer-events-none absolute left-4 top-1/2 md:left-3.5 md:size-[18px] -translate-y-1/2 text-muted transition-colors group-focus-within:text-primary"
           />
-        )}
-
-        <div className="h-px bg-hairline" />
-      </div>
+          {/* The prototype's .search: a 44px pill on the surface that
+              takes the brand border and halo on focus. */}
+          <input
+            ref={inputRef}
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder={t("explore.placeholder")}
+            // text-base on mobile or iOS Safari zooms the page on focus.
+            className="h-12 w-full rounded-pill border border-[var(--cx-field-border)] bg-[var(--cx-field)] pl-12 pr-12 font-sans text-base text-primary outline-none transition-[border-color,background-color,box-shadow] placeholder:text-subtle focus:border-[var(--cx-focus-border)] focus:shadow-[var(--cx-focus-halo)] sm:text-[calc(15px*var(--ws-fs))] md:h-11 md:border-transparent md:bg-surface md:pl-10 md:pr-11 md:placeholder:text-muted md:focus:border-brand md:focus:bg-page"
+          />
+          {/* The X answers a keystroke, so it cuts in (initial={false})
+              and only the leaving is animated. Centred with auto margins,
+              not a translate class: framer owns the transform here. */}
+          <AnimatePresence initial={false}>
+            {query && (
+              <motion.button
+                key="clear"
+                {...pop}
+                initial={false}
+                type="button"
+                onClick={() => {
+                  setQuery("");
+                  inputRef.current?.focus();
+                }}
+                aria-label={t("explore.clear")}
+                className="absolute inset-y-0 right-1 my-auto md:right-0.5 flex h-10 w-10 cursor-pointer items-center justify-center rounded-pill text-muted transition-colors hover:text-primary"
+              >
+                <span className="flex h-6 w-6 items-center justify-center rounded-pill bg-primary/10">
+                  <X size={12} weight="bold" />
+                </span>
+              </motion.button>
+            )}
+          </AnimatePresence>
+        </div>
+      </PageHeader>
 
       {isSearching ? (
         <SearchResults
@@ -361,10 +368,12 @@ export default function ExploreClient({
           />
 
           <section
-            className="animate-rise mt-8"
+            className="animate-rise mt-8 md:mt-0 md:pt-[18px]"
             style={{ animationDelay: "520ms" }}
           >
-            <h2 className="px-4 pb-2 pt-1 font-display text-[calc(20px*var(--ws-fs))] font-semibold text-primary">
+            {/* The prototype's .sec: 12px 700 muted, 16px in, 6px above
+                the rows. */}
+            <h2 className="px-4 pb-2 pt-1 font-sans text-[calc(13px*var(--ws-fs))] font-semibold text-primary md:mb-1.5 md:pb-0 md:pt-0 md:font-sans md:text-[calc(12px*var(--ws-fs))] md:font-bold md:text-muted">
               {t("explore.section.popular")}
             </h2>
             {loading.trends ? (

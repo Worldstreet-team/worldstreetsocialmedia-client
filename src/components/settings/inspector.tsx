@@ -69,28 +69,33 @@ export function SettingGroup({
 			data-group={id}
 			className="-mx-3 scroll-mt-[128px] rounded-2xl px-3 pb-1 pt-3 transition-shadow lg:scroll-mt-[88px]"
 		>
-			<div className="px-1 pb-2.5">
+			{/* Sized as the prototype's `.sgrp` (owner 2026-12-03, round 3): a
+			    12px bold muted heading, a radius 22 group with 18px sides, and
+			    rows 14px tall-padded with a 15px semibold name over a 13.5px
+			    muted line. md and up; phones keep the Figma sizes (mobile
+			    first, owner 2026-12-04). */}
+			<div className="px-1 pb-2.5 md:pb-2">
 				<h3
 					className={clsx(
-						"font-sans text-[calc(14px*var(--ws-fs))] font-medium",
-						tone === "danger" ? "text-danger" : "text-primary/85",
+						"font-sans text-[calc(13px*var(--ws-fs))] font-semibold md:text-[calc(12px*var(--ws-fs))] md:font-bold",
+						tone === "danger" ? "text-danger" : "text-primary/85 md:text-muted",
 					)}
 				>
 					{title}
 				</h3>
 				{caption && (
-					<p className="mt-1 max-w-[62ch] font-sans text-[calc(13px*var(--ws-fs))] leading-snug text-muted">
+					<p className="mt-1 max-w-[62ch] font-sans text-[calc(13px*var(--ws-fs))] leading-snug text-muted md:mt-0.5 md:text-[calc(13.5px*var(--ws-fs))]">
 						{caption}
 					</p>
 				)}
 			</div>
 			<div
 				className={clsx(
-					"overflow-hidden rounded-2xl border bg-[var(--cx-surface)] px-4",
+					"overflow-hidden rounded-2xl border bg-[var(--cx-surface)] px-4 md:rounded-[22px] md:px-[18px] md:py-1",
 					tone === "danger" ? "border-danger/25" : "border-hairline",
 				)}
 			>
-				<div className="-my-px flex flex-col [&>*:last-child]:border-b-0">{children}</div>
+				<div className="-my-px flex flex-col md:my-0 md:[&>*:first-child]:border-t-0 [&>*:last-child]:border-b-0">{children}</div>
 			</div>
 		</section>
 	);
@@ -146,7 +151,7 @@ export function SettingRow({
 	return (
 		<div
 			className={clsx(
-				"grid min-h-[56px] grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 border-b border-hairline py-2.5 first:border-t",
+				"grid min-h-[56px] grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 border-b border-hairline py-2.5 first:border-t md:gap-x-3.5 md:py-3.5",
 				disabled && "opacity-60",
 			)}
 		>
@@ -156,7 +161,7 @@ export function SettingRow({
 					onClick={() => setOpen((v) => !v)}
 					aria-expanded={open}
 					aria-controls={hintId}
-					className="flex min-h-[40px] cursor-pointer items-center gap-1.5 text-left font-sans text-[calc(15px*var(--ws-fs))] font-medium text-primary lg:pointer-events-none lg:min-h-0 lg:cursor-default"
+					className="flex min-h-[40px] cursor-pointer items-center gap-1.5 text-left font-sans text-[calc(15px*var(--ws-fs))] font-medium text-primary md:font-semibold lg:pointer-events-none lg:min-h-0 lg:cursor-default"
 				>
 					{label}
 					{tag && <ScopeTag tag={tag} />}
@@ -170,7 +175,7 @@ export function SettingRow({
 					/>
 				</button>
 			) : (
-				<span className="flex items-center gap-1.5 font-sans text-[calc(15px*var(--ws-fs))] font-medium text-primary">
+				<span className="flex items-center gap-1.5 font-sans text-[calc(15px*var(--ws-fs))] font-medium text-primary md:font-semibold">
 					{label}
 					{tag && <ScopeTag tag={tag} />}
 				</span>
@@ -179,7 +184,7 @@ export function SettingRow({
 				<span
 					id={hintId}
 					className={clsx(
-						"col-start-1 row-start-2 max-w-[60ch] pb-1 pt-0.5 font-sans text-[calc(13px*var(--ws-fs))] leading-snug text-muted lg:block lg:pb-0",
+						"col-start-1 row-start-2 max-w-[60ch] pb-1 pt-0.5 font-sans text-[calc(13px*var(--ws-fs))] leading-snug text-muted md:text-[calc(13.5px*var(--ws-fs))] lg:block lg:pb-0",
 						!open && "hidden",
 					)}
 				>
@@ -262,7 +267,7 @@ export function PickerSheet<V extends string | number>({
 						className="relative max-h-[78dvh] w-full overflow-y-auto rounded-t-2xl bg-surface px-2 pb-[calc(12px+var(--ws-safe-bottom,0px))] pt-2 shadow-sheet"
 					>
 						<span aria-hidden className="mx-auto mb-2 block h-1 w-9 rounded-pill bg-primary/20" />
-						<h3 className="px-3 pb-3 pt-1 font-display text-[calc(18px*var(--ws-fs))] font-semibold text-primary">
+						<h3 className="px-3 pb-3 pt-1 font-display text-[calc(17px*var(--ws-fs))] font-semibold text-primary md:text-[calc(18px*var(--ws-fs))]">
 							{title}
 						</h3>
 						<motion.div variants={staggerParentFast} initial="hidden" animate="show">
@@ -280,7 +285,7 @@ export function PickerSheet<V extends string | number>({
 											onClose();
 										}}
 										className={clsx(
-											"flex min-h-[52px] w-full cursor-pointer items-center gap-3 rounded-lg px-3 text-left font-sans text-[calc(16px*var(--ws-fs))] transition-colors",
+											"flex min-h-[52px] w-full cursor-pointer items-center gap-3 rounded-lg px-3 text-left font-sans text-[calc(15px*var(--ws-fs))] transition-colors md:text-[calc(16px*var(--ws-fs))]",
 											active
 												? "bg-primary/10 font-medium text-primary"
 												: "font-normal text-primary/85 active:bg-primary/5",

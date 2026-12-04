@@ -278,7 +278,7 @@ export default function PostPageScreen({
 					>
 						<ArrowLeft className="w-5 h-5" />
 					</motion.button>
-					<h1 className="font-display text-[calc(20px*var(--ws-fs))] font-semibold leading-tight text-primary">
+					<h1 className="font-display text-[calc(17px*var(--ws-fs))] font-bold leading-tight text-primary md:text-[calc(20px*var(--ws-fs))] md:font-semibold">
 						{t("post.title")}
 					</h1>
 				</header>
@@ -338,7 +338,7 @@ export default function PostPageScreen({
 				>
 					<ArrowLeft className="w-5 h-5" />
 				</motion.button>
-				<h1 className="font-display text-[calc(20px*var(--ws-fs))] font-semibold leading-tight text-primary">
+				<h1 className="font-display text-[calc(17px*var(--ws-fs))] font-bold leading-tight text-primary md:text-[calc(20px*var(--ws-fs))] md:font-semibold">
 					{t("post.title")}
 				</h1>
 			</header>

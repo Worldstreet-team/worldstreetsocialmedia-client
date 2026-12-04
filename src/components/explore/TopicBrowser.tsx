@@ -60,10 +60,15 @@ export function TopicBrowser({
               onClick={() => setVertical(v.id)}
               aria-pressed={on}
               className={clsx(
-                "relative flex h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-pill bg-primary/5 px-4 font-sans text-[calc(14px*var(--ws-fs))] ring-1 ring-inset ring-hairline transition-colors",
+                // The prototype's .chip (owner 2026-12-03, round 3): 36px,
+                // 0 15px, 14px 500 on the surface with a hairline; the one
+                // that is on is inverted (the sliding ink fill below). md
+                // and up; phones keep the Figma 40px wash chip (mobile first,
+                // owner 2026-12-04).
+                "relative flex h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-pill bg-primary/5 px-4 font-sans text-[calc(14px*var(--ws-fs))] ring-1 ring-inset ring-hairline transition-colors md:h-9 md:border md:border-hairline md:bg-surface md:px-[15px] md:font-medium md:ring-0",
                 on
                   ? "font-semibold text-page"
-                  : "font-medium text-muted hover:text-primary",
+                  : "font-medium text-muted hover:text-primary md:text-primary/80",
               )}
             >
               {/* One fill that slides between chips, not a background each
@@ -73,7 +78,9 @@ export function TopicBrowser({
                   aria-hidden
                   layoutId={thumbId}
                   transition={thumbSpring}
-                  className="absolute inset-0 rounded-pill bg-primary"
+                  // -inset-px: covers the chip's hairline too, so the on
+                  // chip reads as one inverted pill.
+                  className="absolute inset-0 rounded-pill bg-primary md:-inset-px"
                 />
               )}
               <span className="relative flex items-center gap-1.5">
@@ -90,7 +97,7 @@ export function TopicBrowser({
           <motion.p
             key={active.id}
             {...swap}
-            className="mt-3 font-sans text-[calc(14px*var(--ws-fs))] leading-relaxed text-muted"
+            className="mt-3 font-sans text-[calc(14px*var(--ws-fs))] leading-relaxed text-muted md:mt-2.5 md:leading-[1.45]"
           >
             {active.blurb}
           </motion.p>
@@ -108,7 +115,7 @@ export function TopicBrowser({
         variants={staggerParentFast}
         initial="hidden"
         animate="show"
-        className="-mx-4 mt-3 grid auto-cols-max grid-flow-col grid-rows-2 gap-2 overflow-x-auto px-4 pb-1 snap-x [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="-mx-4 mt-3 md:mt-2.5 grid auto-cols-max grid-flow-col grid-rows-2 gap-2 overflow-x-auto px-4 pb-1 snap-x [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {CATEGORIES.filter((c) => c.vertical === vertical && !c.sensitive).map((c) => (
           <motion.button
@@ -120,7 +127,7 @@ export function TopicBrowser({
             // display label ("Stocks & Equities") appears in no post, so a
             // click searches the category's strongest keyword instead.
             onClick={() => onPick(c.keywords[0] ?? c.label)}
-            className="flex h-10 shrink-0 cursor-pointer snap-start items-center rounded-pill bg-primary/5 px-4 font-sans text-[calc(14px*var(--ws-fs))] font-medium text-primary/85 ring-1 ring-inset ring-hairline transition-colors hover:bg-primary/10 hover:text-primary"
+            className="flex h-10 shrink-0 cursor-pointer snap-start items-center rounded-pill bg-primary/5 px-4 font-sans text-[calc(14px*var(--ws-fs))] font-medium text-primary/85 ring-1 ring-inset ring-hairline transition-colors hover:bg-primary/10 hover:text-primary md:h-9 md:border md:border-hairline md:bg-surface md:px-[15px] md:text-primary/80 md:ring-0 md:hover:border-primary/20 md:hover:bg-surface"
           >
             {c.label}
           </motion.button>

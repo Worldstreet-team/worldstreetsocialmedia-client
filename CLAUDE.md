@@ -81,27 +81,26 @@ The whole client was re-skinned to the parent platform's design system
 (https://worldstreet-design-system.vercel.app/, WorldStreet skin) and the
 WORLDSTREET-BRANCH Figma (Greatness). Visual only: every behaviour, route,
 action, atom and prefs key was kept. Where a rule further down this file
-contradicts this section (black ground, Lagoon/cyan default, Poppins /
+contradicts this section (Poppins /
 Instrument Sans, "radii are tight", "never rounded-2xl", "only two shadows",
 "cards get no shadow", flat settings groups), THIS section
 wins. Architecture, behaviour, a11y and
 performance notes below still hold.
 
-- **Default look is stone + gold in both modes.** The saved ids `tide`
-  (palette) and `lagoon` (ground) are still the defaults, so no account
-  migration was needed; they now DRAW gold (`#EAB308` dark / `#EFBE04`
-  light, ink `#1C1917`) and stone (page `#0C0A09`, surface `#1C1917`,
-  raised `#242221`; light: paper `#FFFFFF`, ink `#0A0A0A`). The former
-  house cyan is the opt-in palette `cyan` (labelled Tide); the former
-  Lagoon ground is the opt-in `slate`. `heritage` was removed and
-  normalises to the default. Values: `globals.css` html[data-ws-theme]
-  blocks, `ws-palettes.css`, `ws-grounds.css`, `data/palettes.ts`,
-  `data/grounds.ts`, and the auth bridge page in `proxy.ts`.
+- **Colours are NOT part of the redesign** (owner 2026-12-04, confirmed
+  with the task owner): the house aqua/cyan palette (`tide`, the default)
+  and the original grounds (`lagoon`, the default) stay, exactly as on
+  `main`; so do the favicon, app icons and every illustration. ws-ds.css
+  derives from the existing tokens. Never introduce WorldStreet gold or
+  the stone ladder as a default; where a DS spec says "gold", read "the
+  brand token" (`bg-brand`, `text-gold`, `--ws-brand-primary`).
 - **`src/styles/ws-ds.css`** carries the DS `--cx-*` vocabulary (washes,
   hairline, field, focus border/halo, shadows sm–xl, radii, control
   heights, motion, `linear()` springs) plus the `ws-card` (wash + 20px +
-  corner-lit edge), `lit` and `glow-cta` utilities. Use tokens; never the
-  hexes.
+  corner-lit edge), `lit` and `glow-cta` utilities. Every `--cx-*` colour
+  is derived from the `--ws-*` tokens (ink washes from `--ws-text-primary`,
+  brand from `--ws-brand-*`), so it follows palette, ground and mode. Use
+  tokens; never hexes.
 - **Font: Manrope only** (next/font in `layout.tsx` → `--font-manrope`);
   headings take weight from size (500–600, never bold), body 400.
 - **Radii:** `rounded-sm` 6, `md` 8, `lg` 12, `xl` 16, `2xl` 20 (cards,
@@ -130,10 +129,10 @@ performance notes below still hold.
   view, repeated actions (Follow, Join) are neutral pills; chips select
   gold or `bg-primary/10`; DS fields are 48px, radius 16, `--cx-field` +
   focus border/halo; settings groups are hairline cards; stories are
-  CIRCLES (owner 2026-12-03, never rounded squares) with a gold-to-red
+  CIRCLES (owner 2026-12-03, never rounded squares) with a brand-to-red
   live ring; a post card's hover is an edge, not a lighter fill
   (`ws-card-hover` in ws-ds.css: hairline ring + corner-lit edge, mouse
-  only); the voice house art is stone + gold, kept quiet behind text; toasts are the Figma pill
+  only); the voice house art is main's, kept quiet behind text; toasts are the Figma pill
   with the tone disc on the right; sticky headers are solid, never blurred.
   Labels are sentence case; uppercase survives only on badges.
 - **Creator glass stays fixed dark** over media (MediaEditor, VideoEditor,
@@ -161,6 +160,8 @@ performance notes below still hold.
 - **Reference pack** (git-ignored, local only): `design-ref/REDESIGN-BRIEF.md`,
   `design-ref/FIGMA-SPEC.md`, `design-ref/figma/**` (655 captures; the Figma
   is view-only and the MCP cannot read it), `design-ref/ds/` (DS CSS).
+- **Mobile first (owner 2026-12-04):** phones follow the Greatness Figma; the
+  desktop prototype sizes (TYPE-SPEC) apply from md up.
 
 ## Design system
 

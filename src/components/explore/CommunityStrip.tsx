@@ -60,7 +60,7 @@ export function CommunityStrip({
     >
       <div className="relative grid gap-3 sm:grid-cols-2">
         {loading
-          ? [0, 1].map((i) => <div key={i} className="skeleton h-[124px] rounded-2xl" />)
+          ? [0, 1].map((i) => <div key={i} className="skeleton h-[124px] rounded-2xl md:h-[132px] md:rounded-[22px]" />)
           : (
             // Cascade once when the list lands. A joined card fades out and
             // the rest glide up; the one that takes its place rises alone.
@@ -85,7 +85,11 @@ export function CommunityStrip({
                 // out of the parent's cascade.
                 exit={staggerItem.exit}
                 transition={{ layout: snappySpring }}
-                className="ws-card flex gap-3 p-4"
+                // A quiet card (owner 2026-12-03, round 2/3): page-adjacent
+                // fill, one hairline, radius 22, no corner-lit ws-card. md
+                // and up; phones keep the Figma ws-card (mobile first,
+                // owner 2026-12-04).
+                className="flex gap-3 p-4 max-md:ws-card md:rounded-[22px] md:border md:border-hairline md:bg-sunken"
               >
                 <Link
                   href={`/communities/${row.slug}`}
@@ -103,7 +107,7 @@ export function CommunityStrip({
                 <div className="flex min-w-0 flex-1 flex-col gap-1">
                   <Link
                     href={`/communities/${row.slug}`}
-                    className="truncate font-sans text-[calc(15px*var(--ws-fs))] font-semibold text-primary hover:underline"
+                    className="truncate font-sans text-[calc(15px*var(--ws-fs))] font-semibold text-primary hover:underline md:text-[calc(16px*var(--ws-fs))] md:font-bold"
                   >
                     {row.name}
                   </Link>
@@ -112,7 +116,7 @@ export function CommunityStrip({
                     {t("community.members")}
                   </span>
                   {row.description && (
-                    <p className="line-clamp-2 font-sans text-[calc(14px*var(--ws-fs))] leading-snug text-primary/85">
+                    <p className="line-clamp-2 font-sans text-[calc(14px*var(--ws-fs))] leading-snug text-primary/85 md:text-[calc(14.5px*var(--ws-fs))] md:text-primary/80">
                       {row.description}
                     </p>
                   )}
@@ -120,7 +124,7 @@ export function CommunityStrip({
                     type="button"
                     onClick={() => onJoin(row)}
                     {...press}
-                    className="mt-1.5 h-9 self-start cursor-pointer rounded-pill bg-primary px-4 font-sans text-[calc(14px*var(--ws-fs))] font-semibold text-page transition-colors hover:bg-primary/85 active:translate-y-px"
+                    className="mt-1.5 h-9 self-start md:h-[34px] cursor-pointer rounded-pill bg-primary px-4 font-sans text-[calc(14px*var(--ws-fs))] font-semibold text-page transition-colors hover:bg-primary/85 active:translate-y-px"
                   >
                     {t("community.join")}
                   </motion.button>

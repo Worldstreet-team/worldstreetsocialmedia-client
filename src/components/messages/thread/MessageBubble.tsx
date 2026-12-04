@@ -244,7 +244,10 @@ export interface BubbleLift {
 	mine: boolean;
 }
 
-const R = "var(--chat-r, 22px)";
+// Prototype `.bub` radius 20 from md up (owner 2026-12-03, round 3); phones
+// keep the Figma 22 (mobile first, owner 2026-12-04) through `--ws-bub-r`,
+// set per breakpoint on the bubble. A theme's own `--chat-r` still wins.
+const R = "var(--chat-r, var(--ws-bub-r, 22px))";
 const RIN = "var(--chat-r-in, 6px)";
 // Exported so the composer's send disc wears the same fill. The fallback is
 // the brand token into its own deeper step with the brand's ink: it used to
@@ -878,10 +881,12 @@ export const MessageBubble = memo(function MessageBubble({
 						className={clsx(
 							// chat-bubble-ink: app ink classes inside mean the bubble's
 							// own ink (the embedded post, a failed upload's Retry).
-							"chat-bubble-ink relative min-w-0 max-w-full overflow-hidden",
+							"chat-bubble-ink relative min-w-0 max-w-full overflow-hidden [--ws-bub-r:22px] md:[--ws-bub-r:20px]",
 							// A GIF/photo-only bubble has no fill of its own, and
 							// neither do one to three emoji.
-							unfilled ? "p-0 text-primary" : "px-[14px] py-[9px]",
+							// Prototype `.bub` padding: 9px 13px 7px (round 3), md
+							// and up; phones keep 9px 14px.
+							unfilled ? "p-0 text-primary" : "px-[14px] py-[9px] md:px-[13px] md:pb-[7px] md:pt-[9px]",
 						)}
 						// Fill, ink and corners come from the thread's theme
 						// variables (theme pack 2026-09-10); the fallbacks are

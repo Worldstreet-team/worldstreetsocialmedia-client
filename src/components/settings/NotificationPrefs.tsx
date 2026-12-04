@@ -131,12 +131,12 @@ function Toggle({
 			onClick={onChange}
 			// The Inspector row (settings/inspector.tsx), as one switch button:
 			// name, what it does, the control at the right edge.
-			className="group grid min-h-[56px] cursor-pointer grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 border-b border-hairline py-2.5 text-left first:border-t disabled:opacity-60"
+			className="group grid min-h-[56px] cursor-pointer grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 border-b border-hairline py-2.5 text-left md:gap-x-3.5 md:py-3.5 first:border-t disabled:opacity-60"
 		>
-			<span className="font-sans text-[calc(15px*var(--ws-fs))] font-medium text-primary">
+			<span className="font-sans text-[calc(15px*var(--ws-fs))] font-medium text-primary md:font-semibold">
 				{label}
 			</span>
-			<span className="col-start-1 row-start-2 pt-0.5 font-sans text-[calc(13px*var(--ws-fs))] leading-snug text-muted">
+			<span className="col-start-1 row-start-2 pt-0.5 font-sans text-[calc(13px*var(--ws-fs))] leading-snug text-muted md:text-[calc(13.5px*var(--ws-fs))]">
 				{caption}
 			</span>
 			{/* Track + knob. No scale on press — the surface ladder does state. */}

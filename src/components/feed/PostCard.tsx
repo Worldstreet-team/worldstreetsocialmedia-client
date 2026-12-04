@@ -309,7 +309,7 @@ function RollingCount({ value }: { value: number }) {
     return (
         // No number, no slot: an empty count would leave the pill's gap
         // hanging after the glyph.
-        <span className={clsx("relative text-[calc(14px*var(--ws-fs))] font-medium font-sans tabular-nums", !label && "hidden")}>
+        <span className={clsx("relative text-[calc(13px*var(--ws-fs))] font-medium font-sans tabular-nums md:text-[calc(14px*var(--ws-fs))]", !label && "hidden")}>
             <RollingNumber value={value} format={formatCount} />
         </span>
     );
@@ -1447,9 +1447,11 @@ const PostCardBody = memo(
                                 href={`/profile/${post.author.username}`}
                                 className={clsx(
                                     "font-semibold leading-tight text-primary truncate font-sans hover:underline decoration-gold underline-offset-4",
+                                    // Phones: the TYPE-SPEC "Phones" scale (owner
+                                    // 2026-12-04), 15px names; md+ unchanged.
                                     compact
                                         ? "text-[calc(15px*var(--ws-fs))]"
-                                        : "text-[calc(17px*var(--ws-fs))] sm:text-[calc(16px*var(--ws-fs))]",
+                                        : "text-[calc(15px*var(--ws-fs))] md:text-[calc(16px*var(--ws-fs))]",
                                 )}
                             >
                                 {post.author.name}
@@ -1476,7 +1478,7 @@ const PostCardBody = memo(
                                 "mt-0.5 flex min-w-0 items-center gap-1.5 text-muted font-sans",
                                 compact
                                     ? "text-[calc(13px*var(--ws-fs))]"
-                                    : "text-[calc(14px*var(--ws-fs))] sm:text-[calc(13.5px*var(--ws-fs))]",
+                                    : "text-[calc(14px*var(--ws-fs))] md:text-[calc(13.5px*var(--ws-fs))]",
                             )}
                         >
                             {!compact && (
@@ -1685,8 +1687,15 @@ const PostCardBody = memo(
                         className={clsx(
                             "text-primary whitespace-pre-wrap [overflow-wrap:anywhere] font-normal font-sans tracking-tight pointer-events-none",
                             compact
-                                ? "mb-1 leading-[1.5] text-[calc(15px*var(--ws-fs))]"
-                                : "mb-2 leading-[1.55] text-[calc(18px*var(--ws-fs))] sm:text-[calc(16.5px*var(--ws-fs))]",
+                                ? "mb-1 leading-[1.4] text-[calc(15px*var(--ws-fs))] md:leading-[1.5]"
+                                : // Phones: 15px / 1.4 in a list, 17px on the
+                                  // post's own page (TYPE-SPEC "Phones").
+                                  clsx(
+                                      "mb-2 leading-[1.4] md:leading-[1.55] md:text-[calc(16.5px*var(--ws-fs))]",
+                                      post.isDetail
+                                          ? "text-[calc(17px*var(--ws-fs))]"
+                                          : "text-[calc(15px*var(--ws-fs))]",
+                                  ),
                         )}
                     >
                         {showingTranslation
@@ -1814,7 +1823,7 @@ const PostCardBody = memo(
                                 </span>
                             </span>
                             {post.repostOf.content && (
-                                <span className="block px-4 pt-2.5 pb-4 text-[calc(16px*var(--ws-fs))] leading-[1.5] text-primary font-sans line-clamp-4 whitespace-pre-wrap">
+                                <span className="block px-4 pt-2.5 pb-4 text-[calc(15px*var(--ws-fs))] leading-[1.4] md:text-[calc(16px*var(--ws-fs))] md:leading-[1.5] text-primary font-sans line-clamp-4 whitespace-pre-wrap">
                                     {post.repostOf.content}
                                 </span>
                             )}
@@ -2185,7 +2194,7 @@ const PostCardBody = memo(
                                     if (e.key === "Enter" && (shownLikes ?? 0) > 0)
                                         setLikersOpen(true);
                                 }}
-                                className={clsx("relative cursor-pointer text-[calc(14px*var(--ws-fs))] font-medium font-sans tabular-nums hover:underline", !formatCount(shownLikes) && "hidden")}
+                                className={clsx("relative cursor-pointer text-[calc(13px*var(--ws-fs))] font-medium font-sans tabular-nums hover:underline md:text-[calc(14px*var(--ws-fs))]", !formatCount(shownLikes) && "hidden")}
                             >
                                 {/* Rolls in the direction of change. */}
                                 <RollingNumber value={shownLikes} format={formatCount} />
@@ -2830,7 +2839,7 @@ function SaleStorefront({
         <div className="relative z-10 mb-2 overflow-hidden rounded-xl bg-surface pointer-events-auto">
             <div className="px-4 pt-4">
                 {sale.title && (
-                    <p className="font-sans text-[calc(15.5px*var(--ws-fs))] font-semibold leading-snug text-primary">
+                    <p className="font-sans text-[calc(15px*var(--ws-fs))] font-semibold leading-snug text-primary md:text-[calc(15.5px*var(--ws-fs))]">
                         {sale.title}
                     </p>
                 )}

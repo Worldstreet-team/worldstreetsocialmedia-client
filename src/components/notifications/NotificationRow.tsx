@@ -45,43 +45,54 @@ import {
 import { senderName, type NotificationGroup, type NotificationType } from "./types";
 
 /**
- * The type chip: a coloured wash behind a filled glyph, pinned to the avatar.
+ * The type glyph in the row's 44px icon column (prototype `.nic`, owner
+ * 2026-12-03 round 3): a bare glyph in the type's ink, no wash behind it.
  * Colours follow the app-wide notification map (like = danger, follow =
  * primary, reply = muted, repost = success, mention = gold, live = danger).
  */
 const FALLBACK_CHIP = {
-  classes: "bg-raised text-muted",
+  classes: "text-muted",
   glyph: Bell,
   weight: "fill" as const,
 };
 
 const CHIP: Record<NotificationType, { classes: string; glyph: Icon; weight: "fill" | "bold" }> = {
-  like: { classes: "bg-danger/15 text-danger", glyph: Heart, weight: "fill" },
-  repost: { classes: "bg-success/15 text-success", glyph: Repeat, weight: "bold" },
-  quote: { classes: "bg-success/15 text-success", glyph: Quotes, weight: "fill" },
-  reply: { classes: "bg-raised text-muted", glyph: ChatCircle, weight: "fill" },
-  follow: { classes: "bg-primary/12 text-primary", glyph: UserPlus, weight: "fill" },
-  mention: { classes: "bg-brand/15 text-gold", glyph: At, weight: "bold" },
-  live: { classes: "bg-danger/15 text-danger", glyph: Broadcast, weight: "fill" },
-  // Money reads as money: the one chip in the success tone with a coin.
-  sale: { classes: "bg-success/15 text-success", glyph: Coins, weight: "fill" },
-  gift: { classes: "bg-success/15 text-success", glyph: Gift, weight: "fill" },
+  like: { classes: "text-danger", glyph: Heart, weight: "fill" },
+  repost: { classes: "text-success", glyph: Repeat, weight: "bold" },
+  quote: { classes: "text-success", glyph: Quotes, weight: "fill" },
+  reply: { classes: "text-muted", glyph: ChatCircle, weight: "fill" },
+  follow: { classes: "text-primary", glyph: UserPlus, weight: "fill" },
+  mention: { classes: "text-gold", glyph: At, weight: "bold" },
+  live: { classes: "text-danger", glyph: Broadcast, weight: "fill" },
+  // Money reads as money: the success tone with a coin.
+  sale: { classes: "text-success", glyph: Coins, weight: "fill" },
+  gift: { classes: "text-success", glyph: Gift, weight: "fill" },
   // A platform notice, in the warning tone. Not a social event: it is the
   // platform telling you something happened to your content.
-  moderation: {
-    classes: "bg-warning/15 text-warning",
-    glyph: ShieldWarning,
-    weight: "fill",
-  },
-  message: { classes: "bg-raised text-primary", glyph: ChatCircle, weight: "fill" },
+  moderation: { classes: "text-warning", glyph: ShieldWarning, weight: "fill" },
+  message: { classes: "text-primary", glyph: ChatCircle, weight: "fill" },
   // The platform speaking to everyone at once: brand gold, a megaphone.
-  announcement: {
-    classes: "bg-brand/15 text-gold",
-    glyph: Megaphone,
-    weight: "fill",
-  },
-  // After a space: the Voice glyph from the nav, on the neutral chip.
-  space_recap: { classes: "bg-raised text-primary", glyph: Waveform, weight: "fill" },
+  announcement: { classes: "text-gold", glyph: Megaphone, weight: "fill" },
+  // After a space: the Voice glyph from the nav, in plain ink.
+  space_recap: { classes: "text-primary", glyph: Waveform, weight: "fill" },
+};
+
+/**
+ * Phones keep the Figma row (mobile first, owner 2026-12-04): the glyph sits
+ * on a coloured wash in a small chip pinned to the avatar. The wash per type,
+ * under the same ink as `CHIP`.
+ */
+const PHONE_WASH: Partial<Record<NotificationType, string>> = {
+  like: "bg-danger/15",
+  repost: "bg-success/15",
+  quote: "bg-success/15",
+  follow: "bg-primary/12",
+  mention: "bg-brand/15",
+  live: "bg-danger/15",
+  sale: "bg-success/15",
+  gift: "bg-success/15",
+  moderation: "bg-warning/15",
+  announcement: "bg-brand/15",
 };
 
 /** Minor units to a readable figure. Money is never "1.2". */
@@ -261,7 +272,8 @@ export function NotificationRow({
   const order = Math.round(delay / 30);
   const rises = order < 6;
 
-  // 48x48 cluster: avatar (or a pile, when grouped) plus the type chip.
+  // Phones (Figma): a 48x48 cluster, avatar (or a pile, when grouped)
+  // plus the type chip. md and up use the icon column and faces below.
   const avatars = (
     <>
       {senders.length > 1 ? (
@@ -286,6 +298,7 @@ export function NotificationRow({
       <span
         className={clsx(
           "absolute -bottom-0.5 -right-0.5 z-[3] flex h-5 w-5 items-center justify-center rounded-pill ring-2 ring-page",
+          PHONE_WASH[type as NotificationType] ?? "bg-raised",
           chip.classes,
         )}
       >
@@ -294,23 +307,67 @@ export function NotificationRow({
     </>
   );
 
+  // The 44px icon column (prototype `.nic`): the type glyph alone. md+.
+  const icon = (
+    <span
+      aria-hidden
+      className={clsx("hidden h-11 w-11 md:flex items-center justify-center rounded-pill", chip.classes)}
+    >
+      <Glyph size={22} weight={chip.weight} />
+    </span>
+  );
+
+  // Who did it (prototype `.nstack`): 32px faces overlapping 10px, each
+  // ringed in the page so the stack separates. Four at most; the words
+  // carry the rest ("and N others").
+  const faces = (
+    <span className="hidden items-start md:flex">
+      {senders.slice(0, 4).map((s, i) => (
+        <span
+          key={s.userId || i}
+          className={clsx(
+            "relative block h-8 w-8 shrink-0 overflow-hidden rounded-pill bg-raised ring-2 ring-page",
+            i > 0 && "-ml-2.5",
+          )}
+          // Intra-row stacking only, far below the z-sticky floor.
+          style={{ zIndex: 4 - i }}
+        >
+          <SafeAvatar src={s.avatar} />
+        </span>
+      ))}
+    </span>
+  );
+
   const name = ownRecap ? "Your space ended" : senderName(lead);
 
   // The words of the row. `linked`: the avatar and name are their own links
   // (an opening row); inside the plain link they are just text.
   const body = (linked: boolean) => (
-    <span className="flex min-w-0 flex-1 flex-col gap-1 pt-0.5">
-      <span className="font-sans text-[calc(15px*var(--ws-fs))] leading-snug text-primary">
+    <span className="flex min-w-0 flex-1 flex-col gap-1 pt-0.5 md:gap-0 md:pt-0">
+      {linked ? (
+        <Link
+          href={profileHref(lead.username)}
+          onClick={() => onOpen(group)}
+          aria-label={senderName(lead)}
+          tabIndex={-1}
+          className="pointer-events-auto relative hidden w-fit md:block"
+        >
+          {faces}
+        </Link>
+      ) : (
+        faces
+      )}
+      <span className="font-sans text-[calc(14px*var(--ws-fs))] leading-snug text-primary md:mt-1.5 md:text-[calc(15px*var(--ws-fs))] md:leading-[1.45] md:text-primary/80">
         {linked ? (
           <Link
             href={profileHref(lead.username)}
             onClick={() => onOpen(group)}
-            className="pointer-events-auto relative font-semibold hover:underline"
+            className="pointer-events-auto relative font-semibold text-primary hover:underline"
           >
             {name}
           </Link>
         ) : (
-          <span className="font-semibold">{name}</span>
+          <span className="font-semibold text-primary">{name}</span>
         )}
         {/* No isVerified guard: UserBadges already returns null when there
             is nothing to show, so the guard only ever hid Wolf and
@@ -326,7 +383,7 @@ export function NotificationRow({
           </span>
         )}
         {others > 0 && (
-          <span className="text-primary">
+          <span>
             {" "}
             {others === 1
               ? t("notif.others.one")
@@ -334,7 +391,7 @@ export function NotificationRow({
           </span>
         )}
         {!ownRecap && (
-          <span className="text-primary/85">
+          <span className="text-primary/85 md:text-inherit">
             {" "}
             {type === "space_recap"
               ? "ended a space you listened to"
@@ -349,11 +406,15 @@ export function NotificationRow({
             {money(group.amountMinor)}
           </span>
         )}
-        <span className="tabular-nums text-subtle"> {formatTimeAgo(group.createdAt)}</span>
+        <span className="tabular-nums text-subtle md:text-muted">
+          {" "}
+          <span className="hidden md:inline">· </span>
+          {formatTimeAgo(group.createdAt)}
+        </span>
       </span>
 
       {type === "announcement" && group.title && (
-        <span className="font-sans text-[calc(15px*var(--ws-fs))] font-semibold leading-snug text-primary">
+        <span className="font-sans text-[calc(14px*var(--ws-fs))] font-semibold leading-snug text-primary md:mt-1 md:text-[calc(15px*var(--ws-fs))]">
           {group.title}
         </span>
       )}
@@ -362,7 +423,7 @@ export function NotificationRow({
         type === "announcement" ||
         type === "space_recap") &&
         group.body && (
-        <span className="font-sans text-[calc(14px*var(--ws-fs))] leading-snug text-primary/85 whitespace-pre-line">
+        <span className="whitespace-pre-line font-sans text-[calc(14px*var(--ws-fs))] leading-snug text-primary/85 md:mt-1 md:text-primary/80">
           {group.body}
         </span>
       )}
@@ -370,13 +431,16 @@ export function NotificationRow({
       {excerpt && (
         <span
           className={clsx(
-            "font-sans leading-snug",
+            // The prototype's `.q`: the quoted words, 14px muted, under the
+            // line. Likes and reposts clamp to one line, replies and
+            // mentions to two; an opened row shows them whole.
+            // md and up. A phone keeps the Figma: likes and reposts a
+            // muted line, replies and mentions in a wash bubble.
+            "font-sans text-[calc(13px*var(--ws-fs))] leading-snug md:mt-1 md:text-[calc(14px*var(--ws-fs))] md:text-muted",
             type === "like" || type === "repost"
-              ? clsx("text-[calc(14px*var(--ws-fs))] text-muted", !open && CLAMP_1)
-              : // A reply or mention quotes the words in a wash bubble; an
-                // opened row shows them whole.
-                clsx(
-                  "mt-0.5 w-fit max-w-full rounded-xl bg-primary/5 px-3 py-2 text-[calc(14px*var(--ws-fs))] text-primary/85",
+              ? clsx("text-muted", open ? "md:whitespace-pre-line" : CLAMP_1)
+              : clsx(
+                  "mt-0.5 w-fit max-w-full rounded-xl bg-primary/5 px-3 py-2 text-primary/85 md:w-auto md:max-w-none md:rounded-none md:bg-transparent md:px-0 md:py-0",
                   open ? "whitespace-pre-line" : CLAMP_2,
                 ),
           )}
@@ -404,7 +468,7 @@ export function NotificationRow({
   );
 
   const thumbEl = thumb && (
-    <span className="relative h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-raised">
+    <span className="relative h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-raised md:mt-1 md:ring-1 md:ring-inset md:ring-hairline">
       <Image src={thumb} alt="" fill sizes="48px" className="object-cover" />
     </span>
   );
@@ -423,7 +487,7 @@ export function NotificationRow({
       }}
       disabled={alreadyFollowing}
       className={clsx(
-        "h-9 w-fit shrink-0 rounded-pill px-4 font-sans text-[calc(14px*var(--ws-fs))] font-semibold transition-colors",
+        "h-9 w-fit shrink-0 rounded-pill px-4 md:h-[34px] font-sans text-[calc(14px*var(--ws-fs))] font-semibold transition-colors",
         alreadyFollowing
           ? "cursor-default bg-primary/5 text-muted ring-1 ring-inset ring-hairline"
           : "cursor-pointer bg-primary text-page hover:bg-primary/85",
@@ -456,6 +520,36 @@ export function NotificationRow({
     </Link>
   );
 
+  // The unread dot (prototype `.ndot`): 8px of brand at the row's top right.
+  // It shrinks away when the row is read rather than blinking out.
+  const dot = (
+    <span
+      aria-hidden
+      className={clsx(
+        "pointer-events-none absolute right-4 top-5 hidden h-2 w-2 rounded-pill md:block bg-brand transition-[transform,opacity] duration-[400ms] ease-[var(--ws-ease)]",
+        unread ? "scale-100 opacity-100" : "scale-0 opacity-0",
+      )}
+    />
+  );
+
+  // md and up: 44px icon column + 1fr, gap 12, padding 14px 16px
+  // (prototype `.nrow`), a hairline closing each row. Phones keep the
+  // Figma row: a rounded flex row, 12px in, avatar cluster first.
+  // Unread rows sit on a faint brand wash either way.
+  const rowTone = unread
+    ? "bg-brand/[0.07] hover:bg-brand/10 md:bg-brand/5 md:hover:bg-brand/5"
+    : "hover:bg-primary/5 md:hover:bg-primary/[0.02]";
+  const grid =
+    "flex gap-3 px-3 py-3 md:grid md:grid-cols-[44px_minmax(0,1fr)] md:px-4 md:py-3.5";
+  const rowEdge =
+    "rounded-xl md:rounded-none md:border-b md:border-hairline md:duration-[350ms]";
+  const content = (linked: boolean) => (
+    <span className="flex min-w-0 flex-1 gap-3 md:pr-5">
+      {body(linked)}
+      {thumbEl}
+    </span>
+  );
+
   if (!expandable) {
     return (
       <motion.div
@@ -466,14 +560,16 @@ export function NotificationRow({
           href={href}
           onClick={() => onOpen(group)}
           className={clsx(
-            "relative flex gap-3 rounded-xl px-3 py-3 transition-colors",
-            // Figma I · Notifications: unread rows sit on a faint brand wash.
-            unread ? "bg-brand/[0.07] hover:bg-brand/10" : "hover:bg-primary/5",
+            "relative transition-colors",
+            rowEdge,
+            grid,
+            rowTone,
           )}
         >
-          <span className="relative h-12 w-12 shrink-0">{avatars}</span>
-          {body(false)}
-          {thumbEl}
+          <span className="relative h-12 w-12 shrink-0 md:hidden">{avatars}</span>
+          {icon}
+          {content(false)}
+          {dot}
         </Link>
       </motion.div>
     );
@@ -494,13 +590,9 @@ export function NotificationRow({
     >
       <div
         className={clsx(
-          "group relative rounded-xl transition-colors",
-          open
-            ? "bg-primary/5"
-            : // Figma I · Notifications: unread rows sit on a faint brand wash.
-              unread
-              ? "bg-brand/[0.07] hover:bg-brand/10"
-              : "hover:bg-primary/5",
+          "group relative transition-colors",
+          rowEdge,
+          open ? "bg-primary/5 md:bg-primary/[0.03]" : rowTone,
         )}
       >
         <div className="relative">
@@ -514,27 +606,28 @@ export function NotificationRow({
             aria-expanded={open}
             aria-controls={detailId}
             aria-label={toggleLabel}
-            className="absolute inset-0 cursor-pointer rounded-xl"
+            className="absolute inset-0 cursor-pointer rounded-xl md:rounded-none"
           />
-          <div className="pointer-events-none relative flex gap-3 px-3 py-3">
+          <div className={clsx("pointer-events-none relative", grid)}>
             <Link
               href={profileHref(lead.username)}
               onClick={() => onOpen(group)}
               aria-label={senderName(lead)}
               tabIndex={-1}
-              className="pointer-events-auto relative h-12 w-12 shrink-0"
+              className="pointer-events-auto relative h-12 w-12 shrink-0 md:hidden"
             >
               {avatars}
             </Link>
-            {body(true)}
-            {thumbEl}
+            {icon}
+            {content(true)}
           </div>
+          {dot}
 
           {/* Hover quick actions, mouse only (a touch screen has no hover;
               it opens the row). Keyboard focus inside the row shows them
               too. Hidden while the row is open: the detail has the same. */}
           {!open && (
-            <div className="pointer-events-none absolute right-2 top-1/2 hidden -translate-y-1/2 translate-x-2 items-center gap-1 rounded-pill bg-surface p-1 opacity-0 shadow-card transition-[opacity,transform] duration-[var(--ws-motion-base)] group-focus-within:pointer-events-auto group-focus-within:translate-x-0 group-focus-within:opacity-100 group-hover:pointer-events-auto group-hover:translate-x-0 group-hover:opacity-100 [@media(hover:hover)]:flex">
+            <div className="pointer-events-none absolute right-2 top-1/2 hidden -translate-y-1/2 translate-x-2 md:right-[30px] md:top-3 md:translate-y-0 items-center gap-1 rounded-pill bg-surface p-1 opacity-0 shadow-card transition-[opacity,transform] duration-[var(--ws-motion-base)] group-focus-within:pointer-events-auto group-focus-within:translate-x-0 group-focus-within:opacity-100 group-hover:pointer-events-auto group-hover:translate-x-0 group-hover:opacity-100 [@media(hover:hover)]:flex">
               {replyable && (
                 <button
                   type="button"
@@ -571,7 +664,8 @@ export function NotificationRow({
               {...unfold(reduced)}
               className="overflow-hidden"
             >
-              <div className="flex flex-col gap-3 pb-3 pl-[72px] pr-3">
+              {/* Lines up under the words: 16 + 44 + 12 (prototype `.nx`). */}
+              <div className="flex flex-col gap-3 pb-3 pl-[72px] pr-3 md:gap-2.5 md:pb-3.5 md:pr-4">
                 {fans && (
                   <motion.ul {...discloseItem(0, reduced)} className="flex flex-col gap-1">
                     {senders.slice(0, FAN_LIMIT).map((s, j) => (
@@ -584,7 +678,7 @@ export function NotificationRow({
                           <span className="relative h-8 w-8 shrink-0 overflow-hidden rounded-pill bg-raised">
                             <SafeAvatar src={s.avatar} />
                           </span>
-                          <span className="min-w-0 truncate font-sans text-[calc(14px*var(--ws-fs))] font-medium text-primary">
+                          <span className="min-w-0 truncate font-sans text-[calc(14px*var(--ws-fs))] font-medium text-primary md:font-semibold">
                             {senderName(s)}
                           </span>
                           <span className="min-w-0 truncate font-sans text-[calc(13px*var(--ws-fs))] text-muted">
@@ -623,14 +717,14 @@ export function NotificationRow({
                         senderName(lead),
                       )}
                       disabled={sending}
-                      className="h-11 min-w-0 flex-1 rounded-pill border border-[var(--cx-field-border)] bg-[var(--cx-field)] px-4 font-sans text-[calc(14px*var(--ws-fs))] text-primary transition-[background-color,border-color,box-shadow] placeholder:text-subtle hover:bg-[var(--cx-field-hover)] focus-visible:border-[var(--cx-focus-border)] focus-visible:shadow-[var(--cx-focus-halo)] focus-visible:outline-none disabled:opacity-60"
+                      className="h-11 min-w-0 flex-1 rounded-pill md:h-10 border border-[var(--cx-field-border)] bg-[var(--cx-field)] px-4 font-sans text-base text-primary md:text-[calc(14px*var(--ws-fs))] transition-[background-color,border-color,box-shadow] placeholder:text-subtle hover:bg-[var(--cx-field-hover)] focus-visible:border-[var(--cx-focus-border)] focus-visible:shadow-[var(--cx-focus-halo)] focus-visible:outline-none disabled:opacity-60"
                     />
                     <motion.button
                       {...press}
                       type="submit"
                       disabled={!draft.trim() || sending}
                       aria-label={t("notif.expand.send")}
-                      className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-pill bg-primary text-page transition-colors hover:bg-primary/85 disabled:cursor-default disabled:opacity-40"
+                      className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-pill bg-primary text-page md:h-10 md:w-10 transition-colors hover:bg-primary/85 disabled:cursor-default disabled:opacity-40"
                     >
                       {sending ? (
                         <span className="h-4 w-4 animate-spin rounded-pill border-2 border-current border-t-transparent" />
@@ -659,12 +753,24 @@ export function NotificationRow({
 
 export function NotificationRowSkeleton() {
   return (
-    <div className="flex gap-3 rounded-xl px-3 py-3">
-      <div className="skeleton h-12 w-12 shrink-0 rounded-pill" />
-      <div className="flex-1 pt-1">
-        <div className="skeleton mb-2 h-4 w-2/3 rounded-sm" />
-        <div className="skeleton h-3.5 w-2/5 rounded-sm" />
+    // The row's own shape. Phones: the Figma row (avatar, two lines).
+    // md and up: icon column, a face, the line, the quote.
+    <>
+      <div className="flex gap-3 rounded-xl px-3 py-3 md:hidden">
+        <div className="skeleton h-12 w-12 shrink-0 rounded-pill" />
+        <div className="flex-1 pt-1">
+          <div className="skeleton mb-2 h-4 w-2/3 rounded-sm" />
+          <div className="skeleton h-3.5 w-2/5 rounded-sm" />
+        </div>
       </div>
-    </div>
+      <div className="hidden grid-cols-[44px_minmax(0,1fr)] gap-3 border-b border-hairline px-4 py-3.5 md:grid">
+        <div className="skeleton h-11 w-11 rounded-pill" />
+        <div className="min-w-0">
+          <div className="skeleton h-8 w-8 rounded-pill" />
+          <div className="skeleton mt-2.5 h-4 w-2/3 rounded-sm" />
+          <div className="skeleton mt-2 h-3.5 w-2/5 rounded-sm" />
+        </div>
+      </div>
+    </>
   );
 }

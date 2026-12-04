@@ -3298,7 +3298,7 @@ export const MessageBox = ({
 						>
 							<ArrowLeft className="h-5 w-5" />
 						</button>
-						<h1 className="font-display text-[calc(22px*var(--ws-fs))] font-semibold leading-7 tracking-[-0.01em] text-primary">
+						<h1 className="font-display text-[calc(17px*var(--ws-fs))] font-bold leading-7 tracking-[-0.01em] text-primary md:text-[calc(20px*var(--ws-fs))]">
 							{t("nav.messages")}
 						</h1>
 						{/* Same grammar as ui/Badge: a count that ARRIVES pops, and the

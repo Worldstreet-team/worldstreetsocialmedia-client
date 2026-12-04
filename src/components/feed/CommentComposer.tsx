@@ -351,7 +351,7 @@ export const CommentComposer = ({
 						value={content}
 						onChange={(e) => setContent(e.target.value)}
 						placeholder={target ? `Reply to ${target.name}` : "Post your reply"}
-						className="w-full resize-none overflow-hidden bg-transparent pt-1.5 font-sans text-[calc(15px*var(--ws-fs))] leading-relaxed text-primary caret-[var(--ws-brand-primary)] outline-none placeholder:text-muted"
+						className="w-full resize-none overflow-hidden bg-transparent pt-1.5 font-sans text-[length:max(16px,calc(16px*var(--ws-fs)))] leading-relaxed md:text-[calc(15px*var(--ws-fs))] text-primary caret-[var(--ws-brand-primary)] outline-none placeholder:text-muted"
 						rows={1}
 					/>
 

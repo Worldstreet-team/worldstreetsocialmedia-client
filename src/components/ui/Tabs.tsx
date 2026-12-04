@@ -191,9 +191,9 @@ export function Tabs<K extends string>({
 						onClick={() => onChange(key)}
 						className={clsx(
 							variant === "line"
-								? "relative flex h-full min-h-[48px] shrink-0 items-center gap-2 whitespace-nowrap px-4 font-sans text-[calc(15px*var(--ws-fs))] transition-colors"
+								? "relative flex h-full min-h-[48px] shrink-0 items-center gap-2 whitespace-nowrap px-4 font-sans text-[calc(14px*var(--ws-fs))] transition-colors md:text-[calc(15px*var(--ws-fs))]"
 								: size === "lg"
-									? "relative flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-pill px-4 font-sans text-[calc(15px*var(--ws-fs))] transition-colors"
+									? "relative flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-pill px-4 font-sans text-[calc(14px*var(--ws-fs))] transition-colors md:text-[calc(15px*var(--ws-fs))]"
 									: "relative flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-pill px-4 font-sans text-[calc(14px*var(--ws-fs))] transition-colors",
 							variant === "line"
 								? active
