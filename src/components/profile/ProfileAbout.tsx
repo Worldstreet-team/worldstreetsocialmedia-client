@@ -17,6 +17,7 @@ import {
 import { AdSlot } from "@/components/profile/AdSlot";
 import { useT } from "@/i18n/client";
 import { SafeAvatar } from "@/components/ui/SafeAvatar";
+import { Plus } from "@phosphor-icons/react";
 
 export interface CommunityChip {
   id: string;
@@ -251,34 +252,53 @@ export function ProfileAbout({
           <h3 className="mb-2 font-sans text-[calc(15px*var(--ws-fs))] font-semibold text-primary">
             {t("profile.communities")}
           </h3>
-          {/* Mounts once, when the separate communities fetch lands. */}
-          <motion.div
-            variants={staggerParent}
-            initial="hidden"
-            animate="show"
-            className="flex flex-wrap gap-2"
-          >
-            {communities.slice(0, 6).map((c) => (
-              <motion.div key={c.id} variants={staggerPop}>
-              <Link
-                href={`/communities/${c.slug}`}
-                className="flex h-10 items-center gap-2 rounded-pill bg-primary/5 pl-1.5 pr-4 font-sans text-[calc(14px*var(--ws-fs))] font-medium text-primary ring-1 ring-inset ring-hairline transition-colors hover:bg-primary/10"
-              >
-                {/* Round, like the feed tabs' community faces (owner 2026-12-04). */}
-                <span className="relative h-7 w-7 shrink-0 overflow-hidden rounded-pill bg-raised">
-                  {c.avatar ? (
-                    <SafeAvatar src={c.avatar} className="object-cover" sizes="28px" />
-                  ) : (
-                    <span className="flex h-full w-full items-center justify-center font-display text-[calc(11px*var(--ws-fs))] font-semibold text-gold">
-                      {c.name.charAt(0).toUpperCase()}
+          {/* One row that never wraps (owner 2026-12-04: "it should be
+              scrollable, just like the feed"): the chips scroll sideways
+              under a right-edge fade, and on your own profile a round + to
+              find more communities sits fixed at the row's end, the feed
+              tabs' bar exactly (FeedTabs). Mounts once, when the separate
+              communities fetch lands. */}
+          <div className="flex w-full items-center">
+            <motion.div
+              variants={staggerParent}
+              initial="hidden"
+              animate="show"
+              className="flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto overscroll-x-contain pr-6 [mask-image:linear-gradient(to_right,#000_calc(100%-24px),transparent)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            >
+              {communities.map((c) => (
+                <motion.div key={c.id} variants={staggerPop} className="flex shrink-0">
+                  <Link
+                    href={`/communities/${c.slug}`}
+                    className="flex h-9 shrink-0 items-center gap-2 whitespace-nowrap rounded-pill bg-primary/5 pl-1.5 pr-3.5 font-sans text-[calc(14px*var(--ws-fs))] md:text-[calc(15px*var(--ws-fs))] font-medium text-muted transition-colors hover:bg-primary/10 hover:text-primary"
+                  >
+                    {/* Round, like the feed tabs' community faces (owner 2026-12-04). */}
+                    <span className="relative flex size-6 shrink-0 items-center justify-center overflow-hidden rounded-pill bg-raised">
+                      {c.avatar ? (
+                        <SafeAvatar src={c.avatar} className="object-cover" sizes="24px" />
+                      ) : (
+                        <span className="font-sans text-[calc(10px*var(--ws-fs))] font-bold uppercase text-subtle">
+                          {c.name.charAt(0)}
+                        </span>
+                      )}
                     </span>
-                  )}
-                </span>
-                {c.name}
-              </Link>
-              </motion.div>
-            ))}
-          </motion.div>
+                    {c.name}
+                  </Link>
+                </motion.div>
+              ))}
+            </motion.div>
+            {/* "Find more to join" only means something on your own profile. */}
+            {isMe && (
+              <div className="flex shrink-0 items-center pl-1">
+                <Link
+                  href="/communities?tab=explore"
+                  aria-label={t("nav.communities")}
+                  className="flex size-9 items-center justify-center rounded-pill bg-primary/5 text-muted ring-1 ring-inset ring-hairline transition-colors hover:bg-primary/10 hover:text-primary"
+                >
+                  <Plus size={18} />
+                </Link>
+              </div>
+            )}
+          </div>
         </div>
       )}
       </div>
