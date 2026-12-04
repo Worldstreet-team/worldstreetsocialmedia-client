@@ -7,7 +7,6 @@ import { useClerk } from "@clerk/nextjs";
 import { useTheme } from "next-themes";
 import {
 	ArrowUpRight,
-	CaretDown,
 	Moon,
 	DotsThree,
 	SignOut,
@@ -39,10 +38,9 @@ import {
 } from "@/components/ui/Overlay";
 import Image from "next/image";
 import { useCallback, useState, useEffect, useRef} from "react";
-import { mainNav, moreItem, youNav, type SidebarItem } from "@/data/sidebar";
+import { mainNav, youNav, type SidebarItem } from "@/data/sidebar";
 import { useAtomValue, useSetAtom } from "jotai";
 import { userAtom } from "@/store/user.atom";
-import { ECOSYSTEM } from "@/data/ecosystem";
 import { UserBadges } from "@/components/ui/UserBadges";
 import { unreadMessagesCountAtom } from "@/store/messageCache";
 import { liveSpacesCountAtom } from "@/store/voice.atom";
@@ -58,7 +56,7 @@ import VerifiedIcon from "@/assets/icons/VerifiedIcon";
 import { composeOpenAtom, premiumOpenAtom } from "@/store/ui.atom";
 import { BrandRitual } from "@/components/layout/BrandRitual";
 import { LanguageMenu } from "@/components/ui/LanguageMenu";
-import { ProductsOrbit } from "@/components/layout/ProductsOrbit";
+import { PlatformSwitcher } from "@/ws/platform-switcher";
 import { useT } from "@/i18n/client";
 import { SafeAvatar } from "@/components/ui/SafeAvatar";
 
@@ -99,8 +97,6 @@ export function LeftSidebar() {
 	const { signOut } = useClerk();
 	const router = useRouter();
 	const [menuOpen, setMenuOpen] = useState(false);
-	const [productsOpen, setProductsOpen] = useState(false);
-	const productsRef = useRef<HTMLButtonElement>(null);
 	const [langOpen, setLangOpen] = useState(false);
 
 	// Theme is only knowable client-side; render the toggle after mount so
@@ -242,6 +238,10 @@ export function LeftSidebar() {
 				</Link>
 			</div>
 
+			<div className="px-2 pb-3 animate-rise" style={{ animationDelay: "30ms" }}>
+				<PlatformSwitcher current="social" />
+			</div>
+
 			<nav className="flex flex-col gap-0.5 flex-1 px-2">
 				{mainNav.map((item, i) => renderItem(item, i, 60))}
 				{/* The Weekly Vote: the ballot box leads like any nav glyph;
@@ -320,45 +320,6 @@ export function LeftSidebar() {
 					</span>
 					<span className="font-sans text-[calc(16.5px*var(--ws-fs))]">{t("nav.premium")}</span>
 				</button>
-
-				{/* Products expands inline so the ecosystem is one glance away. */}
-				<div className="animate-rise" style={{ animationDelay: "300ms" }}>
-					<button
-						ref={productsRef}
-						type="button"
-						onClick={() => setProductsOpen((v) => !v)}
-						aria-expanded={productsOpen}
-						aria-haspopup="dialog"
-						className={clsx(
-							"flex items-center gap-3 px-4 py-2.5 rounded-xl transition-colors w-full text-left cursor-pointer",
-							productsOpen
-								? "text-primary"
-								: "text-muted hover:bg-primary/5 hover:text-primary",
-						)}
-					>
-						<span className="inline-flex w-[22px] h-[22px] items-center justify-center">
-							<moreItem.icon isActive={productsOpen} />
-						</span>
-						<span className="flex-1 font-sans text-[calc(16.5px*var(--ws-fs))]">
-							{t("nav.products")}
-						</span>
-						<CaretDown
-							size={14}
-							className={clsx(
-								"text-subtle transition-transform",
-								productsOpen && "rotate-180",
-							)}
-						/>
-					</button>
-
-					{/* Products open as an orbit beside the rail (owner
-					    2026-10-16): the apps sweep in around the WorldStreet mark. */}
-					<ProductsOrbit
-						anchor={productsRef}
-						open={productsOpen}
-						onClose={() => setProductsOpen(false)}
-					/>
-				</div>
 
 				{/* Quick actions: the one gold CTA + the glossy Go Live beside it.
 				    The shine sweep passes every 5s (off under reduced motion). */}
