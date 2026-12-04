@@ -23,11 +23,12 @@ import { WeeklyVoteCard } from "@/components/votes/WeeklyVoteCard";
  */
 export function RightSidebar() {
 	return (
-		// Inside a shell that does not scroll: the rail takes the row's
-		// height and scrolls on its own.
+		// Inside a shell that does not scroll: the rail is a viewport tall
+		// and scrolls on its own. It is a direct child of the shell's
+		// centred row (owner 2026-12-04), so it sizes itself.
 		<aside
 			aria-label="Sidebar"
-			className="hidden h-full w-[380px] shrink-0 flex-col gap-[18px] overflow-y-auto no-scrollbar pt-4 pr-1 pb-7 pl-[30px] lg:flex"
+			className="hidden h-dvh w-[380px] shrink-0 flex-col gap-[18px] overflow-y-auto no-scrollbar pt-4 pr-1 pb-7 pl-[30px] lg:flex"
 		>
 			{/* Search lives here now that the Web Top Bar is gone (Round 2). */}
 			<div className="shrink-0 animate-rise" style={{ animationDelay: "60ms" }}>

@@ -65,8 +65,6 @@ export function MainShell({ children }: { children: React.ReactNode }) {
 		    account moved into the sidebar, its search to the top of the
 		    right rail (`/` still opens it from anywhere). The WebTopBar file
 		    is kept, unrendered.
-		    The feed column and the discovery rail stay a centred pair in the
-		    room the sidebar leaves, so the column never jumps between routes.
 		    The whole shell is one centred block (owner 2026-12-03: "it was
 		    supposed to have a max width, and everything was supposed to sit
 		    in the middle"): sidebar 276 + feed 660 + rail 380, never a sidebar
@@ -74,30 +72,35 @@ export function MainShell({ children }: { children: React.ReactNode }) {
 		    The column carries its own left hairline, so the sidebar drops its
 		    edge here (`edge={false}`); a folded sidebar then leaves no stray
 		    line beside the centred column. */}
-		<div className="mx-auto flex min-h-dvh w-full max-w-[1316px]">
+		{/* One row, centred as a unit: [sidebar | column | rail] (owner
+		    2026-12-04, "it leaves this space on the right side of the
+		    sidebar"). The column and the rail used to sit in a fixed 1040px
+		    box centred in whatever the sidebar left, so a folded sidebar
+		    (88 instead of 276) or a hidden rail (below lg) opened an empty
+		    band between the sidebar and the column. Now every piece is a
+		    direct child of the row: the sidebar takes its real width, the
+		    column flexes up to its max, the rail is 380, and
+		    `justify-center` puts all the slack on the OUTER edges. The fold
+		    animates the sidebar's width, so the group re-centres smoothly
+		    with it. Below 1316px the column gives way first (the rail and
+		    the sidebar never shrink). */}
+		<div className="mx-auto flex min-h-dvh w-full max-w-[1316px] justify-center">
 			<MobileNavigation />
 			<LeftSidebar edge={false} />
-			<div className="flex h-dvh min-w-0 flex-1 flex-col">
-				<div
-					className={clsx(
-						"mx-auto flex min-h-0 w-full flex-1 justify-center",
-						// 660 + 380 either way: the wide pages fill it, the
-						// feed and the rail split it.
-						"max-w-[1040px]",
-					)}
-				>
 			<main
 				id="main-content"
 				className={clsx(
-					"flex h-full w-full min-w-0 flex-col pt-topbar md:pt-0",
-					// Settings and Space Voice fill the canvas the discovery
-					// rail leaves behind; every other route keeps the fixed
-					// feed width so the column never jumps between routes.
+					"flex h-dvh min-w-0 flex-1 flex-col pt-topbar md:pt-0",
 					// The prototype's `main`: a hairline on both sides.
 					"md:border-x md:border-hairline",
-					// A phone 620-767px wide keeps the token width (mobile first,
-					// owner 2026-12-04).
-					fullCanvas ? "max-w-none" : "max-w-[var(--ws-feed-width)] md:max-w-[660px]",
+					// Settings, Space Voice and Vivid fill the canvas the
+					// discovery rail leaves behind, up to 1040 (660 + 380);
+					// every other route keeps the feed width so the column
+					// never jumps between routes. A phone 620-767px wide keeps
+					// the token width (mobile first, owner 2026-12-04).
+					fullCanvas
+						? "max-w-[1040px]"
+						: "max-w-[var(--ws-feed-width)] md:max-w-[660px]",
 				)}
 			>
 				{showStories && (
@@ -121,8 +124,6 @@ export function MainShell({ children }: { children: React.ReactNode }) {
 				</div>
 			</main>
 			{!fullCanvas && <RightSidebar />}
-				</div>
-			</div>
 		</div>
 		</PostLayerContext.Provider>
 	);
