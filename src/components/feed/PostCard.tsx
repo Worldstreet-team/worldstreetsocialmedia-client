@@ -826,7 +826,7 @@ const PostCardBody = memo(
                     ],
                     dismissible: true,
                     hideClose: true,
-                    duration: 4200,
+                    duration: 3500,
                 });
             } else {
                 setUser((prev: any) =>
@@ -882,7 +882,7 @@ const PostCardBody = memo(
                     ],
                     dismissible: true,
                     hideClose: true,
-                    duration: 4200,
+                    duration: 3500,
                 });
             } else {
                 showPulse({

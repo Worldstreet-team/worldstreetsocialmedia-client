@@ -4,7 +4,7 @@ import { useAtomValue, useSetAtom } from "jotai";
 import type { ReactNode } from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { SafeAvatar } from "@/components/ui/SafeAvatar";
-import { usePulse, usePulseCurrent } from "@/components/ui/Toast/ToastContext";
+import { PULSE_MS, usePulse, usePulseCurrent } from "@/components/ui/Toast/ToastContext";
 import {
 	EqBars,
 	firstNameOf,
@@ -26,7 +26,8 @@ import { voiceSessionAtom } from "@/store/voice.atom";
  *
  * Once per room per session (sessionStorage), only while the Pulse is idle
  * (anything already showing outranks it), never for the room you are in or
- * host, and not on /voice, where the rooms are the page. The pill stays 8s;
+ * host, and not on /voice, where the rooms are the page. The pill stays
+ * PULSE_MS (3.5s, owner 2026-12-04; it was 8s);
  * a tap grows it into the card with "Not now" and "Join quietly". Join is
  * SpaceLiveBar's own path: it sets `voiceSessionAtom`, and VoiceRoomHost
  * does the rest. A click outside the card puts it away.
@@ -36,7 +37,7 @@ import { voiceSessionAtom } from "@/store/voice.atom";
 
 const PULSE_KEY = "space-live";
 const SEEN_KEY = "ws-live-pulse-seen";
-const SHOW_MS = 8000;
+const SHOW_MS = PULSE_MS;
 /** Let the app settle (and a boot-time receipt land) before a room speaks. */
 const SETTLE_MS = 2500;
 
@@ -58,7 +59,7 @@ function writeSeen(seen: Set<string>) {
 	}
 }
 
-const LIVE_DOT = <span aria-hidden className="h-2 w-2 shrink-0 rounded-pill bg-danger" />;
+const LIVE_DOT = <span aria-hidden className="h-2.5 w-2.5 shrink-0 rounded-pill bg-danger" />;
 
 export function LivePulse() {
 	const t = useT();
@@ -223,8 +224,8 @@ export function LivePulse() {
 			),
 			onPress: () => setExpanded(true),
 			dismissible: true,
-			hideClose: true,
-			duration: expanded ? 0 : SHOW_MS,
+			// The open card waits on its own; the pill times out.
+			duration: SHOW_MS,
 			onDismiss: () => {
 				setRoom(null);
 				setExpanded(false);

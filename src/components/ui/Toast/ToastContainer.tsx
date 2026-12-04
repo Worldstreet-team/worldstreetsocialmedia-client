@@ -18,56 +18,46 @@ interface ToastContainerProps {
  *
  * Toasts used to pin to whichever screen corner each call asked for and
  * stack there; the notification island hung off the bell; the feed's
- * "N new posts" stuck under the tabs. Now there is ONE pill, at the top
- * centre of the main column: centred over the feed column on a desktop
- * (never the viewport, which is off-centre with the rails), under the
- * header on a phone. A new message morphs the same pill rather than
- * stacking a second one.
+ * "N new posts" stuck under the tabs. Now there is ONE pill at the top
+ * centre, and a new message morphs the same pill rather than stacking a
+ * second one.
  *
- * Desktop: 16px below the top of the viewport (the top bar is gone,
- * Round 2), still centred over the column. Phone: under the mobile header.
- *
- * Placed by measuring `#main-content` (MainShell), the visible copy of it,
- * whenever the pill shows or the window resizes. A route without that
- * column (Messages, Explore) gets the top centre of the screen.
+ * Owner 2026-12-04: "it should always be at the middle, at the top, no
+ * matter the screen size or width". It used to be centred over the feed
+ * column (off-centre on a desktop, where the rails are unequal); it is now
+ * centred on the VIEWPORT at every width (left 50%, translate -50%).
+ * Desktop: 16px below the top. Phone: under the mobile header, read from
+ * the visible `#main-content`'s top padding (the column pads itself clear
+ * of the fixed header), or under the safe area when there is no column.
  */
 
+/**
+ * How long the Pulse stays when nothing says otherwise (owner 2026-12-04:
+ * "when the pill shows, a timer of 3-4 seconds counts down and the pill
+ * goes out"). Every entry times out, errors and states included; hover or
+ * focus inside the pill holds the count. Re-exported from ToastContext.
+ */
+export const PULSE_MS = 3500;
 /** A queued message never cuts the one showing short of this. */
 const MIN_SHOW_MS = 1600;
 const GAP = 12;
-const GUTTER = 16;
-/** Desktop: the pill floats this far below the top of the viewport. The
- *  64px top bar is gone (owner 2026-12-03, prototype port, Round 2), so it
- *  no longer sits under a header; the prototype's dock is 16px down. */
+/** Desktop: the pill floats this far below the top of the viewport. */
 const DESKTOP_TOP = 16;
 /** Mirrors `PHONE_QUERY`'s width half: under md the column runs under the
  *  mobile header and the pill sits beneath it. */
 const DESKTOP_QUERY = "(min-width: 768px)";
 
-type Place = { top: number; left: number; width: number };
-
-function measure(): Place | null {
+/** Distance from the top of the viewport, or null for the safe-area
+ *  fallback. Only the top is measured; the pill is always centred. */
+function measureTop(): number | null {
+	if (window.matchMedia(DESKTOP_QUERY).matches) return DESKTOP_TOP;
 	const main = Array.from(
 		document.querySelectorAll<HTMLElement>("#main-content"),
 	).find((el) => el.getClientRects().length > 0);
 	if (!main) return null;
 	const r = main.getBoundingClientRect();
-	if (r.width < 240) return null;
-	if (window.matchMedia(DESKTOP_QUERY).matches) {
-		return {
-			top: Math.max(0, r.top) + DESKTOP_TOP,
-			left: r.left + GUTTER,
-			width: r.width - GUTTER * 2,
-		};
-	}
-	// On a phone the column runs under the fixed header and pads itself
-	// clear of it; the padding is where the header ends.
 	const pad = Number.parseFloat(getComputedStyle(main).paddingTop) || 0;
-	return {
-		top: Math.max(0, r.top) + pad + GAP,
-		left: r.left + GUTTER,
-		width: r.width - GUTTER * 2,
-	};
+	return Math.max(0, r.top) + pad + GAP;
 }
 
 function dialogOpen() {
@@ -77,7 +67,7 @@ function dialogOpen() {
 }
 
 export const ToastContainer = ({ current, waiting, onDismiss }: ToastContainerProps) => {
-	const [place, setPlace] = useState<Place | null>(null);
+	const [top, setTop] = useState<number | null>(null);
 	const [held, setHeld] = useState(false);
 	const pillRef = useRef<HTMLDivElement | null>(null);
 
@@ -87,7 +77,7 @@ export const ToastContainer = ({ current, waiting, onDismiss }: ToastContainerPr
 	// biome-ignore lint/correctness/useExhaustiveDependencies: re-measure for every new message (the route may have changed under it)
 	useLayoutEffect(() => {
 		if (!showing) return;
-		const update = () => setPlace(measure());
+		const update = () => setTop(measureTop());
 		update();
 		window.addEventListener("resize", update);
 		return () => window.removeEventListener("resize", update);
@@ -104,10 +94,15 @@ export const ToastContainer = ({ current, waiting, onDismiss }: ToastContainerPr
 		startedAt.current = performance.now();
 	}, [current]);
 
+	// Every pill times out (owner 2026-12-04: "the timer does the work"):
+	// an entry without its own duration, errors and states included, leaves
+	// after PULSE_MS of being shown. Only the open card (the person is
+	// reading it) and a busy pill (a load in flight) wait.
 	useEffect(() => {
-		if (!current?.duration || current.card || held) return;
+		if (!current || current.card || current.busy || held) return;
+		const duration = current.duration && current.duration > 0 ? current.duration : PULSE_MS;
 		startedAt.current = performance.now();
-		let left = current.duration - accrued.current;
+		let left = duration - accrued.current;
 		if (waiting) {
 			// Queue, never stack: the next message waits until this one has
 			// been readable for a moment, then takes the pill.
@@ -135,11 +130,9 @@ export const ToastContainer = ({ current, waiting, onDismiss }: ToastContainerPr
 			current.onCollapse();
 			return true;
 		}
-		if (current.dismissible) {
-			onDismiss(current.key);
-			return true;
-		}
-		return false;
+		// Escape dismisses any pill now that there is no X to reach.
+		onDismiss(current.key);
+		return true;
 	}, [current, onDismiss]);
 
 	useEffect(() => {
@@ -179,16 +172,11 @@ export const ToastContainer = ({ current, waiting, onDismiss }: ToastContainerPr
 				{current?.urgent ? current.text : ""}
 			</div>
 			<div
-				className="pointer-events-none fixed z-toast flex justify-center"
-				style={
-					place
-						? { top: place.top, left: place.left, width: place.width }
-						: {
-								top: "calc(env(safe-area-inset-top, 0px) + 12px)",
-								left: GUTTER,
-								right: GUTTER,
-							}
-				}
+				// Centred on the viewport at every width (owner 2026-12-04).
+				className="pointer-events-none fixed left-1/2 z-toast flex w-[calc(100vw-32px)] -translate-x-1/2 justify-center sm:w-[520px] sm:max-w-[calc(100vw-32px)]"
+				style={{
+					top: top ?? "calc(env(safe-area-inset-top, 0px) + 12px)",
+				}}
 			>
 				<AnimatePresence>
 					{current && (

@@ -1095,7 +1095,7 @@ export const PostComposer = ({
 						],
 						dismissible: true,
 						hideClose: true,
-						duration: 5000,
+						duration: 3500,
 					});
 				} else {
 					toast("Post published!", { type: "success" });

@@ -10,9 +10,14 @@ import {
 	useRef,
 	useState,
 } from "react";
-import { ToastContainer } from "./ToastContainer";
+import { PULSE_MS, ToastContainer } from "./ToastContainer";
 
 export type ToastType = "success" | "error" | "info" | "warning";
+
+
+/** Lives in ToastContainer (which this file imports) so the two never
+ *  import each other's values. */
+export { PULSE_MS };
 /**
  * Kept so every existing call site still type-checks. Since the Pulse
  * (owner 2026-12-03, prototype port) every toast lands in the one pill at
@@ -84,13 +89,15 @@ export interface PulseEntry {
 	/** Makes the lead and the sentence one button. */
 	onPress?: () => void;
 	busy?: boolean;
-	/** Shows the dismiss control and lets Escape dismiss it. */
+	/** A tap on the words dismisses it. (No pill draws an X since owner
+	 *  2026-12-04; Escape dismisses any pill.) */
 	dismissible?: boolean;
-	/** Dismissible by Escape and a tap on the words, but no X: the
-	 *  prototype's pills carry only their actions (owner 2026-12-03). */
+	/** Kept so call sites type-check: there is no X to hide any more
+	 *  (owner 2026-12-04). */
 	hideClose?: boolean;
 	/** Auto-dismiss after this many ms of being SHOWN (hover and focus hold
-	 *  it). 0 or unset: stays until dismissed or cleared. */
+	 *  it). 0 or unset: `PULSE_MS`. Only an open `card` or a `busy` pill
+	 *  waits (owner 2026-12-04: everything else times out). */
 	duration?: number;
 	/** Called when the person dismisses it or its time runs out (not on a
 	 *  plain `clear`). */
@@ -176,9 +183,11 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
 		(message: string, options: ToastOptions = {}) => {
 			const id = Math.random().toString(36).substring(2, 9);
 			const { type = "info" } = options;
-			// 04-components: auto-dismiss 4s, except Danger which waits for the
-			// user. Callers can still pass an explicit duration.
-			const duration = options.duration ?? (type === "error" ? 0 : 4000);
+			// Every toast times out, errors included (owner 2026-12-04: "the
+			// timer does the work"; 04-components once had Danger wait for the
+			// user). Callers can still pass an explicit duration.
+			const duration =
+				options.duration && options.duration > 0 ? options.duration : PULSE_MS;
 			show(
 				{
 					key: id,
@@ -189,9 +198,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
 					duration,
 					urgent: type === "error",
 				},
-				// One that waits for the person is a state: it would otherwise
-				// hold every receipt behind it until it was dismissed.
-				duration > 0 ? "message" : "state",
+				"message",
 			);
 		},
 		[show],

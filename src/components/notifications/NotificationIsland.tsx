@@ -10,7 +10,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { AppNotification } from "@/components/notifications/types";
 import { displayName } from "@/components/ui/PersonName";
 import { SafeAvatar } from "@/components/ui/SafeAvatar";
-import { usePulse, useToast } from "@/components/ui/Toast/ToastContext";
+import { PULSE_MS, usePulse, useToast } from "@/components/ui/Toast/ToastContext";
 import { useT } from "@/i18n/client";
 import { useAppPathname } from "@/i18n/useAppPathname";
 import { EASE } from "@/lib/motion-presets";
@@ -35,7 +35,9 @@ import { followingIdsAtom } from "@/store/ui.atom";
  * arrive AFTER the first load count: an old unread backlog never pops up.
  */
 
-const HOLD_MS = 6500;
+/** The Pulse's own clock (owner 2026-12-04: every pill leaves after
+ *  3-4s; this was 6.5s). */
+const HOLD_MS = PULSE_MS;
 /** "Align back" turns into "Aligned", then the pill leaves (prototype). */
 const ALIGNED_LEAVE_MS = 1300;
 const PULSE_KEY = "notifications";
@@ -289,8 +291,9 @@ export function NotificationIsland() {
 					? () => go(followPill ? "/notifications" : hrefFor(first))
 					: () => setOpen(true),
 				dismissible: true,
-				hideClose: single,
-				duration: open || justAligned ? 0 : HOLD_MS,
+				// No X on any pill (owner 2026-12-04). The open list is a card,
+				// which waits; "Aligned" leaves on ALIGNED_LEAVE_MS.
+				duration: HOLD_MS,
 				onDismiss: dismiss,
 				card,
 				onCollapse: () => setOpen(false),
