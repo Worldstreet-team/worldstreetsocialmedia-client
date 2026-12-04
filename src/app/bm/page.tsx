@@ -6,10 +6,11 @@ import axios from "axios";
 import clsx from "clsx";
 import { compressImage } from "@/lib/image-compress";
 import { useAtomValue, useSetAtom } from "jotai";
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
 	CaretLeft,
+	CaretRight,
 	ChartBar,
 	ImageSquare,
 	PaperPlaneRight,
@@ -29,6 +30,7 @@ import { SafeAvatar } from "@/components/ui/SafeAvatar";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { useToast } from "@/components/ui/Toast/ToastContext";
 import { formatTimeAgo } from "@/lib/utils";
+import { useT } from "@/i18n/client";
 import ConfirmModal from "@/components/ui/ConfirmModal";
 import {
 	OverlayHeader,
@@ -148,18 +150,9 @@ function dayLabel(iso: string): string {
 	});
 }
 
-/** Status as a coloured word with a dot (owner 2026-10-16: no uppercase
- *  chips). Gold is "your move", green is running, red is stopped. */
-const STATUS_TEXT: Record<BmBooking["status"], string> = {
-	requested: "text-gold",
-	accepted: "text-muted",
-	live: "text-success",
-	paused: "text-danger",
-	completed: "text-subtle",
-	declined: "text-subtle",
-	expired: "text-subtle",
-	cancelled: "text-subtle",
-};
+/** The dot inside a status pill (owner 2026-10-16: no uppercase chips;
+ *  prototype port 2026-12-04: the coloured word became a sentence-case
+ *  pill so a state reads the same in the list, overview and room). */
 const STATUS_DOT: Record<BmBooking["status"], string> = {
 	requested: "bg-gold",
 	accepted: "bg-muted",
@@ -170,6 +163,46 @@ const STATUS_DOT: Record<BmBooking["status"], string> = {
 	expired: "bg-subtle",
 	cancelled: "bg-subtle",
 };
+
+/** The status pill: one shape everywhere a deal's state is shown (the
+ *  list rows, the overview, the room header). A tinted wash in the status
+ *  token, sentence case, never uppercase. Kept the 2026-10-16 colour
+ *  meanings: brand ink is "your move", green is running, red is stopped. */
+const STATUS_PILL: Record<BmBooking["status"], string> = {
+	requested: "bg-gold/10 text-gold",
+	accepted: "bg-primary/5 text-primary",
+	live: "bg-success/10 text-success",
+	paused: "bg-danger/10 text-danger",
+	completed: "bg-primary/5 text-muted",
+	declined: "bg-primary/5 text-muted",
+	expired: "bg-primary/5 text-muted",
+	cancelled: "bg-primary/5 text-muted",
+};
+
+function StatusPill({
+	status,
+	className,
+}: {
+	status: BmBooking["status"];
+	className?: string;
+}) {
+	const t = useT();
+	return (
+		<span
+			className={clsx(
+				"inline-flex h-6 shrink-0 items-center gap-1.5 rounded-pill px-2.5 font-sans text-[calc(12.5px*var(--ws-fs))] font-medium",
+				STATUS_PILL[status],
+				className,
+			)}
+		>
+			<span
+				aria-hidden
+				className={clsx("h-1.5 w-1.5 rounded-pill", STATUS_DOT[status])}
+			/>
+			{t(`bm.status.${status}`)}
+		</span>
+	);
+}
 
 /**
  * A value changing in place: the old one lifts out, the new one rises in.
@@ -207,6 +240,7 @@ export default function BmPage() {
 	const me = useAtomValue(userAtom);
 	const setUnreadBm = useSetAtom(unreadBmCountAtom);
 	const { toast } = useToast();
+	const t = useT();
 
 	const [threads, setThreads] = useState<BmThread[]>([]);
 	const [loaded, setLoaded] = useState(false);
@@ -526,14 +560,25 @@ export default function BmPage() {
 			{/* ── thread list ─────────────────────────────────────────── */}
 			<aside
 				className={clsx(
-					"flex w-full flex-col md:w-[392px] md:shrink-0",
+					"flex w-full flex-col md:w-[392px] md:shrink-0 md:border-r md:border-hairline",
 					activeId && "hidden md:flex",
 				)}
 			>
-				<header className="flex h-16 shrink-0 items-center justify-between px-5 pt-2">
-					<h1 className="font-display text-[calc(22px*var(--ws-fs))] font-semibold">
-						Business
-					</h1>
+				{/* Page header (TYPE-SPEC vhead): 17px on a phone, 20px from md. */}
+				<header className="flex min-h-16 shrink-0 items-center justify-between gap-3 px-4 pb-2 pt-[max(8px,var(--ws-safe-top))] md:px-5 md:pt-3">
+					<div className="min-w-0">
+						<h1 className="font-display text-[calc(17px*var(--ws-fs))] font-bold tracking-[-0.01em] text-primary md:text-[calc(20px*var(--ws-fs))]">
+							{t("nav.bm")}
+						</h1>
+						{loaded && threads.length > 0 && (
+							<p className="font-sans text-[calc(12.5px*var(--ws-fs))] text-muted tabular-nums">
+								{(threads.length === 1
+									? t("bm.list.countOne")
+									: t("bm.list.countMany")
+								).replace("{n}", String(threads.length))}
+							</p>
+						)}
+					</div>
 					<motion.button
 						{...press}
 						type="button"
@@ -548,7 +593,7 @@ export default function BmPage() {
 				{/* Deals | Requests as one segmented switch with a solid active
 				    side (Business v2). */}
 				<div className="flex flex-col gap-3 px-4 pb-3">
-					<div role="tablist" aria-label="Business sections" className="flex h-10 gap-0.5 rounded-pill border border-hairline bg-[var(--cx-surface)] p-[3px]">
+					<div role="tablist" aria-label="Business sections" className="flex h-10 gap-0.5 rounded-pill bg-primary/5 p-[3px] ring-1 ring-inset ring-hairline">
 						{(
 							[
 								["deals", "Deals", 0],
@@ -571,7 +616,7 @@ export default function BmPage() {
 										layoutId="bm-seg"
 										transition={thumbSpring}
 										aria-hidden
-										className="absolute inset-0 rounded-pill bg-[var(--cx-surface-3)]"
+										className="absolute inset-0 rounded-pill bg-surface shadow-card ring-1 ring-inset ring-hairline"
 									/>
 								)}
 								<span className="relative">{label}</span>
@@ -585,7 +630,7 @@ export default function BmPage() {
 					</div>
 				</div>
 
-				<div className="min-h-0 flex-1 overflow-y-auto px-2">
+				<div className="min-h-0 flex-1 overflow-y-auto px-2 pb-4">
 					{pane === "requests" ? (
 						<>
 							<RequestQueue
@@ -650,7 +695,7 @@ export default function BmPage() {
 										onClick={() => setActiveId(t._id)}
 										aria-current={active ? "true" : undefined}
 										className={clsx(
-											"group relative mb-0.5 flex w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors",
+											"group relative mb-0.5 flex w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-3 text-left transition-colors",
 											active ? "bg-primary/10" : "hover:bg-primary/5",
 										)}
 									>
@@ -660,12 +705,20 @@ export default function BmPage() {
 										    (the page is a singleton, so a fixed id is safe).
 										    Centred with auto margins, not a translate class:
 										    framer owns this element's transform. */}
+										{active && (
+											<motion.span
+												layoutId="bm-rail"
+												transition={thumbSpring}
+												aria-hidden
+												className="absolute inset-y-0 left-0 my-auto h-7 w-[3px] rounded-pill bg-brand max-md:hidden"
+											/>
+										)}
 
-										<span className="relative block h-12 w-12 shrink-0 overflow-hidden rounded-pill bg-raised">
+										<span className="relative block h-11 w-11 shrink-0 overflow-hidden rounded-pill bg-raised md:h-12 md:w-12">
 											<SafeAvatar src={other?.avatar} />
 										</span>
 										<span className="min-w-0 flex-1">
-											<span className="flex items-baseline justify-between gap-2">
+											<span className="flex items-center justify-between gap-2">
 												<span
 													className={clsx(
 														"truncate font-sans text-[calc(15px*var(--ws-fs))] text-primary",
@@ -678,7 +731,7 @@ export default function BmPage() {
 													{formatTimeAgo(t.lastMessageAt)}
 												</span>
 											</span>
-											<span className="mt-0.5 flex items-center gap-1.5">
+											<span className="mt-1 flex items-center gap-1.5">
 												{/* initial={false}: a dot that was already there
 												    when the list painted does not pop; one that
 												    lands while you watch does. */}
@@ -697,7 +750,7 @@ export default function BmPage() {
 												</AnimatePresence>
 												<span
 													className={clsx(
-														"truncate font-sans text-[calc(14px*var(--ws-fs))]",
+														"min-w-0 truncate font-sans text-[calc(14px*var(--ws-fs))]",
 														myMove || t.unread
 															? "font-medium text-primary"
 															: "text-muted",
@@ -707,14 +760,11 @@ export default function BmPage() {
 														? "Your move: respond to the offer"
 														: t.lastMessagePreview}
 												</span>
+												{b && (
+													<StatusPill status={b.status} className="ml-auto" />
+												)}
 											</span>
 										</span>
-										{b && (
-											<span className={clsx("flex shrink-0 items-center gap-1.5 font-sans text-[calc(12.5px*var(--ws-fs))] font-medium capitalize", STATUS_TEXT[b.status])}>
-												<span aria-hidden className={clsx("h-1.5 w-1.5 rounded-pill", STATUS_DOT[b.status])} />
-												{b.status}
-											</span>
-										)}
 									</motion.button>
 								);
 							})}
@@ -731,13 +781,18 @@ export default function BmPage() {
 				)}
 			>
 				{!active ? (
-					<div className="flex flex-1 items-center justify-center">
-						<EmptyState
-							icon={Briefcase}
-							title="Select a deal"
-							caption="Terms, escrow state and the conversation live together in one room."
-						/>
-					</div>
+					// Desktop only: on a phone this section is hidden until a
+					// deal opens, so the list stays the first screen.
+					<DealsOverview
+						threads={threads}
+						loaded={loaded}
+						requests={requests}
+						roleIn={roleIn}
+						counterpartOf={counterpartOf}
+						onOpen={setActiveId}
+						onNewBooking={() => setComposerOpen(true)}
+						onReviewRequests={() => setPane("requests")}
+					/>
 				) : (
 					<ThreadView
 						thread={active}
@@ -769,6 +824,466 @@ export default function BmPage() {
 					}}
 				/>
 			)}
+		</div>
+	);
+}
+
+/* ── the overview (no deal open) ────────────────────────────────── */
+
+/**
+ * What the desktop pane shows before a deal is picked (owner 2026-12-04:
+ * "especially the blank area when no chat has been clicked on"). Built only
+ * from what this page already holds: the thread list and the requests
+ * queue. No new fetch, and no figure the payload cannot back: a tile or a
+ * money line whose answer is zero-by-absence is simply left out.
+ */
+function DealsOverview({
+	threads,
+	loaded,
+	requests,
+	roleIn,
+	counterpartOf,
+	onOpen,
+	onNewBooking,
+	onReviewRequests,
+}: {
+	threads: BmThread[];
+	loaded: boolean;
+	requests: any[];
+	roleIn: (t: BmThread) => "creator" | "advertiser";
+	counterpartOf: (t: BmThread) => BmParty;
+	onOpen: (threadId: string) => void;
+	onNewBooking: () => void;
+	onReviewRequests: () => void;
+}) {
+	const t = useT();
+	const stats = useMemo(() => {
+		const now = Date.now();
+		const withBooking = threads.filter((th) => th.booking);
+		const isMyMove = (th: BmThread) =>
+			th.booking.status === "requested" &&
+			th.booking.awaitingActionFrom === roleIn(th);
+		const myMove = withBooking.filter(isMyMove);
+		const live = withBooking.filter((th) => th.booking.status === "live");
+		const paused = withBooking.filter((th) => th.booking.status === "paused");
+		const upcoming = withBooking
+			.filter(
+				(th) =>
+					th.booking.status === "accepted" &&
+					new Date(th.booking.startAt).getTime() > now,
+			)
+			.sort(
+				(a, b) =>
+					new Date(a.booking.startAt).getTime() -
+					new Date(b.booking.startAt).getTime(),
+			);
+		const completed = withBooking.filter(
+			(th) => th.booking.status === "completed",
+		);
+		const active = withBooking.filter((th) =>
+			["accepted", "live", "paused"].includes(th.booking.status),
+		);
+		const sum = (list: BmThread[], pick: (b: BmBooking) => number) =>
+			list.reduce((n, th) => n + (pick(th.booking) ?? 0), 0);
+		const creatorThreads = withBooking.filter(
+			(th) => roleIn(th) === "creator",
+		);
+		// Your move first, then anything unread, newest first inside each.
+		const attention = withBooking
+			.filter((th) => isMyMove(th) || th.unread)
+			.sort((a, b) => {
+				const am = isMyMove(a) ? 0 : 1;
+				const bm = isMyMove(b) ? 0 : 1;
+				if (am !== bm) return am - bm;
+				return (
+					new Date(b.lastMessageAt).getTime() -
+					new Date(a.lastMessageAt).getTime()
+				);
+			});
+		return {
+			isMyMove,
+			myMove: myMove.length,
+			live: live.length,
+			paused: paused.length,
+			upcoming,
+			completed: completed.length,
+			activeValue: sum(active, (b) => b.agreedUsdMinor),
+			settled: sum(withBooking, (b) => b.settledUsdMinor),
+			earned: creatorThreads.length
+				? sum(creatorThreads, (b) => b.creatorPaidUsdMinor)
+				: 0,
+			attention,
+		};
+	}, [threads, roleIn]);
+
+	const offered = requests.reduce(
+		(a: number, r: any) => a + (r.agreedUsdMinor ?? 0),
+		0,
+	);
+	const fmtDay = (iso: string) =>
+		new Date(iso).toLocaleDateString(undefined, {
+			month: "short",
+			day: "numeric",
+		});
+
+	const actions = (
+		<div className="flex flex-wrap items-center gap-2">
+			{requests.length > 0 && (
+				<motion.button
+					{...press}
+					type="button"
+					onClick={onReviewRequests}
+					className="flex h-10 cursor-pointer items-center gap-2 rounded-pill bg-primary/5 px-4 font-sans text-[calc(14px*var(--ws-fs))] font-semibold text-primary ring-1 ring-inset ring-hairline transition-colors hover:bg-primary/10"
+				>
+					{(requests.length === 1
+						? t("bm.ov.reviewOne")
+						: t("bm.ov.reviewMany")
+					).replace("{n}", String(requests.length))}
+					<span className="font-medium text-gold tabular-nums">
+						{t("bm.ov.offered").replace("{amount}", usd(offered))}
+					</span>
+				</motion.button>
+			)}
+			<motion.button
+				{...press}
+				type="button"
+				onClick={onNewBooking}
+				className="flex h-10 cursor-pointer items-center gap-1.5 rounded-pill bg-primary/5 px-4 font-sans text-[calc(14px*var(--ws-fs))] font-semibold text-primary ring-1 ring-inset ring-hairline transition-colors hover:bg-primary/10"
+			>
+				<Plus size={15} weight="bold" />
+				{t("bm.ov.newBooking")}
+			</motion.button>
+		</div>
+	);
+
+	// Loading: the overview's own shape, never a blank pane.
+	if (!loaded) {
+		return (
+			<div className="min-h-0 flex-1 overflow-y-auto" aria-busy="true">
+				<div className="mx-auto w-full max-w-[760px] px-8 py-10">
+					<div className="skeleton h-6 w-40 rounded" />
+					<div className="skeleton mt-3 h-4 w-64 rounded" />
+					<div className="mt-8 grid grid-cols-2 gap-3 lg:grid-cols-4">
+						{[0, 1, 2, 3].map((i) => (
+							<div key={i} className="skeleton h-[104px] rounded-2xl" />
+						))}
+					</div>
+					<div className="skeleton mt-8 h-[220px] rounded-2xl" />
+				</div>
+			</div>
+		);
+	}
+
+	// No deals at all: say what this room is for and how a deal runs.
+	if (threads.length === 0) {
+		const steps = [
+			["bm.ov.step1Title", "bm.ov.step1Body"],
+			["bm.ov.step2Title", "bm.ov.step2Body"],
+			["bm.ov.step3Title", "bm.ov.step3Body"],
+		] as const;
+		return (
+			<div className="min-h-0 flex-1 overflow-y-auto">
+				<motion.div
+					variants={staggerParent}
+					initial="hidden"
+					animate="show"
+					className="mx-auto flex w-full max-w-[640px] flex-col px-8 py-14"
+				>
+					<motion.span
+						variants={staggerItem}
+						className="flex h-[52px] w-[52px] items-center justify-center rounded-pill bg-primary/5 text-gold"
+					>
+						<Briefcase size={24} />
+					</motion.span>
+					<motion.h2
+						variants={staggerItem}
+						className="mt-5 font-display text-[calc(24px*var(--ws-fs))] font-semibold tracking-[-0.01em] text-primary"
+					>
+						{t("bm.ov.emptyTitle")}
+					</motion.h2>
+					<motion.p
+						variants={staggerItem}
+						className="mt-2 max-w-[52ch] font-sans text-[calc(15px*var(--ws-fs))] leading-relaxed text-muted"
+					>
+						{t("bm.ov.emptyCaption")}
+					</motion.p>
+					<motion.div variants={staggerItem} className="mt-6">
+						{actions}
+					</motion.div>
+					<motion.section
+						variants={staggerItem}
+						className="mt-10 rounded-2xl border border-hairline bg-surface p-5"
+					>
+						<h3 className="font-sans text-[calc(13px*var(--ws-fs))] font-semibold text-muted">
+							{t("bm.ov.howTitle")}
+						</h3>
+						<ol className="mt-3 flex flex-col">
+							{steps.map(([title, body], i) => (
+								<li
+									key={title}
+									className="flex gap-3.5 border-b border-hairline py-3.5 last:border-b-0 last:pb-1"
+								>
+									<span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-pill bg-primary/5 font-sans text-[calc(13px*var(--ws-fs))] font-semibold text-primary tabular-nums">
+										{i + 1}
+									</span>
+									<span className="min-w-0">
+										<span className="block font-sans text-[calc(15px*var(--ws-fs))] font-semibold text-primary">
+											{t(title)}
+										</span>
+										<span className="mt-0.5 block font-sans text-[calc(14px*var(--ws-fs))] leading-relaxed text-muted">
+											{t(body)}
+										</span>
+									</span>
+								</li>
+							))}
+						</ol>
+					</motion.section>
+				</motion.div>
+			</div>
+		);
+	}
+
+	const tiles: {
+		key: string;
+		label: string;
+		value: number;
+		sub?: string;
+		tone?: string;
+	}[] = [
+		{
+			key: "reply",
+			label: t("bm.ov.needsReply"),
+			value: stats.myMove,
+			tone: stats.myMove > 0 ? "bg-gold" : undefined,
+		},
+		{
+			key: "live",
+			label: t("bm.ov.live"),
+			value: stats.live,
+			sub:
+				stats.paused > 0
+					? t("bm.ov.paused").replace("{n}", String(stats.paused))
+					: undefined,
+			tone: stats.live > 0 ? "bg-success" : undefined,
+		},
+		{
+			key: "upcoming",
+			label: t("bm.ov.upcoming"),
+			value: stats.upcoming.length,
+			sub: stats.upcoming[0]
+				? t("bm.ov.next").replace(
+						"{date}",
+						fmtDay(stats.upcoming[0].booking.startAt),
+					)
+				: undefined,
+		},
+		{
+			key: "completed",
+			label: t("bm.ov.completed"),
+			value: stats.completed,
+		},
+	];
+	const money = [
+		["bm.ov.inActive", stats.activeValue],
+		["bm.ov.settled", stats.settled],
+		["bm.ov.earned", stats.earned],
+	].filter(([, v]) => (v as number) > 0) as [string, number][];
+	const attention = stats.attention.slice(0, 5);
+	const upcoming = stats.upcoming.slice(0, 3);
+
+	return (
+		<div className="min-h-0 flex-1 overflow-y-auto">
+			<motion.div
+				variants={staggerParent}
+				initial="hidden"
+				animate="show"
+				className="mx-auto flex w-full max-w-[760px] flex-col px-8 pb-12 pt-10"
+			>
+				<motion.header
+					variants={staggerItem}
+					className="flex flex-wrap items-end justify-between gap-4"
+				>
+					<div className="min-w-0">
+						<h2 className="font-display text-[calc(24px*var(--ws-fs))] font-semibold tracking-[-0.01em] text-primary">
+							{t("bm.ov.title")}
+						</h2>
+						<p className="mt-1 font-sans text-[calc(14px*var(--ws-fs))] text-muted">
+							{t("bm.ov.caption")}
+						</p>
+					</div>
+					{actions}
+				</motion.header>
+
+				{/* At a glance: four counts, each a plain question. */}
+				<motion.div
+					variants={staggerItem}
+					className="mt-8 grid grid-cols-2 gap-3 lg:grid-cols-4"
+				>
+					{tiles.map((tile) => (
+						<div
+							key={tile.key}
+							className="flex flex-col rounded-2xl border border-hairline bg-surface p-4"
+						>
+							<span className="flex items-center gap-2 font-sans text-[calc(13px*var(--ws-fs))] font-medium text-muted">
+								{tile.tone && (
+									<span
+										aria-hidden
+										className={clsx("h-1.5 w-1.5 rounded-pill", tile.tone)}
+									/>
+								)}
+								{tile.label}
+							</span>
+							<span className="mt-2 font-display text-[calc(28px*var(--ws-fs))] font-medium leading-none text-primary tabular-nums">
+								<Roll id={tile.value}>{tile.value}</Roll>
+							</span>
+							<span className="mt-2 min-h-[1lh] font-sans text-[calc(13px*var(--ws-fs))] text-muted tabular-nums">
+								{tile.sub ?? ""}
+							</span>
+						</div>
+					))}
+				</motion.div>
+
+				{/* Where the money stands, only the lines the deals can back. */}
+				{money.length > 0 && (
+					<motion.div
+						variants={staggerItem}
+						className="mt-3 flex flex-wrap rounded-2xl border border-hairline bg-surface"
+					>
+						{money.map(([key, value], i) => (
+							<div
+								key={key}
+								className={clsx(
+									"min-w-[160px] flex-1 px-4 py-3.5",
+									i > 0 && "border-l border-hairline",
+								)}
+							>
+								<span className="block font-sans text-[calc(13px*var(--ws-fs))] text-muted">
+									{t(key)}
+								</span>
+								<span
+									className={clsx(
+										"mt-1 block font-display text-[calc(20px*var(--ws-fs))] font-medium tabular-nums",
+										key === "bm.ov.earned" ? "text-success" : "text-primary",
+									)}
+								>
+									<Roll id={value}>{usd(value)}</Roll>
+								</span>
+							</div>
+						))}
+					</motion.div>
+				)}
+
+				{/* Your move: the threads that are waiting on you. */}
+				<motion.section variants={staggerItem} className="mt-10">
+					<h3 className="mb-2 flex items-center gap-2 px-1 font-sans text-[calc(15px*var(--ws-fs))] font-semibold text-primary">
+						{t("bm.ov.yourMove")}
+						{stats.attention.length > 0 && (
+							<span className="min-w-5 rounded-pill bg-brand px-1.5 text-center font-sans text-[calc(11.5px*var(--ws-fs))] font-semibold tabular-nums text-brand-on">
+								{stats.attention.length}
+							</span>
+						)}
+					</h3>
+					{attention.length === 0 ? (
+						<p className="rounded-2xl border border-hairline bg-surface px-4 py-5 font-sans text-[calc(14px*var(--ws-fs))] text-muted">
+							{t("bm.ov.allClear")}
+						</p>
+					) : (
+						<div className="overflow-hidden rounded-2xl border border-hairline bg-surface">
+							{attention.map((th) => {
+								const other = counterpartOf(th);
+								const mine = stats.isMyMove(th);
+								return (
+									<button
+										key={th._id}
+										type="button"
+										onClick={() => onOpen(th._id)}
+										className="group flex w-full cursor-pointer items-center gap-3 border-b border-hairline px-4 py-3 text-left transition-colors last:border-b-0 hover:bg-primary/5"
+									>
+										<span className="relative block h-10 w-10 shrink-0 overflow-hidden rounded-pill bg-raised">
+											<SafeAvatar src={other?.avatar} />
+										</span>
+										<span className="min-w-0 flex-1">
+											<span className="block truncate font-sans text-[calc(15px*var(--ws-fs))] font-semibold text-primary">
+												{other?.firstName || other?.username}
+											</span>
+											<span
+												className={clsx(
+													"mt-0.5 block truncate font-sans text-[calc(14px*var(--ws-fs))]",
+													mine ? "text-gold" : "text-muted",
+												)}
+											>
+												{mine
+													? t("bm.ov.respond")
+													: th.lastMessagePreview || t("bm.ov.newMessage")}
+											</span>
+										</span>
+										<span className="shrink-0 font-sans text-[calc(15px*var(--ws-fs))] font-medium text-primary tabular-nums">
+											{usd(th.booking.agreedUsdMinor)}
+										</span>
+										<CaretRight
+											size={16}
+											aria-hidden
+											className="shrink-0 text-muted transition-transform group-hover:translate-x-0.5"
+										/>
+									</button>
+								);
+							})}
+						</div>
+					)}
+				</motion.section>
+
+				{/* Coming up: accepted deals that have not started yet. */}
+				{upcoming.length > 0 && (
+					<motion.section variants={staggerItem} className="mt-8">
+						<h3 className="mb-2 px-1 font-sans text-[calc(15px*var(--ws-fs))] font-semibold text-primary">
+							{t("bm.ov.comingUp")}
+						</h3>
+						<div className="overflow-hidden rounded-2xl border border-hairline bg-surface">
+							{upcoming.map((th) => {
+								const other = counterpartOf(th);
+								const d = new Date(th.booking.startAt);
+								return (
+									<button
+										key={th._id}
+										type="button"
+										onClick={() => onOpen(th._id)}
+										className="group flex w-full cursor-pointer items-center gap-3.5 border-b border-hairline px-4 py-3 text-left transition-colors last:border-b-0 hover:bg-primary/5"
+									>
+										<span className="flex h-12 w-11 shrink-0 flex-col items-center justify-center rounded-xl bg-primary/5 leading-none">
+											<span className="font-sans text-[calc(11.5px*var(--ws-fs))] font-medium text-muted">
+												{d.toLocaleDateString(undefined, { month: "short" })}
+											</span>
+											<span className="mt-1 font-display text-[calc(18px*var(--ws-fs))] font-semibold text-primary tabular-nums">
+												{d.getDate()}
+											</span>
+										</span>
+										<span className="min-w-0 flex-1">
+											<span className="block truncate font-sans text-[calc(15px*var(--ws-fs))] font-semibold text-primary">
+												{other?.firstName || other?.username}
+											</span>
+											<span className="mt-0.5 block truncate font-sans text-[calc(14px*var(--ws-fs))] text-muted tabular-nums">
+												{t(`bm.format.${th.booking.format}`)} ·{" "}
+												{t("bm.ov.run").replace(
+													"{n}",
+													String(th.booking.durationDays),
+												)}
+											</span>
+										</span>
+										<span className="shrink-0 font-sans text-[calc(15px*var(--ws-fs))] font-medium text-primary tabular-nums">
+											{usd(th.booking.agreedUsdMinor)}
+										</span>
+										<CaretRight
+											size={16}
+											aria-hidden
+											className="shrink-0 text-muted transition-transform group-hover:translate-x-0.5"
+										/>
+									</button>
+								);
+							})}
+						</div>
+					</motion.section>
+				)}
+			</motion.div>
 		</div>
 	);
 }
@@ -1190,16 +1705,8 @@ function ThreadView({
 				{/* Keyed by room: the chip rolls when THIS deal changes state,
 				    never because you opened a different deal. */}
 				<span className="mr-1 flex shrink-0">
-					<Roll
-						key={thread._id}
-						id={b.status}
-						wait
-						className={clsx(
-							"px-2 font-sans text-[calc(13px*var(--ws-fs))] font-medium capitalize",
-							STATUS_TEXT[b.status],
-						)}
-					>
-						{b.status}
+					<Roll key={thread._id} id={b.status} wait>
+						<StatusPill status={b.status} />
 					</Roll>
 				</span>
 			</div>
