@@ -499,7 +499,7 @@ export function PremiumSheet() {
                           {/* The summit rung carries the crowd's pick. */}
                           {rung.id === "gold" && (
                             <span
-                              className="absolute -top-2 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-pill px-2 py-0.5 font-sans text-[calc(9.5px*var(--ws-fs))] font-semibold uppercase tracking-[0.06em] text-[#1c1917]"
+                              className="absolute -top-2 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-pill px-2 py-0.5 font-sans text-[calc(9.5px*var(--ws-fs))] font-semibold uppercase tracking-[0.06em] text-[#0c0a09]"
                               style={{ background: METALS.gold.hex }}
                             >
                               {t("premium.tier.popular")}

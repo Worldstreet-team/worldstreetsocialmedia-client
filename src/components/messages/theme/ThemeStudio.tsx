@@ -31,6 +31,7 @@ import {
 	type MineFill,
 	SHAPES,
 	THEIRS_PRESETS,
+	TIDE_SOLID,
 	type ThemeMode,
 	type ThemeScope,
 	type ThemeWallpaper,
@@ -482,7 +483,7 @@ export function ThemeStudio({
 											))}
 											<ColorField
 												label="Own colour"
-												value={draft.bubbles.theirs.color === HOUSE_THEIRS ? "#242221" : draft.bubbles.theirs.color}
+												value={draft.bubbles.theirs.color === HOUSE_THEIRS ? "#26262E" : draft.bubbles.theirs.color}
 												onChange={(c) => bb({ theirs: { color: c } })}
 											/>
 										</div>
@@ -617,9 +618,9 @@ function ColorField({
 	value: string;
 	onChange: (hex: string) => void;
 }) {
-	// A token fill (the house brand bubble) has no hex of its own for the
-	// native picker; it shows the default palette's brand until changed.
-	const hex = /^#[0-9a-f]{6}$/i.test(value) ? value : "#EAB308";
+	// A token fill has no hex of its own for the native picker; it shows
+	// the house tide until changed.
+	const hex = /^#[0-9a-f]{6}$/i.test(value) ? value : TIDE_SOLID;
 	return (
 		<label className="flex cursor-pointer items-center gap-2">
 			<span className="relative h-9 w-9 overflow-hidden rounded-pill border border-hairline">

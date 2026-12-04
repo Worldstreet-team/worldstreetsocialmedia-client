@@ -21,7 +21,7 @@ import { userAtom } from "@/store/user.atom";
 const RAIL_STYLE = {
 	...ROOM_INK,
 	"--ws-space-house": ROOM_HOUSE_NIGHT,
-	"--ws-brand-gold-text": "#fafaf9",
+	"--ws-brand-gold-text": "#eef2f6",
 } as CSSProperties;
 
 /**
@@ -76,7 +76,7 @@ export function RailRoom({
 			style={{ ...RAIL_STYLE, background: spaceBackground(row) }}
 		>
 			{/* The room's own cover, frosted: the rail takes on its colours. */}
-			<div className="flex flex-col gap-3.5 bg-[#0c0a09]/80 p-4 backdrop-blur-2xl backdrop-saturate-150">
+			<div className="flex flex-col gap-3.5 bg-[#04060a]/80 p-4 backdrop-blur-2xl backdrop-saturate-150">
 				<div className="flex items-center gap-2">
 					<span className="flex items-center gap-1.5 rounded-[4px] bg-danger px-1.5 py-0.5 font-sans text-[calc(10px*var(--ws-fs))] font-semibold uppercase tracking-[0.06em] text-white">
 						<span className="h-1.5 w-1.5 animate-pulse rounded-pill bg-white" />
@@ -251,7 +251,7 @@ export function RailRoom({
 									type="button"
 									onClick={send}
 									aria-label={t("voice.chatSend")}
-									className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-pill bg-[#fafaf9] text-[#0c0a09]"
+									className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-pill bg-[#eef2f6] text-[#05070a]"
 								>
 									<ArrowUp size={13} weight="bold" />
 								</button>
@@ -270,7 +270,7 @@ export function RailRoom({
 							className={clsx(
 								"flex h-10 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-pill font-sans text-[calc(13px*var(--ws-fs))] font-semibold transition-colors",
 								// On air is the room's quiet off-white key, as on the stage.
-								audio.muted ? "bg-primary/[0.08] text-primary" : "bg-[#fafaf9] text-[#0c0a09]",
+								audio.muted ? "bg-primary/[0.08] text-primary" : "bg-[#eef2f6] text-[#05070a]",
 							)}
 						>
 							{audio.muted ? <MicrophoneSlash size={15} weight="bold" /> : <Microphone size={15} weight="fill" />}
@@ -289,7 +289,7 @@ export function RailRoom({
 							onClick={toggleHand}
 							className={clsx(
 								"flex h-10 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-pill font-sans text-[calc(13px*var(--ws-fs))] font-semibold transition-colors",
-								hand ? "bg-[#fafaf9] text-[#0c0a09]" : "bg-primary/[0.1] text-primary hover:bg-primary/[0.14]",
+								hand ? "bg-[#eef2f6] text-[#05070a]" : "bg-primary/[0.1] text-primary hover:bg-primary/[0.14]",
 							)}
 						>
 							<Hand size={15} weight="fill" />

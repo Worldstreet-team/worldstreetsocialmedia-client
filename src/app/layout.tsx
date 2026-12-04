@@ -85,7 +85,7 @@ export const viewport: Viewport = {
     width: "device-width",
     initialScale: 1,
     // Browser chrome (mobile address bar, PWA title bar) matches the page.
-    themeColor: "#0C0A09",
+    themeColor: "#000000",
     // The on-screen keyboard RESIZES the layout viewport instead of floating
     // over it. Without this, a chat composer pinned to 100dvh sits underneath
     // the keyboard on Android — you type into a field you cannot see.
@@ -131,10 +131,10 @@ export const metadata: Metadata = {
     manifest: "/manifest.webmanifest",
     icons: {
         icon: [
-            { url: "/icons/icon-192.png?v=gold", sizes: "192x192", type: "image/png" },
-            { url: "/icons/icon-512.png?v=gold", sizes: "512x512", type: "image/png" },
+            { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+            { url: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
         ],
-        apple: "/icons/apple-touch-icon.png?v=gold",
+        apple: "/icons/apple-touch-icon.png",
     },
     // Installed-mode identity on iOS: its own window, dark status bar area,
     // the app's name under the icon.

@@ -44,75 +44,46 @@
     monospace;
 }
 
-/* The ground is STONE + GOLD, the WorldStreet design system's brand skin
-   (adopted 2026-12-02; values in src/styles/ws-ds.css and the DS site).
-   It replaces Lagoon (2026-10-09), which lives on as the opt-in "Slate"
-   ground, as the true-black ladder lives on as "Midnight"
-   (src/styles/ws-grounds.css, src/data/grounds.ts). The ground id
-   "lagoon" and the palette id "tide" are KEPT as the ids of this default:
-   they are what every saved account holds, so everyone moves to the new
-   look with no migration, and other clients reading the same prefs keep
-   working.
-
-   Steps are OPAQUE equivalents of the DS's ink washes, because bg-surface
-   paints every modal, sheet and menu and a translucent panel would show
-   the page through it: sunken = 4% ink on the page, surface = the DS's
-   elevated colour (Figma color/surface/default), raised and chip = 10%.
+/* The ground is LAGOON (owner 2026-10-09, design system 01 on the canvas),
+   replacing the true-black ladder of 2026-09-15, which lives on as the
+   "Midnight" ground (src/styles/ws-grounds.css, src/data/grounds.ts).
+   Soft blue-slate steps, opaque on purpose: bg-surface paints every modal,
+   sheet and menu, and a translucent panel would show the page through it.
 
    Subtle ink and the hairline are DERIVED from the ground, so every ground
    gets them right with no values of its own, and so High contrast (which
    overrides exactly these two, later in this file at the same specificity)
-   still wins. Subtle is the DS's text-3 (ink at 50%: 5.1:1 on stone); on
-   paper 50% is 3.7:1, so it takes 58% there (4.7:1).
-
-   The brand tokens are set here too, at (0,1,1): a palette block
-   (0,2,1) still overrides them.
+   still wins. The hairline is deliberately faint: depth comes from the
+   surface steps and soft shadows, not outlines (owner 2026-10-09: "use
+   less of borders"). 62% subtle on the Lagoon page is about 4.6:1.
 
    The selector is html[...] on purpose: a bare [data-ws-theme="platform"]
    block was folded away by the CSS optimiser because the token file
    already carries that selector in a group, and the html prefix also
    outranks it. */
 html[data-ws-theme="platform"] {
-  --ws-bg-page: #0c0a09;
-  --ws-bg-sunken: #161413;
-  --ws-bg-surface: #1c1917;
-  --ws-bg-raised: #242221;
-  --ws-bg-chip: #242221;
-  --ws-bg-track: #161413;
-  --ws-text-primary: #fafaf9;
-  --ws-text-muted: #a8a29e;
-  --ws-text-subtle: color-mix(in srgb, var(--ws-text-primary) 50%, var(--ws-bg-page));
-  --ws-border-hairline: color-mix(in srgb, var(--ws-text-primary) 10%, transparent);
-
-  --ws-brand-primary: #eab308;
-  --ws-brand-on-primary: #1c1917;
-  --ws-brand-active: #facc15;
-  --ws-brand-dim: #ca8a04;
-  --ws-brand-gold-text: #eab308;
-  --ws-glow-brand: rgba(234, 179, 8, 0.1);
-  --ws-focus-ring: #fde68a;
-  --ws-overlay-scrim: #000000b8;
+  --ws-bg-page: #0b0f14;
+  --ws-bg-sunken: #080b0f;
+  --ws-bg-surface: #121821;
+  --ws-bg-raised: #1c2533;
+  --ws-bg-chip: #1c2533;
+  --ws-bg-track: #080b0f;
+  --ws-text-primary: #f3f7fb;
+  --ws-text-muted: #b4c0cf;
+  --ws-text-subtle: color-mix(in srgb, var(--ws-text-muted) 62%, var(--ws-bg-page));
+  --ws-border-hairline: color-mix(in srgb, var(--ws-text-primary) 7%, transparent);
 }
 html[data-ws-theme="platform-light"] {
-  --ws-bg-page: #ffffff;
-  --ws-bg-sunken: #f5f5f5;
+  --ws-bg-page: #f3f6f9;
+  --ws-bg-sunken: #eaf0f5;
   --ws-bg-surface: #ffffff;
-  --ws-bg-raised: #f0f0f0;
-  --ws-bg-chip: #e7e7e7;
-  --ws-bg-track: #f5f5f5;
-  --ws-text-primary: #0a0a0a;
-  --ws-text-muted: #78716c;
-  --ws-text-subtle: color-mix(in srgb, var(--ws-text-primary) 58%, var(--ws-bg-page));
-  --ws-border-hairline: color-mix(in srgb, var(--ws-text-primary) 10%, transparent);
-
-  --ws-brand-primary: #efbe04;
-  --ws-brand-on-primary: #1c1917;
-  --ws-brand-active: #ca8a04;
-  --ws-brand-dim: #a16207;
-  --ws-brand-gold-text: #a16207;
-  --ws-glow-brand: rgba(161, 98, 7, 0.06);
-  --ws-focus-ring: #ca8a04;
-  --ws-overlay-scrim: #140c0873;
+  --ws-bg-raised: #eaf0f5;
+  --ws-bg-chip: #e6edf4;
+  --ws-bg-track: #eaf0f5;
+  --ws-text-primary: #0e1722;
+  --ws-text-muted: #4a5a6d;
+  --ws-text-subtle: color-mix(in srgb, var(--ws-text-muted) 80%, var(--ws-bg-page));
+  --ws-border-hairline: color-mix(in srgb, var(--ws-text-primary) 8%, transparent);
 }
 
 /* Elevation and corners, WorldStreet DS (2026-12-02). Corners: 6 / 8 / 12 /
@@ -642,13 +613,12 @@ html {
    dark everywhere, so their ink is pinned light here. The theme tokens are
    wired @theme inline, so re-pointing them on a subtree is enough. */
 .ws-on-dark {
-  /* Stone (WorldStreet DS, 2026-12), matching ROOM_INK in voice/room. */
-  --ws-text-primary: #fafaf9;
-  --ws-text-muted: #a8a29e;
-  --ws-text-subtle: #78716c;
-  --ws-bg-surface: #1c1917;
-  --ws-bg-raised: #292524;
-  --ws-border-hairline: rgb(250 250 249 / 0.1);
+  --ws-text-primary: #eef2f6;
+  --ws-text-muted: #8c97a6;
+  --ws-text-subtle: #5d6878;
+  --ws-bg-surface: #0b0f15;
+  --ws-bg-raised: #1c2533;
+  --ws-border-hairline: rgb(255 255 255 / 0.08);
   color: var(--ws-text-primary);
 }
 
@@ -1463,7 +1433,7 @@ video,
       color-mix(in srgb, var(--ws-bg-page) 45%, transparent) 50%,
       color-mix(in srgb, var(--ws-bg-page) 85%, transparent) 68%,
       var(--ws-bg-page) 84%
-    ), url("/images/onboarding/backdrop-dark.webp?v=gold");
+    ), url("/images/onboarding/backdrop-dark.webp");
   /* `cover` anchored to the TOP, not the centre: the art fills the width as a
      header band and the gradient takes the lower half back to page colour.
      Sizing by height instead made a 333px strip the 420px card sat right on
@@ -1485,7 +1455,7 @@ video,
       color-mix(in srgb, var(--ws-bg-page) 45%, transparent) 50%,
       color-mix(in srgb, var(--ws-bg-page) 85%, transparent) 68%,
       var(--ws-bg-page) 84%
-    ), url("/images/onboarding/backdrop-light.webp?v=gold");
+    ), url("/images/onboarding/backdrop-light.webp");
 }
 
 /* Tried a widened canvas so the whole 2:3 composition would fit a landscape
@@ -1743,9 +1713,9 @@ video,
   /* Text-size multipliers. --ws-fs scales every text-[Npx] in the app;
      --ws-fs-chat multiplies again inside the messages surface, because
      chat is read one-handed at arm's length. */
-  /* 1.15 is the default text size (owner 2026-09-22); the pre-paint script
-     and preferences overwrite it the moment they run. */
-  --ws-fs-app: 1.15;
+  /* 1 is the default text size (owner 2026-12-03; 1.15 before); the
+     pre-paint script and preferences overwrite it the moment they run. */
+  --ws-fs-app: 1;
   --ws-fs-chat: 1;
   /* The value every text-[calc(Npx*var(--ws-fs))] reads. Derived, never
      set directly: JS writes --ws-fs-app, and the chat surface re-derives

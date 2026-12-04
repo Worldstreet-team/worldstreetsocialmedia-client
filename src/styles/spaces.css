@@ -20,11 +20,11 @@
  */
 :root,
 html[data-ws-theme="platform"] {
-	--ws-space-house: url("/images/spaces/house-dark.webp?v=stone") center / cover
-		no-repeat #0c0a09;
+	--ws-space-house: url("/images/spaces/house-dark.webp") center / cover
+		no-repeat #0c0f16;
 }
 
 html[data-ws-theme="platform-light"] {
-	--ws-space-house: url("/images/spaces/house-light.webp?v=stone") center / cover
-		no-repeat #f5f5f4;
+	--ws-space-house: url("/images/spaces/house-light.webp") center / cover
+		no-repeat #f4f6f9;
 }

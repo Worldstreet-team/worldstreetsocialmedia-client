@@ -7,32 +7,8 @@
  *    --ws-text-muted. Subtle ink and the hairline derive from these in
  *    globals.css, so High contrast still wins under every ground.
  * 2. Always the two-attribute form, one block per mode.
- * 3. The default (id "lagoon", labelled Stone) has no block: it is the
- *    base in globals.css.
+ * 3. Lagoon, the default, has no block: it is the base in globals.css.
  */
-
-/* Slate: the blue-slate "Lagoon" ladder, WorldSpace's default from
-   2026-10-09 until the WorldStreet DS made stone the default (2026-12-02). */
-html[data-ws-ground="slate"][data-ws-theme="platform"] {
-	--ws-bg-page: #0b0f14;
-	--ws-bg-sunken: #080b0f;
-	--ws-bg-surface: #121821;
-	--ws-bg-raised: #1c2533;
-	--ws-bg-chip: #1c2533;
-	--ws-bg-track: #080b0f;
-	--ws-text-primary: #f3f7fb;
-	--ws-text-muted: #b4c0cf;
-}
-html[data-ws-ground="slate"][data-ws-theme="platform-light"] {
-	--ws-bg-page: #f3f6f9;
-	--ws-bg-sunken: #eaf0f5;
-	--ws-bg-surface: #ffffff;
-	--ws-bg-raised: #eaf0f5;
-	--ws-bg-chip: #e6edf4;
-	--ws-bg-track: #eaf0f5;
-	--ws-text-primary: #0e1722;
-	--ws-text-muted: #4a5a6d;
-}
 
 /* Midnight: the true-black ladder WorldSpace shipped until 2026-10-09. */
 html[data-ws-ground="midnight"][data-ws-theme="platform"] {

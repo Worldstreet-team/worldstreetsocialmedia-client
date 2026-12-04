@@ -142,14 +142,14 @@ function destinationWords(path: string): string {
  */
 const AUTH_PAGE_HEAD = `<script>try{var h=document.documentElement,c=JSON.parse(localStorage.getItem("ws-prefs-v1")||"{}"),ap=c.appearance||{},a=c.a11y||{},L=localStorage.getItem("theme")==="light",x=/^#[0-9a-fA-F]{6}$/;
 if(L){h.dataset.mode="light";var tc=document.querySelector('meta[name="theme-color"]');if(tc)tc.content="#FFFFFF"}
-var P={cobalt:["#60A5FA","#60A5FA"],iris:["#A78BFA","#A78BFA"],orchid:["#E879F9","#E879F9"],sunset:["#FB923C","#FB923C"],cyan:["#22B8D6","#22B8D6"],mono:["#FAFAFA","#18181B"],citrus:["#BEF264","#A3E635"],steel:["#B4C2D2","#475569"],parchment:["#EBDDBA","#4A3B28"]},pl=ap.palette,b=Object.prototype.hasOwnProperty.call(P,pl)?P[pl]:null,cu=ap.custom;
+var P={cobalt:["#60A5FA","#60A5FA"],iris:["#A78BFA","#A78BFA"],orchid:["#E879F9","#E879F9"],sunset:["#FB923C","#FB923C"],heritage:["#EAB308","#EAB308"],mono:["#FAFAFA","#18181B"],citrus:["#BEF264","#A3E635"],steel:["#B4C2D2","#475569"],parchment:["#EBDDBA","#4A3B28"]},pl=ap.palette,b=Object.prototype.hasOwnProperty.call(P,pl)?P[pl]:null,cu=ap.custom;
 if(pl==="custom"&&cu&&x.test(cu.dPrimary)&&x.test(cu.lPrimary))b=[cu.dPrimary,cu.lPrimary];
 if(b){var v=b[L?1:0],n=parseInt(v.slice(1),16),f=function(k){k/=255;return k<=.03928?k/12.92:Math.pow((k+.055)/1.055,2.4)},y=.2126*f(n>>16&255)+.7152*f(n>>8&255)+.0722*f(n&255);
 h.style.setProperty("--brand",v);h.style.setProperty("--brand-ink",y>.179?"#0C0A09":"#FFFFFF")}
 var r=a.reduceMotion;if(r==="on"||((r==null||r==="auto")&&window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches))h.dataset.motion="reduce";}catch(e){}</script>
 <style>
-:root{--page:#0C0A09;--ink:#FAFAF9;--muted:#A8A29E;--subtle:rgba(250,250,249,.5);--line:rgba(250,250,249,.12);--wash:rgba(250,250,249,.04);--brand:#EAB308;--brand-ink:#1C1917;--focus:#FDE68A;--doodle:.2;color-scheme:dark}
-html[data-mode="light"]{--page:#FFFFFF;--ink:#0A0A0A;--muted:#78716C;--subtle:#6F6B68;--line:rgba(10,10,10,.1);--wash:rgba(10,10,10,.04);--brand:#EFBE04;--focus:#CA8A04;--doodle:.14;color-scheme:light}
+:root{--page:#000000;--ink:#FFFFFF;--muted:rgba(255,255,255,.62);--subtle:rgba(255,255,255,.42);--line:rgba(255,255,255,.16);--wash:rgba(255,255,255,.05);--brand:#22B8D6;--brand-ink:#0C0A09;--focus:#EAB308;--doodle:.2;color-scheme:dark}
+html[data-mode="light"]{--page:#FFFFFF;--ink:#0C0A09;--muted:#6F6862;--subtle:#7A736D;--line:#E2DFDD;--wash:rgba(0,0,0,.04);--focus:#CA8A04;--doodle:.14;color-scheme:light}
 html{background:var(--page);color:var(--ink);font:15px/1.6 "Manrope",-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 [hidden]{display:none!important}
 body{margin:0;min-height:100dvh;display:grid;place-items:center;padding:32px 20px;box-sizing:border-box}
@@ -190,14 +190,14 @@ function handoverStage(state: "" | "ok" | "broken"): string {
 	return `<div class="stage ${state}" id="s" aria-hidden="true">
 <span class="mark"><img src="/images/wsa-mark.png" alt="" width="58" height="33"></span>
 <div class="wire"><span class="half h1"></span><span class="half h2"></span><span class="lit"></span><span class="run"><b></b></span></div>
-<span class="mark"><img class="ws" src="/images/worldspace-mark.png?v=gold" alt="" width="72" height="72"></span>
+<span class="mark"><img class="ws" src="/images/worldspace-mark.png" alt="" width="72" height="72"></span>
 </div>`;
 }
 
 function authPage(title: string, body: string): string {
 	return `<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0C0A09">
+<meta name="theme-color" content="#000000">
 <title>${title} · WorldSpace</title>
 ${AUTH_PAGE_HEAD}
 </head><body><main>

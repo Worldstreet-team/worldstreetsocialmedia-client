@@ -25,8 +25,7 @@
  * 3. Never encode the palette into data-ws-theme. next-themes and a dozen
  *    `[data-ws-theme='platform-light']` variants depend on its two values.
  *
- * 4. The default (id "tide", labelled Gold since 2026-12-02) has no block
- *    and no attribute: its values are the base block in globals.css.
+ * 4. The default (Tide) has no block and no attribute: it IS the token file.
  *
  * "--ws-brand-gold-text" keeps its historic name; it means "brand ink",
  * the brand colour as text or glyph.
@@ -104,25 +103,23 @@ html[data-ws-palette="sunset"][data-ws-theme="platform-light"] {
 	--ws-glow-brand: rgba(234, 88, 12, 0.06);
 }
 
-/* Tide (id "cyan"): the former house cyan, the default until the
-   WorldStreet DS made the default gold (2026-12-02). Values are the token
-   file's, unchanged. The old "heritage" gold block is gone: the default
-   IS that gold now, and an unknown attribute falls back to the base. */
-html[data-ws-palette="cyan"][data-ws-theme="platform"] {
-	--ws-brand-primary: #22B8D6;
+/* Heritage: the ecosystem's original gold. Coincides with the convert and
+   warning ambers by design; that overlap is what the brand was for years. */
+html[data-ws-palette="heritage"][data-ws-theme="platform"] {
+	--ws-brand-primary: #EAB308;
 	--ws-brand-on-primary: #0C0A09;
-	--ws-brand-active: #3FCFE8;
-	--ws-brand-dim: #1A93AB;
-	--ws-brand-gold-text: #67DCF0;
-	--ws-glow-brand: rgba(34, 184, 214, 0.10);
+	--ws-brand-active: #FACC15;
+	--ws-brand-dim: #CA8A04;
+	--ws-brand-gold-text: #FACC15;
+	--ws-glow-brand: rgba(234, 179, 8, 0.10);
 }
-html[data-ws-palette="cyan"][data-ws-theme="platform-light"] {
-	--ws-brand-primary: #22B8D6;
+html[data-ws-palette="heritage"][data-ws-theme="platform-light"] {
+	--ws-brand-primary: #EAB308;
 	--ws-brand-on-primary: #0C0A09;
-	--ws-brand-active: #1A93AB;
-	--ws-brand-dim: #14778B;
-	--ws-brand-gold-text: #0E6273;
-	--ws-glow-brand: rgba(26, 147, 171, 0.06);
+	--ws-brand-active: #CA8A04;
+	--ws-brand-dim: #A16207;
+	--ws-brand-gold-text: #785A00;
+	--ws-glow-brand: rgba(161, 98, 7, 0.06);
 }
 
 /* Mono: the brand is the ink, so the fill flips with the mode. */
@@ -204,18 +201,18 @@ html[data-ws-palette="parchment"][data-ws-theme="platform-light"] {
    onto the six brand tokens per mode. The fallbacks are Tide, so a stamp
    that arrives without its values paints the house colour, never nothing. */
 html[data-ws-palette="custom"][data-ws-theme="platform"] {
-	--ws-brand-primary: var(--ws-custom-d-primary, #EAB308);
-	--ws-brand-on-primary: var(--ws-custom-d-on, #1C1917);
-	--ws-brand-active: var(--ws-custom-d-active, #FACC15);
-	--ws-brand-dim: var(--ws-custom-d-dim, #CA8A04);
-	--ws-brand-gold-text: var(--ws-custom-d-text, #EAB308);
-	--ws-glow-brand: var(--ws-custom-d-glow, rgba(234, 179, 8, 0.10));
+	--ws-brand-primary: var(--ws-custom-d-primary, #22B8D6);
+	--ws-brand-on-primary: var(--ws-custom-d-on, #0C0A09);
+	--ws-brand-active: var(--ws-custom-d-active, #3FCFE8);
+	--ws-brand-dim: var(--ws-custom-d-dim, #1A93AB);
+	--ws-brand-gold-text: var(--ws-custom-d-text, #67DCF0);
+	--ws-glow-brand: var(--ws-custom-d-glow, rgba(34, 184, 214, 0.10));
 }
 html[data-ws-palette="custom"][data-ws-theme="platform-light"] {
-	--ws-brand-primary: var(--ws-custom-l-primary, #EFBE04);
-	--ws-brand-on-primary: var(--ws-custom-l-on, #1C1917);
-	--ws-brand-active: var(--ws-custom-l-active, #CA8A04);
-	--ws-brand-dim: var(--ws-custom-l-dim, #A16207);
-	--ws-brand-gold-text: var(--ws-custom-l-text, #A16207);
-	--ws-glow-brand: var(--ws-custom-l-glow, rgba(161, 98, 7, 0.06));
+	--ws-brand-primary: var(--ws-custom-l-primary, #22B8D6);
+	--ws-brand-on-primary: var(--ws-custom-l-on, #0C0A09);
+	--ws-brand-active: var(--ws-custom-l-active, #1A93AB);
+	--ws-brand-dim: var(--ws-custom-l-dim, #14778B);
+	--ws-brand-gold-text: var(--ws-custom-l-text, #0E6273);
+	--ws-glow-brand: var(--ws-custom-l-glow, rgba(26, 147, 171, 0.06));
 }

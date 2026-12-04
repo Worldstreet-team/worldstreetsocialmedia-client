@@ -512,7 +512,7 @@ export default function VoiceRoomHost() {
           >
           {/* The room's cover under a deep wash, frosted (owner 2026-10-13):
               the collapsed room keeps the room's colour, dark in both themes. */}
-          <div className="flex items-center gap-2.5 bg-[#0c0a09]/80 py-2 pl-3 pr-2 backdrop-blur-2xl backdrop-saturate-150 md:py-1.5 md:pl-1.5 md:pr-1.5">
+          <div className="flex items-center gap-2.5 bg-[#04060a]/80 py-2 pl-3 pr-2 backdrop-blur-2xl backdrop-saturate-150 md:py-1.5 md:pl-1.5 md:pr-1.5">
             <button
               type="button"
               onClick={() => setSession({ row, minimized: false })}

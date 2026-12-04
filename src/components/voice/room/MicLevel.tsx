@@ -122,7 +122,7 @@ export function MicLevel({
           ref={(el) => {
             barsRef.current[i] = el;
           }}
-          className={`block h-full w-[3px] rounded-pill ${live ? "bg-[#fafaf9]" : "bg-[#fafaf9]/35"}`}
+          className={`block h-full w-[3px] rounded-pill ${live ? "bg-[#eef2f6]" : "bg-[#eef2f6]/35"}`}
           style={{ transform: `scaleY(${REST})` }}
         />
       ))}

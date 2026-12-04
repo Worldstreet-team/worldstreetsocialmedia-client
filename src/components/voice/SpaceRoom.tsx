@@ -85,7 +85,7 @@ import { userAtom } from "@/store/user.atom";
 const ROOM_STYLE = {
   ...ROOM_INK,
   "--ws-space-house": ROOM_HOUSE_NIGHT,
-  "--ws-brand-gold-text": "#fafaf9",
+  "--ws-brand-gold-text": "#eef2f6",
 } as CSSProperties;
 
 /** Wide enough to seat the Chat | Vivid panel beside the stage. */
@@ -598,7 +598,7 @@ export default function SpaceRoom({
                         key="share-menu"
                         role="menu"
                         {...menuStagger("top-right")}
-                        className="absolute right-0 top-full z-dropdown mt-2 w-[212px] overflow-hidden rounded-xl bg-[#1c1917]/90 p-1.5 shadow-pop ring-1 ring-inset ring-hairline backdrop-blur-2xl"
+                        className="absolute right-0 top-full z-dropdown mt-2 w-[212px] overflow-hidden rounded-xl bg-[#111722]/90 p-1.5 shadow-pop ring-1 ring-inset ring-hairline backdrop-blur-2xl"
                       >
                         <motion.button
                           variants={staggerItem}
@@ -760,7 +760,7 @@ export default function SpaceRoom({
                         {...press}
                         type="button"
                         onClick={() => void unlockAudio()}
-                        className="pointer-events-auto flex h-11 cursor-pointer items-center gap-2 rounded-pill bg-[#fafaf9] px-5 font-sans text-[calc(14px*var(--ws-fs))] font-semibold text-[#0c0a09] shadow-pop"
+                        className="pointer-events-auto flex h-11 cursor-pointer items-center gap-2 rounded-pill bg-[#eef2f6] px-5 font-sans text-[calc(14px*var(--ws-fs))] font-semibold text-[#05070a] shadow-pop"
                       >
                         <SpeakerHigh size={16} weight="fill" />
                         {tf("voice.tapToListen", "Tap to listen")}
@@ -780,9 +780,9 @@ export default function SpaceRoom({
                       exit={{ opacity: 0 }}
                       transition={{ duration: DUR.base, ease: EASE }}
                       onClick={openChat}
-                      className="absolute inset-x-0 bottom-2 flex cursor-pointer items-center gap-2 rounded-pill bg-[#141210]/90 px-3 py-2 text-left"
+                      className="absolute inset-x-0 bottom-2 flex cursor-pointer items-center gap-2 rounded-pill bg-[#0b0f15]/90 px-3 py-2 text-left"
                     >
-                      <span className="relative size-5 shrink-0 overflow-hidden rounded-pill bg-[#292524]">
+                      <span className="relative size-5 shrink-0 overflow-hidden rounded-pill bg-[#1c2533]">
                         <SafeAvatar src={avatarOf(lastMsg.from)} eager />
                       </span>
                       <span className="min-w-0 flex-1 truncate font-sans text-[calc(13px*var(--ws-fs))] text-primary">
@@ -792,7 +792,7 @@ export default function SpaceRoom({
                         {lastMsg.text}
                       </span>
                       {unread > 1 && (
-                        <span className="shrink-0 rounded-pill bg-[#fafaf9] px-1.5 py-px font-sans text-[calc(10.5px*var(--ws-fs))] font-semibold text-[#0c0a09] tabular-nums">
+                        <span className="shrink-0 rounded-pill bg-[#eef2f6] px-1.5 py-px font-sans text-[calc(10.5px*var(--ws-fs))] font-semibold text-[#05070a] tabular-nums">
                           {unread}
                         </span>
                       )}
@@ -851,7 +851,7 @@ export default function SpaceRoom({
                     exit={{ opacity: 0 }}
                     transition={{ duration: DUR.base, ease: EASE }}
                     onClick={() => setSheetOpen(false)}
-                    className="absolute inset-0 cursor-default bg-[#0c0a09]/55"
+                    className="absolute inset-0 cursor-default bg-[#05070a]/55"
                   />
                   <motion.div
                     key="sheet"
@@ -868,7 +868,7 @@ export default function SpaceRoom({
                           }
                     }
                     transition={{ duration: DUR.slow, ease: EASE_SHEET }}
-                    className="absolute inset-x-0 bottom-0 top-[14%] flex flex-col rounded-t-2xl bg-[#1c1917]"
+                    className="absolute inset-x-0 bottom-0 top-[14%] flex flex-col rounded-t-2xl bg-[#0b0f15]"
                   >
                     <div className="flex shrink-0 items-center gap-2 pl-3 pr-2 pt-2">
                       <div className="min-w-0 flex-1">{panelTabs}</div>

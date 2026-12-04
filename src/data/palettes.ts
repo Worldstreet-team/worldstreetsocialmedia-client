@@ -30,7 +30,7 @@ export type PaletteId =
 	| "iris"
 	| "orchid"
 	| "sunset"
-	| "cyan"
+	| "heritage"
 	| "mono"
 	| "citrus"
 	| "steel"
@@ -56,17 +56,12 @@ export const PALETTES: {
 	dark: { fill: string; on: string };
 	light: { fill: string; on: string };
 }[] = [
-	// The id "tide" is the DEFAULT slot, kept because it is what saved
-	// accounts hold; since the WorldStreet DS (2026-12-02) it draws gold.
-	// The former house cyan is the opt-in "cyan" below, labelled Tide. The
-	// old "heritage" gold is gone: it was identical to this, and a saved
-	// "heritage" now normalises to the default (oneOf in preferences.ts).
 	{
 		id: "tide",
-		label: "Gold",
-		blurb: "WorldStreet gold. The house colour.",
-		dark: { fill: "#EAB308", on: "#1C1917" },
-		light: { fill: "#EFBE04", on: "#1C1917" },
+		label: "Tide",
+		blurb: "The house cyan.",
+		dark: { fill: "#22B8D6", on: "#0C0A09" },
+		light: { fill: "#22B8D6", on: "#0C0A09" },
 	},
 	{
 		id: "cobalt",
@@ -97,11 +92,11 @@ export const PALETTES: {
 		light: { fill: "#FB923C", on: "#0C0A09" },
 	},
 	{
-		id: "cyan",
-		label: "Tide",
-		blurb: "The former WorldSpace cyan.",
-		dark: { fill: "#22B8D6", on: "#0C0A09" },
-		light: { fill: "#22B8D6", on: "#0C0A09" },
+		id: "heritage",
+		label: "Heritage",
+		blurb: "The original WorldStreet gold.",
+		dark: { fill: "#EAB308", on: "#0C0A09" },
+		light: { fill: "#EAB308", on: "#0C0A09" },
 	},
 	{
 		id: "mono",
