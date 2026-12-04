@@ -43,7 +43,9 @@ export function YourRoomBar({
   return (
     <section
       aria-label={manages ? t("voice.host") : "The room you're in"}
-      className="@container lit rounded-2xl bg-surface p-3.5"
+      // 2026-12-04 redesign: the page's card language, radius 20 and a
+      // hairline, 16px in from md.
+      className="@container lit rounded-[20px] bg-surface p-3.5 ring-1 ring-inset ring-hairline md:p-4"
     >
       <div className="flex flex-wrap items-center gap-x-3 gap-y-3">
         <div className="flex min-w-0 flex-1 basis-[240px] items-center gap-3">

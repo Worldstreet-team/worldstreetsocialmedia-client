@@ -24,7 +24,6 @@ import {
 } from "react";
 import { useRealtime } from "@/components/providers/RealtimeProvider";
 import ConfirmModal from "@/components/ui/ConfirmModal";
-import { Tabs } from "@/components/ui/Tabs";
 import { useToast } from "@/components/ui/Toast/ToastContext";
 import CreateSpaceSheet, {
   type SpaceCreateResult,
@@ -45,6 +44,8 @@ import {
 } from "@/components/voice/SpaceTimeline";
 import { SpaceRecapDeepLink } from "@/components/voice/SpaceRecapSheet";
 import { SpaceVoiceSettingsSheet } from "@/components/voice/SpaceVoiceSettingsSheet";
+import { TopicChips } from "@/components/voice/TopicChips";
+import { formatStartsIn, useNow } from "@/components/voice/useNow";
 import { YourRoomBar } from "@/components/voice/YourRoomBar";
 import {
   SpaceEmptyState,
@@ -79,14 +80,15 @@ import {
   spacesUpcomingAtom,
 } from "@/store/spaces.atom";
 import { voiceRefreshAtom, voiceSessionAtom } from "@/store/voice.atom";
+import { formatCompact } from "@/lib/utils";
 
 /** A week ahead, for the Later column's "This week". */
 const WEEK_MS = 7 * 86_400_000;
 
 type SortKey = "listeners" | "newest";
-const SORT_LABEL: Record<SortKey, string> = {
-  listeners: "Most listeners",
-  newest: "Newest",
+const SORT_LABEL_KEY: Record<SortKey, string> = {
+  listeners: "voice.sortListeners",
+  newest: "voice.sortNewest",
 };
 
 /**
@@ -125,6 +127,7 @@ function SortMenu({
   value: SortKey;
   onChange: (key: SortKey) => void;
 }) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
 
@@ -151,12 +154,12 @@ function SortMenu({
         type="button"
         aria-haspopup="menu"
         aria-expanded={open}
-        aria-label={`Sort: ${SORT_LABEL[value]}`}
+        aria-label={`${t("voice.sortBy")}: ${t(SORT_LABEL_KEY[value])}`}
         onClick={() => setOpen((v) => !v)}
-        className="flex h-10 cursor-pointer items-center gap-1.5 rounded-pill bg-primary/5 px-3.5 font-sans text-[calc(13px*var(--ws-fs))] font-medium text-muted ring-1 ring-inset ring-hairline transition-colors hover:bg-primary/10 hover:text-primary"
+        className="flex h-[34px] cursor-pointer items-center gap-1.5 rounded-pill bg-primary/5 px-3.5 font-sans text-[calc(13px*var(--ws-fs))] font-medium text-muted ring-1 ring-inset ring-hairline transition-colors hover:bg-primary/10 hover:text-primary"
       >
         <SortDescending size={15} />
-        {SORT_LABEL[value]}
+        {t(SORT_LABEL_KEY[value])}
         <CaretDown size={11} weight="bold" />
       </button>
       <AnimatePresence>
@@ -167,7 +170,7 @@ function SortMenu({
             {...menuStagger("top-right")}
             className="absolute right-0 top-full z-dropdown mt-1.5 w-[200px] overflow-hidden rounded-xl bg-surface p-1.5 shadow-pop ring-1 ring-inset ring-hairline"
           >
-            {(Object.keys(SORT_LABEL) as SortKey[]).map((key) => (
+            {(Object.keys(SORT_LABEL_KEY) as SortKey[]).map((key) => (
               <motion.button
                 key={key}
                 variants={staggerItem}
@@ -180,7 +183,7 @@ function SortMenu({
                 }}
                 className="flex h-10 w-full cursor-pointer items-center justify-between gap-2 rounded-[10px] px-3 text-left font-sans text-[calc(14px*var(--ws-fs))] font-medium text-primary transition-colors hover:bg-primary/5"
               >
-                {SORT_LABEL[key]}
+                {t(SORT_LABEL_KEY[key])}
                 {value === key && (
                   <Check size={14} weight="bold" className="text-gold" />
                 )}
@@ -222,33 +225,59 @@ function EmptyAction({
   );
 }
 
-/** Column heading: the word, its count, and a control on the right. */
+/** Section heading (2026-12-04 redesign): the word in the page's ink, its
+ *  count beside it, a control on the right. "Live now" carries the red dot. */
 function ColumnHead({
   id,
   title,
   count,
+  live = false,
   children,
 }: {
   id: string;
   title: string;
   count?: string;
+  live?: boolean;
   children?: React.ReactNode;
 }) {
   return (
-    <div className="mb-4 flex min-h-10 items-center justify-between gap-3 md:mb-1.5 md:mt-2.5">
+    <div className="mb-3.5 flex min-h-[34px] items-center justify-between gap-3 md:mb-4">
       <h2
         id={id}
-        className="flex items-baseline gap-2 font-display text-[calc(15px*var(--ws-fs))] font-semibold tracking-[-0.01em] text-primary md:font-sans md:text-[calc(12px*var(--ws-fs))] md:font-bold md:tracking-normal md:text-muted"
+        className="flex items-center gap-2 font-sans text-[calc(15px*var(--ws-fs))] font-semibold tracking-[-0.01em] text-primary md:text-[calc(16px*var(--ws-fs))] md:font-bold"
       >
+        {live && (
+          <span aria-hidden className="h-2 w-2 rounded-pill bg-danger" />
+        )}
         {title}
         {count && (
-          <span className="font-sans text-[calc(13px*var(--ws-fs))] font-normal text-muted tabular-nums md:text-[calc(12px*var(--ws-fs))] md:text-subtle">
+          <span className="font-sans text-[calc(13px*var(--ws-fs))] font-normal tracking-normal text-muted tabular-nums">
             {count}
           </span>
         )}
       </h2>
       {children}
     </div>
+  );
+}
+
+/** "Next room in 2h 14m" in the hero, on the shared clock. A leaf, so the
+ *  tick re-renders these characters and not the page. */
+function NextRoomIn({ at }: { at?: string }) {
+  const t = useT();
+  const now = useNow();
+  if (!at || !now) return null;
+  const ms = new Date(at).getTime() - now;
+  if (!Number.isFinite(ms) || ms <= 0) return null;
+  return (
+    <>
+      <span aria-hidden className="text-subtle">
+        ·
+      </span>
+      <span>
+        {t("voice.nextRoom")} <span className="tabular-nums">{formatStartsIn(ms)}</span>
+      </span>
+    </>
   );
 }
 
@@ -648,12 +677,12 @@ function VoiceDirectory() {
         ? null
         : {
             kind: "live",
-            title: "Nobody's live right now",
-            body: "Start a space and the room fills in as people join.",
+            title: t("voice.nobodyLive"),
+            body: t("voice.nobodyLiveBody"),
             action: (
               <EmptyAction
                 brand
-                label="Start a space"
+                label={t("voice.startSpace")}
                 onClick={() => setCreating(true)}
               />
             ),
@@ -661,21 +690,25 @@ function VoiceDirectory() {
       : liveShown.length === 0
         ? {
             kind: "search",
-            title: "No live rooms match",
-            body: "Try another word or topic.",
-            action: <EmptyAction label="Clear filters" onClick={clearFilters} />,
+            title: t("voice.noLiveMatch"),
+            body: t("voice.tryAnother"),
+            action: (
+              <EmptyAction
+                label={t("voice.clearFilters")}
+                onClick={clearFilters}
+              />
+            ),
           }
         : null;
   const laterEmpty: SpaceEmptyStateProps | null =
     upcoming.length === 0
       ? {
           kind: "upcoming",
-          title: "Nothing scheduled",
-          body: "Book a time and people can ask to be reminded.",
+          title: t("voice.nothingScheduled"),
+          body: t("voice.nothingScheduledBody"),
           action: (
             <EmptyAction
-              brand
-              label="Schedule one"
+              label={t("voice.scheduleOne")}
               onClick={() => setCreating(true)}
             />
           ),
@@ -683,13 +716,15 @@ function VoiceDirectory() {
       : upcomingShown.length === 0
         ? {
             kind: "search",
-            title: filtering ? "Nothing scheduled matches" : "Nothing this week",
-            body: filtering
-              ? "Try another word or topic."
-              : "The next room is further out.",
+            title: filtering
+              ? t("voice.nothingMatches")
+              : t("voice.nothingThisWeek"),
+            body: filtering ? t("voice.tryAnother") : t("voice.furtherOut"),
             action: (
               <EmptyAction
-                label={filtering ? "Clear filters" : "Show all"}
+                label={
+                  filtering ? t("voice.clearFilters") : t("voice.showAll")
+                }
                 onClick={clearFilters}
               />
             ),
@@ -716,47 +751,69 @@ function VoiceDirectory() {
     transition: { layout: { duration: DUR.base, ease: EASE } },
   });
 
+  const lead = liveShown[0];
+  const restLive = liveShown.slice(1);
+  const nextUp = upcoming[0]?.scheduledFor;
+
   return (
-    <div className="w-full min-w-0 px-4 pb-nav pt-5 md:px-0 md:pb-10 md:pt-0">
-      {/* ── Header ─────────────────────────────────────────────────── */}
-      {/* The prototype's `.vhead` (owner 2026-12-03, round 3): sticky,
-          56px, 8px 16px, a 20px bold title with 12.5px lines around it and
-          a hairline under. The controls ride the same bar. md and up only:
-          a phone keeps the Figma head (mobile first, owner 2026-12-04). */}
-      <header className="flex flex-wrap items-end gap-x-6 gap-y-4 md:sticky md:top-0 md:z-sticky md:min-h-[56px] md:items-center md:gap-x-3.5 md:gap-y-2 md:border-b md:border-hairline md:bg-page md:px-4 md:py-2">
+    // Redesigned 2026-12-04 (owner: "make the Space Voice page better, a lot
+    // better than it looks now"): a hero head, the topic pills, then Now
+    // (your room, the busiest room as the lead card, the rest as compact
+    // cards) beside Later (one hairline box of date-tiled rows). One column
+    // on a phone in the Figma order, 16px gutters; 24 to 32px rhythm above.
+    <div className="w-full min-w-0 px-4 pb-nav pt-4 md:px-6 md:pb-12 md:pt-7 lg:px-8">
+      {/* ── Hero ───────────────────────────────────────────────────── */}
+      <header className="flex flex-wrap items-end gap-x-6 gap-y-4">
         <div className="min-w-0 flex-1 basis-[260px]">
-          <span className="flex items-center gap-1.5 font-sans text-[calc(13px*var(--ws-fs))] font-semibold text-primary md:text-[calc(12.5px*var(--ws-fs))] md:text-muted">
-            <Waveform size={15} weight="bold" className="text-gold md:size-[14px]" />
+          <span className="flex items-center gap-1.5 font-sans text-[calc(13px*var(--ws-fs))] font-semibold text-muted">
+            <Waveform size={15} weight="bold" className="text-gold" />
             {t("voice.eyebrow")}
           </span>
-          <h1 className="mt-1.5 flex flex-wrap items-center gap-2.5 font-display text-[calc(17px*var(--ws-fs))] font-bold leading-tight tracking-[-0.02em] text-primary md:mt-0 md:text-[calc(20px*var(--ws-fs))] md:tracking-[-0.01em]">
-            Talk markets, live.
+          <h1 className="mt-1.5 flex flex-wrap items-center gap-2.5 font-display text-[calc(22px*var(--ws-fs))] font-bold leading-tight tracking-[-0.02em] text-primary md:text-[calc(28px*var(--ws-fs))]">
+            {t("voice.heroTitle")}
             {demo && (
               <span className="rounded-pill bg-warning-chip px-2 py-0.5 font-sans text-[calc(10px*var(--ws-fs))] font-semibold uppercase tracking-[0.08em] text-warning">
                 {t("voice.demoChip")}
               </span>
             )}
           </h1>
-          {/* The live / upcoming summary sits under the title now; beside
-              the topic chips it crowded that row (owner 2026-12-03,
-              prototype port). */}
-          {!showSkeleton && !offline && (
-            <p className="mt-1.5 flex items-center gap-1.5 font-sans text-[calc(13px*var(--ws-fs))] text-muted tabular-nums md:mt-0 md:text-[calc(12.5px*var(--ws-fs))]">
-              <span className="h-1.5 w-1.5 rounded-pill bg-danger" />
-              <span className="font-semibold text-primary">
-                {live.length} live
-              </span>
-              <span aria-hidden className="text-subtle">
-                ·
-              </span>
-              {upcoming.length} upcoming
-            </p>
+          {/* What is on, in numbers: live, upcoming and how soon the next
+              room starts. Never a guess: nothing until the listing lands. */}
+          {showSkeleton ? (
+            <span aria-hidden className="mt-2 block skeleton h-3.5 w-48 rounded-pill" />
+          ) : (
+            !offline && (
+              <p className="mt-2 flex flex-wrap items-center gap-x-1.5 gap-y-1 font-sans text-[calc(13px*var(--ws-fs))] text-muted md:text-[calc(14px*var(--ws-fs))]">
+                <span className="flex items-center gap-1.5">
+                  <span
+                    aria-hidden
+                    className={clsx(
+                      "h-2 w-2 rounded-pill",
+                      live.length > 0 ? "bg-danger" : "bg-primary/25",
+                    )}
+                  />
+                  <span className="font-semibold text-primary tabular-nums">
+                    {t("voice.nLive").replace("{n}", formatCompact(live.length))}
+                  </span>
+                </span>
+                <span aria-hidden className="text-subtle">
+                  ·
+                </span>
+                <span className="tabular-nums">
+                  {t("voice.nUpcoming").replace(
+                    "{n}",
+                    formatCompact(upcoming.length),
+                  )}
+                </span>
+                <NextRoomIn at={nextUp} />
+              </p>
+            )
           )}
         </div>
         <div className="flex w-full items-center gap-2 md:w-auto">
           <label className="relative block min-w-0 flex-1 md:w-[280px] md:flex-none">
             <MagnifyingGlass
-              size={15}
+              size={16}
               className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted"
             />
             <input
@@ -771,15 +828,16 @@ function VoiceDirectory() {
               }}
               placeholder={t("voice.searchPlaceholder")}
               aria-label={t("voice.searchPlaceholder")}
-              className="h-11 w-full rounded-pill border border-[var(--cx-field-border)] bg-[var(--cx-field)] pl-10 pr-4 font-sans text-base text-primary outline-none transition-[border-color,box-shadow] placeholder:text-subtle focus:border-[var(--cx-focus-border)] focus:shadow-[var(--cx-focus-halo)] sm:text-[calc(14px*var(--ws-fs))] md:text-[calc(15px*var(--ws-fs))] md:placeholder:text-muted"
+              // 16px on a phone, or iOS zooms the page on focus.
+              className="h-11 w-full rounded-pill border border-[var(--cx-field-border)] bg-[var(--cx-field)] pl-10 pr-4 font-sans text-base text-primary outline-none transition-[border-color,box-shadow] placeholder:text-muted focus:border-[var(--cx-focus-border)] focus:shadow-[var(--cx-focus-halo)] md:text-[calc(15px*var(--ws-fs))]"
             />
           </label>
           <button
             type="button"
             onClick={() => setSettingsOpen(true)}
-            aria-label="Space Voice settings"
-            title="Space Voice settings"
-            className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-pill bg-primary/5 text-primary md:h-10 md:w-10 ring-1 ring-inset ring-hairline transition-colors hover:bg-primary/10"
+            aria-label={t("voice.settingsLabel")}
+            title={t("voice.settingsLabel")}
+            className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-pill bg-primary/5 text-primary ring-1 ring-inset ring-hairline transition-colors hover:bg-primary/10"
           >
             <GearSix size={20} />
           </button>
@@ -787,72 +845,76 @@ function VoiceDirectory() {
             {...press}
             type="button"
             onClick={() => setCreating(true)}
-            className="flex h-11 shrink-0 cursor-pointer items-center gap-1.5 rounded-pill bg-brand px-5 font-sans text-[calc(14px*var(--ws-fs))] font-semibold md:h-9 md:px-[18px] md:text-[calc(15px*var(--ws-fs))] text-brand-on transition-[background-color,box-shadow] hover:bg-brand-active hover:glow-cta"
+            className="flex h-11 shrink-0 cursor-pointer items-center gap-1.5 rounded-pill bg-brand px-4 font-sans text-[calc(14px*var(--ws-fs))] font-semibold text-brand-on transition-[background-color,box-shadow] hover:bg-brand-active hover:glow-cta md:px-5 md:text-[calc(15px*var(--ws-fs))]"
           >
-            <Plus size={14} weight="bold" />
+            <Plus size={15} weight="bold" />
             {t("voice.create")}
           </motion.button>
         </div>
       </header>
 
-      {/* The topic chips have the row to themselves (prototype `.chips`:
-          14px 16px). */}
-      <div className="mt-6 md:mt-0 md:px-4 md:py-3.5">
-        <Tabs
-          items={topicItems}
-          value={vertical}
-          onChange={setVertical}
-          ariaLabel={t("voice.topics")}
-          // Fourteen verticals never fit: Tabs fades whichever edge has
-          // more and puts an arrow there (it used to be a fixed fade here).
-          rootClassName="-mx-2 min-w-0"
-        />
-      </div>
+      {/* Topic pills (owner 2026-12-04): rest on the wash, the chosen one
+          inverted. Their own control, not the shared Tabs. */}
+      <TopicChips
+        items={topicItems}
+        value={vertical}
+        onChange={setVertical}
+        ariaLabel={t("voice.topics")}
+        className="mt-5 md:mt-6"
+      />
 
       {/* A refresh failed but the last answer is still on screen: say so,
           quietly, instead of pretending it is current. */}
       {loadFailed && !offline && !showSkeleton && (
-        <p className="mt-3 flex flex-wrap items-center gap-x-2 font-sans text-[calc(12.5px*var(--ws-fs))] text-muted md:mt-0 md:px-4">
-          Couldn't refresh the rooms. This is what was on a moment ago.
+        <p className="mt-3 flex flex-wrap items-center gap-x-2 font-sans text-[calc(12.5px*var(--ws-fs))] text-muted">
+          {t("voice.refreshFailed")}
           <button
             type="button"
             onClick={() => void retry()}
             className="inline-flex h-10 cursor-pointer items-center font-semibold text-gold hover:underline"
           >
-            Try again
+            {t("voice.tryAgain")}
           </button>
         </p>
       )}
 
       {offline ? (
-        <div className="mt-8 md:mt-4 md:px-4">
+        <div className="mt-6 rounded-[22px] border border-hairline bg-surface md:mt-8">
           <SpaceEmptyState
             kind="offline"
-            title="Couldn't load the rooms"
-            body="Check your connection and try again. Nothing here is lost."
-            action={<EmptyAction label="Try again" onClick={() => void retry()} />}
+            title={t("voice.loadFailed")}
+            body={t("voice.loadFailedBody")}
+            action={
+              <EmptyAction
+                label={t("voice.tryAgain")}
+                onClick={() => void retry()}
+              />
+            }
           />
         </div>
       ) : (
-        <div className="mt-8 grid items-start gap-x-8 gap-y-12 md:mt-1 md:gap-y-6 md:px-4 lg:grid-cols-[minmax(0,1fr)_minmax(300px,340px)] xl:grid-cols-[minmax(0,1fr)_380px] xl:gap-x-10">
+        <div className="mt-6 grid items-start gap-y-8 md:mt-8 md:gap-y-10 lg:grid-cols-[minmax(0,1fr)_minmax(300px,340px)] lg:gap-x-8 xl:grid-cols-[minmax(0,1fr)_380px] xl:gap-x-10">
           {/* ── Now ─────────────────────────────────────────────────── */}
-          <section aria-labelledby="voice-now" className="min-w-0">
+          <section aria-labelledby="voice-now" className="@container min-w-0">
             <ColumnHead
               id="voice-now"
-              title="Now"
-              count={showSkeleton ? undefined : `${nowCount} live`}
+              title={t("voice.liveNow")}
+              live={nowCount > 0}
+              count={showSkeleton ? undefined : formatCompact(nowCount)}
             >
               <SortMenu value={sort} onChange={setSort} />
             </ColumnHead>
 
             {showSkeleton ? (
-              <div className="flex flex-col gap-5 md:gap-4">
+              <div className="flex flex-col gap-3">
                 <NowSpaceCardSkeleton featured />
-                <NowSpaceCardSkeleton />
-                <NowSpaceCardSkeleton />
+                <div className="grid gap-3 @lg:grid-cols-2">
+                  <NowSpaceCardSkeleton />
+                  <NowSpaceCardSkeleton />
+                </div>
               </div>
             ) : (
-              <div className="flex flex-col gap-5 animate-content-in md:gap-4">
+              <div className="flex flex-col gap-3 animate-content-in">
                 {yourRoom && (
                   <YourRoomBar
                     row={yourRoom.row}
@@ -860,24 +922,39 @@ function VoiceDirectory() {
                     onOpen={openYourRoom}
                   />
                 )}
-                <AnimatePresence initial={false}>
-                  {liveShown.map((row, i) => (
-                    <motion.div key={row.id} {...rowMotion(i)}>
-                      <NowSpaceCard
-                        row={row}
-                        onOpen={openRoom}
-                        featured={i === 0}
-                      />
+                <AnimatePresence initial={false} mode="popLayout">
+                  {lead && (
+                    <motion.div key={lead.id} {...rowMotion(0)}>
+                      <NowSpaceCard row={lead} onOpen={openRoom} featured />
                     </motion.div>
-                  ))}
+                  )}
                 </AnimatePresence>
+                {restLive.length > 0 && (
+                  <div className="grid gap-3 @lg:grid-cols-2">
+                    <AnimatePresence initial={false}>
+                      {restLive.map((row, i) => (
+                        <motion.div
+                          key={row.id}
+                          {...rowMotion(i + 1)}
+                          className="min-w-0"
+                        >
+                          <NowSpaceCard row={row} onOpen={openRoom} />
+                        </motion.div>
+                      ))}
+                    </AnimatePresence>
+                  </div>
+                )}
 
                 {othersLive.length === 0 && yourRoom && (
                   <p className="px-1 py-2 font-sans text-[calc(13px*var(--ws-fs))] text-muted">
-                    Yours is the only room live right now.
+                    {t("voice.onlyYours")}
                   </p>
                 )}
-                {nowEmpty && <SpaceEmptyState {...nowEmpty} />}
+                {nowEmpty && (
+                  <div className="rounded-[22px] border border-hairline bg-surface">
+                    <SpaceEmptyState {...nowEmpty} />
+                  </div>
+                )}
               </div>
             )}
           </section>
@@ -886,9 +963,9 @@ function VoiceDirectory() {
           <section aria-labelledby="voice-later" className="min-w-0">
             <ColumnHead
               id="voice-later"
-              title="Later"
+              title={t("voice.later")}
               count={
-                showSkeleton ? undefined : `${upcomingShown.length} scheduled`
+                showSkeleton ? undefined : formatCompact(upcomingShown.length)
               }
             >
               <button
@@ -896,9 +973,11 @@ function VoiceDirectory() {
                 aria-pressed={thisWeek}
                 onClick={() => setThisWeek((v) => !v)}
                 className={clsx(
-                  "flex h-10 cursor-pointer items-center gap-1.5 rounded-pill px-3.5 font-sans text-[calc(13px*var(--ws-fs))] font-medium ring-1 ring-inset transition-colors",
+                  "flex h-[34px] cursor-pointer items-center gap-1.5 rounded-pill px-3.5 font-sans text-[calc(13px*var(--ws-fs))] font-medium ring-1 ring-inset transition-colors",
+                  // Selected reads like a selected topic pill: the ink
+                  // inverted, never a second brand fill on the page.
                   thisWeek
-                    ? "bg-brand text-brand-on ring-transparent"
+                    ? "bg-primary font-semibold text-page ring-transparent"
                     : "bg-primary/5 text-muted ring-hairline hover:bg-primary/10 hover:text-primary",
                 )}
               >
@@ -906,14 +985,16 @@ function VoiceDirectory() {
                   size={15}
                   weight={thisWeek ? "fill" : "regular"}
                 />
-                This week
+                {t("voice.thisWeek")}
               </button>
             </ColumnHead>
 
             {showSkeleton ? (
               <LaterTimelineSkeleton />
             ) : laterEmpty ? (
-              <SpaceEmptyState {...laterEmpty} compact />
+              <div className="rounded-[22px] border border-hairline bg-surface">
+                <SpaceEmptyState {...laterEmpty} compact />
+              </div>
             ) : (
               <div className="animate-content-in">
                 <LaterTimeline

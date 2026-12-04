@@ -1,13 +1,14 @@
 "use client";
 
-import { Bell, Check } from "@phosphor-icons/react";
+import { Bell, CalendarBlank, Check, Timer } from "@phosphor-icons/react";
 import clsx from "clsx";
 import { AnimatePresence, motion, useReducedMotionConfig } from "framer-motion";
 import { SafeAvatar } from "@/components/ui/SafeAvatar";
+import { UserBadges } from "@/components/ui/UserBadges";
 import HostSpaceMenu from "@/components/voice/HostSpaceMenu";
 import {
+  hostName,
   type SpaceRow,
-  SpaceHostLine,
   spaceGoingCount,
 } from "@/components/voice/SpaceCard";
 import {
@@ -24,7 +25,7 @@ import { formatCompact } from "@/lib/utils";
  * "Tue 14 Oct", the time in their locale's form, and the short zone name,
  * so a room booked from Lagos reads right in London.
  */
-function whenParts(date: Date) {
+function whenParts(date: Date, today: string, tomorrow: string) {
   const startOfDay = (d: Date) =>
     new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
   // Rounded, because a day across a clock change is 23 or 25 hours.
@@ -33,14 +34,10 @@ function whenParts(date: Date) {
   );
   const day =
     days === 0
-      ? "Today"
+      ? today
       : days === 1
-        ? "Tomorrow"
-        : date.toLocaleDateString([], {
-            weekday: "short",
-            day: "numeric",
-            month: "short",
-          });
+        ? tomorrow
+        : date.toLocaleDateString([], { weekday: "short" });
   const time = date.toLocaleTimeString([], {
     hour: "numeric",
     minute: "2-digit",
@@ -52,39 +49,60 @@ function whenParts(date: Date) {
   return { day, time, zone };
 }
 
-/** The next room's clock: HH:MM:SS on the shared second. */
-function NextCountdown({ target }: { target: string }) {
-  const now = useNow();
-  const ms = new Date(target).getTime() - now;
-  // Holds the clock's height until the first client tick, so nothing
-  // under it jumps when the digits arrive.
-  // One line since the prototype port (owner 2026-12-03): the clock and
-  // its caption side by side, 24px instead of 30px over a second line.
-  if (!now) return <div aria-hidden className="mt-1.5 h-7" />;
-  if (ms <= 0) {
-    return (
-      <p className="mt-1.5 flex h-7 items-center font-display text-[calc(18px*var(--ws-fs))] font-semibold text-gold">
-        Starting now
-      </p>
-    );
-  }
+/** The prototype's `.ldate`: a 52 by 56 tile, the month over the day. The
+ *  next room's tile wears the brand wash so the order reads at a glance. */
+function DateTile({ when, next }: { when: Date | null; next: boolean }) {
   return (
-    <p className="mt-1.5 flex h-7 items-baseline gap-2">
-      <span
-        role="timer"
-        className="font-mono text-[calc(24px*var(--ws-fs))] font-semibold leading-none tracking-tight text-primary tabular-nums"
-      >
-        {formatCountdown(ms)}
-      </span>
-      <span className="font-sans text-[calc(12.5px*var(--ws-fs))] text-muted">
-        until it starts
-      </span>
-    </p>
+    <div
+      aria-hidden
+      className={clsx(
+        "flex h-14 w-[52px] shrink-0 flex-col items-center justify-center rounded-[14px] ring-1 ring-inset",
+        next ? "bg-brand/10 ring-brand/25" : "bg-primary/[0.05] ring-hairline",
+      )}
+    >
+      {when ? (
+        <>
+          <span className="font-sans text-[calc(10.5px*var(--ws-fs))] font-bold uppercase tracking-[0.08em] text-gold">
+            {when.toLocaleString([], { month: "short" })}
+          </span>
+          <span className="font-sans text-[calc(20px*var(--ws-fs))] font-bold leading-[1.1] text-primary tabular-nums">
+            {when.getDate()}
+          </span>
+        </>
+      ) : (
+        <CalendarBlank size={18} className="text-muted" />
+      )}
+    </div>
   );
 }
 
-/** "in 2d 4h" for every room after the next one, inline on the date line
- *  (prototype port, owner 2026-12-03: it used to be a line of its own). */
+/** The next room's clock: "Up next · starts in 01:42:10" on the shared
+ *  second, as a small brand-washed pill above its title. */
+function NextCountdown({ target }: { target: string }) {
+  const t = useT();
+  const now = useNow();
+  // Holds the pill's height until the first client tick, so nothing under
+  // it jumps when the digits arrive.
+  if (!now) return <span aria-hidden className="block h-6" />;
+  const ms = new Date(target).getTime() - now;
+  return (
+    <span className="inline-flex h-6 w-fit max-w-full items-center gap-1.5 rounded-pill bg-brand/10 px-2.5 font-sans text-[calc(12px*var(--ws-fs))] font-semibold text-gold">
+      <Timer size={13} weight="bold" className="shrink-0" />
+      {ms <= 0 ? (
+        t("voice.startingNow")
+      ) : (
+        <>
+          <span className="truncate">{t("voice.startsIn")}</span>
+          <span role="timer" className="font-mono tabular-nums">
+            {formatCountdown(ms)}
+          </span>
+        </>
+      )}
+    </span>
+  );
+}
+
+/** "in 2d 4h" for every room after the next one, inline on the meta line. */
 function StartsIn({ target }: { target: string }) {
   const now = useNow();
   if (!now) return null;
@@ -93,71 +111,52 @@ function StartsIn({ target }: { target: string }) {
       <span aria-hidden className="text-subtle">
         ·
       </span>
-      <span className="tabular-nums">
+      <span className="shrink-0 tabular-nums">
         {formatStartsIn(new Date(target).getTime() - now)}
       </span>
     </>
   );
 }
 
-/** "N going" on the date line. Nobody yet: nothing, the button is the
- *  invitation. */
-function GoingCount({ row }: { row: SpaceRow }) {
-  const count = spaceGoingCount(row);
-  if (count === 0) return null;
-  return (
-    <>
-      <span aria-hidden className="text-subtle">
-        ·
-      </span>
-      <span className="tabular-nums">{formatCompact(count)} going</span>
-    </>
-  );
-}
-
-/** A few faces of the people going, and how many in all. Since the
- *  prototype port (owner 2026-12-03) the count rides the date line
- *  (GoingCount) and this shows only the faces, from a wide card up. */
-function GoingFaces({ row, facesOnly = false }: { row: SpaceRow; facesOnly?: boolean }) {
+/** A few faces of the people going, and how many in all. Nobody yet:
+ *  nothing, the button beside it is the invitation. */
+function GoingFaces({ row }: { row: SpaceRow }) {
+  const t = useT();
   const faces = row.goingSample ?? [];
   const count = spaceGoingCount(row);
-  // Nobody yet: say nothing rather than "0 going". The button beside this
-  // is the invitation.
   if (count === 0) return null;
   return (
     <span className="flex min-w-0 items-center gap-2">
       {faces.length > 0 && (
-        <span className="flex shrink-0 -space-x-2">
+        <span className="flex shrink-0 -space-x-1.5">
           {faces.slice(0, 3).map((person) => (
             <span
               key={String(person.id)}
-              className="relative block h-6 w-6 overflow-hidden rounded-pill bg-raised ring-2 ring-surface"
+              className="relative block h-5 w-5 overflow-hidden rounded-pill bg-raised ring-2 ring-surface"
             >
-              <SafeAvatar src={person.avatar} sizes="24px" />
+              <SafeAvatar src={person.avatar} sizes="20px" />
             </span>
           ))}
         </span>
       )}
-      {!facesOnly && (
-        <span className="truncate font-sans text-[calc(12.5px*var(--ws-fs))] text-muted tabular-nums">
-          {formatCompact(count)} going
-        </span>
-      )}
+      <span className="truncate font-sans text-[calc(12.5px*var(--ws-fs))] text-muted tabular-nums">
+        {formatCompact(count)} {t("voice.goingCount")}
+      </span>
     </span>
   );
 }
 
 /**
- * Remind me / Going. Going is a real toggle: tapping it again takes the
- * reminder back, which a room you can no longer make needs.
+ * Remind me / Going: the prototype's `.remind` (34px, 14px in, a wash at
+ * rest, the brand's soft wash once set). Going is a real toggle: tapping it
+ * again takes the reminder back, which a room you can no longer make needs.
+ * Never the brand fill: the lead room's Join is the page's one brand action.
  */
 function GoingToggle({
   row,
-  next,
   onToggle,
 }: {
   row: SpaceRow;
-  next: boolean;
   onToggle: (row: SpaceRow) => void;
 }) {
   const t = useT();
@@ -167,30 +166,22 @@ function GoingToggle({
       {...press}
       type="button"
       aria-pressed={going}
-      title={going ? "You'll get a reminder. Tap to take it back." : undefined}
+      title={going ? t("voice.reminderUndoHint") : undefined}
       onClick={() => onToggle(row)}
       className={clsx(
-        // The prototype's `.remind` (owner 2026-12-03, round 3): 34px, 14px
-        // in, md and up; phones keep 40px (mobile first, owner 2026-12-04).
-        "flex h-10 shrink-0 cursor-pointer items-center rounded-pill px-4 md:h-[34px] md:px-3.5 font-sans text-[calc(13px*var(--ws-fs))] font-semibold transition-[background-color,box-shadow]",
+        "flex h-[34px] shrink-0 cursor-pointer items-center overflow-hidden rounded-pill px-3.5 font-sans text-[calc(13px*var(--ws-fs))] font-semibold transition-colors",
         going
-          ? "bg-brand/10 text-gold ring-1 ring-inset ring-brand/30 hover:bg-brand/15"
-          : next
-            ? "bg-brand text-brand-on hover:bg-brand-active hover:glow-cta"
-            : "bg-primary/10 text-primary ring-1 ring-inset ring-hairline hover:bg-primary/15",
+          ? "bg-brand/10 text-gold ring-1 ring-inset ring-brand/25 hover:bg-brand/15"
+          : "bg-primary/10 text-primary ring-1 ring-inset ring-hairline hover:bg-primary/15",
       )}
     >
       <AnimatePresence mode="popLayout" initial={false}>
         <motion.span
           key={going ? "going" : "remind"}
           {...swap}
-          className="flex items-center gap-1.5"
+          className="flex items-center gap-1.5 whitespace-nowrap"
         >
-          {going ? (
-            <Check size={14} weight="bold" />
-          ) : (
-            <Bell size={15} />
-          )}
+          {going ? <Check size={14} weight="bold" /> : <Bell size={15} />}
           {going ? t("voice.going") : t("voice.remind")}
         </motion.span>
       </AnimatePresence>
@@ -198,10 +189,16 @@ function GoingToggle({
   );
 }
 
+/**
+ * One scheduled room: the prototype's `.lrow` (13px 16px in, 14px between
+ * the date tile and the words), redrawn 2026-12-04 (owner: "make the Space
+ * Voice page a lot better"). The tile, then the title, the host and when,
+ * who is going, and the action. A narrow box (a phone, the column at lg)
+ * puts the action under the words instead of squeezing the title.
+ */
 function LaterEntry({
   row,
   next,
-  last,
   onToggleGoing,
   onStart,
   onEdit,
@@ -209,7 +206,6 @@ function LaterEntry({
 }: {
   row: SpaceRow;
   next: boolean;
-  last: boolean;
   onToggleGoing: (row: SpaceRow) => void;
   onStart: (row: SpaceRow) => void;
   onEdit?: (row: SpaceRow) => void;
@@ -217,93 +213,92 @@ function LaterEntry({
 }) {
   const t = useT();
   const when = row.scheduledFor ? new Date(row.scheduledFor) : null;
-  const parts = when ? whenParts(when) : null;
+  const parts = when
+    ? whenParts(when, t("voice.today"), t("voice.tomorrow"))
+    : null;
 
   return (
-    <div className={clsx("relative pl-6", !last && "pb-8 md:pb-[26px]")}>
-      {/* The wire between this room and the next. */}
-      {!last && (
-        <span
-          aria-hidden
-          className="absolute bottom-0 left-[4px] top-[18px] w-px bg-hairline"
-        />
-      )}
-      <span
-        aria-hidden
-        className={clsx(
-          "absolute left-0 top-[5px] h-[9px] w-[9px] rounded-pill",
-          next ? "bg-brand ring-4 ring-brand/20" : "bg-primary/25",
+    <div className="grid grid-cols-[52px_minmax(0,1fr)] gap-x-3.5 gap-y-3 px-4 py-[13px] @[30rem]:grid-cols-[52px_minmax(0,1fr)_auto]">
+      <DateTile when={when} next={next} />
+      <div className="flex min-w-0 flex-col gap-[3px]">
+        {row.scheduledFor && next && (
+          <span className="mb-1">
+            <NextCountdown target={row.scheduledFor} />
+          </span>
         )}
-      />
-
-      {/* One meta line (prototype port, owner 2026-12-03): when, how far
-          off, how many are going. */}
-      {parts && (
-        <p className="flex min-w-0 flex-wrap items-center gap-x-1.5 font-sans text-[calc(13px*var(--ws-fs))] text-muted md:text-primary/80">
-          <span>
-            <span
-              className={clsx(
-                "font-semibold",
-                next ? "text-gold" : "text-primary",
-              )}
-            >
-              {parts.day}
-            </span>{" "}
-            <span className="tabular-nums">{parts.time}</span>
-            {parts.zone && ` ${parts.zone}`}
+        <h3 className="line-clamp-2 font-sans text-[calc(15px*var(--ws-fs))] font-semibold leading-snug text-primary md:font-bold">
+          {row.title}
+        </h3>
+        <p className="flex min-w-0 items-center gap-1.5 font-sans text-[calc(13px*var(--ws-fs))] text-muted md:text-primary/80">
+          <span className="relative block h-4 w-4 shrink-0 overflow-hidden rounded-pill bg-raised">
+            <SafeAvatar src={row.host.avatar} sizes="16px" />
           </span>
-          {row.scheduledFor && !next && <StartsIn target={row.scheduledFor} />}
-          <GoingCount row={row} />
-        </p>
-      )}
-      {row.scheduledFor && next && <NextCountdown target={row.scheduledFor} />}
-
-      <h3 className="mt-2 line-clamp-2 font-sans text-[calc(15px*var(--ws-fs))] font-semibold leading-snug text-primary md:mt-[3px] md:font-bold">
-        {row.title}
-      </h3>
-
-      {/* The host and the action share a row; the faces of who is going
-          join them when the column is wide enough. */}
-      <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 md:mt-2.5 md:gap-x-3.5">
-        <div className="flex min-w-0 flex-1 basis-[150px] items-center gap-3">
-          <SpaceHostLine host={row.host} />
-          <span className="hidden @md:inline-flex">
-            <GoingFaces row={row} facesOnly />
-          </span>
-        </div>
-        <div className="ml-auto flex shrink-0 items-center gap-1">
-          {row.isHost ? (
+          <span className="min-w-0 truncate">{hostName(row.host)}</span>
+          <UserBadges
+            isVerified={row.host.isVerified}
+            verification={row.host.verification}
+            badges={row.host.badges}
+            size={11}
+          />
+          {parts && (
             <>
-              {onEdit && onCancel && (
-                <HostSpaceMenu
-                  row={row}
-                  onEdit={onEdit}
-                  onCancel={onCancel}
-                  tone="dark"
-                />
-              )}
-              <motion.button
-                {...press}
-                type="button"
-                onClick={() => onStart(row)}
-                className="flex h-10 shrink-0 cursor-pointer items-center rounded-pill bg-danger px-4 md:h-[34px] md:px-3.5 font-sans text-[calc(13px*var(--ws-fs))] font-semibold text-[#fafaf9] transition-opacity hover:opacity-90"
-              >
-                {t("voice.start")}
-              </motion.button>
+              <span aria-hidden className="text-subtle">
+                ·
+              </span>
+              <span className="shrink-0 tabular-nums">
+                <span
+                  className={clsx("font-semibold", next ? "text-gold" : "text-primary")}
+                >
+                  {parts.day}
+                </span>{" "}
+                {parts.time}
+                {parts.zone && (
+                  <span className="hidden @[30rem]:inline"> {parts.zone}</span>
+                )}
+              </span>
             </>
-          ) : (
-            <GoingToggle row={row} next={next} onToggle={onToggleGoing} />
           )}
-        </div>
+          {row.scheduledFor && !next && (
+            <span className="hidden min-w-0 items-center gap-1.5 @[30rem]:flex">
+              <StartsIn target={row.scheduledFor} />
+            </span>
+          )}
+        </p>
+        <GoingFaces row={row} />
+      </div>
+      <div className="col-start-2 flex items-center gap-1 @[30rem]:col-start-3 @[30rem]:row-start-1 @[30rem]:self-center">
+        {row.isHost ? (
+          <>
+            {onEdit && onCancel && (
+              <HostSpaceMenu
+                row={row}
+                onEdit={onEdit}
+                onCancel={onCancel}
+                tone="dark"
+              />
+            )}
+            <motion.button
+              {...press}
+              type="button"
+              onClick={() => onStart(row)}
+              className="flex h-[34px] shrink-0 cursor-pointer items-center rounded-pill bg-danger px-3.5 font-sans text-[calc(13px*var(--ws-fs))] font-semibold text-[#fafaf9] transition-opacity hover:opacity-90"
+            >
+              {t("voice.start")}
+            </motion.button>
+          </>
+        ) : (
+          <GoingToggle row={row} onToggle={onToggleGoing} />
+        )}
       </div>
     </div>
   );
 }
 
 /**
- * The Later column (Layout B, owner pick 2026-10-14): scheduled rooms on
- * one wire, soonest first. The next room carries the big clock; the rest
- * say how far off they are, so the order and the gaps read at a glance.
+ * The Later column (Layout B, owner pick 2026-10-14): scheduled rooms in
+ * one hairline box, soonest first (the prototype's `.vlater`, radius 22).
+ * The next room carries the live countdown; the rest say how far off they
+ * are, so the order and the gaps read at a glance.
  */
 export function LaterTimeline({
   rows,
@@ -320,9 +315,7 @@ export function LaterTimeline({
 }) {
   const reduced = useReducedMotionConfig();
   return (
-    // The prototype's `.vlater` box (owner 2026-12-03, round 3): radius 22,
-    // a 1px hairline, rows 13px 16px in; md and up (phones: the Figma box).
-    <ol className="@container lit rounded-2xl bg-surface p-5 md:rounded-[22px] md:border md:border-hairline md:px-4 md:py-[13px]">
+    <ol className="@container overflow-hidden rounded-[22px] border border-hairline bg-surface">
       <AnimatePresence initial={false}>
         {rows.map((row, i) => (
           <motion.li
@@ -332,11 +325,11 @@ export function LaterTimeline({
             animate={{ opacity: 1, transition: { duration: DUR.base, ease: EASE } }}
             exit={{ opacity: 0, transition: { duration: DUR.fast, ease: EASE_IN } }}
             transition={{ layout: { duration: DUR.base, ease: EASE } }}
+            className="border-b border-hairline last:border-b-0"
           >
             <LaterEntry
               row={row}
               next={i === 0}
-              last={i === rows.length - 1}
               onToggleGoing={onToggleGoing}
               onStart={onStart}
               onEdit={onEdit}
@@ -349,31 +342,27 @@ export function LaterTimeline({
   );
 }
 
-/** The timeline's shape while the directory loads: the same wire, the big
- *  clock on the first entry, and an action on every one. */
+/** The timeline's shape while the directory loads: the same box, a date
+ *  tile, the words and an action on every row, the pill on the first. */
 export function LaterTimelineSkeleton({ count = 3 }: { count?: number }) {
   return (
-    <div aria-hidden className="lit rounded-2xl bg-surface p-5 md:rounded-[22px] md:border md:border-hairline md:px-4 md:py-[13px]">
+    <div
+      aria-hidden
+      className="@container overflow-hidden rounded-[22px] border border-hairline bg-surface"
+    >
       {Array.from({ length: count }, (_, i) => (
         <div
           // biome-ignore lint/suspicious/noArrayIndexKey: placeholder rows
           key={i}
-          className={clsx("relative pl-6", i < count - 1 && "pb-8 md:pb-[26px]")}
+          className="grid grid-cols-[52px_minmax(0,1fr)] gap-x-3.5 gap-y-3 border-b border-hairline px-4 py-[13px] last:border-b-0 @[30rem]:grid-cols-[52px_minmax(0,1fr)_auto]"
         >
-          {i < count - 1 && (
-            <span className="absolute bottom-0 left-[4px] top-[18px] w-px bg-hairline" />
-          )}
-          <span className="absolute left-0 top-[5px] h-[9px] w-[9px] rounded-pill bg-primary/15" />
-          <span className="block skeleton h-3 w-40 rounded-pill" />
-          {i === 0 && (
-            <span className="mt-2 block skeleton h-6 w-44 rounded-md" />
-          )}
-          <span className="mt-2.5 block skeleton h-4 w-4/5 rounded-md" />
-          <div className="mt-3 flex items-center gap-2">
-            <span className="skeleton h-5 w-5 rounded-pill" />
-            <span className="skeleton h-3 w-24 rounded-pill" />
-            <span className="ml-auto skeleton h-10 w-[116px] rounded-pill md:h-[34px]" />
+          <span className="skeleton h-14 w-[52px] rounded-[14px]" />
+          <div className="flex min-w-0 flex-col gap-2 pt-0.5">
+            {i === 0 && <span className="skeleton h-5 w-40 rounded-pill" />}
+            <span className="skeleton h-4 w-4/5 rounded-md" />
+            <span className="skeleton h-3 w-3/5 rounded-pill" />
           </div>
+          <span className="col-start-2 skeleton h-[34px] w-[112px] rounded-pill @[30rem]:col-start-3 @[30rem]:row-start-1 @[30rem]:self-center" />
         </div>
       ))}
     </div>
