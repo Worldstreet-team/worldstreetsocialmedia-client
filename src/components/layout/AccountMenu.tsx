@@ -7,7 +7,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useAtomValue } from "jotai";
 import Link from "next/link";
 import { useTheme } from "next-themes";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import ConfirmModalPortal from "@/components/ui/ConfirmModalPortal";
 import { LanguageMenu } from "@/components/ui/LanguageMenu";
 import {
@@ -63,7 +63,8 @@ export function AccountMenu({
 
 	const trigger = useRef<HTMLButtonElement | null>(null);
 	const [anchor, setAnchor] = useState<Anchor | null>(null);
-	useEffect(() => {
+	// Layout effect: the anchor must land before the first paint.
+	useLayoutEffect(() => {
 		if (!open) return;
 		const measure = () => {
 			const r = trigger.current?.getBoundingClientRect();
@@ -118,8 +119,8 @@ export function AccountMenu({
 							dragClose={close}
 							variant="anchored"
 							label={`@${user.username}`}
-							// Neutralise the variant's bottom-right desktop parking so
-							// the measured anchor wins.
+							// The measured anchor wins over the panel's own
+							// under-the-trigger placement.
 							className="sm:right-auto sm:bottom-auto sm:!w-[280px]"
 							style={
 								anchor
@@ -207,14 +208,14 @@ export function AccountMenu({
 					onClick={() => setOpen((v) => !v)}
 					aria-haspopup="dialog"
 					aria-expanded={open}
-					className="group flex w-full cursor-pointer items-center gap-3 rounded-xl p-2 text-left transition-colors hover:bg-primary/5"
+					className="group flex w-full cursor-pointer items-center gap-2.5 rounded-[14px] p-2 text-left transition-colors hover:bg-primary/5"
 				>
-					<span className="relative h-9 w-9 shrink-0 overflow-hidden rounded-pill">
+					<span className="relative h-8 w-8 shrink-0 overflow-hidden rounded-pill">
 						<SafeAvatar src={user.avatar} className="object-cover" alt={user.username || "User"} />
 					</span>
 					<span className="flex min-w-0 flex-1 flex-col">
 						<span className="flex min-w-0 items-center gap-1">
-							<span className="truncate font-sans text-[calc(14px*var(--ws-fs))] font-semibold text-primary">
+							<span className="truncate font-sans text-[calc(15px*var(--ws-fs))] font-semibold text-primary">
 								{name}
 							</span>
 							<UserBadges
@@ -224,7 +225,7 @@ export function AccountMenu({
 								size={13}
 							/>
 						</span>
-						<span className="truncate font-sans text-[calc(12.5px*var(--ws-fs))] text-muted">
+						<span className="truncate font-sans text-[calc(13px*var(--ws-fs))] text-muted">
 							@{user.username}
 						</span>
 					</span>

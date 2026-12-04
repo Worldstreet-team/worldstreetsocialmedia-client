@@ -12,6 +12,7 @@ import {
 	useOverlayDismiss,
 } from "@/components/ui/Overlay";
 import { useToast } from "@/components/ui/Toast/ToastContext";
+import { useIsPhone } from "@/hooks/useIsPhone";
 import { VoteBox } from "@/components/votes/VoteBox";
 import { haptic } from "@/lib/haptics";
 import { ballotDrop, press, shake, swap } from "@/lib/motion-presets";
@@ -147,6 +148,8 @@ function VoteSheet({
 }) {
 	const { toast } = useToast();
 	useOverlayDismiss(true, onClose);
+	// A phone keeps the dimmed sheet (mobile first, owner 2026-12-04).
+	const isPhone = useIsPhone();
 	const [cycle, setCycle] = useState<VoteCycleInfo | null>(null);
 	const [rank, setRank] = useState<number | null>(null);
 	const [busy, setBusy] = useState(false);
@@ -210,10 +213,10 @@ function VoteSheet({
 		// own handlers (open the post, double-tap to like).
 		<div onClick={(e) => e.stopPropagation()} onPointerDown={(e) => e.stopPropagation()}>
 			<AnimatePresence>
-				<OverlayScrim key="s" onClose={onClose} />
-				<OverlayPanel key="p" variant="anchored" dragClose={onClose} label="The Weekly Vote">
+				<OverlayScrim key="s" onClose={onClose} dim={isPhone} />
+				<OverlayPanel key="p" variant="anchored" desktop="popover" dragClose={onClose} label="The Weekly Vote">
 					<OverlayHeader onClose={onClose}>
-						<h2 className="flex flex-1 items-center gap-2 truncate font-display text-[calc(18px*var(--ws-fs))] font-semibold text-primary">
+						<h2 className="flex flex-1 items-center gap-2 truncate font-display text-[calc(17px*var(--ws-fs))] font-semibold text-primary md:text-[calc(18px*var(--ws-fs))]">
 							<VoteBox open={boxOpen} ballotKey={ballotKey} size={20} className="text-gold" />
 							The Weekly Vote
 						</h2>

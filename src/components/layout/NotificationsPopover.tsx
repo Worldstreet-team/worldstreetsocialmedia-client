@@ -170,9 +170,10 @@ export function NotificationsPopover({
 								key="notif-panel"
 								dragClose={close} variant="anchored"
 								label={t("nav.notifications")}
-								// Inline, so it beats the variant's bottom-right parking
-								// (two `sm:bottom-*` classes would race on CSS order).
-								// Phones keep the bottom sheet.
+								// Topbar: a measured inline spot. Sidebar: no style, so
+								// the panel places itself under the row that opened it
+								// (OverlayPanel `desktop="popover"`). Phones keep the
+								// bottom sheet.
 								style={
 									placement === "topbar" && window.innerWidth >= 640
 										? { top: 72, bottom: "auto", right: 24, transformOrigin: "top right" }
@@ -180,7 +181,7 @@ export function NotificationsPopover({
 								}
 							>
 								<OverlayHeader onClose={close}>
-									<span className="flex-1 font-sans text-[calc(16px*var(--ws-fs))] font-semibold text-primary">
+									<span className="flex-1 font-sans text-[calc(15px*var(--ws-fs))] font-semibold text-primary md:text-[calc(16px*var(--ws-fs))]">
 										{t("nav.notifications")}
 									</span>
 									<Link

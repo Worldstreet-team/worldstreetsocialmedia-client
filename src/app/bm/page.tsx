@@ -987,7 +987,7 @@ function CampaignStatsSheet({
 	return (
 		<>
 			<OverlayScrim onClose={onClose} />
-			<OverlayPanel dragClose={onClose} variant="anchored" label="Campaign analytics">
+			<OverlayPanel dragClose={onClose} variant="anchored" desktop="dialog" label="Campaign analytics">
 				<OverlayHeader title="Campaign analytics" onClose={onClose} />
 				<div className="px-4 pb-4 md:px-5 md:pb-5">
 					<motion.div

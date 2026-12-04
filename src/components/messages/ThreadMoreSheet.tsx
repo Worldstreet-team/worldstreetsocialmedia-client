@@ -8,6 +8,7 @@ import {
 	useOverlayDismiss,
 } from "@/components/ui/Overlay";
 import { staggerItem, staggerParentFast } from "@/lib/motion-presets";
+import { useIsPhone } from "@/hooks/useIsPhone";
 
 export interface ThreadMoreItem {
 	icon: ReactNode;
@@ -38,11 +39,15 @@ export function ThreadMoreSheet({
 	children?: ReactNode;
 }) {
 	useOverlayDismiss(open, onClose);
+	const isPhone = useIsPhone();
 	return (
 		<AnimatePresence>
 			{open && (
 				<>
-					<OverlayScrim onClose={onClose} />
+					{/* A menu, not a modal: on a desktop it sits under the ⋯
+					    and the chat stays lit (owner 2026-12-03, prototype port).
+					    A phone keeps the dimmed sheet (mobile first, 2026-12-04). */}
+					<OverlayScrim onClose={onClose} dim={isPhone} />
 					<OverlayPanel ground="solid" dragClose={onClose} variant="anchored" label={`More for ${title}`}>
 						{children ? (
 							<div className="px-2 pb-[calc(12px+var(--ws-safe-bottom))]">{children}</div>

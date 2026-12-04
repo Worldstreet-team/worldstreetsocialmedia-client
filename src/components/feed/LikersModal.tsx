@@ -80,7 +80,7 @@ export function LikersModal({
 		>
 		<AnimatePresence>
 			<OverlayScrim key="s" onClose={onClose} />
-			<OverlayPanel key="p" dragClose={onClose} variant="anchored" label="Liked by">
+			<OverlayPanel key="p" dragClose={onClose} variant="anchored" desktop="dialog" label="Liked by">
 				<OverlayHeader title="Liked by" onClose={onClose} />
 				<div className="max-h-[60dvh] overflow-y-auto px-1.5 pb-3">
 					{loading ? (

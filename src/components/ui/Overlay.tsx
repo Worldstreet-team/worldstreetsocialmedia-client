@@ -6,15 +6,17 @@ import { navigationInFlight } from "@/lib/pending-nav";
 import clsx from "clsx";
 import { AnimatePresence, type MotionProps, motion } from "framer-motion";
 import { X } from "@phosphor-icons/react";
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
 	DUR,
 	EASE,
 	EASE_IN,
 	EASE_SHEET,
+	menu,
 	press,
 	swap,
 } from "@/lib/motion-presets";
+import { recentOrigin } from "@/lib/origin";
 
 /**
  * THE overlay grammar. Every popover, sheet, select and modal in the app is
@@ -249,16 +251,87 @@ const VARIANT: Record<OverlayVariant, string> = {
 	// Search, command palette, pickers: a plate that drops from the top.
 	center:
 		"fixed inset-x-0 top-[7vh] z-modal mx-auto w-[min(680px,94vw)] max-h-[78vh] rounded-2xl",
-	// Comments, chat, menus: bottom sheet on a phone, floating card on desktop.
+	// Menus, pickers, small dialogs: bottom sheet on a phone. On a desktop
+	// the box is unplaced here: `ANCHORED_DESKTOP` decides, under the opener
+	// (popover) or centred (dialog). It used to park at `sm:right-6
+	// sm:bottom-6`, so every menu opened in the bottom-right corner, nowhere
+	// near what was clicked (owner 2026-12-03, prototype port: "dropdowns
+	// are supposed to appear under the button that is being clicked, and a
+	// modal is supposed to appear in the middle of the page").
 	anchored:
-		"fixed z-modal inset-x-0 bottom-0 max-h-[74vh] rounded-t-2xl sm:inset-x-auto sm:right-6 sm:bottom-6 sm:w-[380px] sm:max-h-[min(600px,72vh)] sm:rounded-2xl",
+		"fixed z-modal inset-x-0 bottom-0 max-h-[74vh] rounded-t-2xl sm:rounded-2xl",
 	// Forms and flows that want the width: full sheet up from the bottom.
 	sheet:
 		"fixed z-modal inset-x-0 bottom-0 max-h-[88vh] rounded-t-2xl sm:bottom-auto sm:top-[7vh] sm:mx-auto sm:w-[min(560px,94vw)] sm:rounded-2xl",
 };
 
+/**
+ * Desktop placement of an `anchored` panel (owner 2026-12-03, prototype
+ * port). `popover` sits under the control that opened it (or above it when
+ * there is no room), aligned to the edge on its side of the screen, clamped
+ * inside the viewport, growing out of the corner that touches the trigger.
+ * `dialog` is centred, like the prototype's modals. A popover that cannot
+ * find its opener (opened by a shortcut or a timer) centres too, so nothing
+ * ever lands in a corner. `custom` is a caller that measured its own
+ * trigger and passes inline `top/left/right/bottom`: its numbers win.
+ */
+const ANCHORED_DESKTOP = {
+	popover: "sm:inset-x-auto sm:bottom-auto sm:w-[380px] sm:max-h-[min(600px,72vh)]",
+	dialog:
+		"sm:inset-0 sm:m-auto sm:h-fit sm:w-[min(440px,94vw)] sm:max-h-[min(640px,84vh)]",
+	custom: "sm:inset-x-auto sm:bottom-auto sm:w-[380px] sm:max-h-[min(600px,72vh)]",
+} as const;
+
+const SM_QUERY = "(min-width: 640px)";
+const GAP = 8;
+const EDGE = 12;
+const CAP = 600;
+
+type Placed = {
+	style: React.CSSProperties;
+	origin: "top-left" | "top-right" | "bottom-left" | "bottom-right";
+};
+
+/** Under (or above) the trigger rect, aligned to its edge, inside the
+ *  viewport. `w`/`h` are the panel's measured size (an estimate before the
+ *  first measure). Feeds left/top/bottom and max-height only. */
+function placeAt(r: DOMRect, w: number, h: number): Placed {
+	const vw = window.innerWidth;
+	const vh = window.innerHeight;
+	const spaceBelow = vh - r.bottom - GAP - EDGE;
+	const spaceAbove = r.top - GAP - EDGE;
+	const below = spaceBelow >= Math.min(h, CAP) || spaceBelow >= spaceAbove;
+	const avail = Math.max(160, Math.min(CAP, below ? spaceBelow : spaceAbove));
+	// The edge on the trigger's side of the screen: a control on the right
+	// opens leftward, so the panel never runs off the page.
+	const alignRight = (r.left + r.right) / 2 > vw / 2;
+	const raw = alignRight ? r.right - w : r.left;
+	const left = Math.max(EDGE, Math.min(raw, vw - EDGE - w));
+	return {
+		style: {
+			left: Math.round(left),
+			right: "auto",
+			top: below ? Math.round(r.bottom + GAP) : "auto",
+			bottom: below ? "auto" : Math.round(vh - r.top + GAP),
+			maxHeight: Math.round(avail),
+		},
+		origin: `${below ? "top" : "bottom"}-${alignRight ? "right" : "left"}`,
+	};
+}
+
+function hasInlinePosition(style?: React.CSSProperties) {
+	return (
+		!!style &&
+		(style.top !== undefined ||
+			style.left !== undefined ||
+			style.right !== undefined ||
+			style.bottom !== undefined)
+	);
+}
+
 export function OverlayPanel({
 	variant = "center",
+	desktop = "popover",
 	className,
 	style,
 	ground = "frost",
@@ -269,6 +342,13 @@ export function OverlayPanel({
 	children,
 }: {
 	variant?: OverlayVariant;
+	/**
+	 * `anchored` only, desktop only (phones always get the bottom sheet).
+	 * `popover` (default): menus, pickers, small choices, placed under the
+	 * control that opened it, found through `recentOrigin()`. `dialog`: a
+	 * real modal (a list, a form, analytics), centred.
+	 */
+	desktop?: "popover" | "dialog";
 	className?: string;
 	/** Inline positioning, for a panel anchored to a measured trigger rect. */
 	style?: React.CSSProperties;
@@ -311,10 +391,63 @@ export function OverlayPanel({
 	motionOverride?: Pick<MotionProps, "initial" | "animate" | "exit">;
 	children: React.ReactNode;
 }) {
-	const motionProps =
-		motionOverride ??
-		(variant === "center" ? centerMotion : anchoredMotion);
 	const panelRef = useRef<HTMLDivElement | null>(null);
+
+	// Desktop placement of an anchored panel. The opener and the breakpoint
+	// are read once, at mount (the press that opened the panel is the newest
+	// one then); the first placement is computed during that render so the
+	// panel never paints anywhere else first, then corrected with the
+	// measured size before paint and again on resize.
+	const anchoredDesk = variant === "anchored";
+	const [isDesk] = useState(
+		() =>
+			anchoredDesk &&
+			typeof window !== "undefined" &&
+			window.matchMedia(SM_QUERY).matches,
+	);
+	const [opener] = useState<Element | null>(() =>
+		isDesk && desktop === "popover" ? recentOrigin() : null,
+	);
+	const [placed, setPlaced] = useState<Placed | null>(() => {
+		if (!opener) return null;
+		const r = opener.getBoundingClientRect();
+		return r.width > 0 || r.height > 0 ? placeAt(r, 380, 320) : null;
+	});
+	const custom = hasInlinePosition(style);
+	useLayoutEffect(() => {
+		if (!opener || custom) return;
+		const measure = () => {
+			const el = panelRef.current;
+			if (!el || !opener.isConnected) return;
+			const r = opener.getBoundingClientRect();
+			if (r.width === 0 && r.height === 0) return;
+			setPlaced(placeAt(r, el.offsetWidth || 380, el.offsetHeight || 320));
+		};
+		measure();
+		window.addEventListener("resize", measure);
+		return () => window.removeEventListener("resize", measure);
+	}, [opener, custom]);
+
+	const mode: keyof typeof ANCHORED_DESKTOP = custom
+		? "custom"
+		: desktop === "popover" && placed
+			? "popover"
+			: "dialog";
+	const deskPopover = isDesk && mode === "popover" && placed;
+	const deskDialog = isDesk && mode === "dialog";
+
+	const motionProps: Pick<MotionProps, "initial" | "animate" | "exit"> =
+		motionOverride ??
+		(variant === "center" || deskDialog
+			? centerMotion
+			: deskPopover
+				? (() => {
+						// A dropdown unfolds from the corner touching its
+						// trigger and folds back into it (the house menu curve).
+						const { initial, animate, exit } = menu(placed.origin);
+						return { initial, animate, exit };
+					})()
+				: anchoredMotion);
 	const dragRef = useRef<{ y: number; t: number; dy: number } | null>(null);
 	const closingRef = useRef(false);
 
@@ -374,12 +507,24 @@ export function OverlayPanel({
 			{...motionProps}
 			{...(drag ?? {})}
 			style={{
-				...(variant === "anchored" ? { transformOrigin: "bottom right" } : null),
+				...(variant === "anchored"
+					? {
+							transformOrigin: deskPopover
+								? placed.origin.replace("-", " ")
+								: deskDialog
+									? "center"
+									: // Phones keep HEAD's bottom sheet origin
+										// (mobile first, owner 2026-12-04).
+										"bottom right",
+						}
+					: null),
+				...(deskPopover ? placed.style : null),
 				...style,
 			}}
 			className={clsx(
 				ground === "frost" ? overlayPanelClass : overlayPanelBare,
 				VARIANT[variant],
+				variant === "anchored" && ANCHORED_DESKTOP[mode],
 				ground === "solid" &&
 					clsx(
 						// Glass since 2026-10-12 (owner: "clean dark blurs",
