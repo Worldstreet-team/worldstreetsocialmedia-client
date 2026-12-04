@@ -62,7 +62,10 @@ export function SpeakingRing({
       ref={ref}
       aria-hidden
       className={clsx(
-        "pointer-events-none absolute rounded-pill ring-2 ring-[#eef2f6] transition-opacity will-change-transform",
+        // The ink token, not a literal: inside the room `.ws-on-dark` makes it
+        // the room's light ink (#eef2f6, as before); in the rail it follows
+        // the theme, so the ring still shows on paper.
+        "pointer-events-none absolute rounded-pill ring-2 ring-primary transition-opacity will-change-transform",
         inset,
         active ? "opacity-100" : "opacity-0",
       )}

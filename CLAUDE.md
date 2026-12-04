@@ -1099,8 +1099,12 @@ Supersedes the floating header pill (2026-09-20), the segmented call pill
   debounce, none when cached, dismissible per URL). ThreadList re-pins to the bottom on
   `totalListHeightChanged` when the reader was at the bottom, so a card
   landing late never lifts the newest message off the floor.
-- **Reading column is `max-w-[44rem]`** (ThreadList, MessageBubble, and the
-  composer on md+). Bubbles, wallpaper and chat themes are unchanged.
+- **Reading column is `max-w-[60rem]`** with `px-4 sm:px-6 lg:px-8` gutters
+  (ThreadList, MessageBubble, and the composer on md+). Widened from 44rem
+  (owner 2026-12-04: "the chats are too close to each other, too centred"):
+  theirs sit near the pane's left edge, mine near its right; a bubble stays
+  at most 70% of the column (85% on a phone). Bubbles, wallpaper and chat
+  themes are unchanged.
 - **Title header** is a hairline bar (`chat-chrome … border-b`), not a
   floating pill. The DM name opens a name card (View profile, Pay). Actions:
   a labelled brand **Call** with a chevron that opens Voice / Video, search,

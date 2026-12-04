@@ -171,8 +171,11 @@ function AmbientGlow({ video, active }: { video: () => HTMLVideoElement | undefi
 					on ? "opacity-90" : "opacity-0",
 				)}
 			/>
-			{/* Keeps the chrome and the captions readable over a bright clip. */}
-			<span className="absolute inset-0 bg-black/30" />
+			{/* Keeps the chrome and the captions readable over a bright clip.
+			    On desktop the glow spreads onto the page around the plate, so
+			    the wash there is the page's own colour: a calm tint on paper
+			    instead of a dark smudge (owner 2026-12-04, light mode). */}
+			<span className="absolute inset-0 bg-black/30 lg:bg-page/30" />
 		</span>
 	);
 }
@@ -952,7 +955,9 @@ function VerticalSurface() {
 		// glyph that gets a soft disc under the pointer.
 		// Desktop: solid soft discs so they read as live buttons beside the
 		// stage, not faint glyphs (owner 2026-10-16, "looks disabled").
-		"flex h-12 w-12 items-center justify-center rounded-pill transition-colors cursor-pointer [filter:drop-shadow(0_1px_3px_rgb(0_0_0/0.45))] lg:[filter:none] lg:bg-white/[0.14] lg:hover:bg-white/[0.22]";
+		// Beside the stage the discs sit on the page, so they take the
+		// theme's ink wash (owner 2026-12-04: white discs vanished on paper).
+		"flex h-12 w-12 items-center justify-center rounded-pill transition-colors cursor-pointer [filter:drop-shadow(0_1px_3px_rgb(0_0_0/0.45))] lg:[filter:none] lg:bg-primary/[0.1] lg:hover:bg-primary/[0.16]";
 
 	// `commentsFor` is a snapshot taken when the panel opened. Read the live
 	// slide so the header count moves when a comment lands.
@@ -964,7 +969,7 @@ function VerticalSurface() {
 	return (
 		<div
 			ref={containerRef}
-			className="fixed inset-x-0 top-0 bottom-[calc(56px+var(--ws-safe-bottom))] md:bottom-0 lg:left-[276px] z-dropdown bg-black overflow-y-auto snap-y snap-mandatory [scrollbar-width:none]"
+			className="fixed inset-x-0 top-0 bottom-[calc(56px+var(--ws-safe-bottom))] md:bottom-0 lg:left-[276px] z-dropdown bg-black lg:bg-page overflow-y-auto snap-y snap-mandatory [scrollbar-width:none]"
 		>
 			{/* The app's own sidebar stays on desktop (owner 2026-10-16): The
 			    Space is a place in WorldSpace, not a separate app. */}
@@ -972,7 +977,7 @@ function VerticalSurface() {
 				<LeftSidebar />
 			</div>
 			{/* ── top chrome ── */}
-			<div className="fixed top-0 inset-x-0 lg:left-[276px] z-modal flex items-center px-4 h-16 pt-safe box-content bg-gradient-to-b from-black/70 to-transparent pointer-events-none">
+			<div className="fixed top-0 inset-x-0 lg:left-[276px] z-modal flex items-center px-4 h-16 pt-safe box-content bg-gradient-to-b from-black/70 to-transparent lg:bg-none pointer-events-none">
 				{/* Back, not home: entering from Explore, a live-now row or a
 				    deep link, the X used to dump you at "/" and stack a ghost
 				    history entry. Fallback home only when there is no in-app
@@ -989,7 +994,10 @@ function VerticalSurface() {
 				{/* Tabs as words; the one you're on wears the gold pill that
 				    slides between them (Figma reels feed switcher). */}
 				<div className="flex-1 flex justify-center pointer-events-auto">
-					<div className="flex items-center gap-1">
+					{/* On desktop the switcher may sit over the page or the
+					    plate's top edge, so it rides its own surface track and
+					    reads on either, in both themes. */}
+					<div className="flex items-center gap-1 lg:rounded-pill lg:bg-surface lg:p-1 lg:shadow-card lg:ring-1 lg:ring-inset lg:ring-hairline">
 						{[
 							{ key: "street" as Tab, label: t("vertical.tabStreet") },
 							{ key: "live" as Tab, label: t("vertical.tabLive") },
@@ -1000,7 +1008,7 @@ function VerticalSurface() {
 								onClick={() => setTab(key)}
 								className={clsx(
 									"relative flex h-9 items-center justify-center rounded-pill px-4 font-sans text-[calc(15px*var(--ws-fs))] font-medium transition-colors cursor-pointer",
-									tab === key ? "text-brand-on" : "text-white/75 hover:text-white [text-shadow:0_1px_3px_rgb(0_0_0/0.4)]",
+									tab === key ? "text-brand-on" : "text-white/75 hover:text-white [text-shadow:0_1px_3px_rgb(0_0_0/0.4)] lg:text-muted lg:hover:text-primary lg:[text-shadow:none]",
 								)}
 							>
 								<span className="relative z-10 flex items-center gap-1.5">
@@ -1038,7 +1046,7 @@ function VerticalSurface() {
 					type="button"
 					onClick={() => setMuted((m) => !m)}
 					aria-label={t("vertical.unmute")}
-					className="pointer-events-auto relative flex h-10 w-10 items-center justify-center rounded-pill text-white [filter:drop-shadow(0_1px_3px_rgb(0_0_0/0.45))] hover:bg-white/[0.08] transition-colors cursor-pointer"
+					className="pointer-events-auto relative flex h-10 w-10 items-center justify-center rounded-pill text-white [filter:drop-shadow(0_1px_3px_rgb(0_0_0/0.45))] hover:bg-white/[0.08] transition-colors cursor-pointer lg:text-primary lg:[filter:none] lg:bg-primary/5 lg:ring-1 lg:ring-inset lg:ring-hairline lg:hover:bg-primary/10"
 				>
 					<AnimatePresence mode="popLayout" initial={false}>
 						<motion.span
@@ -1074,7 +1082,8 @@ function VerticalSurface() {
 								const el = containerRef.current;
 								if (el) el.scrollBy({ top: dir * el.clientHeight, behavior: "smooth" });
 							}}
-							className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-pill bg-white/[0.08] text-white ring-1 ring-inset ring-white/10 transition-colors hover:bg-white/[0.16] disabled:cursor-default disabled:opacity-30 disabled:hover:bg-white/[0.08]"
+							// Desktop only, on the page beside the plate: the theme's ink.
+							className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-pill bg-primary/5 text-primary ring-1 ring-inset ring-hairline transition-colors hover:bg-primary/10 disabled:cursor-default disabled:opacity-30 disabled:hover:bg-primary/5"
 						>
 							<Icon size={20} />
 						</motion.button>
@@ -1093,18 +1102,18 @@ function VerticalSurface() {
 					{...reveal()}
 					className="h-[calc(100dvh-56px-var(--ws-safe-bottom))] md:h-dvh flex flex-col items-center justify-center gap-3 px-8"
 				>
-					<span className="flex h-16 w-16 items-center justify-center rounded-pill bg-white/[0.07] text-white/60">
+					<span className="flex h-16 w-16 items-center justify-center rounded-pill bg-white/[0.07] text-white/60 lg:bg-primary/5 lg:text-muted">
 						<Broadcast size={26} weight="light" />
 					</span>
-					<p className="text-center text-white font-display text-[calc(20px*var(--ws-fs))] font-semibold">
+					<p className="text-center text-white lg:text-primary font-display text-[calc(20px*var(--ws-fs))] font-semibold">
 						{tab === "live" ? t("liveNow.emptyTitle") : t("vertical.empty")}
 					</p>
-					<p className="max-w-[300px] text-center text-white/50 font-sans text-[calc(13px*var(--ws-fs))] leading-relaxed">
+					<p className="max-w-[300px] text-center text-white/50 lg:text-muted font-sans text-[calc(13px*var(--ws-fs))] leading-relaxed">
 						{t("liveNow.emptyCaption")}
 					</p>
 					<Link
 						href="/"
-						className="mt-2 flex h-11 items-center rounded-pill bg-white px-6 font-sans text-[calc(14px*var(--ws-fs))] font-semibold text-black hover:bg-white/90 transition-colors"
+						className="mt-2 flex h-11 items-center rounded-pill bg-white px-6 font-sans text-[calc(14px*var(--ws-fs))] font-semibold text-black hover:bg-white/90 transition-colors lg:bg-primary lg:text-page lg:hover:bg-primary/90"
 					>
 						{t("watch.browse")}
 					</Link>
@@ -1302,14 +1311,14 @@ function VerticalSurface() {
 						{/* lg:relative z-10, never static: the ambient glow is a positioned
 						    layer, and a static rail painted UNDER its wash and read
 						    as disabled (owner 2026-10-16). */}
-						<div className="absolute right-3 bottom-8 z-10 flex flex-col items-center gap-4 text-white lg:relative lg:self-end lg:pb-10">
+						<div className="absolute right-3 bottom-8 z-10 flex flex-col items-center gap-4 text-white lg:relative lg:self-end lg:pb-10 lg:text-primary">
 							{/* The creator's face heads the rail with a + to follow,
 							    TikTok's grammar; the + leaves once you follow. */}
 							<div className="relative mb-2.5">
 								<Link
 									href={`/profile/${slide.username}`}
 									aria-label={`@${slide.username}`}
-									className="relative block h-12 w-12 overflow-hidden rounded-pill bg-white/10 ring-2 ring-white"
+									className="relative block h-12 w-12 overflow-hidden rounded-pill bg-white/10 ring-2 ring-white lg:bg-raised lg:ring-surface"
 								>
 									<SafeAvatar src={slide.avatar} className="object-cover" alt={slide.username} />
 								</Link>
@@ -1348,7 +1357,7 @@ function VerticalSurface() {
 								</motion.span>
 								<Roll
 									value={fmt(slide.likes)}
-									className="text-[calc(13px*var(--ws-fs))] font-medium font-sans tabular-nums text-white [text-shadow:0_1px_2px_rgb(0_0_0/0.5)]"
+									className="text-[calc(13px*var(--ws-fs))] font-medium font-sans tabular-nums text-white [text-shadow:0_1px_2px_rgb(0_0_0/0.5)] lg:text-primary lg:[text-shadow:none]"
 								/>
 							</button>
 
@@ -1365,7 +1374,7 @@ function VerticalSurface() {
 										</span>
 										<Roll
 											value={fmt(slide.replies)}
-											className="text-[calc(13px*var(--ws-fs))] font-medium font-sans tabular-nums text-white [text-shadow:0_1px_2px_rgb(0_0_0/0.5)]"
+											className="text-[calc(13px*var(--ws-fs))] font-medium font-sans tabular-nums text-white [text-shadow:0_1px_2px_rgb(0_0_0/0.5)] lg:text-primary lg:[text-shadow:none]"
 										/>
 									</button>
 

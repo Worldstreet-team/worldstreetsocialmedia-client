@@ -4,25 +4,16 @@ import { ArrowUp, ArrowsOut, Hand, Heart, Microphone, MicrophoneSlash, X } from 
 import clsx from "clsx";
 import { AnimatePresence, motion } from "framer-motion";
 import { useAtomValue } from "jotai";
-import { type CSSProperties, useState } from "react";
+import { useState } from "react";
 
 import { SafeAvatar } from "@/components/ui/SafeAvatar";
 import { type SpaceRow, spaceBackground } from "@/components/voice/SpaceCard";
-import { ROOM_HOUSE_NIGHT, ROOM_INK } from "@/components/voice/room/RoomBackdrop";
 import { type RoomAudio, type RoomLive, useRoomRoster } from "@/components/voice/room/roster";
 import { SpeakingRing } from "@/components/voice/room/StageSeat";
 import { useT } from "@/i18n/client";
 import { formatCompact } from "@/lib/utils";
 import { press } from "@/lib/motion-presets";
 import { userAtom } from "@/store/user.atom";
-
-/** Dark in both themes, like the room it docks: the night house picture
- *  under the veil, and the room's light ink as the brand ink. */
-const RAIL_STYLE = {
-	...ROOM_INK,
-	"--ws-space-house": ROOM_HOUSE_NIGHT,
-	"--ws-brand-gold-text": "#eef2f6",
-} as CSSProperties;
 
 /**
  * A room docked in the third rail (owner 2026-10-12: "space voice can take
@@ -72,11 +63,15 @@ export function RailRoom({
 	return (
 		<section
 			aria-label={row.title}
-			className="ws-on-dark relative shrink-0 overflow-hidden rounded-2xl shadow-pop"
-			style={{ ...RAIL_STYLE, background: spaceBackground(row) }}
+			className="relative shrink-0 overflow-hidden rounded-2xl shadow-pop ring-1 ring-inset ring-hairline"
+			style={{ background: spaceBackground(row) }}
 		>
-			{/* The room's own cover, frosted: the rail takes on its colours. */}
-			<div className="flex flex-col gap-3.5 bg-[#04060a]/80 p-4 backdrop-blur-2xl backdrop-saturate-150">
+			{/* The room's own cover under the theme's surface, frosted: the
+			    rail takes on its colours and still reads as rail. It follows
+			    the theme (owner 2026-12-04: the minimised room was a dark
+			    slab on a light page); only the open room stays fixed dark.
+			    The house picture swaps night and day with the theme. */}
+			<div className="flex flex-col gap-3.5 bg-surface/[0.82] p-4 backdrop-blur-2xl backdrop-saturate-150">
 				<div className="flex items-center gap-2">
 					<span className="flex items-center gap-1.5 rounded-[4px] bg-danger px-1.5 py-0.5 font-sans text-[calc(10px*var(--ws-fs))] font-semibold uppercase tracking-[0.06em] text-white">
 						<span className="h-1.5 w-1.5 animate-pulse rounded-pill bg-white" />
@@ -251,7 +246,7 @@ export function RailRoom({
 									type="button"
 									onClick={send}
 									aria-label={t("voice.chatSend")}
-									className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-pill bg-[#eef2f6] text-[#05070a]"
+									className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-pill bg-primary text-page"
 								>
 									<ArrowUp size={13} weight="bold" />
 								</button>
@@ -269,8 +264,9 @@ export function RailRoom({
 							aria-label={t("voice.micToggle")}
 							className={clsx(
 								"flex h-10 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-pill font-sans text-[calc(13px*var(--ws-fs))] font-semibold transition-colors",
-								// On air is the room's quiet off-white key, as on the stage.
-								audio.muted ? "bg-primary/[0.08] text-primary" : "bg-[#eef2f6] text-[#05070a]",
+								// On air is the ink-filled key (the room's off-white on dark,
+								// ink on paper), as on the stage.
+								audio.muted ? "bg-primary/[0.08] text-primary" : "bg-primary text-page",
 							)}
 						>
 							{audio.muted ? <MicrophoneSlash size={15} weight="bold" /> : <Microphone size={15} weight="fill" />}
@@ -289,7 +285,7 @@ export function RailRoom({
 							onClick={toggleHand}
 							className={clsx(
 								"flex h-10 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-pill font-sans text-[calc(13px*var(--ws-fs))] font-semibold transition-colors",
-								hand ? "bg-[#eef2f6] text-[#05070a]" : "bg-primary/[0.1] text-primary hover:bg-primary/[0.14]",
+								hand ? "bg-primary text-page" : "bg-primary/[0.1] text-primary hover:bg-primary/[0.14]",
 							)}
 						>
 							<Hand size={15} weight="fill" />

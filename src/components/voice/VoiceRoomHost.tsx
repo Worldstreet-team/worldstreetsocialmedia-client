@@ -22,7 +22,6 @@ import {
   spaceListenerCount,
   type SpaceRow,
 } from "@/components/voice/SpaceCard";
-import { ROOM_INK } from "@/components/voice/room/RoomBackdrop";
 import SpaceRoom from "@/components/voice/SpaceRoom";
 import { RailRoom } from "@/components/voice/RailRoom";
 import { useDemoRoomLive } from "@/components/voice/room/demoRoom";
@@ -507,12 +506,14 @@ export default function VoiceRoomHost() {
               in the room, the title and count, and the two controls that
               matter while you're elsewhere in the app. */}
           <div
-            className="ws-on-dark relative overflow-hidden rounded-t-2xl md:w-[360px] md:rounded-pill md:shadow-pop"
-            style={{ ...ROOM_INK, background: spaceBackground(row) }}
+            className="relative overflow-hidden rounded-t-2xl ring-1 ring-inset ring-hairline md:w-[360px] md:rounded-pill md:shadow-pop"
+            style={{ background: spaceBackground(row) }}
           >
-          {/* The room's cover under a deep wash, frosted (owner 2026-10-13):
-              the collapsed room keeps the room's colour, dark in both themes. */}
-          <div className="flex items-center gap-2.5 bg-[#04060a]/80 py-2 pl-3 pr-2 backdrop-blur-2xl backdrop-saturate-150 md:py-1.5 md:pl-1.5 md:pr-1.5">
+          {/* The room's cover under the theme's surface, frosted (owner
+              2026-10-13): the collapsed room keeps the room's colour. It
+              follows the theme (owner 2026-12-04: it was a dark bar on a
+              light page); only the open room stays fixed dark. */}
+          <div className="flex items-center gap-2.5 bg-surface/[0.82] py-2 pl-3 pr-2 backdrop-blur-2xl backdrop-saturate-150 md:py-1.5 md:pl-1.5 md:pr-1.5">
             <button
               type="button"
               onClick={() => setSession({ row, minimized: false })}

@@ -613,12 +613,20 @@ html {
    dark everywhere, so their ink is pinned light here. The theme tokens are
    wired @theme inline, so re-pointing them on a subtree is enough. */
 .ws-on-dark {
+  /* The whole ladder, not just the inks (2026-12-04, light-mode audit):
+     on paper an unlisted step (`bg-page`, `bg-chip`, `text-page` on a
+     light key) resolved to the light theme's value inside the dark room. */
   --ws-text-primary: #eef2f6;
   --ws-text-muted: #8c97a6;
   --ws-text-subtle: #5d6878;
+  --ws-bg-page: #05070a;
+  --ws-bg-sunken: #080b0f;
   --ws-bg-surface: #0b0f15;
   --ws-bg-raised: #1c2533;
+  --ws-bg-chip: #1c2533;
+  --ws-bg-track: #080b0f;
   --ws-border-hairline: rgb(255 255 255 / 0.08);
+  color-scheme: dark;
   color: var(--ws-text-primary);
 }
 

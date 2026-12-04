@@ -25,8 +25,8 @@ export const ROOM_HOUSE_NIGHT =
 /**
  * The room's ink. Empty since the owner ruled colours out of the redesign
  * (2026-12-04): `.ws-on-dark` (globals.css) pins the light ink for every
- * fixed-dark room surface, as on main. Kept as an export because the room,
- * the rail and the dock spread it.
+ * fixed-dark room surface, as on main. Kept as an export because the room
+ * spreads it (the rail and the dock follow the theme since 2026-12-04).
  */
 export const ROOM_INK = {} as CSSProperties;
 
