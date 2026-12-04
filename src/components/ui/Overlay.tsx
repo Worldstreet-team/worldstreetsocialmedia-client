@@ -97,6 +97,60 @@ export const anchoredMotion = {
 	},
 };
 
+// Sentinel entries whose owner closed this task and that are waiting to be
+// stepped back over. Module state on purpose: the remount that reclaims an
+// entry is a different effect run (or a different overlay) from the cleanup
+// that released it.
+let pendingBacks = 0;
+let pendingBackTimer: ReturnType<typeof setTimeout> | null = null;
+
+function scheduleSentinelBack() {
+	pendingBacks += 1;
+	if (pendingBackTimer !== null) return;
+	pendingBackTimer = setTimeout(() => {
+		const n = pendingBacks;
+		pendingBacks = 0;
+		pendingBackTimer = null;
+		if (n <= 0 || navigationInFlight() || !window.history.state?.wsOverlay) return;
+		markSelfPop();
+		if (n === 1) window.history.back();
+		else window.history.go(-n);
+	}, 0);
+}
+
+// True from the moment an overlay steps back over its own sentinel until
+// every listener has heard the popstate that step causes. Other popstate
+// listeners (PostLayer's, a parent overlay's) must ignore that pop: it is
+// the overlay tidying up after a button close, not the person pressing back.
+let selfPop = false;
+let selfPopSafety: ReturnType<typeof setTimeout> | null = null;
+
+function markSelfPop() {
+	selfPop = true;
+	if (selfPopSafety !== null) clearTimeout(selfPopSafety);
+	// Cleared one task AFTER the popstate, so every listener in that
+	// dispatch sees it, whatever order they were added in.
+	const clear = () => {
+		window.removeEventListener("popstate", onSelfPop);
+		if (selfPopSafety !== null) clearTimeout(selfPopSafety);
+		selfPopSafety = null;
+		setTimeout(() => {
+			selfPop = false;
+		}, 0);
+	};
+	const onSelfPop = () => clear();
+	window.addEventListener("popstate", onSelfPop);
+	// A traversal that never lands (nothing to go back to) must not leave
+	// the flag up and swallow the next real back press.
+	selfPopSafety = setTimeout(clear, 1000);
+}
+
+/** True while the current popstate was caused by an overlay stepping back
+ *  over its own sentinel entry; such a pop is not a back press. */
+export function overlaySelfPopInProgress() {
+	return selfPop;
+}
+
 /**
  * Esc to dismiss, and the page behind must not scroll under the panel.
  * Every overlay needs both; almost none of them had both.
@@ -154,8 +208,25 @@ export function useOverlayDismiss(
 		let popped = false;
 		let onPop: (() => void) | null = null;
 		if (backSentinel) {
-			window.history.pushState({ wsOverlay: true }, "");
+			// A sentinel whose step back is still pending (the cleanup of a
+			// mount that is immediately mounting again: StrictMode's
+			// mount -> cleanup -> mount, or one overlay handing over to the
+			// next in the same task) is reused instead of popped and pushed.
+			// Popping it here fired a popstate that THIS mount heard, so the
+			// story viewer flashed open and shut (owner 2026-12-04).
+			if (pendingBacks > 0 && window.history.state?.wsOverlay) {
+				pendingBacks -= 1;
+				if (pendingBacks === 0 && pendingBackTimer !== null) {
+					clearTimeout(pendingBackTimer);
+					pendingBackTimer = null;
+				}
+			} else {
+				window.history.pushState({ wsOverlay: true }, "");
+			}
 			onPop = () => {
+				// Another overlay's tidy-up step back (one closed inside this
+				// one) is not a back press for this one.
+				if (selfPop) return;
 				popped = true;
 				onCloseRef.current();
 			};
@@ -174,8 +245,10 @@ export function useOverlayDismiss(
 			// next page loads or after it lands, or the back cancels that
 			// navigation and returns them to the page they left (owner
 			// 2026-10-16: "if someone click on something let it go").
+			// The step back is deferred one task so a remount can claim the
+			// entry back (see above); it re-checks both guards when it runs.
 			if (backSentinel && !popped && !navigationInFlight() && window.history.state?.wsOverlay)
-				window.history.back();
+				scheduleSentinelBack();
 		};
 	}, [open, backSentinel]);
 }

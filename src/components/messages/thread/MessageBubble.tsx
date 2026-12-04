@@ -527,7 +527,7 @@ export const MessageBubble = memo(function MessageBubble({
 		if (!copy) return null;
 		const actorAvatar = (m.sender as { avatar?: string })?.avatar;
 		return (
-			<div className="mx-auto flex w-full max-w-[44rem] justify-center px-4 py-1.5">
+			<div className="mx-auto flex w-full max-w-[60rem] justify-center px-4 py-1.5">
 				<span
 					className="inline-flex items-center gap-1.5 rounded-pill px-3 py-1 text-center font-sans text-[calc(12.5px*var(--ws-fs))] font-medium"
 					style={{ background: PILL_BG, color: PILL_INK }}
@@ -570,7 +570,7 @@ export const MessageBubble = memo(function MessageBubble({
 			// The same reading column as every bubble — without it the money
 			// card ignored the centred max-width and gutters and sat on the
 			// pane's raw edge, visibly outside the bubble grammar.
-			<div className="mx-auto w-full max-w-[44rem] px-4 sm:px-6">
+			<div className="mx-auto w-full max-w-[60rem] px-4 sm:px-6 lg:px-8">
 				<PaymentBubble
 					amountMinor={m.amountMinor ?? 0}
 					note={m.content}
@@ -589,7 +589,7 @@ export const MessageBubble = memo(function MessageBubble({
 	}
 	if (m.type === "call") {
 		return (
-			<div className="mx-auto w-full max-w-[44rem]">
+			<div className="mx-auto w-full max-w-[60rem]">
 				<CallLogRow
 					content={m.content}
 					at={m.createdAt}
@@ -605,7 +605,7 @@ export const MessageBubble = memo(function MessageBubble({
 		<>
 			{showUnreadDivider && (
 				// Telegram's rule (owner pick): the thread opens here.
-				<div className="mx-auto flex w-full max-w-[44rem] items-center gap-3 px-4 py-3 sm:px-6">
+				<div className="mx-auto flex w-full max-w-[60rem] items-center gap-3 px-4 py-3 sm:px-6 lg:px-8">
 					{/* Label between rules (Figma Chat Divider), in the theme's
 					    contrast-walked accent so it reads on any wallpaper. */}
 					<span className="h-px flex-1" style={{ background: ACCENT_40 }} />
@@ -688,7 +688,9 @@ export const MessageBubble = memo(function MessageBubble({
 					// A reading column, not a wall: real gutters so bubbles never
 					// kiss the viewport edge, and a centered max-width on wide
 					// panes — every messenger does this (owner, 2026-09-02).
-					"group/msg relative mx-auto flex w-full max-w-[44rem] flex-col scroll-mt-24 touch-pan-y px-4 sm:px-6",
+					// 60rem, not 44 (owner 2026-12-04: "too centred"): theirs
+					// sit near the pane's left, mine near its right.
+					"group/msg relative mx-auto flex w-full max-w-[60rem] flex-col scroll-mt-24 touch-pan-y px-4 sm:px-6 lg:px-8",
 					// Three tiers (audit #5; bubble catalogue 2026-10-09): 3px
 					// inside a run, 14px between runs, the centred stamp
 					// carries the big gap.

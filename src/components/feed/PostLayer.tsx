@@ -12,6 +12,7 @@ import {
 	useState,
 } from "react";
 import PostPageScreen from "@/app/(main)/post/[id]/PostPageScreen";
+import { overlaySelfPopInProgress } from "@/components/ui/Overlay";
 import { useAppPathname } from "@/i18n/useAppPathname";
 import { motionReduced } from "@/lib/motion";
 import { EASE, EASE_IN, OPEN_FROM, cssEase } from "@/lib/motion-presets";
@@ -77,6 +78,10 @@ function listenForBack() {
 	if (popListening) return;
 	popListening = true;
 	window.addEventListener("popstate", () => {
+		// An overlay inside the post (a picture, a video, a story) closing
+		// by its button steps back over its own sentinel entry; that pop
+		// must not take the post with it.
+		if (overlaySelfPopInProgress()) return;
 		const store = getDefaultStore();
 		const stack = store.get(postLayerStackAtom);
 		if (stack.length > 0) store.set(postLayerStackAtom, stack.slice(0, -1));

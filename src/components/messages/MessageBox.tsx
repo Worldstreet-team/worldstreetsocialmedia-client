@@ -4293,7 +4293,7 @@ export const MessageBox = ({
 					    be squeezed out, and it sits on the iOS home indicator. */}
 					<div
 						className={clsx(
-							"relative z-10 shrink-0 px-3 pb-safe pt-2 sm:px-4 md:mx-auto md:w-full md:max-w-[44rem]",
+							"relative z-10 shrink-0 px-3 pb-safe pt-2 sm:px-4 md:mx-auto md:w-full md:max-w-[60rem] lg:px-8",
 							// No band of page colour behind this any more: every bar in
 							// the zone carries the theme's own near-opaque chrome fill.
 							hasPicture && "pb-3",
