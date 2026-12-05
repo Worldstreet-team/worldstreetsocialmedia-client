@@ -5,6 +5,7 @@ import clsx from "clsx";
 import { AnimatePresence, motion } from "framer-motion";
 import { type ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { naturalHeight, placeFixed } from "@/lib/dropdown-place";
 import { menuStagger, staggerItem } from "@/lib/motion-presets";
 
 /**
@@ -58,6 +59,20 @@ export function Popover({
 	useLayoutEffect(() => {
 		if (open) place();
 	}, [open, place]);
+	// The real height decides the side (owner 2026-12-05: a dropdown opens
+	// above its trigger when there is no room below). Measured before the
+	// first paint and again when the panel grows (the Mute options unfold
+	// inside it).
+	const [height, setHeight] = useState(0);
+	useLayoutEffect(() => {
+		const el = panel.current;
+		if (!open || !rect || !el) return;
+		setHeight(naturalHeight(el, 0));
+		if (typeof ResizeObserver === "undefined") return;
+		const ro = new ResizeObserver(() => setHeight(naturalHeight(el, 0)));
+		ro.observe(el);
+		return () => ro.disconnect();
+	}, [open, rect]);
 	useEffect(() => {
 		if (!open) return;
 		const down = (e: PointerEvent) => {
@@ -83,9 +98,8 @@ export function Popover({
 		};
 	}, [open, onClose, place, anchor]);
 	if (typeof document === "undefined") return null;
-	const left = rect
-		? Math.max(12, Math.min(window.innerWidth - width - 12, align === "end" ? rect.right - width : rect.left))
-		: 0;
+	const where = rect ? placeFixed(rect, width, height || 240, { gap: offset, align, minHeight: 0 }) : null;
+	const left = where?.style.left ?? 0;
 	return createPortal(
 		<AnimatePresence>
 			{/* The thread dims and blurs behind an open menu (owner
@@ -108,8 +122,15 @@ export function Popover({
 					ref={panel}
 					role="menu"
 					aria-label={label}
-					{...menuStagger(align === "end" ? "top-right" : "top-left", 0.014)}
-					style={{ position: "fixed", top: rect.bottom + offset, left, width }}
+					{...menuStagger(where?.origin ?? (align === "end" ? "top-right" : "top-left"), 0.014)}
+					style={{
+						...menuStagger(where?.origin ?? (align === "end" ? "top-right" : "top-left")).style,
+						position: "fixed",
+						top: where?.style.top ?? rect.bottom + offset,
+						bottom: where?.style.bottom ?? "auto",
+						left,
+						width,
+					}}
 					// DS menu (2026-12-02): the elevated surface, 16px corners,
 					// the lit hairline and the pop shadow.
 					className="z-toast rounded-xl bg-surface p-1.5 shadow-pop ring-1 ring-inset ring-hairline"

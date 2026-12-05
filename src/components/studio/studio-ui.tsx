@@ -230,7 +230,7 @@ export function WindowSwitch({
 	// Per instance: the overview and a post drilldown can both be on screen.
 	const thumbId = useId();
 	return (
-		<div className="flex h-10 items-center gap-0.5 rounded-pill border border-hairline bg-[var(--cx-surface)] p-[3px]">
+		<div className="flex h-11 items-center gap-0.5 rounded-pill border border-hairline bg-[var(--cx-surface)] p-[2px] md:h-10 md:p-[3px]">
 			{[7, 28, 90].map((d) => (
 				<button
 					key={d}
@@ -238,7 +238,7 @@ export function WindowSwitch({
 					onClick={() => onChange(d)}
 					aria-pressed={value === d}
 					className={clsx(
-						"relative h-full cursor-pointer rounded-pill px-3.5 font-sans text-[calc(13.5px*var(--ws-fs))] font-medium tabular-nums transition-colors",
+						"relative h-full min-w-11 cursor-pointer rounded-pill px-4 font-sans md:min-w-0 md:px-3.5 text-[calc(13.5px*var(--ws-fs))] font-medium tabular-nums transition-colors",
 						value === d ? "glass-ink" : "glass-ink-dim hover:glass-ink",
 					)}
 				>

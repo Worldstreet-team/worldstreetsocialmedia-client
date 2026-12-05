@@ -243,11 +243,13 @@ export function TrendingList({
                   <span className="line-clamp-2 break-words font-sans text-[calc(15px*var(--ws-fs))] font-semibold leading-snug text-primary md:text-[calc(15.5px*var(--ws-fs))]">
                     {title}
                   </span>
-                  <span className="font-sans text-[calc(13px*var(--ws-fs))] tabular-nums text-muted md:text-[calc(12.5px*var(--ws-fs))]">
+                  {/* One line on a phone (mobile audit 2026-12-05): a long
+                      category ellipsises, the post count never wraps under it. */}
+                  <span className="flex min-w-0 font-sans text-[calc(13px*var(--ws-fs))] tabular-nums text-muted md:block md:text-[calc(12.5px*var(--ws-fs))]">
                     {trend.category && (
-                      <span className="md:hidden">{`${resolveCategoryLabel(trend.category)} · `}</span>
+                      <span className="min-w-0 truncate whitespace-pre md:hidden">{`${resolveCategoryLabel(trend.category)} · `}</span>
                     )}
-                    {compactTrendPosts(trend)}
+                    <span className="shrink-0 whitespace-nowrap">{compactTrendPosts(trend)}</span>
                   </span>
                 </span>
 
@@ -255,18 +257,28 @@ export function TrendingList({
                     a count. They fan out into names when the row opens. */}
                 {!isOpen && people.length > 0 && (
                   <span className="flex shrink-0 items-center self-center pl-1">
+                    {/* Three faces on a phone, five from md (mobile audit
+                        2026-12-05: five crushed the title column at 375). */}
                     {people.slice(0, 5).map((person, pi) => (
                       <span
                         key={person.username}
                         title={`@${person.username}`}
-                        className="relative -ml-2 h-6 w-6 shrink-0 overflow-hidden rounded-pill bg-raised ring-2 ring-page first:ml-0"
+                        className={clsx(
+                          "relative -ml-2 h-6 w-6 shrink-0 overflow-hidden rounded-pill bg-raised ring-2 ring-page first:ml-0",
+                          pi >= 3 && "hidden md:block",
+                        )}
                         style={{ zIndex: 5 - pi }}
                       >
                         <SafeAvatar src={person.avatar} />
                       </span>
                     ))}
+                    {peopleCount > 3 && (
+                      <span className="relative -ml-2 flex h-6 shrink-0 items-center rounded-pill bg-raised pl-2.5 pr-1.5 font-sans text-[calc(10px*var(--ws-fs))] font-semibold tabular-nums text-muted ring-2 ring-page md:hidden">
+                        +{peopleCount - Math.min(3, people.length)}
+                      </span>
+                    )}
                     {(trend.peopleCount ?? 0) > 5 && (
-                      <span className="relative -ml-2 flex h-6 shrink-0 items-center rounded-pill bg-raised px-1.5 font-sans text-[calc(10px*var(--ws-fs))] font-semibold tabular-nums text-muted ring-2 ring-page">
+                      <span className="relative -ml-2 hidden h-6 shrink-0 items-center rounded-pill bg-raised pl-2.5 pr-1.5 font-sans text-[calc(10px*var(--ws-fs))] font-semibold tabular-nums text-muted ring-2 ring-page md:flex">
                         +{(trend.peopleCount ?? 0) - 5}
                       </span>
                     )}
@@ -328,7 +340,7 @@ export function TrendingList({
                           {...press}
                           type="button"
                           onClick={() => onPick(title)}
-                          className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-pill bg-primary px-4 font-sans text-[calc(14px*var(--ws-fs))] font-semibold text-page transition-colors hover:bg-primary/85"
+                          className="inline-flex h-10 cursor-pointer items-center md:h-9 gap-1.5 rounded-pill bg-primary px-4 font-sans text-[calc(14px*var(--ws-fs))] font-semibold text-page transition-colors hover:bg-primary/85"
                         >
                           <MagnifyingGlass size={15} weight="bold" />
                           {t("explore.trend.seePosts")}
@@ -340,7 +352,7 @@ export function TrendingList({
                             setPendingDraft(`${tag} `);
                             setComposeOpen(true);
                           }}
-                          className="inline-flex h-9 max-w-full cursor-pointer items-center gap-1.5 rounded-pill bg-primary/5 px-4 font-sans text-[calc(14px*var(--ws-fs))] font-medium text-primary ring-1 ring-inset ring-hairline transition-colors hover:bg-primary/10"
+                          className="inline-flex h-10 max-w-full cursor-pointer md:h-9 items-center gap-1.5 rounded-pill bg-primary/5 px-4 font-sans text-[calc(14px*var(--ws-fs))] font-medium text-primary ring-1 ring-inset ring-hairline transition-colors hover:bg-primary/10"
                         >
                           <PencilSimple size={15} />
                           <span className="truncate" title={tag}>
@@ -362,7 +374,7 @@ export function TrendingList({
               type="button"
               onClick={() => setExpanded((v) => !v)}
               aria-expanded={expanded}
-              className="cursor-pointer self-start rounded-pill px-2 py-2.5 text-left md:px-[22px] font-sans text-[calc(14px*var(--ws-fs))] font-medium text-muted transition-colors hover:text-primary"
+              className="min-h-10 cursor-pointer self-start rounded-pill px-2 py-2.5 text-left md:px-[22px] font-sans text-[calc(14px*var(--ws-fs))] font-medium text-muted transition-colors hover:text-primary"
             >
               {expanded ? t("rail.showLess") : t("rail.showMore")}
             </button>

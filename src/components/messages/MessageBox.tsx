@@ -924,6 +924,15 @@ export const MessageBox = ({
 	const scopeOpen =
 		searchFocused || searchQuery.trim().length > 0 || kindFilter !== "all";
 	const [fabOpen, setFabOpen] = useState(false);
+	// The phone compose menu folds away on Escape like every other menu.
+	useEffect(() => {
+		if (!fabOpen) return;
+		const onKey = (e: KeyboardEvent) => {
+			if (e.key === "Escape") setFabOpen(false);
+		};
+		window.addEventListener("keydown", onKey);
+		return () => window.removeEventListener("keydown", onKey);
+	}, [fabOpen]);
 	const [msgSettingsOpen, setMsgSettingsOpen] = useState(false);
 	/** The thread is resting on its newest message (drives the phone switcher). */
 	const [threadAtBottom, setThreadAtBottom] = useState(true);
@@ -3176,6 +3185,15 @@ export const MessageBox = ({
 					railMode ? "md:w-[84px]" : "md:w-[372px]",
 				)}
 			>
+			{/* A chat is open (mobile round 2026-12-05). The bottom nav hides on
+			    /messages/<id> by pathname, but the shallow pushState that opens
+			    a chat can be written back to /messages by a server action in
+			    flight (see PostLayer's note), and the bar then sat over the
+			    composer. This rule hides it whatever the address bar says,
+			    and only while a chat is open (the bar is md:hidden anyway). */}
+			{(activeConversation || vividOpen) && (
+				<style>{"@media (max-width: 767px){[data-ws-dock]{display:none!important}}"}</style>
+			)}
 			{/* Sidebar. On a phone it stays mounted UNDER the thread pane;
 			    open/close is static (owner 2026-09-06) — no parallax slide. */}
 			<div
@@ -3194,7 +3212,11 @@ export const MessageBox = ({
 				{/* On a phone the fixed bottom nav covers the column's last 64px plus
 				    the home indicator, so the button clears it; on a desktop there
 				    is no nav to clear. */}
-				<div className="pointer-events-none absolute right-4 z-20 flex flex-col items-end gap-2 bottom-[calc(var(--ws-nav-clearance)+12px)] md:bottom-6 md:right-6">
+				{/* Phones (owner 2026-12-05, mobile round): the stack sat over
+				    the list's time and unread column, so on a phone it moves
+				    into the title row (compose + Vivid beside the gear) and the
+				    options unfold under it. Desktop keeps the FAB. */}
+				<div className="pointer-events-none absolute right-4 z-20 hidden flex-col items-end gap-2 bottom-[calc(var(--ws-nav-clearance)+12px)] md:flex md:bottom-6 md:right-6">
 					{/* animate-rise is switched off once the intro has played, so
 					    these used to appear with no motion and had no exit. They
 					    unfold from the FAB's corner and leave as one piece. */}
@@ -3282,7 +3304,7 @@ export const MessageBox = ({
 					className={clsx(
 						// One flat column (owner 2026-10-16, the final-picks inbox):
 						// no card grounds, the page itself is the surface.
-						"shrink-0 px-4 pb-2 pt-4",
+						"relative shrink-0 px-4 pb-2 pt-4",
 					)}
 				>
 					<div className="mb-3 flex items-center gap-2">
@@ -3324,6 +3346,27 @@ export const MessageBox = ({
 								</motion.span>
 							)}
 						</AnimatePresence>
+						{/* Phones: Vivid and compose live here instead of the
+						    floating stack (see the FAB block above). */}
+						<button
+							type="button"
+							onClick={openVivid}
+							aria-label={t("messages.askVivid")}
+							title={t("messages.askVivid")}
+							className="ml-auto flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-pill bg-primary/5 ring-1 ring-inset ring-hairline transition-colors hover:bg-primary/10 md:hidden"
+						>
+							<VividOrb size={24} speed={0.7} />
+						</button>
+						<motion.button
+							type="button"
+							{...press}
+							onClick={() => setFabOpen((v) => !v)}
+							aria-expanded={fabOpen}
+							aria-label={t("messages.newChat")}
+							className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-pill bg-brand text-brand-on transition-colors hover:bg-brand-active md:hidden"
+						>
+							{fabOpen ? <RiCloseLine size={20} /> : <RiChatNewLine size={19} />}
+						</motion.button>
 						{/* Message settings, where the messages are (owner
 						    2026-09-22). Hard right of the title, a 40px target. */}
 						<motion.button
@@ -3331,7 +3374,7 @@ export const MessageBox = ({
 							{...press}
 							onClick={() => setMsgSettingsOpen(true)}
 							aria-label="Message settings"
-							className="ml-auto flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-pill bg-primary/5 text-primary ring-1 ring-inset ring-hairline transition-colors hover:bg-primary/10"
+							className="flex md:ml-auto h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-pill bg-primary/5 text-primary ring-1 ring-inset ring-hairline transition-colors hover:bg-primary/10"
 						>
 							<RiSettings3Line size={19} />
 						</motion.button>
@@ -3349,6 +3392,49 @@ export const MessageBox = ({
 							</motion.button>
 						)}
 					</div>
+					<AnimatePresence>
+						{fabOpen && (
+							<>
+								<button
+									key="fab-scrim"
+									type="button"
+									aria-label={t("common.close")}
+									onClick={() => setFabOpen(false)}
+									className="fixed inset-0 z-20 cursor-default md:hidden"
+								/>
+								<motion.div
+									key="fab-options-phone"
+									{...menuStagger("top-right")}
+									className="absolute right-4 top-[60px] z-30 flex min-w-[200px] flex-col rounded-2xl bg-surface p-1.5 shadow-pop ring-1 ring-inset ring-hairline md:hidden"
+								>
+									<motion.button
+										variants={staggerItem}
+										type="button"
+										onClick={() => {
+											setFabOpen(false);
+											setShowNewConversationModal(true);
+										}}
+										className="flex h-11 w-full cursor-pointer items-center gap-3 rounded-[10px] px-3 text-left font-sans text-[calc(14px*var(--ws-fs))] font-medium text-primary transition-colors hover:bg-primary/5"
+									>
+										<RiChatNewLine size={18} />
+										{t("messages.newChat")}
+									</motion.button>
+									<motion.button
+										variants={staggerItem}
+										type="button"
+										onClick={() => {
+											setFabOpen(false);
+											setShowGroupCreate(true);
+										}}
+										className="flex h-11 w-full cursor-pointer items-center gap-3 rounded-[10px] px-3 text-left font-sans text-[calc(14px*var(--ws-fs))] font-medium text-primary transition-colors hover:bg-primary/5"
+									>
+										<RiGroupLine size={18} />
+										{t("messages.newGroup")}
+									</motion.button>
+								</motion.div>
+							</>
+						)}
+					</AnimatePresence>
 					<div className="relative">
               <RiSearchLine
                 size={16}
@@ -3427,7 +3513,7 @@ export const MessageBox = ({
 					    Hidden while searching or on a shelf, where it would only
 					    repeat the list. */}
 					{inboxTab === "primary" && !scopeOpen && inboxConversations.length >= 3 && (
-						<div className="-mx-1 mt-3 flex gap-3 overflow-x-auto px-1 pb-0.5 [scrollbar-width:none] md:hidden [&::-webkit-scrollbar]:hidden">
+						<div className="-mx-1 mt-3 flex justify-between gap-1 overflow-x-auto px-1 pb-0.5 [scrollbar-width:none] md:hidden [&::-webkit-scrollbar]:hidden">
 							{inboxConversations.slice(0, 6).map((c) => {
 								const id = conversationIdentity(c as never);
 								const hot = c.unreadCount > 0;
@@ -3436,7 +3522,7 @@ export const MessageBox = ({
 										key={c._id}
 										type="button"
 										onClick={() => openFromRail(c)}
-										className="flex w-[52px] shrink-0 cursor-pointer flex-col items-center gap-1"
+										className="flex w-12 shrink-0 cursor-pointer flex-col items-center gap-1"
 									>
 										<span
 											className={clsx(

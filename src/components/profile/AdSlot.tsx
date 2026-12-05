@@ -491,7 +491,9 @@ function SponsoredCard({
 							{" · "}
 							<Link
 								href={`/profile/${slot.advertiser.username}`}
-								className="text-[calc(13px*var(--ws-fs))] font-normal text-muted hover:text-primary hover:underline"
+								// A ::before reaches past the 16px line so the tap
+								// target meets the 40px floor on a phone.
+								className="relative text-[calc(13px*var(--ws-fs))] font-normal text-muted before:absolute before:-inset-x-1.5 before:-inset-y-3 before:content-[''] hover:text-primary hover:underline"
 							>
 								@{slot.advertiser.username}
 							</Link>
@@ -538,7 +540,7 @@ function SponsoredCard({
 							// `sponsored` is the honest rel for paid placement; noopener
 							// because the destination is someone else's site.
 							rel="sponsored noopener noreferrer"
-							className="flex h-8 shrink-0 items-center gap-1 rounded-pill bg-primary px-3.5 font-sans text-[calc(12.5px*var(--ws-fs))] font-semibold text-page transition-colors hover:opacity-90"
+							className="flex h-10 shrink-0 items-center gap-1 rounded-pill bg-primary px-4 font-sans text-[calc(13px*var(--ws-fs))] font-semibold text-page transition-colors hover:opacity-90 md:h-8 md:px-3.5 md:text-[calc(12.5px*var(--ws-fs))]"
 						>
 							Visit
 							<ArrowUpRight size={13} weight="bold" />
@@ -657,7 +659,9 @@ function CreativeMedia({ slot }: { slot: SlotCampaign }) {
 			<img
 				src={creative.url}
 				alt="Sponsored"
-				className="max-h-[220px] w-full object-cover"
+				// Shorter on a phone so the profile's tabs are not pushed a
+				// whole screen down by the ad (mobile round 2026-12-05).
+				className="max-h-[176px] w-full object-cover md:max-h-[220px]"
 			/>
 		);
 	}

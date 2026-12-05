@@ -43,10 +43,14 @@ export function LanguageMenu({
 	expanded,
 	onToggle,
 	onPicked,
+	drawer = false,
 }: {
 	expanded: boolean;
 	onToggle: () => void;
 	onPicked?: () => void;
+	/** The phone drawer's quiet rows (mobile audit 2026-12-05): 44px, 15px,
+	 *  a 20px glyph, so it lines up with Light mode and Log out beside it. */
+	drawer?: boolean;
 }) {
 	const t = useT();
 	const [pending, setPending] = useState(false);
@@ -70,9 +74,14 @@ export function LanguageMenu({
 				type="button"
 				onClick={onToggle}
 				aria-expanded={expanded}
-				className="w-full text-left px-3.5 py-2.5 hover:bg-primary/5 text-sm text-primary font-sans font-medium flex items-center gap-2.5 transition-colors cursor-pointer"
+				className={clsx(
+					"w-full text-left font-sans font-medium flex items-center transition-colors cursor-pointer",
+					drawer
+						? "h-11 gap-3 rounded-xl px-2 text-[calc(15px*var(--ws-fs))] text-muted hover:text-primary active:bg-primary/10"
+						: "px-3.5 py-2.5 hover:bg-primary/5 text-sm text-primary gap-2.5",
+				)}
 			>
-				<Globe size={18} />
+				<Globe size={drawer ? 20 : 18} />
 				<span className="flex-1">{t("nav.language")}</span>
 				<span className="text-muted text-[calc(13px*var(--ws-fs))]">
 					{LANGUAGE_NAMES[current]}
@@ -110,7 +119,10 @@ export function LanguageMenu({
 									disabled={pending}
 									aria-current={active}
 									className={clsx(
-										"w-full text-left pl-11 pr-3.5 py-2 text-sm font-sans flex items-center gap-2 transition-colors cursor-pointer",
+										"w-full text-left font-sans flex items-center gap-2 transition-colors cursor-pointer",
+										drawer
+											? "h-11 rounded-xl pl-10 pr-2 text-[calc(15px*var(--ws-fs))]"
+											: "pl-11 pr-3.5 py-2 text-sm",
 										active
 											? "text-gold font-semibold"
 											: "text-muted hover:bg-primary/5 hover:text-primary",

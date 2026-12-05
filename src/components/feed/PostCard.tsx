@@ -89,6 +89,7 @@ import ImageModal from "@/components/ui/ImageModal";
 import { FeedImage } from "@/components/ui/FeedImage";
 import { PostPoll } from "@/components/feed/PostPoll";
 import { ShareMenu, sharePost } from "@/components/feed/ShareMenu";
+import { inFlowSideClass, useInFlowSide } from "@/lib/dropdown-place";
 import { useAskVivid } from "@/components/vivid/ask-vivid";
 import {
     EmbeddedPost,
@@ -597,6 +598,13 @@ const PostCardBody = memo(
     // Menu State
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const menuRef = useRef<HTMLDivElement>(null);
+    // Both menus open below their button when the panel fits and above it
+    // when it does not (owner 2026-12-05: "dropdowns need to be dynamic
+    // based on the space left"). Measured before paint from the real panel.
+    const morePanelRef = useRef<HTMLDivElement>(null);
+    const repostPanelRef = useRef<HTMLDivElement>(null);
+    const moreDrop = useInFlowSide(isMenuOpen, morePanelRef);
+    const repostDrop = useInFlowSide(repostMenuOpen, repostPanelRef);
 
     // Delete State
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
@@ -615,6 +623,9 @@ const PostCardBody = memo(
     // Share feedback: the paper plane briefly swaps to a success Check after copying.
     const [linkCopied, setLinkCopied] = useState(false);
     const [shareOpen, setShareOpen] = useState(false);
+    // Which button the socials menu hangs from: the row's share button
+    // (md up), or the more button on a phone, where Share lives in the menu.
+    const [shareAt, setShareAt] = useState<"row" | "more">("row");
     const copiedTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     useEffect(
         () => () => {
@@ -1146,6 +1157,41 @@ const PostCardBody = memo(
     );
     const showingTranslation = Boolean(translation) && !showOriginal;
 
+    // Phones get the OS share sheet — every app the person has beats any
+    // menu we could draw. Desktop gets the socials popover (owner
+    // 2026-09-03: "not just copy") even where navigator.share exists; the
+    // macOS sheet has no WhatsApp/X in it. `at` is the button the socials
+    // menu hangs from when it is drawn: the row's share button from md up,
+    // the more button on a phone (owner 2026-12-05).
+    const handleShare = (at: "row" | "more") => {
+        setShareAt(at);
+        const coarse = window.matchMedia("(pointer: coarse)").matches;
+        if (!coarse) {
+            setShareOpen((v) => !v);
+            return;
+        }
+        void sharePost({
+            url: `${window.location.origin}/post/${post.id}`,
+            text: post.content?.trim(),
+        }).then((outcome) => {
+            if (outcome === "unsupported") setShareOpen((v) => !v);
+        });
+    };
+    const shareMenu = (
+        <ShareMenu
+            key="share-menu"
+            url={`${typeof window !== "undefined" ? window.location.origin : ""}/post/${post.id}`}
+            text={post.content?.trim()}
+            onClose={() => setShareOpen(false)}
+            onCopy={() => {
+                handleMenuAction("copy_link");
+                setLinkCopied(true);
+                if (copiedTimerRef.current) clearTimeout(copiedTimerRef.current);
+                copiedTimerRef.current = setTimeout(() => setLinkCopied(false), 1500);
+            }}
+        />
+    );
+
     /* Aspect ratios, not a fixed 290px height. At a 620px column 290px is
        roughly 2:1; at 320px it squashed every tile into a letterbox and
        cropped faces out of the frame. Ratios keep the same proportions at
@@ -1500,20 +1546,11 @@ const PostCardBody = memo(
                                     fallback={post.timestamp}
                                 />
                             </span>
-                            {/* Views ride the meta line on a phone, where the
-                                action row has no room left for a metric; from
-                                sm up they sit at the end of the action row. */}
-                            {!compact && (
-                                <span
-                                    className="flex shrink-0 items-center gap-1 tabular-nums sm:hidden"
-                                    title={t("post.views")}
-                                >
-                                    <span aria-hidden>·</span>
-                                    <PhPulse aria-hidden size={14} />
-                                    <span className="sr-only">{t("post.views")}</span>
-                                    <RollingNumber value={post.stats.views ?? 0} format={formatViews} />
-                                </span>
-                            )}
+                            {/* Views used to ride this meta line on a phone.
+                                Since 2026-12-05 (owner: "too compacted on
+                                mobile") they are the quiet first line of the
+                                more menu there, and end the action row from md
+                                up. */}
                             {/* The Weekly Vote rides beside the time (owner
                                 pick V2, 2026-09-28); a tap opens the sheet,
                                 never casts. Not on a reply row. */}
@@ -2120,7 +2157,10 @@ const PostCardBody = memo(
                             pills with their counts at the left, FIXED gaps so the
                             rhythm holds at any card width; save, share, the views
                             metric (sm up) and the round more button at the right. */}
-                        <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
+                        {/* Phones keep like, reply and repost with room
+                            between them (owner 2026-12-05); save, share and
+                            the views move into the more menu below md. */}
+                        <div className="flex min-w-0 items-center gap-2.5 md:gap-2">
                         <button
                             type="button"
                             aria-label={isLiked ? "Unlike" : "Like"}
@@ -2290,8 +2330,16 @@ const PostCardBody = memo(
                             {repostMenuOpen && (
                                 <motion.div
                                     key="repost-menu"
-                                    {...menuStagger("bottom-left")}
-                                    className="absolute bottom-11 left-0 z-dropdown bg-surface border border-hairline shadow-pop rounded-xl overflow-hidden p-1.5 w-44"
+                                    ref={repostPanelRef}
+                                    {...menuStagger(repostDrop.side === "below" ? "top-left" : "bottom-left")}
+                                    style={{
+                                        ...menuStagger(repostDrop.side === "below" ? "top-left" : "bottom-left").style,
+                                        translate: repostDrop.shift ? `${repostDrop.shift}px 0` : undefined,
+                                    }}
+                                    className={clsx(
+                                        "absolute left-0 z-dropdown bg-surface border border-hairline shadow-pop rounded-xl overflow-hidden p-1.5 w-44",
+                                        inFlowSideClass(repostDrop.side),
+                                    )}
                                     onClick={(e) => e.stopPropagation()}
                                 >
                                     <motion.button
@@ -2324,7 +2372,7 @@ const PostCardBody = memo(
                         </div>
                         </div>
 
-                        <div className="flex shrink-0 items-center gap-0.5 sm:gap-1.5">
+                        <div className="flex shrink-0 items-center gap-1.5">
                         {!compact && (
                         <button
                             type="button"
@@ -2335,7 +2383,7 @@ const PostCardBody = memo(
                                 handleBookmark();
                             }}
                             className={clsx(
-                                "relative flex h-9 min-w-9 shrink-0 items-center justify-center gap-1 overflow-hidden rounded-pill px-2 transition-colors cursor-pointer hover:bg-primary/5 active:translate-y-px",
+                                "relative hidden h-9 md:flex min-w-9 shrink-0 items-center justify-center gap-1 overflow-hidden rounded-pill px-2 transition-colors cursor-pointer hover:bg-primary/5 active:translate-y-px",
                                 isBookmarked ? "text-gold" : "text-muted hover:text-gold",
                             )}
                         >
@@ -2384,33 +2432,14 @@ const PostCardBody = memo(
                             )}
                         </button>
                         )}
-                        <div className="relative">
+                        <div className="relative hidden md:block">
                         <button
                             type="button"
                             aria-label="Share post"
-                            aria-expanded={shareOpen}
+                            aria-expanded={shareOpen && shareAt === "row"}
                             onClick={(e) => {
                                 e.stopPropagation();
-                                // Phones get the OS share sheet — every app
-                                // the person has beats any menu we could
-                                // draw. Desktop gets the socials popover
-                                // (owner 2026-09-03: "not just copy") even
-                                // where navigator.share exists; the macOS
-                                // sheet has no WhatsApp/X in it.
-                                const coarse = window.matchMedia(
-                                    "(pointer: coarse)",
-                                ).matches;
-                                if (!coarse) {
-                                    setShareOpen((v) => !v);
-                                    return;
-                                }
-                                void sharePost({
-                                    url: `${window.location.origin}/post/${post.id}`,
-                                    text: post.content?.trim(),
-                                }).then((outcome) => {
-                                    if (outcome === "unsupported")
-                                        setShareOpen((v) => !v);
-                                });
+                                handleShare("row");
                             }}
                             className={clsx(
                                 "flex size-9 shrink-0 items-center justify-center rounded-pill transition-colors cursor-pointer hover:bg-primary/5 active:translate-y-px",
@@ -2464,24 +2493,7 @@ const PostCardBody = memo(
                         {/* ShareMenu carries an exit; it only plays from
                             inside a presence. */}
                         <AnimatePresence>
-                        {shareOpen && (
-                            <ShareMenu
-                                key="share-menu"
-                                url={`${typeof window !== "undefined" ? window.location.origin : ""}/post/${post.id}`}
-                                text={post.content?.trim()}
-                                onClose={() => setShareOpen(false)}
-                                onCopy={() => {
-                                    handleMenuAction("copy_link");
-                                    setLinkCopied(true);
-                                    if (copiedTimerRef.current)
-                                        clearTimeout(copiedTimerRef.current);
-                                    copiedTimerRef.current = setTimeout(
-                                        () => setLinkCopied(false),
-                                        1500,
-                                    );
-                                }}
-                            />
-                        )}
+                        {shareOpen && shareAt === "row" && shareMenu}
                         </AnimatePresence>
                         </div>
 
@@ -2498,7 +2510,9 @@ const PostCardBody = memo(
                             // glyph and digits. The room came from the buttons
                             // narrowing to 36px below sm (they keep the full
                             // 40px height, and 40px at every width from sm up).
-                            className="hidden shrink-0 cursor-default select-none items-center gap-1.5 px-1.5 text-muted sm:flex"
+                            // Below md the views are the more menu's first
+                            // line instead (owner 2026-12-05).
+                            className="hidden shrink-0 cursor-default select-none items-center gap-1.5 px-1.5 text-muted md:flex"
                             title={t("post.views")}
                             aria-label={t("post.views")}
                         >
@@ -2515,6 +2529,9 @@ const PostCardBody = memo(
                             <motion.button
                                 {...press}
                                 type="button"
+                                aria-label={t("post.more")}
+                                aria-haspopup="menu"
+                                aria-expanded={isMenuOpen}
                                 onClick={(e) => {
                                     e.stopPropagation();
                                     setMenuLifted(true);
@@ -2533,13 +2550,85 @@ const PostCardBody = memo(
                             <AnimatePresence onExitComplete={() => setMenuLifted(false)}>
                                 {isMenuOpen && (
                                     <motion.div
-                                        // Unfolds from the corner under the
-                                        // dots at the end of the action row, rows cascading behind it.
-                                        // Clickable throughout.
-                                        {...menuStagger("top-right")}
-                                        className="absolute right-0 top-full mt-1.5 w-[232px] bg-surface rounded-xl border border-hairline shadow-pop z-dropdown overflow-hidden p-1.5"
+                                        // Unfolds from the dots' corner, under
+                                        // them when it fits and over them when
+                                        // the card sits low on the screen
+                                        // (owner 2026-12-05), rows cascading
+                                        // behind it. Clickable throughout.
+                                        ref={morePanelRef}
+                                        {...menuStagger(moreDrop.side === "below" ? "top-right" : "bottom-right")}
+                                        style={{
+                                            ...menuStagger(moreDrop.side === "below" ? "top-right" : "bottom-right").style,
+                                            translate: moreDrop.shift ? `${moreDrop.shift}px 0` : undefined,
+                                        }}
+                                        className={clsx(
+                                            "absolute right-0 w-[232px] bg-surface rounded-xl border border-hairline shadow-pop z-dropdown overflow-hidden p-1.5",
+                                            inFlowSideClass(moreDrop.side),
+                                        )}
                                         onClick={(e) => e.stopPropagation()}
                                     >
+                                        {/* Phones (below md): the views, Save and
+                                            Share live here instead of the action
+                                            row, which keeps only like, reply,
+                                            repost and this button (owner
+                                            2026-12-05: "too compacted on
+                                            mobile"). Same actions, same
+                                            feedback: Save runs handleBookmark
+                                            and its "Saved to Bookmarks" pill. */}
+                                        {!compact && (
+                                            <motion.div
+                                                variants={staggerItem}
+                                                className="flex h-9 items-center gap-3 px-3 font-sans text-[calc(13px*var(--ws-fs))] text-muted tabular-nums md:hidden"
+                                            >
+                                                <PhPulse aria-hidden size={18} />
+                                                {t("post.viewsCount").replace(
+                                                    "{n}",
+                                                    formatViews(post.stats.views ?? 0),
+                                                )}
+                                            </motion.div>
+                                        )}
+                                        {!compact && (
+                                            <motion.button
+                                                variants={staggerItem}
+                                                type="button"
+                                                aria-pressed={isBookmarked}
+                                                onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    setIsMenuOpen(false);
+                                                    void handleBookmark();
+                                                }}
+                                                className="w-full text-left px-3 h-10 rounded-[10px] hover:bg-primary/5 flex items-center gap-3 text-[calc(15px*var(--ws-fs))] font-medium text-primary transition-colors font-sans cursor-pointer md:hidden"
+                                            >
+                                                <PhBookmarkSimple
+                                                    size={18}
+                                                    weight={isBookmarked ? "fill" : "regular"}
+                                                    className={isBookmarked ? "text-gold" : undefined}
+                                                />
+                                                <span>
+                                                    {isBookmarked ? t("post.saved") : t("post.save")}
+                                                    {(post.stats.bookmarks ?? 0) > 0 && (
+                                                        <span className="font-normal text-muted tabular-nums">
+                                                            {" · "}
+                                                            {formatCount(post.stats.bookmarks ?? 0)}
+                                                        </span>
+                                                    )}
+                                                </span>
+                                            </motion.button>
+                                        )}
+                                        <motion.button
+                                            variants={staggerItem}
+                                            type="button"
+                                            onClick={(e) => {
+                                                e.stopPropagation();
+                                                setIsMenuOpen(false);
+                                                handleShare("more");
+                                            }}
+                                            className="w-full text-left px-3 h-10 rounded-[10px] hover:bg-primary/5 flex items-center gap-3 text-[calc(15px*var(--ws-fs))] font-medium text-primary transition-colors font-sans cursor-pointer md:hidden"
+                                        >
+                                            <PhExport size={18} />
+                                            {t("post.share")}
+                                        </motion.button>
+                                        <div className="mx-2 my-1.5 border-t border-hairline md:hidden" />
                                         <motion.button
                                             variants={staggerItem}
                                             type="button"
@@ -2750,6 +2839,11 @@ const PostCardBody = memo(
                                         )}
                                     </motion.div>
                                 )}
+                            </AnimatePresence>
+                            {/* The socials menu, when Share was picked from
+                                the more menu (a phone without a share sheet). */}
+                            <AnimatePresence>
+                                {shareOpen && shareAt === "more" && shareMenu}
                             </AnimatePresence>
                         </div>
                         </div>

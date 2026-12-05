@@ -11,6 +11,7 @@ import {
 	useState,
 } from "react";
 import { createPortal } from "react-dom";
+import { naturalHeight, pickSide } from "@/lib/dropdown-place";
 import { DUR, EASE, EASE_IN, press } from "@/lib/motion-presets";
 
 /**
@@ -131,7 +132,9 @@ export function HaloRow({
 /**
  * A Halo panel fixed to a trigger. Portalled to the body so a transformed
  * or themed ancestor can neither trap nor recolour it. Opens below the
- * trigger by default; `side="top"` for triggers near the bottom edge.
+ * trigger by default; `side="top"` prefers above. Either way it flips to
+ * the other side when its measured height does not fit and the other side
+ * has more room, and clamps inside the screen edge (owner 2026-12-05).
  */
 export function HaloPopover({
 	anchor,
@@ -156,12 +159,19 @@ export function HaloPopover({
 }) {
 	const panel = useRef<HTMLDivElement>(null);
 	const [rect, setRect] = useState<DOMRect | null>(null);
+	const [height, setHeight] = useState(0);
 	const place = useCallback(() => {
 		if (anchor.current) setRect(anchor.current.getBoundingClientRect());
+		if (panel.current) setHeight(naturalHeight(panel.current, 0));
 	}, [anchor]);
 	useLayoutEffect(() => {
 		if (open) place();
 	}, [open, place]);
+	// The panel mounts one render after the rect lands: measure it then,
+	// before paint, so the side is chosen from its real height.
+	useLayoutEffect(() => {
+		if (open && rect && panel.current) setHeight(naturalHeight(panel.current, 0));
+	}, [open, rect]);
 	useEffect(() => {
 		if (!open) return;
 		const down = (e: PointerEvent) => {
@@ -175,10 +185,12 @@ export function HaloPopover({
 		document.addEventListener("pointerdown", down, true);
 		window.addEventListener("keydown", key);
 		window.addEventListener("resize", place);
+		window.addEventListener("scroll", place, true);
 		return () => {
 			document.removeEventListener("pointerdown", down, true);
 			window.removeEventListener("keydown", key);
 			window.removeEventListener("resize", place);
+			window.removeEventListener("scroll", place, true);
 		};
 	}, [open, onClose, place, anchor]);
 	if (typeof document === "undefined") return null;
@@ -186,11 +198,17 @@ export function HaloPopover({
 	const left = rect
 		? Math.max(12, Math.min(window.innerWidth - w - 12, align === "end" ? rect.right - w : rect.left))
 		: 0;
+	const placed =
+		rect && height
+			? pickSide(rect, height, offset, side === "top" ? "above" : "below") === "above"
+				? "top"
+				: "bottom"
+			: side;
 	const vertical =
-		side === "top"
+		placed === "top"
 			? { bottom: rect ? window.innerHeight - rect.top + offset : 0 }
 			: { top: rect ? rect.bottom + offset : 0 };
-	const origin = `${side === "top" ? "bottom" : "top"} ${align === "end" ? "right" : "left"}`;
+	const origin = `${placed === "top" ? "bottom" : "top"} ${align === "end" ? "right" : "left"}`;
 	return createPortal(
 		<AnimatePresence>
 			{open && rect && (
@@ -199,7 +217,7 @@ export function HaloPopover({
 					ref={panel}
 					role="dialog"
 					aria-label={label}
-					initial={{ opacity: 0, scale: 0.94, y: side === "top" ? 6 : -6 }}
+					initial={{ opacity: 0, scale: 0.94, y: placed === "top" ? 6 : -6 }}
 					animate={{ opacity: 1, scale: 1, y: 0, transition: { duration: DUR.base, ease: EASE } }}
 					exit={{ opacity: 0, scale: 0.97, transition: { duration: DUR.fast, ease: EASE_IN } }}
 					style={{ position: "fixed", left, width: w, transformOrigin: origin, ...vertical }}

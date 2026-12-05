@@ -403,8 +403,11 @@ export default function StudioOverview() {
 							animate="show"
 							className="px-2 pb-3 pt-1"
 						>
-							{/* column heads */}
-							<div className="grid grid-cols-[24px_1fr_64px_56px_56px] items-center gap-2 px-3 pb-2">
+							{/* column heads. A phone keeps rank, post and
+							    impressions (mobile round 2026-12-05): with five
+							    columns at 375px the post itself read "Week reca...".
+							    Likes and replies are one tap away in PostStats. */}
+							<div className="grid grid-cols-[24px_1fr_72px] items-center gap-2 px-3 pb-2 sm:grid-cols-[24px_1fr_64px_56px_56px]">
 								<span />
 								<span className={LABEL}>
 									{t("studio.col.post")}
@@ -412,10 +415,10 @@ export default function StudioOverview() {
 								<span className={`${LABEL} text-right`}>
 									{t("studio.impressions")}
 								</span>
-								<span className={`${LABEL} text-right`}>
+								<span className={`${LABEL} hidden text-right sm:block`}>
 									{t("post.like")}
 								</span>
-								<span className={`${LABEL} text-right`}>
+								<span className={`${LABEL} hidden text-right sm:block`}>
 									{t("post.reply")}
 								</span>
 							</div>
@@ -423,7 +426,7 @@ export default function StudioOverview() {
 								<motion.div key={p.id} variants={staggerItem}>
 									<Link
 										href={`/studio/posts/${p.id}`}
-										className="grid grid-cols-[24px_1fr_64px_56px_56px] items-center gap-2 rounded-xl px-3 py-2.5 transition-colors hover:bg-primary/5"
+										className="grid grid-cols-[24px_1fr_72px] items-center gap-2 rounded-xl px-3 py-2.5 transition-colors hover:bg-primary/5 sm:grid-cols-[24px_1fr_64px_56px_56px]"
 									>
 										<span className="text-center font-sans text-[calc(13px*var(--ws-fs))] font-medium glass-ink-dim tabular-nums">
 											{i + 1}
@@ -439,10 +442,10 @@ export default function StudioOverview() {
 										<span className="text-right font-sans text-[calc(13.5px*var(--ws-fs))] font-medium glass-ink tabular-nums">
 											{fmt(p.stats.views ?? 0)}
 										</span>
-										<span className="text-right font-sans text-[calc(13.5px*var(--ws-fs))] glass-ink-dim tabular-nums">
+										<span className="hidden text-right font-sans text-[calc(13.5px*var(--ws-fs))] glass-ink-dim tabular-nums sm:block">
 											{fmt(p.stats.likes)}
 										</span>
-										<span className="text-right font-sans text-[calc(13.5px*var(--ws-fs))] glass-ink-dim tabular-nums">
+										<span className="hidden text-right font-sans text-[calc(13.5px*var(--ws-fs))] glass-ink-dim tabular-nums sm:block">
 											{fmt(p.stats.replies)}
 										</span>
 									</Link>

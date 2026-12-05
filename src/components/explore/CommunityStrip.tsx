@@ -126,7 +126,7 @@ export function CommunityStrip({
                     type="button"
                     onClick={() => onJoin(row)}
                     {...press}
-                    className="mt-1.5 h-9 self-start md:h-[34px] cursor-pointer rounded-pill bg-primary px-4 font-sans text-[calc(14px*var(--ws-fs))] font-semibold text-page transition-colors hover:bg-primary/85 active:translate-y-px"
+                    className="mt-1.5 h-10 self-start md:h-[34px] cursor-pointer rounded-pill bg-primary px-4 font-sans text-[calc(14px*var(--ws-fs))] font-semibold text-page transition-colors hover:bg-primary/85 active:translate-y-px"
                   >
                     {t("community.join")}
                   </motion.button>

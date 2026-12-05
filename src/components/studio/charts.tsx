@@ -406,8 +406,11 @@ export function DonutChart({
 	const GAP = 2.5; // px of ring left blank between slices
 
 	return (
-		<div className="flex items-center gap-6">
-			<div className="relative shrink-0" style={{ width: size, height: size }}>
+		// A phone stacks the legend under the ring (mobile round 2026-12-05):
+		// beside it, the legend had ~100px and "United Kingdom" and "United
+		// States" both truncated to "United ...".
+		<div className="flex flex-col items-stretch gap-5 sm:flex-row sm:items-center sm:gap-6">
+			<div className="relative shrink-0 self-center" style={{ width: size, height: size }}>
 				<svg width={size} height={size} className="-rotate-90">
 					{slices.map((s, i) => {
 						const frac = s.value / total;

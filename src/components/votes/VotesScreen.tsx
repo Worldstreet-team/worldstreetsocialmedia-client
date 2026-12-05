@@ -275,9 +275,13 @@ export function VotesScreen() {
 							<span className="relative block h-10 w-10 shrink-0 overflow-hidden rounded-pill bg-raised md:h-8 md:w-8">
 								<SafeAvatar src={row.author.avatar} />
 							</span>
-							<div className="min-w-0 flex-1">
-								<span className="flex min-w-0 items-center gap-1.5">
-									<span className="max-w-[55%] shrink-0 truncate font-sans text-[calc(15px*var(--ws-fs))] font-medium text-primary md:text-[calc(14px*var(--ws-fs))] md:font-semibold">
+							{/* Phones stack the post under the name (mobile round
+							    2026-12-05): inline beside a name at 375px the
+							    excerpt kept three or four letters ("Behind t...").
+							    md+ keeps the one-line row. */}
+							<div className="flex min-w-0 flex-1 flex-col gap-0.5 md:flex-row md:items-center md:gap-1.5">
+								<span className="flex min-w-0 items-center gap-1.5 md:contents">
+									<span className="min-w-0 max-w-full truncate md:max-w-[55%] md:shrink-0 font-sans text-[calc(15px*var(--ws-fs))] font-medium text-primary md:text-[calc(14px*var(--ws-fs))] md:font-semibold">
 										{row.author.name}
 									</span>
 									<UserBadges
@@ -289,20 +293,20 @@ export function VotesScreen() {
 									<span className="hidden min-w-0 shrink-[2] truncate font-sans text-[calc(13px*var(--ws-fs))] text-subtle sm:inline md:text-[calc(12.5px*var(--ws-fs))]">
 										@{row.author.username}
 									</span>
+								</span>
 									{(row.post.content ||
 										row.post.video ||
 										row.post.hasAudio) && (
 										<>
-											<span aria-hidden className="text-subtle">
+											<span aria-hidden className="hidden text-subtle md:inline">
 												·
 											</span>
-											<span className="min-w-0 flex-1 truncate font-sans text-[calc(14px*var(--ws-fs))] text-muted md:text-[calc(12.5px*var(--ws-fs))]">
+											<span className="min-w-0 truncate font-sans text-[calc(13.5px*var(--ws-fs))] text-muted md:flex-1 md:text-[calc(12.5px*var(--ws-fs))]">
 												{row.post.content ||
 													(row.post.video ? "Video post" : "Voice post")}
 											</span>
 										</>
 									)}
-								</span>
 							</div>
 							<span className="flex h-8 shrink-0 items-center gap-1 px-1 font-sans text-[calc(14px*var(--ws-fs))] font-medium tabular-nums text-gold md:font-bold">
 								<Lightning size={15} weight="fill" />

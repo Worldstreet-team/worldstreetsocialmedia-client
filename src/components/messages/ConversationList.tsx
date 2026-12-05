@@ -1,5 +1,6 @@
 "use client";
 
+import { pickSide } from "@/lib/dropdown-place";
 import { platformName } from "@/lib/platform";
 import clsx from "clsx";
 import {
@@ -1168,8 +1169,9 @@ function ChatRowMenu({
 	const rows =
 		1 + (identity?.kind !== "group" && username ? 1 : 0) + (onArchive ? 1 : 0) + (onDelete ? 1 : 0);
 	const need = rows * 44 + 20;
-	const below = rect ? window.innerHeight - rect.bottom : 0;
-	const flip = rect ? below < need + 12 : false;
+	// Under the held row unless the menu does not fit there and there is
+	// more room above (owner 2026-12-05, lib/dropdown-place).
+	const flip = rect ? pickSide(rect, need, 8) === "above" : false;
 	const menuMotion = menuStagger(flip ? "bottom-left" : "top-left");
 	const item =
 		"flex min-h-[44px] w-full cursor-pointer items-center gap-3 rounded-[10px] px-3 text-left font-sans text-[calc(14px*var(--ws-fs))] font-medium transition-colors";
@@ -1207,7 +1209,7 @@ function ChatRowMenu({
 						style={{
 							...menuMotion.style,
 							position: "fixed",
-							left: Math.min(rect.left, window.innerWidth - MENU_W - 12),
+							left: Math.max(12, Math.min(rect.left, window.innerWidth - MENU_W - 12)),
 							width: MENU_W,
 							...(flip
 								? { bottom: window.innerHeight - rect.top + 8 }

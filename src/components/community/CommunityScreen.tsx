@@ -324,7 +324,13 @@ export default function CommunityScreen({ slug }: { slug: string }) {
 									<motion.span
 										key={m.userId}
 										variants={staggerPop}
-										className="relative -ml-2 h-7 w-7 shrink-0 overflow-hidden rounded-pill bg-raised ring-2 ring-page first:ml-0"
+										// Three faces on a phone, five from md (mobile round
+										// 2026-12-05): five overlapping faces plus the count
+										// and the owner ran the pill to the edge at 375px.
+										className={clsx(
+											"relative -ml-2 h-7 w-7 shrink-0 overflow-hidden rounded-pill bg-raised ring-2 ring-page first:ml-0",
+											i >= 3 && "hidden md:block",
+										)}
 										style={{ zIndex: 5 - i }}
 									>
 										<SafeAvatar src={m.avatar} />

@@ -593,7 +593,7 @@ export default function BmPage() {
 				{/* Deals | Requests as one segmented switch with a solid active
 				    side (Business v2). */}
 				<div className="flex flex-col gap-3 px-4 pb-3">
-					<div role="tablist" aria-label="Business sections" className="flex h-10 gap-0.5 rounded-pill bg-primary/5 p-[3px] ring-1 ring-inset ring-hairline">
+					<div role="tablist" aria-label="Business sections" className="flex h-11 gap-0.5 rounded-pill bg-primary/5 p-[2px] ring-1 ring-inset ring-hairline md:h-10 md:p-[3px]">
 						{(
 							[
 								["deals", "Deals", 0],

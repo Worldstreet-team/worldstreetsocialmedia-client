@@ -123,7 +123,7 @@ export function FeedTabs() {
 		<Link
 			href="/communities?tab=explore"
 			aria-label={t("nav.communities")}
-			className="flex size-9 items-center justify-center rounded-pill bg-primary/5 text-muted ring-1 ring-inset ring-hairline transition-colors hover:bg-primary/10 hover:text-primary"
+			className="flex size-10 items-center justify-center rounded-pill bg-primary/5 text-muted md:size-9 ring-1 ring-inset ring-hairline transition-colors hover:bg-primary/10 hover:text-primary"
 		>
 			<Plus size={18} />
 		</Link>

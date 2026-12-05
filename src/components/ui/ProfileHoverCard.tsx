@@ -1,5 +1,6 @@
 "use client";
 
+import { pickSide } from "@/lib/dropdown-place";
 import Image from "next/image";
 import { effectiveFollowing } from "@/lib/engagementStore";
 import { followUserDirect, unfollowUserDirect } from "@/lib/upload-direct";
@@ -106,7 +107,8 @@ export function ProfileHoverCard({
 	const [open, setOpen] = useState(false);
 	const [profile, setProfile] = useState<HoverProfile | null>(null);
 	const [pos, setPos] = useState<{
-		top: number;
+		top: number | "auto";
+		bottom: number | "auto";
 		left: number;
 		above: boolean;
 	} | null>(null);
@@ -124,12 +126,19 @@ export function ProfileHoverCard({
 			Math.max(8, rect.left),
 			window.innerWidth - CARD_W - 8,
 		);
-		const below = rect.bottom + 8;
-		const above = below + CARD_EST_H > window.innerHeight;
-		const top = above ? Math.max(8, rect.top - CARD_EST_H - 8) : below;
+		// The shared rule (owner 2026-12-05, lib/dropdown-place): under the
+		// chip unless the card does not fit there and there is more room
+		// above. Anchored by its BOTTOM edge when above, so a card taller or
+		// shorter than the estimate still touches the chip.
+		const above = pickSide(rect, CARD_EST_H, 8) === "above";
 		// `above` is kept so the card can unfold from the corner that
 		// touches the chip, whichever side it landed on.
-		setPos({ top, left, above });
+		setPos({
+			top: above ? "auto" : rect.bottom + 8,
+			bottom: above ? window.innerHeight - rect.top + 8 : "auto",
+			left,
+			above,
+		});
 	};
 
 	const scheduleOpen = () => {
@@ -230,6 +239,7 @@ export function ProfileHoverCard({
 								style={{
 									...cardMotion.style,
 									top: pos.top,
+									bottom: pos.bottom,
 									left: pos.left,
 									width: CARD_W,
 								}}

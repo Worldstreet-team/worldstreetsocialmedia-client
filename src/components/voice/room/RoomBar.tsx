@@ -3,12 +3,12 @@
 import {
   ChatCircle,
   CircleNotch,
-  HandPalm,
   Microphone,
   MicrophoneSlash,
   SignOut,
   Smiley,
   StopCircle,
+  X,
 } from "@phosphor-icons/react";
 import clsx from "clsx";
 import { AnimatePresence, motion } from "framer-motion";
@@ -30,8 +30,12 @@ function LiveFor({ since }: { since: number }) {
 
 /**
  * One control in the bar. On a phone it is a tile with the label under the
- * glyph, five across; from `sm` it is a pill with the label beside it.
- * Either way the target is at least 44px tall.
+ * glyph; from `sm` it is a pill with the label beside it. `lead` is the
+ * mic control (Request mic, Requested, Mute, Unmute): on a phone it is a
+ * wider pill with the label beside the glyph, so the one thing a listener
+ * comes to the bar for reads as a button and not as a fifth icon (owner
+ * 2026-12-05: "I can't find where to request for mic"). Either way the
+ * target is at least 44px tall.
  */
 function BarButton({
   icon,
@@ -42,9 +46,13 @@ function BarButton({
   disabled,
   badge,
   haspopup,
+  lead,
+  ariaLabel,
 }: {
   icon: ReactNode;
   label: ReactNode;
+  lead?: boolean;
+  ariaLabel?: string;
   onClick: () => void;
   tone?: "ghost" | "on" | "white" | "leave" | "end";
   /** Toggle state for a button whose label does not change with it. */
@@ -59,11 +67,15 @@ function BarButton({
       type="button"
       onClick={onClick}
       disabled={disabled}
+      aria-label={ariaLabel}
       aria-pressed={haspopup ? undefined : pressed}
       aria-haspopup={haspopup ? "menu" : undefined}
       aria-expanded={haspopup ? pressed : undefined}
       className={clsx(
-        "relative flex min-w-0 flex-1 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl px-1 py-1.5 font-sans text-[calc(11.5px*var(--ws-fs))] font-semibold transition-colors sm:h-12 sm:flex-none sm:flex-row sm:gap-2 sm:rounded-pill sm:px-5 sm:py-0 sm:text-[calc(14.5px*var(--ws-fs))]",
+        "relative flex min-w-0 cursor-pointer items-center justify-center font-sans font-semibold transition-colors sm:h-12 sm:flex-none sm:flex-row sm:gap-2 sm:rounded-pill sm:px-5 sm:py-0 sm:text-[calc(14.5px*var(--ws-fs))]",
+        lead
+          ? "min-h-12 flex-[1.9] flex-row gap-2 rounded-pill px-3 text-[calc(14px*var(--ws-fs))]"
+          : "flex-1 flex-col gap-1 rounded-xl px-1 py-1.5 text-[calc(11.5px*var(--ws-fs))]",
         "disabled:cursor-not-allowed disabled:opacity-40",
         tone === "ghost" && "text-primary hover:bg-primary/[0.08]",
         tone === "on" && "bg-primary/[0.12] text-primary",
@@ -72,7 +84,12 @@ function BarButton({
         tone === "end" && "bg-danger text-white hover:bg-danger/90",
       )}
     >
-      <span className="relative flex size-6 items-center justify-center sm:size-5">
+      <span
+        className={clsx(
+          "relative flex shrink-0 items-center justify-center sm:size-5",
+          lead ? "size-5" : "size-6",
+        )}
+      >
         {icon}
         <AnimatePresence>
           {badge !== undefined && badge > 0 && (
@@ -95,9 +112,11 @@ function BarButton({
  * The bar along the foot of the room: you, what your mic is doing, and the
  * five things you can do. The left side says the truth about your audio
  * (on air with the time and your own level, muted, listening, reconnecting,
- * dropped with a Rejoin); the right side is Raise, React, Chat, Mute and
- * Leave, each shown only when it means something for you: the audience
- * asks for the mic, the stage has one.
+ * dropped with a Rejoin); the right side is the mic control first, then
+ * React, Chat and Leave. The mic control is whatever the mic means for you:
+ * the audience gets Request mic (the raise-hand request,
+ * `POST /spaces/:id/request-speak`, which tells the host), then Requested
+ * with a cross to take it back; the stage gets Mute / Unmute.
  */
 export function RoomBar({
   avatar,
@@ -198,13 +217,42 @@ export function RoomBar({
   } else {
     title = tf("voice.youreListening", "You're listening");
     sub = hand
-      ? tf("voice.handIsUp", "Your hand is up. The host can see it.")
+      ? tf("voice.micRequestedHint", "The host can see your request")
       : canRaise
-        ? tf("voice.raiseToSpeak", "Raise your hand to ask to speak")
+        ? tf("voice.requestMicHint", "Request the mic to ask to speak")
         : null;
   }
 
   const iconSize = 20;
+
+  // The stage's mic, led with in the bar like a listener's request.
+  const micButton = (
+          <BarButton
+            lead
+            icon={
+              // Keyed, no exit: the new glyph lands at once. A mic state
+              // must never wait on the old one leaving.
+              <motion.span
+                key={muted ? "off" : "on"}
+                initial={pop.initial}
+                animate={pop.animate}
+                className="flex"
+              >
+                {muted ? (
+                  <MicrophoneSlash size={iconSize} weight="bold" />
+                ) : (
+                  <Microphone size={iconSize} weight="fill" />
+                )}
+              </motion.span>
+            }
+            label={
+              muted ? tf("voice.unmute", "Unmute") : tf("voice.mute", "Mute")
+            }
+            onClick={() => void toggleMute()}
+            disabled={state !== "listening"}
+            tone={onAir ? "white" : "on"}
+          />
+  );
 
   return (
     <div className="flex flex-col gap-2 rounded-2xl bg-primary/[0.06] ring-1 ring-inset ring-hairline p-2.5 lg:flex-row lg:items-center lg:gap-4 lg:py-3 lg:pl-4 lg:pr-3">
@@ -251,16 +299,30 @@ export function RoomBar({
       <div className="relative flex items-stretch gap-1 sm:items-center sm:justify-end sm:gap-1.5">
         {canRaise && !canSpeak && (
           <BarButton
+            lead
             icon={
-              <HandPalm size={iconSize} weight={hand ? "fill" : "regular"} />
+              <Microphone size={iconSize} weight={hand ? "fill" : "regular"} />
             }
             label={
-              hand ? tf("voice.lower", "Lower") : tf("voice.raise", "Raise")
+              hand ? (
+                <span className="flex items-center gap-1.5">
+                  {tf("voice.micRequested", "Requested")}
+                  <X size={13} weight="bold" className="opacity-70" />
+                </span>
+              ) : (
+                tf("voice.requestMic", "Request mic")
+              )
+            }
+            ariaLabel={
+              hand
+                ? tf("voice.cancelMicRequest", "Cancel mic request")
+                : tf("voice.requestMic", "Request mic")
             }
             onClick={onRaise}
-            tone={hand ? "white" : "ghost"}
+            tone={hand ? "on" : "white"}
           />
         )}
+        {canSpeak && micButton}
         <div
           ref={reactRef}
           className="relative flex min-w-0 flex-1 sm:flex-none"
@@ -295,32 +357,6 @@ export function RoomBar({
           tone={chatActive ? "on" : "ghost"}
           badge={chatActive ? 0 : unread}
         />
-        {canSpeak && (
-          <BarButton
-            icon={
-              // Keyed, no exit: the new glyph lands at once. A mic state
-              // must never wait on the old one leaving.
-              <motion.span
-                key={muted ? "off" : "on"}
-                initial={pop.initial}
-                animate={pop.animate}
-                className="flex"
-              >
-                {muted ? (
-                  <MicrophoneSlash size={iconSize} weight="bold" />
-                ) : (
-                  <Microphone size={iconSize} weight="fill" />
-                )}
-              </motion.span>
-            }
-            label={
-              muted ? tf("voice.unmute", "Unmute") : tf("voice.mute", "Mute")
-            }
-            onClick={() => void toggleMute()}
-            disabled={state !== "listening"}
-            tone={onAir ? "white" : "on"}
-          />
-        )}
         {isHost ? (
           <BarButton
             icon={<StopCircle size={iconSize} weight="fill" />}

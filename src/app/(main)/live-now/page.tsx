@@ -1,5 +1,6 @@
 "use client";
 
+import { PageHeader } from "@/components/ui/PageHeader";
 import { formatCompact } from "@/lib/utils";
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -49,11 +50,9 @@ export default function LiveNowPage() {
 	return (
 		// pb-nav: clear the fixed bottom tab bar, like every (main) sibling.
 		<div className="pb-nav md:pb-10">
-			<header className="sticky top-0 z-sticky min-h-16 border-b border-hairline bg-page flex items-center px-4">
-				<h1 className="font-display text-[calc(22px*var(--ws-fs))] font-semibold leading-tight text-primary">
-					{t("liveNow.title")}
-				</h1>
-			</header>
+			{/* THE page title row (mobile audit 2026-12-05): the bespoke 22px
+			    header was the one page off the phone scale (17px). */}
+			<PageHeader title={t("liveNow.title")} />
 
 			{loading ? (
 				<div className="p-3 space-y-2">
@@ -95,7 +94,9 @@ export default function LiveNowPage() {
 										</span>
 									</span>
 									<span className="min-w-0 flex-1">
-										<span className="block font-sans text-[calc(15px*var(--ws-fs))] font-semibold text-primary truncate">
+										{/* Two lines on a phone (mobile audit 2026-12-05): the title is
+										    the reason to tap, and one line left "London open: GBPU…". */}
+										<span className="font-sans text-[calc(15px*var(--ws-fs))] font-semibold leading-snug text-primary line-clamp-2 break-words md:block md:truncate">
 											{row.title}
 										</span>
 										<span className="block font-sans text-[calc(13px*var(--ws-fs))] text-muted truncate">
@@ -119,7 +120,9 @@ export default function LiveNowPage() {
 											</AnimatePresence>
 										</span>
 									</span>
-									<span className="shrink-0 flex items-center gap-1 rounded-sm bg-danger px-1.5 py-0.5 text-[calc(11px*var(--ws-fs))] font-semibold text-white font-sans">
+									{/* md and up: on a phone the red ring and the page title already
+									    say live, and the word cost the title its room. */}
+									<span className="shrink-0 hidden md:flex items-center gap-1 rounded-sm bg-danger px-1.5 py-0.5 text-[calc(11px*var(--ws-fs))] font-semibold text-white font-sans">
 										{t("live.badge")}
 									</span>
 								</Link>

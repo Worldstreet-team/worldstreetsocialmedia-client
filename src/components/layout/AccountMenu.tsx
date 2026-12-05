@@ -10,6 +10,7 @@ import { useTheme } from "next-themes";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import ConfirmModalPortal from "@/components/ui/ConfirmModalPortal";
 import { LanguageMenu } from "@/components/ui/LanguageMenu";
+import { naturalHeight, pickSide } from "@/lib/dropdown-place";
 import {
 	OverlayHeader,
 	OverlayPanel,
@@ -69,12 +70,25 @@ export function AccountMenu({
 		const measure = () => {
 			const r = trigger.current?.getBoundingClientRect();
 			if (!r) return;
+			// The panel's real height once it is in the document (the
+			// estimate before), so the menu opens on the side with room
+			// (owner 2026-12-05, lib/dropdown-place).
+			const panelEl = user?.username
+				? document.querySelector<HTMLElement>(
+						`[role="dialog"][aria-label="@${CSS.escape(user.username)}"]`,
+					)
+				: null;
+			const h = naturalHeight(panelEl, 380);
 			if (variant === "avatar") {
-				// Under the avatar, right edges aligned.
+				// Under the avatar, right edges aligned; over it when the
+				// screen has no room below.
+				const below = pickSide(r, h, 8) === "below";
 				setAnchor({
 					right: Math.round(window.innerWidth - r.right),
-					top: Math.round(r.bottom + 8),
-					origin: "top right",
+					...(below
+						? { top: Math.round(r.bottom + 8) }
+						: { bottom: Math.round(window.innerHeight - r.top + 8) }),
+					origin: below ? "top right" : "bottom right",
 				});
 			} else if (variant === "rail") {
 				setAnchor({
@@ -83,17 +97,27 @@ export function AccountMenu({
 					origin: "bottom left",
 				});
 			} else {
+				// Over the account row at the foot of the sidebar; under it
+				// if the row ever sits high with no room above.
+				const above = pickSide(r, h, 8, "above") === "above";
 				setAnchor({
 					left: Math.round(r.left),
-					bottom: Math.round(window.innerHeight - r.top + 8),
-					origin: "bottom left",
+					...(above
+						? { bottom: Math.round(window.innerHeight - r.top + 8) }
+						: { top: Math.round(r.bottom + 8) }),
+					origin: above ? "bottom left" : "top left",
 				});
 			}
 		};
 		measure();
+		// Again once the portalled panel has mounted and has a height.
+		const raf = requestAnimationFrame(measure);
 		window.addEventListener("resize", measure);
-		return () => window.removeEventListener("resize", measure);
-	}, [open, variant]);
+		return () => {
+			cancelAnimationFrame(raf);
+			window.removeEventListener("resize", measure);
+		};
+	}, [open, variant, user?.username]);
 
 	if (!user) return null;
 

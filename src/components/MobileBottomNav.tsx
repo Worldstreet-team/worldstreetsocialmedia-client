@@ -2,29 +2,31 @@
 
 import Link from "next/link";
 import { usePressPrefetch } from "@/hooks/usePressPrefetch";
-import { Fragment, useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useAppPathname } from "@/i18n/useAppPathname";
 // Nav uses Phosphor with weight="fill" on the active tab, matching the rail.
 import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
-import {
-	ChatCircleDots,
-	House,
-	Binoculars,
-	MonitorPlay,
-	UserCircle,
-} from "@phosphor-icons/react";
+import { Bell, ChatCircleDots, House, Binoculars } from "@phosphor-icons/react";
 import clsx from "clsx";
 import { motion, useReducedMotionConfig } from "framer-motion";
+import { atom, useAtom, useAtomValue } from "jotai";
 import { BadgedIcon } from "@/components/ui/Badge";
-import { useAtomValue } from "jotai";
+import { VividOrb } from "@/components/vivid/VividOrb";
 import { unreadMessagesCountAtom } from "@/store/messageCache";
-import { userAtom } from "@/store/user.atom";
+import { unreadNotificationsCountAtom } from "@/store/ui.atom";
 import { useT } from "@/i18n/client";
 import { usePostLayerOpen } from "@/components/feed/PostLayer";
 // Aliased: `press` in this file is already the prefetch-on-pointer-down hook.
-import { press as pressTap } from "@/lib/motion-presets";
+import { DUR, EASE, press as pressTap, snappySpring } from "@/lib/motion-presets";
 
 const MotionLink = motion.create(Link);
+
+/**
+ * Whether the phone tab bar has folded into its one-tab circle (owner
+ * 2026-12-05, X's bar). CreateFab reads it: the plus rides above the full
+ * bar and drops level with the circle when it folds.
+ */
+export const navCollapsedAtom = atom(false);
 
 /* Press feedback only, and only on the glyph. The whole cell is the target,
    so the cell carries the gesture and the glyph answers it. No entrance and
@@ -33,12 +35,20 @@ const MotionLink = motion.create(Link);
    blurred bar itself. */
 const GLYPH_TAP = { tap: pressTap.whileTap } as const;
 
+/* Geometry of the X-style bar (owner 2026-12-05): one wide pill inset 16px
+   from the edges, 64px tall, 12px off the bottom (inside
+   `--ws-nav-clearance`, 76px + safe area + 16px, so every `pb-nav` call
+   site still clears it). Folded, it is a 56px circle at the bottom-left. */
+const BAR_H = 64;
+const DOT = 56;
+const BAR_PAD = 8;
+
 const navIcon = (Icon: PhosphorIcon) => {
 	const NavIcon = ({ isActive }: { isActive?: boolean }) => (
+		// Line glyphs in the rail's own style, filled when active (owner
+		// 2026-10-16: the big duotone set "looks disgusting"; keep the
+		// Explore glyph's style). Five even cells, no labels: clean.
 		<Icon
-			// Line glyphs in the rail's own style, filled when active (owner
-			// 2026-10-16: the big duotone set "looks disgusting"; keep the
-			// Explore glyph's style). Five even cells, no labels: clean.
 			size={24}
 			weight={isActive ? "fill" : "regular"}
 			aria-hidden="true"
@@ -52,50 +62,95 @@ const HomeIcon = navIcon(House);
 // Binoculars matches the rail's Explore glyph (owner rulings 2026-08-28 +
 // 2026-09-03: the tab is the explore ROUTE, wearing the explore glyph).
 const SearchIcon = navIcon(Binoculars);
+const BellIcon = navIcon(Bell);
 const MessageIcon = navIcon(ChatCircleDots);
-// The W left the middle (owner 2026-10-16): The Space takes it, in the
-// rail's own glyph. The ecosystem is in the drawer's Products.
-const SpaceIcon = navIcon(MonitorPlay);
-
-
-/**
- * The profile tab carries the glyph, not the account's photo (owner ruling
- * 2026-08-28). It previously rendered the avatar; the bar reads as one set of
- * controls, and a photo in a row of line icons breaks that.
- *
- * It also means this tab no longer depends on the user atom, which hydrates on
- * the client — the whole reason this component had to defer its first paint.
- */
-const ProfileIcon = ({ isActive }: { isActive?: boolean }) => (
-	<UserCircle size={24} weight={isActive ? "fill" : "regular"} aria-hidden />
+/** Vivid takes the middle, where X keeps its assistant (owner 2026-12-05).
+ *  Its dot sphere is already monochrome (currentColor), so it reads as one
+ *  of the line glyphs; still at rest, turning slowly only while it is the
+ *  open tab. */
+const VividIcon = ({ isActive }: { isActive?: boolean }) => (
+	<span aria-hidden="true" className="flex size-6 items-center justify-center">
+		<VividOrb size={24} speed={isActive ? 0.6 : 0} />
+	</span>
 );
-ProfileIcon.displayName = "ProfileIcon";
+VividIcon.displayName = "NavIcon(Vivid)";
 
 export const MobileBottomNav = () => {
 	const t = useT();
 	const pathname = useAppPathname();
 	const press = usePressPrefetch();
 	const unreadMessages = useAtomValue(unreadMessagesCountAtom);
-	const storedUser = useAtomValue(userAtom);
-	/**
-	 * The icon no longer needs the user, but the HREF still does, and the atom
-	 * hydrates on the client: the server renders "/profile" and the client's
-	 * first pass would render "/profile/<handle>". React counts that as a
-	 * hydration mismatch and throws the whole tree away, re-rendering the app
-	 * on every load — the same trap StudioShell defers around.
-	 *
-	 * Holding the server's answer for one paint costs nothing visible: both
-	 * routes land on your own profile.
-	 */
-	const [hydrated, setHydrated] = useState(false);
-	useEffect(() => setHydrated(true), []);
-	const user = hydrated ? storedUser : null;
+	const unreadNotifications = useAtomValue(unreadNotificationsCountAtom);
 	// Reading a post, the bar slides down out of the way and comes back up
 	// when you leave it (owner 2026-10-16): the layer over the feed, or the
 	// post's own page.
 	const postOpen = usePostLayerOpen();
 	const reduced = useReducedMotionConfig();
 	const tucked = postOpen || pathname.startsWith("/post/");
+	// The Space keeps the bar, TikTok-style (owner 2026-10-16), on solid
+	// black under the video. Exact-match /live (plus real subroutes): a bare
+	// startsWith("/live") would also catch /live-now.
+	const onSpace = pathname === "/live" || pathname.startsWith("/live/");
+
+	/* The bar's full width, measured, so the fold can animate between two
+	   pixel widths and the active glyph knows how far it travels. */
+	const rowRef = useRef<HTMLDivElement>(null);
+	const [fullW, setFullW] = useState(0);
+	useLayoutEffect(() => {
+		const el = rowRef.current;
+		if (!el) return;
+		const measure = () => {
+			const cs = getComputedStyle(el);
+			setFullW(
+				el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight),
+			);
+		};
+		measure();
+		const ro = new ResizeObserver(measure);
+		ro.observe(el);
+		return () => ro.disconnect();
+	}, [pathname]);
+
+	/* Scroll down and the bar folds to the active tab; scroll up and it
+	   opens again (owner 2026-12-05, X's bar). Only the main column
+	   (#ws-main-scroll, MainShell) drives it, listened for at the document in
+	   the capture phase so a remounted scroller needs no re-wiring. Pages
+	   without that scroller (Messages, The Space, Vivid's own panes) never
+	   fold: the bar behaves there exactly as it did. Every navigation opens
+	   it again. */
+	const [collapsed, setCollapsed] = useAtom(navCollapsedAtom);
+	useEffect(() => {
+		setCollapsed(false);
+		if (onSpace) return;
+		const phone = window.matchMedia("(max-width: 767px)");
+		// From the top: a navigation lands there, and a restored scroll that
+		// jumps down reads as one long run down, which folds the bar.
+		let last = 0;
+		let run = 0;
+		const onScroll = (e: Event) => {
+			const el = e.target;
+			if (!(el instanceof HTMLElement) || el.id !== "ws-main-scroll") return;
+			if (!phone.matches) return;
+			const y = el.scrollTop;
+			const d = y - last;
+			last = y;
+			// Near the top it is always open (and iOS bounce reads negative).
+			if (y < 64) {
+				run = 0;
+				setCollapsed(false);
+				return;
+			}
+			if (d === 0) return;
+			// A run in one direction; a turn starts counting again, so a jitter
+			// of a few pixels never flips the bar.
+			if (Math.sign(d) !== Math.sign(run)) run = 0;
+			run += d;
+			if (run > 24) setCollapsed(true);
+			else if (run < -24) setCollapsed(false);
+		};
+		document.addEventListener("scroll", onScroll, { capture: true, passive: true });
+		return () => document.removeEventListener("scroll", onScroll, { capture: true });
+	}, [pathname, onSpace, setCollapsed]);
 
 	const navItems = [
 		{
@@ -111,10 +166,17 @@ export const MobileBottomNav = () => {
 			active: pathname.startsWith("/explore"),
 		},
 		{
-			href: "/live",
-			icon: SpaceIcon,
-			label: t("nav.videos"),
-			active: pathname === "/live" || pathname.startsWith("/live/"),
+			href: "/vivid",
+			icon: VividIcon,
+			label: t("nav.vivid"),
+			active: pathname === "/vivid" || pathname.startsWith("/vivid/"),
+		},
+		{
+			href: "/notifications",
+			icon: BellIcon,
+			label: t("nav.notifications"),
+			active: pathname.startsWith("/notifications"),
+			badge: unreadNotifications,
 		},
 		{
 			href: "/messages",
@@ -122,14 +184,6 @@ export const MobileBottomNav = () => {
 			label: t("nav.messages"),
 			active: pathname.startsWith("/messages"),
 			badge: unreadMessages,
-		},
-		{
-			// Right end, where a thumb reaches last — you go to your own profile
-			// deliberately, not while skimming.
-			href: user?.username ? `/profile/${user.username}` : "/profile",
-			icon: ProfileIcon,
-			label: t("nav.profile"),
-			active: pathname.startsWith("/profile"),
 		},
 	];
 
@@ -147,31 +201,29 @@ export const MobileBottomNav = () => {
 		return null;
 	}
 
-	// The Space keeps the bar, TikTok-style (owner 2026-10-16), on solid
-	// black under the video. Exact-match /live (plus real subroutes): a bare
-	// startsWith("/live") would also catch /live-now.
-	const onSpace = pathname === "/live" || pathname.startsWith("/live/");
-
-	const glyph = (item: (typeof navItems)[number]) => (
-		<motion.span variants={GLYPH_TAP} transition={pressTap.transition} className="flex">
-			<BadgedIcon count={item.badge} label={item.label} size={24}>
-				<item.icon isActive={item.active} />
-			</BadgedIcon>
-		</motion.span>
-	);
+	const folded = collapsed && !onSpace && fullW > 0;
+	// The folded circle holds the open tab; off the five (Bookmarks, a
+	// community...) it holds Home, unfilled, and a tap opens the bar.
+	const activeIndex = navItems.findIndex((item) => item.active);
+	const keepIndex = activeIndex < 0 ? 0 : activeIndex;
+	const unreadAny = unreadNotifications + unreadMessages > 0;
+	const cellW = fullW > 0 ? (fullW - BAR_PAD * 2) / navItems.length : 0;
+	const barH = onSpace ? 48 : BAR_H;
+	const morph = reduced ? { duration: 0 } : snappySpring;
+	const fade = reduced ? { duration: 0 } : { duration: DUR.fast, ease: EASE };
 
 	return (
 		<>
-			{/* The Figma WorldSpace tab bar: a small floating pill on the left,
-			    hugging its five glyphs (Profile last, where a thumb reaches
-			    last), with CreateFab's gold + level with it on the right. Glass
-			    that follows the theme (one of the sanctioned blurs). It floats
-			    12px off the bottom and is 56px tall, so it sits inside the
-			    existing `--ws-nav-clearance` (76px + safe area + 16px): every
-			    `pb-nav` / `bottom-nav` call site still clears it.
+			{/* X's tab bar (owner 2026-12-05, replacing the Figma's small
+			    left pill): one wide glass pill inset from the edges, five even
+			    glyphs, no labels, the open tab on a rounded wash. Glass that
+			    follows the theme (one of the sanctioned blurs). Profile left the
+			    bar for the header avatar (which opens the drawer, as on X) and
+			    The Space for the header's right circle and the drawer.
 
 			    The compose FAB is CreateFab (root layout), the one create entry
-			    point. */}
+			    point; it rides above this bar and drops level with the folded
+			    circle. */}
 			<motion.div
 				initial={false}
 				animate={{ y: tucked ? "130%" : 0 }}
@@ -181,6 +233,8 @@ export const MobileBottomNav = () => {
 				// On The Space the bar wears the dark tokens in either theme, so
 				// its glyphs read on the black under the video.
 				data-ws-theme={onSpace ? "platform" : undefined}
+				// Dropdowns keep clear of the floating bar (lib/dropdown-place).
+				data-ws-dock=""
 				className={clsx(
 					"fixed inset-x-0 bottom-0 md:hidden",
 					// The Space sizes its video to a 56px band under it: there the
@@ -193,36 +247,108 @@ export const MobileBottomNav = () => {
 						: "calc(var(--ws-safe-bottom) + 12px)",
 				}}
 			>
-				<div className={clsx("flex items-center px-4", onSpace && "h-[56px] justify-center")}>
-					<div
+				<div
+					ref={rowRef}
+					className={clsx("flex items-end px-4", onSpace && "h-[56px] items-center")}
+				>
+					<motion.nav
+						aria-label={t("nav.main")}
+						initial={false}
+						animate={{
+							width: folded ? DOT : fullW > 0 ? fullW : "100%",
+							height: folded ? DOT : barH,
+						}}
+						transition={morph}
 						className={clsx(
-							"pointer-events-auto flex items-center gap-0.5 rounded-pill px-1.5 ring-1 ring-inset ring-hairline",
+							"pointer-events-auto relative shrink-0 overflow-hidden rounded-pill ring-1 ring-inset ring-hairline",
 							onSpace
-								? "h-12 bg-primary/[0.06]"
-								: "h-14 bg-surface/80 shadow-nav backdrop-blur-[40px] backdrop-saturate-[1.8]",
+								? "bg-primary/[0.06]"
+								: "bg-surface/80 shadow-nav backdrop-blur-[40px] backdrop-saturate-[1.8]",
 						)}
+						style={fullW > 0 ? undefined : { width: "100%", height: barH }}
 					>
-						{navItems.map((item) => (
-							<Fragment key={item.href}>
-								<MotionLink
-									href={item.href}
-									{...press(item.href)}
-									whileTap="tap"
-									aria-label={item.label}
-									aria-current={item.active ? "page" : undefined}
-									className={clsx(
-										// Icon-only (owner ruling 2026-09-02): the name lives on
-										// as the aria-label and the badge label. Active = the
-										// filled glyph on the selected wash, as in the Figma.
-										"flex h-11 w-11 shrink-0 items-center justify-center rounded-pill transition-colors",
-										item.active ? "bg-primary/10 text-primary" : "text-muted",
-									)}
-								>
-									{glyph(item)}
-								</MotionLink>
-							</Fragment>
-						))}
-					</div>
+						{/* The row keeps its full width while the pill narrows, so
+						    nothing reflows: the other glyphs fade and the open one
+						    slides to the circle's centre. */}
+						<div
+							className="absolute inset-y-0 left-0 flex items-center"
+							style={{
+								width: fullW > 0 ? fullW : "100%",
+								paddingInline: BAR_PAD,
+							}}
+						>
+							{navItems.map((item, i) => {
+								const kept = i === keepIndex;
+								const dx = cellW ? DOT / 2 - (BAR_PAD + cellW * (i + 0.5)) : 0;
+								return (
+									<motion.div
+										key={item.href}
+										initial={false}
+										animate={{
+											opacity: folded && !kept ? 0 : 1,
+											x: folded && kept ? dx : 0,
+										}}
+										transition={folded && !kept ? fade : morph}
+										className="flex h-full min-w-0 flex-1 items-center justify-center"
+									>
+										<MotionLink
+											href={item.href}
+											{...press(item.href)}
+											whileTap="tap"
+											aria-label={item.label}
+											aria-current={item.active ? "page" : undefined}
+											tabIndex={folded ? -1 : undefined}
+											className="relative flex h-12 w-full max-w-[64px] items-center justify-center rounded-pill text-primary"
+										>
+											{/* Active = the filled glyph on a rounded wash, X's
+											    grammar. Folded, the circle itself is the wash. */}
+											{item.active && (
+												<motion.span
+													aria-hidden
+													initial={false}
+													animate={{ opacity: folded ? 0 : 1 }}
+													transition={fade}
+													className="absolute inset-0 rounded-pill bg-primary/10"
+												/>
+											)}
+											<motion.span
+												variants={GLYPH_TAP}
+												transition={pressTap.transition}
+												className="relative flex"
+											>
+												<BadgedIcon
+													count={folded ? 0 : item.badge}
+													label={item.label}
+													size={24}
+												>
+													<item.icon isActive={item.active} />
+												</BadgedIcon>
+											</motion.span>
+										</MotionLink>
+									</motion.div>
+								);
+							})}
+						</div>
+
+						{/* Folded: the circle is one button that opens the bar
+						    again (owner: expanding beats navigating), with a brand
+						    dot while anything is unread, like X's blue dot. */}
+						{folded && (
+							<button
+								type="button"
+								onClick={() => setCollapsed(false)}
+								aria-label={t("nav.showTabs")}
+								className="absolute inset-0 z-10 cursor-pointer rounded-pill"
+							>
+								{unreadAny && (
+									<span
+										aria-hidden
+										className="absolute top-2.5 right-2.5 size-2 rounded-pill bg-brand"
+									/>
+								)}
+							</button>
+						)}
+					</motion.nav>
 				</div>
 			</motion.div>
 		</>

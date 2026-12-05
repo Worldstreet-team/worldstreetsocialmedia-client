@@ -269,7 +269,7 @@ export function ProfileAbout({
                 <motion.div key={c.id} variants={staggerPop} className="flex shrink-0">
                   <Link
                     href={`/communities/${c.slug}`}
-                    className="flex h-9 shrink-0 items-center gap-2 whitespace-nowrap rounded-pill bg-primary/5 pl-1.5 pr-3.5 font-sans text-[calc(14px*var(--ws-fs))] md:text-[calc(15px*var(--ws-fs))] font-medium text-muted transition-colors hover:bg-primary/10 hover:text-primary"
+                    className="flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-pill bg-primary/5 pl-2 pr-3.5 md:h-9 md:pl-1.5 font-sans text-[calc(14px*var(--ws-fs))] md:text-[calc(15px*var(--ws-fs))] font-medium text-muted transition-colors hover:bg-primary/10 hover:text-primary"
                   >
                     {/* Round, like the feed tabs' community faces (owner 2026-12-04). */}
                     <span className="relative flex size-6 shrink-0 items-center justify-center overflow-hidden rounded-pill bg-raised">
@@ -292,7 +292,7 @@ export function ProfileAbout({
                 <Link
                   href="/communities?tab=explore"
                   aria-label={t("nav.communities")}
-                  className="flex size-9 items-center justify-center rounded-pill bg-primary/5 text-muted ring-1 ring-inset ring-hairline transition-colors hover:bg-primary/10 hover:text-primary"
+                  className="flex size-10 items-center justify-center rounded-pill bg-primary/5 text-muted md:size-9 ring-1 ring-inset ring-hairline transition-colors hover:bg-primary/10 hover:text-primary"
                 >
                   <Plus size={18} />
                 </Link>

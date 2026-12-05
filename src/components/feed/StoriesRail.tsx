@@ -35,6 +35,7 @@ const StoryStudio = dynamic(
 	{ ssr: false },
 );
 import { SafeAvatar } from "@/components/ui/SafeAvatar";
+import { usePostLayerOpen } from "@/components/feed/PostLayer";
 import { displayName } from "@/components/ui/PersonName";
 import { press, staggerItem, staggerParentFast } from "@/lib/motion-presets";
 
@@ -301,6 +302,10 @@ export function StoriesRail({ compact }: { compact?: boolean | "thumbs" } = {}) 
 	// finds it, and an early return makes that silently do nothing.
 	const { prefs: wsPrefs } = usePreferences();
 	const collapsed = collapsedByScroll || !wsPrefs.content.showStories;
+	// A post open in the layer folds the rail on a phone (mobile audit
+	// 2026-12-05): the rail sits above the layer's box, so it ate a fifth of
+	// the screen over the post and its replies. md and up keep it.
+	const layerOpen = usePostLayerOpen();
 
 	useEffect(() => {
 		if (others.length > 0) railIntroPlayed = true;
@@ -320,6 +325,7 @@ export function StoriesRail({ compact }: { compact?: boolean | "thumbs" } = {}) 
 			className={clsx(
 				"grid transition-[grid-template-rows,opacity] duration-[var(--ws-motion-slow)]",
 				collapsed ? "grid-rows-[0fr] opacity-0" : "grid-rows-[1fr] opacity-100",
+				!collapsed && layerOpen && "max-md:grid-rows-[0fr] max-md:opacity-0",
 			)}
 			aria-hidden={collapsed}
 		>

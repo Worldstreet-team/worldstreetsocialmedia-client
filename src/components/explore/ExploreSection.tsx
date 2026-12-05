@@ -203,7 +203,7 @@ export function SectionLink({ href, children }: { href: string; children: React.
       href={href}
       // Stops a click from ever bubbling into a collapsible section's header.
       onClick={(e) => e.stopPropagation()}
-      className="shrink-0 rounded-pill px-2 py-1 font-sans text-[calc(14px*var(--ws-fs))] md:py-0.5 md:text-[calc(13px*var(--ws-fs))] font-medium text-muted transition-colors hover:bg-primary/5 hover:text-primary"
+      className="-my-2 flex min-h-10 shrink-0 items-center rounded-pill px-2 py-1 font-sans md:my-0 md:block md:min-h-0 text-[calc(14px*var(--ws-fs))] md:py-0.5 md:text-[calc(13px*var(--ws-fs))] font-medium text-muted transition-colors hover:bg-primary/5 hover:text-primary"
     >
       {children}
     </a>

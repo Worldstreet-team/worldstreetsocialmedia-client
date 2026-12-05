@@ -14,6 +14,7 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { Switch } from "@/components/ui/Switch";
+import { naturalHeight, placeFixed } from "@/lib/dropdown-place";
 import {
 	DUR,
 	EASE,
@@ -138,12 +139,18 @@ export function SettingRow({
 	hint,
 	tag,
 	disabled,
+	stack,
 	children,
 }: {
 	label: React.ReactNode;
 	hint?: React.ReactNode;
 	tag?: RowTag;
 	disabled?: boolean;
+	/** Below `lg` the control takes its own full-width line under the name
+	 *  (mobile round 2026-12-05): a wide control such as the eleven colour
+	 *  dots wrapped into a ragged, right-aligned second line in the narrow
+	 *  right column. A desktop keeps the two-column row. */
+	stack?: boolean;
 	children?: React.ReactNode;
 }) {
 	const [open, setOpen] = useState(false);
@@ -163,16 +170,29 @@ export function SettingRow({
 					aria-controls={hintId}
 					className="flex min-h-[40px] cursor-pointer items-center gap-1.5 text-left font-sans text-[calc(15px*var(--ws-fs))] font-medium text-primary md:font-semibold lg:pointer-events-none lg:min-h-0 lg:cursor-default"
 				>
-					{label}
-					{tag && <ScopeTag tag={tag} />}
-					<ChevronDown
-						aria-hidden
-						className={clsx(
-							"h-3.5 w-3.5 shrink-0 text-subtle transition-transform lg:hidden",
-							open && "rotate-180",
+					{/* One inline run (mobile round 2026-12-05): as flex items, a
+					    name that wrapped to two lines left its caret stranded at
+					    the far edge of the block; inline, the caret (and the
+					    scope tag) follow the last word. */}
+					<span className="min-w-0">
+						{label}
+						{tag && (
+							<>
+								{" "}
+								<span className="ml-0.5 inline-block align-middle">
+									<ScopeTag tag={tag} />
+								</span>
+							</>
 						)}
-						strokeWidth={2.25}
-					/>
+						<ChevronDown
+							aria-hidden
+							className={clsx(
+								"ml-1.5 inline-block h-3.5 w-3.5 align-middle text-subtle transition-transform lg:hidden",
+								open && "rotate-180",
+							)}
+							strokeWidth={2.25}
+						/>
+					</span>
 				</button>
 			) : (
 				<span className="flex items-center gap-1.5 font-sans text-[calc(15px*var(--ws-fs))] font-medium text-primary md:font-semibold">
@@ -191,7 +211,14 @@ export function SettingRow({
 					{hint}
 				</span>
 			)}
-			<span className="col-start-2 row-span-2 row-start-1 flex items-center justify-end">
+			<span
+				className={clsx(
+					"flex items-center",
+					stack
+						? "col-span-2 row-start-3 justify-start pb-1 pt-1.5 lg:col-span-1 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:justify-end lg:p-0"
+						: "col-start-2 row-span-2 row-start-1 justify-end",
+				)}
+			>
 				{children}
 			</span>
 		</div>
@@ -348,6 +375,10 @@ export function Select<V extends string | number>({
 	useLayoutEffect(() => {
 		if (open) place();
 	}, [open, place]);
+	const [menuH, setMenuH] = useState(0);
+	useLayoutEffect(() => {
+		if (open && rect && menuRef.current) setMenuH(naturalHeight(menuRef.current, 0));
+	}, [open, rect]);
 
 	const close = useCallback((refocus: boolean) => {
 		setOpen(false);
@@ -412,8 +443,14 @@ export function Select<V extends string | number>({
 
 	const MENU_MAX = 320;
 	const MENU_W = Math.max(rect?.width ?? 0, 220);
-	const need = Math.min(MENU_MAX, options.length * 44 + 12);
-	const flip = rect ? window.innerHeight - rect.bottom < need + 12 : false;
+	// Below the trigger when the list fits there or has more room there than
+	// above; above otherwise (owner 2026-12-05, lib/dropdown-place). The
+	// estimate is replaced by the list's real height before the first paint.
+	const need = Math.min(MENU_MAX, menuH || options.length * 44 + 12);
+	const where = rect
+		? placeFixed(rect, MENU_W, need, { gap: 6, align: "end", minHeight: 120 })
+		: null;
+	const flip = where?.side === "above";
 	const menuMotion = menuStagger(flip ? "bottom-right" : "top-right", 0.018);
 
 	return (
@@ -491,12 +528,12 @@ export function Select<V extends string | number>({
 									position: "fixed",
 									// Right edges meet: the control sits at the row's
 									// right edge, so the menu grows leftward from it.
-									left: Math.max(12, rect.right - MENU_W),
+									// Clamped inside the screen edge both ways.
+									left: where?.style.left ?? Math.max(12, rect.right - MENU_W),
 									width: MENU_W,
-									...(flip
-										? { bottom: window.innerHeight - rect.top + 6 }
-										: { top: rect.bottom + 6 }),
-									maxHeight: MENU_MAX,
+									top: where?.style.top ?? "auto",
+									bottom: where?.style.bottom ?? "auto",
+									maxHeight: Math.min(MENU_MAX, where?.style.maxHeight ?? MENU_MAX),
 								}}
 								className="z-toast overflow-y-auto rounded-xl bg-surface p-1.5 shadow-pop [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
 							>

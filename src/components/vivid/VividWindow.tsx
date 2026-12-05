@@ -849,7 +849,7 @@ export function Composer({
 							onClick={() => pickRef.current?.click()}
 							aria-label="Attach files"
 							title="Attach files: PDF, Word, text, LaTeX, CSV, pictures, audio"
-							className="-ml-1 flex h-9 w-9 cursor-pointer items-center justify-center rounded-pill bg-primary/5 text-primary/85 ring-1 ring-inset ring-hairline transition-colors hover:bg-primary/10 hover:text-primary"
+							className="-ml-1 flex h-10 w-10 cursor-pointer items-center justify-center rounded-pill md:h-9 md:w-9 bg-primary/5 text-primary/85 ring-1 ring-inset ring-hairline transition-colors hover:bg-primary/10 hover:text-primary"
 						>
 							<I.IconPaperclip size={18} />
 						</button>
@@ -876,7 +876,7 @@ export function Composer({
 					aria-checked={web}
 					onClick={onWeb}
 					className={clsx(
-						"flex h-9 cursor-pointer items-center gap-2 rounded-pill pr-2 pl-2.5 font-sans text-[calc(13px*var(--ws-fs))] font-medium transition-colors hover:bg-primary/5",
+						"flex h-10 cursor-pointer items-center gap-2 rounded-pill pr-2 pl-2.5 md:h-9 font-sans text-[calc(13px*var(--ws-fs))] font-medium transition-colors hover:bg-primary/5",
 						attach ? "ml-1" : "-ml-1",
 						web ? "text-primary" : "text-muted hover:text-primary",
 					)}

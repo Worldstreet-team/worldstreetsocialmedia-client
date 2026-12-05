@@ -16,6 +16,7 @@ import {
 	press,
 	swap,
 } from "@/lib/motion-presets";
+import { naturalHeight, placeFixed } from "@/lib/dropdown-place";
 import { recentOrigin } from "@/lib/origin";
 
 /**
@@ -357,7 +358,6 @@ const ANCHORED_DESKTOP = {
 
 const SM_QUERY = "(min-width: 640px)";
 const GAP = 8;
-const EDGE = 12;
 const CAP = 600;
 
 type Placed = {
@@ -365,30 +365,16 @@ type Placed = {
 	origin: "top-left" | "top-right" | "bottom-left" | "bottom-right";
 };
 
-/** Under (or above) the trigger rect, aligned to its edge, inside the
- *  viewport. `w`/`h` are the panel's measured size (an estimate before the
- *  first measure). Feeds left/top/bottom and max-height only. */
+/** Under (or above) the trigger rect, aligned to the edge on the trigger's
+ *  side of the screen, inside the viewport (the shared rule in
+ *  lib/dropdown-place, owner 2026-12-05). `w`/`h` are the panel's natural
+ *  size (an estimate before the first measure). Feeds left/top/bottom and
+ *  max-height only. */
 function placeAt(r: DOMRect, w: number, h: number): Placed {
-	const vw = window.innerWidth;
-	const vh = window.innerHeight;
-	const spaceBelow = vh - r.bottom - GAP - EDGE;
-	const spaceAbove = r.top - GAP - EDGE;
-	const below = spaceBelow >= Math.min(h, CAP) || spaceBelow >= spaceAbove;
-	const avail = Math.max(160, Math.min(CAP, below ? spaceBelow : spaceAbove));
-	// The edge on the trigger's side of the screen: a control on the right
-	// opens leftward, so the panel never runs off the page.
-	const alignRight = (r.left + r.right) / 2 > vw / 2;
-	const raw = alignRight ? r.right - w : r.left;
-	const left = Math.max(EDGE, Math.min(raw, vw - EDGE - w));
+	const p = placeFixed(r, w, Math.min(h, CAP), { gap: GAP });
 	return {
-		style: {
-			left: Math.round(left),
-			right: "auto",
-			top: below ? Math.round(r.bottom + GAP) : "auto",
-			bottom: below ? "auto" : Math.round(vh - r.top + GAP),
-			maxHeight: Math.round(avail),
-		},
-		origin: `${below ? "top" : "bottom"}-${alignRight ? "right" : "left"}`,
+		style: { ...p.style, right: "auto", maxHeight: Math.min(CAP, p.style.maxHeight) },
+		origin: p.origin,
 	};
 }
 
@@ -489,16 +475,39 @@ export function OverlayPanel({
 	const custom = hasInlinePosition(style);
 	useLayoutEffect(() => {
 		if (!opener || custom) return;
+		// The NATURAL height decides the side (scrollHeight: a panel already
+		// clamped by max-height on the short side would otherwise measure
+		// small and never flip back). Re-measured when the content lands
+		// (a list that loads after open grows the panel), on resize, and on
+		// any scroll, since the panel is fixed and its trigger is not
+		// (owner 2026-12-05: dropdowns follow the space left).
+		let raf = 0;
 		const measure = () => {
 			const el = panelRef.current;
 			if (!el || !opener.isConnected) return;
 			const r = opener.getBoundingClientRect();
 			if (r.width === 0 && r.height === 0) return;
-			setPlaced(placeAt(r, el.offsetWidth || 380, el.offsetHeight || 320));
+			setPlaced(placeAt(r, el.offsetWidth || 380, naturalHeight(el, 320)));
+		};
+		const soon = () => {
+			cancelAnimationFrame(raf);
+			raf = requestAnimationFrame(measure);
 		};
 		measure();
-		window.addEventListener("resize", measure);
-		return () => window.removeEventListener("resize", measure);
+		const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(soon) : null;
+		const el = panelRef.current;
+		if (el && ro) {
+			ro.observe(el);
+			for (const c of Array.from(el.children)) ro.observe(c);
+		}
+		window.addEventListener("resize", soon);
+		window.addEventListener("scroll", soon, true);
+		return () => {
+			cancelAnimationFrame(raf);
+			ro?.disconnect();
+			window.removeEventListener("resize", soon);
+			window.removeEventListener("scroll", soon, true);
+		};
 	}, [opener, custom]);
 
 	const mode: keyof typeof ANCHORED_DESKTOP = custom

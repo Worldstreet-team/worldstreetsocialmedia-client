@@ -15,6 +15,7 @@ import {
 import {
 	ArrowRight,
 	List,
+	MonitorPlay,
 	Moon,
 	SignOut,
 	Sun,
@@ -35,8 +36,6 @@ import {
 	OverlayScrim,
 	useOverlayDismiss,
 } from "@/components/ui/Overlay";
-import { NotificationsPopover } from "@/components/layout/NotificationsPopover";
-import { VividOrb } from "@/components/vivid/VividOrb";
 import { unreadMessagesCountAtom } from "@/store/messageCache";
 import {
 	badgeForNavKey,
@@ -51,11 +50,11 @@ const CIRCLE =
 
 /** The drawer's rows, in order. Products is the capsule at the foot. */
 const DRAWER_ORDER = [
+	"nav.profile",
+	"nav.videos",
 	"nav.communities",
 	"nav.bookmarks",
 	"nav.voice",
-	"nav.vivid",
-	"nav.notifications",
 	"nav.bm",
 	"nav.studio",
 	"nav.settings",
@@ -100,14 +99,19 @@ export function MobileNavigation() {
 	const profileHref = user.username ? `/profile/${user.username}` : "/profile";
 
 	// The drawer holds what the bottom bar can't (owner 2026-09-03: no
-	// repetition): the bar carries Home, Explore, The Space, Messages and
-	// Profile. Communities and Saved lead, as in the Figma drawer.
+	// repetition): the bar carries Home, Explore, Vivid, Notifications and
+	// Messages (owner 2026-12-05, X's bar). Profile and The Space left the
+	// bar, so they lead here, as on X's drawer.
 	const drawerItems = DRAWER_ORDER.map((key) =>
 		sidebarList.find((item) => item.labelKey === key),
 	)
 		.filter((item): item is SidebarItem => Boolean(item))
 		// Studio is creator-only; mirror the desktop rail's gate.
-		.filter((item) => item.labelKey !== "nav.studio" || user?.role === "creator");
+		.filter((item) => item.labelKey !== "nav.studio" || user?.role === "creator")
+		// The registry's Profile link is the bare route; the drawer knows whose.
+		.map((item) =>
+			item.labelKey === "nav.profile" ? { ...item, link: profileHref } : item,
+		);
 
 	return (
 		<>
@@ -147,15 +151,18 @@ export function MobileNavigation() {
 						<img src="/images/worldspace-mark.png" alt="" width={32} height={32} className="size-8 rounded-[9px] object-cover" />
 					</Link>
 
-					{/* Vivid + the bell, in identical circles on one axis. */}
-					<div className="flex items-center gap-2 shrink-0">
-						<Link href="/vivid" aria-label="Vivid" className={CIRCLE}>
-							<VividOrb size={22} />
-						</Link>
-						{/* Notifications live up here: something you check, not
-						    somewhere you navigate. */}
-						<NotificationsPopover compact />
-					</div>
+					{/* The Space, where Vivid and the bell used to sit (owner
+					    2026-12-05: "remove the notification bell"). The bell and
+					    Vivid are tabs in the bottom bar now; The Space left the
+					    bar, so it stays one tap away up here (and in the
+					    drawer). */}
+					<Link
+						href="/live"
+						aria-label={t("nav.videos")}
+						className={CIRCLE}
+					>
+						<MonitorPlay size={20} aria-hidden />
+					</Link>
 				</div>
 			</header>
 
@@ -297,6 +304,7 @@ export function MobileNavigation() {
 									</AnimatePresence>
 								</button>
 								<LanguageMenu
+									drawer
 									expanded={langOpen}
 									onToggle={() => setLangOpen((v) => !v)}
 								/>

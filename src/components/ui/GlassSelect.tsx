@@ -12,6 +12,7 @@ import {
   useState,
 } from "react";
 import { createPortal } from "react-dom";
+import { naturalHeight, pickSide } from "@/lib/dropdown-place";
 import {
   menuStagger,
   staggerItem,
@@ -78,6 +79,10 @@ export default function GlassSelect({
   useLayoutEffect(() => {
     if (open) place();
   }, [open, place]);
+  const [menuH, setMenuH] = useState(0);
+  useLayoutEffect(() => {
+    if (open && rect && menuRef.current) setMenuH(naturalHeight(menuRef.current, 0));
+  }, [open, rect]);
 
   useEffect(() => {
     if (!open) return;
@@ -108,12 +113,12 @@ export default function GlassSelect({
     };
   }, [open, place]);
 
-  // Flip above the trigger when the menu would run off the bottom.
+  // Above the trigger when the list does not fit below and there is more
+  // room above (owner 2026-12-05, lib/dropdown-place: the real height, the
+  // room on both sides, the phone tab bar kept clear).
   const MENU_MAX = 240;
-  const below = rect ? window.innerHeight - rect.bottom : 0;
-  const flip = rect
-    ? below < Math.min(MENU_MAX, options.length * 44 + 12)
-    : false;
+  const need = Math.min(MENU_MAX, menuH || options.length * 44 + 12);
+  const flip = rect ? pickSide(rect, need, 6) === "above" : false;
   // Unfolds from the edge that touches the trigger.
   const menuMotion = menuStagger(flip ? "bottom" : "top", LIST_PACE);
 

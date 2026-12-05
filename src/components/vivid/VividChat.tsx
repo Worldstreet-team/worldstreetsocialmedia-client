@@ -230,12 +230,13 @@ export function VividInboxRow({ active, onOpen }: { active: boolean; onOpen: () 
 			onClick={onOpen}
 			aria-current={active ? "true" : undefined}
 			className={clsx(
-				"group relative mb-1 flex w-full cursor-pointer items-center gap-3.5 rounded-xl px-3 py-2.5 text-left transition-colors",
+				"group relative mb-1 flex w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors md:gap-3.5",
 				active ? "bg-primary/10" : "hover:bg-primary/5",
 			)}
 		>
-			<span className="relative flex h-[52px] w-[52px] shrink-0 items-center justify-center overflow-hidden rounded-pill bg-raised">
-				<VividOrb size={40} speed={0.35} />
+			{/* 48px on a phone, like every chat row under it (mobile round 2026-12-05). */}
+			<span className="relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-pill bg-raised md:h-[52px] md:w-[52px]">
+				<VividOrb size={38} speed={0.35} />
 			</span>
 			<span className="min-w-0 flex-1">
 				<span className="flex items-center gap-1.5">

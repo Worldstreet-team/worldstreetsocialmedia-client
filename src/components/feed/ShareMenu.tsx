@@ -8,6 +8,8 @@ import {
 	XLogo as PhXLogo,
 } from "@phosphor-icons/react";
 import { motion, useIsPresent } from "framer-motion";
+import { useRef } from "react";
+import { inFlowSideClass, useInFlowSide } from "@/lib/dropdown-place";
 import { menuStagger, staggerItem } from "@/lib/motion-presets";
 
 /**
@@ -86,6 +88,11 @@ export function ShareMenu({
 	// While the menu plays its exit it is still mounted, and so was this
 	// full-screen catcher: it ate one click for 120ms after every close.
 	const present = useIsPresent();
+	// Under the button when it fits, over it when it does not, nudged inside
+	// the screen edge (owner 2026-12-05). It used to always open upward.
+	const panelRef = useRef<HTMLDivElement>(null);
+	const { side, shift } = useInFlowSide(true, panelRef);
+	const stagger = menuStagger(side === "below" ? "top-right" : "bottom-right");
 	return (
 		<>
 			{/* Click-away catcher, no dim: a popover is not a modal. */}
@@ -103,10 +110,12 @@ export function ShareMenu({
 			    off once the intro has played, so this used to snap open. The exit
 			    only plays if the caller mounts it inside AnimatePresence. */}
 			<motion.div
-				{...menuStagger("bottom-right")}
+				ref={panelRef}
+				{...stagger}
+				style={{ ...stagger.style, translate: shift ? `${shift}px 0` : undefined }}
 				role="menu"
 				aria-label="Share this post"
-				className="absolute bottom-11 right-0 z-dropdown w-52 overflow-hidden rounded-xl bg-surface p-1.5 shadow-pop"
+				className={`absolute right-0 z-dropdown w-52 overflow-hidden rounded-xl bg-surface p-1.5 shadow-pop ${inFlowSideClass(side)}`}
 				onClick={(e) => e.stopPropagation()}
 			>
 				{SHARE_TARGETS.map((tgt) => (

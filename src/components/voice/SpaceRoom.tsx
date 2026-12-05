@@ -1,5 +1,6 @@
 "use client";
 
+import clsx from "clsx";
 import {
   ArrowsInSimple,
   CaretDown,
@@ -490,9 +491,13 @@ export default function SpaceRoom({
             className="relative flex min-h-0 flex-1 flex-col"
           >
             {/* Header: on air, the time and the topic, then the title. */}
-            <header className="flex shrink-0 items-start gap-3 px-4 pt-[max(var(--ws-safe-top),14px)] sm:px-6 sm:pt-6 lg:px-10 lg:pt-8">
-              <div className="min-w-0 flex-1">
-                <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 font-sans text-[calc(12.5px*var(--ws-fs))] text-muted lg:text-[calc(13.5px*var(--ws-fs))]">
+            {/* On a phone the left column dissolves (`contents`) so the
+                meta line shares row one with the actions and the title
+                takes the full width under both; it used to wrap in the
+                narrow strip the actions left it. */}
+            <header className="flex shrink-0 flex-wrap items-start gap-x-3 gap-y-1 sm:flex-nowrap sm:gap-3 px-4 pt-[max(var(--ws-safe-top),14px)] sm:px-6 sm:pt-6 lg:px-10 lg:pt-8">
+              <div className="contents sm:block sm:min-w-0 sm:flex-1">
+                <div className="order-1 flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1 pt-1.5 sm:pt-0 font-sans text-[calc(12.5px*var(--ws-fs))] text-muted lg:text-[calc(13.5px*var(--ws-fs))]">
                   {/* A badge, so it may shout; everything after it is words. */}
                   <span className="flex shrink-0 items-center gap-1.5 rounded-pill bg-danger/15 px-2 py-0.5 font-sans text-[calc(10.5px*var(--ws-fs))] font-semibold uppercase tracking-[0.08em] text-(--ws-room-live)">
                     <span className="size-1.5 animate-pulse rounded-pill bg-danger" />
@@ -503,25 +508,44 @@ export default function SpaceRoom({
                     className="font-semibold text-primary"
                   />
                   {/* Each separator travels with the words after it, so a
-                      wrap never strands a dot at the end of a line. */}
-                  {category && (
-                    <span className="flex shrink-0 items-center gap-2">
-                      <span aria-hidden className="text-subtle">
-                        ·
-                      </span>
-                      {category}
-                    </span>
-                  )}
-                  {communities.length > 0 && (
-                    <span className="flex min-w-0 items-center gap-2">
-                      <span aria-hidden className="text-subtle">
-                        ·
-                      </span>
-                      <span className="min-w-0 truncate">
-                        {communities[0].name}
-                        {communities.length > 1 &&
-                          ` +${communities.length - 1}`}
-                      </span>
+                      wrap never strands a dot at the end of a line. On a
+                      phone the topic and community take their own line
+                      under the badge and clock (the wrap used to open that
+                      line on a stray dot), so the first of them drops its
+                      dot there. */}
+                  {(category || communities.length > 0) && (
+                    <span className="flex min-w-0 basis-full items-center gap-2 sm:contents">
+                      {category && (
+                        <span className="flex shrink-0 items-center gap-2">
+                          <span aria-hidden className="hidden text-subtle sm:inline">
+                            ·
+                          </span>
+                          {category}
+                        </span>
+                      )}
+                      {communities.length > 0 && (
+                        <span className="flex min-w-0 items-center gap-2">
+                          <span
+                            aria-hidden
+                            className={clsx(
+                              "text-subtle",
+                              !category && "hidden sm:inline",
+                            )}
+                          >
+                            ·
+                          </span>
+                          <span className="min-w-0 truncate">
+                            {communities[0].name}
+                          </span>
+                          {/* Its own span, so a truncated name never eats
+                              the count. */}
+                          {communities.length > 1 && (
+                            <span className="-ml-1 shrink-0">
+                              +{communities.length - 1}
+                            </span>
+                          )}
+                        </span>
+                      )}
                     </span>
                   )}
                   {demo && (
@@ -530,17 +554,17 @@ export default function SpaceRoom({
                     </span>
                   )}
                 </div>
-                <h1 className="mt-2 line-clamp-3 font-display text-[calc(20px*var(--ws-fs))] font-semibold leading-tight tracking-[-0.01em] text-primary sm:text-[calc(24px*var(--ws-fs))] sm:line-clamp-2 lg:mt-3 lg:text-[calc(32px*var(--ws-fs))]">
+                <h1 className="order-3 mt-1 basis-full sm:mt-2 line-clamp-3 font-display text-[calc(20px*var(--ws-fs))] font-semibold leading-tight tracking-[-0.01em] text-primary sm:text-[calc(24px*var(--ws-fs))] sm:line-clamp-2 lg:mt-3 lg:text-[calc(32px*var(--ws-fs))]">
                   {row.title}
                 </h1>
                 {row.description && (
-                  <p className="mt-2 hidden max-w-[72ch] line-clamp-2 font-sans text-[calc(14px*var(--ws-fs))] leading-relaxed text-muted sm:block">
+                  <p className="order-4 mt-2 hidden max-w-[72ch] line-clamp-2 font-sans text-[calc(14px*var(--ws-fs))] leading-relaxed text-muted sm:block">
                     {row.description}
                   </p>
                 )}
               </div>
 
-              <div className="-mr-2 flex shrink-0 items-center gap-0.5 sm:mr-0 sm:gap-1">
+              <div className="order-2 -mr-2 flex shrink-0 items-center gap-0.5 sm:mr-0 sm:gap-1">
                 <span className="flex h-10 items-center gap-1.5 px-2 font-sans text-[calc(13.5px*var(--ws-fs))] font-semibold text-primary tabular-nums sm:px-3 sm:text-[calc(14.5px*var(--ws-fs))]">
                   <Headphones size={17} className="text-muted sm:hidden" />
                   {/* People coming and going is not your doing: it rolls. */}

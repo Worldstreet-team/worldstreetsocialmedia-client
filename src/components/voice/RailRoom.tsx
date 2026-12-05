@@ -283,13 +283,16 @@ export function RailRoom({
 							{...press}
 							type="button"
 							onClick={toggleHand}
+							aria-label={hand ? tf("voice.cancelMicRequest", "Cancel mic request") : tf("voice.requestMic", "Request mic")}
 							className={clsx(
 								"flex h-10 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-pill font-sans text-[calc(13px*var(--ws-fs))] font-semibold transition-colors",
 								hand ? "bg-primary text-page" : "bg-primary/[0.1] text-primary hover:bg-primary/[0.14]",
 							)}
 						>
-							<Hand size={15} weight="fill" />
-							{hand ? t("voice.lowerHand") : t("voice.requestSpeak")}
+							{/* Same words and glyph as the open room's bar (owner 2026-12-05). */}
+							<Microphone size={15} weight={hand ? "fill" : "regular"} />
+							{hand ? tf("voice.micRequested", "Requested") : tf("voice.requestMic", "Request mic")}
+							{hand && <X size={12} weight="bold" className="opacity-70" />}
 						</motion.button>
 					)}
 					<motion.button

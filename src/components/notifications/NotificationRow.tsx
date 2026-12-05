@@ -441,11 +441,20 @@ export function NotificationRow({
               ? clsx("text-muted", open ? "md:whitespace-pre-line" : CLAMP_1)
               : clsx(
                   "mt-0.5 w-fit max-w-full rounded-xl bg-primary/5 px-3 py-2 text-primary/85 md:w-auto md:max-w-none md:rounded-none md:bg-transparent md:px-0 md:py-0",
-                  open ? "whitespace-pre-line" : CLAMP_2,
+                  open && "whitespace-pre-line",
                 ),
           )}
         >
-          {type === "mention" ? renderRichText(excerpt) : excerpt}
+          {type === "like" || type === "repost" ? (
+            excerpt
+          ) : (
+            // The clamp sits INSIDE the bubble (mobile audit 2026-12-05): a
+            // line-clamp on a padded box lets the third line show through
+            // the bottom padding, half cut.
+            <span className={open ? "block" : CLAMP_2}>
+              {type === "mention" ? renderRichText(excerpt) : excerpt}
+            </span>
+          )}
         </span>
       )}
 

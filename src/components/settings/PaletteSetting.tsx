@@ -72,15 +72,17 @@ export function PaletteSetting() {
 		<SettingRow
 			label="Colour"
 			hint={customOn ? "From your picture." : `${active.label}. ${active.blurb}`}
+			stack
 		>
 			{/* The dot is 16px; the button around it is the 40px target. They
-			    overlap by a hair (-mx-1) so seven fit a phone row. Inside the
-			    group card a phone row is narrower than all eleven, so the dots
-			    wrap to a second line rather than run past the card's edge. */}
+			    overlap by a hair (-mx-1) so seven fit a phone row. On a phone the
+			    row stacks (SettingRow `stack`): the dots take the card's full
+			    width under the name, left-aligned, and only wrap when even
+			    that is too narrow. */}
 			<div
 				role="radiogroup"
 				aria-label="App colour"
-				className="-mr-3 flex max-w-[60vw] flex-wrap justify-end lg:max-w-none"
+				className="-ml-1 flex flex-wrap justify-start lg:-mr-3 lg:ml-0 lg:justify-end"
 			>
 				{PALETTES.map((p) => {
 					const on = p.id === current;

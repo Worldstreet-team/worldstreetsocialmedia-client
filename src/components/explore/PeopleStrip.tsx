@@ -130,7 +130,7 @@ export function PeopleStrip({
                     onClick={() => onFollow(u._id)}
                     {...press}
                     // The prototype's .align: 34px, 0 16px, 14px 600, ink.
-                    className="h-9 shrink-0 cursor-pointer rounded-pill md:h-[34px] md:whitespace-nowrap bg-primary px-4 font-sans text-[calc(14px*var(--ws-fs))] font-semibold text-page transition-colors hover:bg-primary/85 active:translate-y-px"
+                    className="h-10 shrink-0 cursor-pointer rounded-pill md:h-[34px] md:whitespace-nowrap bg-primary px-4 font-sans text-[calc(14px*var(--ws-fs))] font-semibold text-page transition-colors hover:bg-primary/85 active:translate-y-px"
                   >
                     {t("rail.follow")}
                   </motion.button>
@@ -145,7 +145,7 @@ export function PeopleStrip({
             type="button"
             onClick={() => setExpanded((v) => !v)}
             aria-expanded={expanded}
-            className="cursor-pointer self-start rounded-pill px-2 py-2.5 text-left md:px-0 md:py-2 font-sans text-[calc(14px*var(--ws-fs))] font-medium text-muted transition-colors hover:text-primary"
+            className="min-h-10 cursor-pointer self-start rounded-pill px-2 py-2.5 text-left md:min-h-0 md:px-0 md:py-2 font-sans text-[calc(14px*var(--ws-fs))] font-medium text-muted transition-colors hover:text-primary"
           >
             {expanded ? t("rail.showLess") : t("rail.showMore")}
           </button>

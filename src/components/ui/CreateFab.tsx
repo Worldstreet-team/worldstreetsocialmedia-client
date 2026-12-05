@@ -35,8 +35,9 @@ import {
   storyStudioSignalAtom,
 } from "@/store/ui.atom";
 import { useT } from "@/i18n/client";
-import { DUR, EASE, press } from "@/lib/motion-presets";
+import { DUR, EASE, press, snappySpring } from "@/lib/motion-presets";
 import clsx from "clsx";
+import { navCollapsedAtom } from "@/components/MobileBottomNav";
 
 /**
  * The create FAB — one floating entry point for everything you can make:
@@ -77,6 +78,10 @@ export function CreateFab() {
   const setComposeOpen = useSetAtom(composeOpenAtom);
   const setStorySignal = useSetAtom(storyStudioSignalAtom);
   const drafts = useAtomValue(draftsAtom);
+  // X's corner (owner 2026-12-05): on a phone the plus rides above the full
+  // tab bar (64px bar + a 12px gap) and drops level with the bar's folded
+  // circle when you scroll down.
+  const navCollapsed = useAtomValue(navCollapsedAtom);
 
   // Routes that bring their own full-screen chrome — no floating create.
   // Reading a post, the button steps aside with the bottom bar.
@@ -240,10 +245,13 @@ export function CreateFab() {
           bottom-anchored, so the plus appearing above Vivid on a desktop
           never moves Vivid. */}
       {!immersive && (
-      <div
-        // On a phone the plus sits level with the floating tab bar, at its
-        // right end (Figma feed: the pill on the left, the gold + on the
-        // right, both 56px, 12px off the bottom edge above the safe area).
+      <motion.div
+        initial={false}
+        animate={{ y: phone && !navCollapsed ? -76 : 0 }}
+        transition={reduced ? { duration: 0 } : snappySpring}
+        // On a phone the plus sits 12px off the bottom edge above the safe
+        // area, lifted over the full tab bar and level with its folded
+        // circle (X's compose button, owner 2026-12-05).
         // The fan rides at z-modal while open so it clears the shared scrim
         // (also z-modal, but earlier in the DOM); closed, it drops back to
         // z-dropdown so real modals stack over it.
@@ -363,14 +371,14 @@ export function CreateFab() {
             onClick={() => router.push("/vivid")}
             aria-label={t("fab.vivid")}
             title={t("fab.vivid")}
-            // Above the plus on a phone (the plus sits on the tab bar's
-            // line there), below it on a desktop.
-            className="order-first mr-1 flex h-12 w-12 cursor-pointer items-center justify-center rounded-pill glass-frost shadow-nav ring-1 ring-primary/[0.06] backdrop-blur-xl md:order-none"
+            // Desktop only (owner 2026-12-05): on a phone Vivid is a tab in
+            // the bottom bar, so the corner holds just the plus, like X.
+            className="mr-1 hidden h-12 w-12 md:flex cursor-pointer items-center justify-center rounded-pill glass-frost shadow-nav ring-1 ring-primary/[0.06] backdrop-blur-xl md:order-none"
           >
             <VividOrb size={30} speed={0.7} />
           </button>
         )}
-      </div>
+      </motion.div>
       )}
 
       {/* The phone drawer: a sheet from the bottom, one row per thing you

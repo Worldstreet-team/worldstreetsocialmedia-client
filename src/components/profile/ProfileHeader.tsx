@@ -294,6 +294,10 @@ export function ProfileActions({
         className="absolute inset-y-0 left-0 w-1/2 -translate-x-full bg-gradient-to-r from-transparent via-gold/25 to-transparent transition-transform duration-[320ms] group-hover/adicon:translate-x-[300%]"
       />
       <Megaphone size={17} weight="fill" className="relative text-gold" />
+      {/* The hairline rides ON TOP: an inset ring on the button itself is
+          painted under these absolutely placed layers, so the chip read as
+          a borderless blob beside its ringed neighbours. */}
+      <span aria-hidden className="pointer-events-none absolute inset-0 rounded-pill ring-1 ring-inset ring-hairline" />
     </>
   );
   // Bordered like its neighbours: the message and overflow chips and the
