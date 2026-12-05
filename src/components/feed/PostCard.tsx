@@ -603,8 +603,14 @@ const PostCardBody = memo(
     // based on the space left"). Measured before paint from the real panel.
     const morePanelRef = useRef<HTMLDivElement>(null);
     const repostPanelRef = useRef<HTMLDivElement>(null);
-    const moreDrop = useInFlowSide(isMenuOpen, morePanelRef);
-    const repostDrop = useInFlowSide(repostMenuOpen, repostPanelRef);
+    // While open they follow the scroll: flip when the side they are on
+    // stops fitting, close when the button scrolls out of view.
+    const moreDrop = useInFlowSide(isMenuOpen, morePanelRef, {
+        onGone: () => setIsMenuOpen(false),
+    });
+    const repostDrop = useInFlowSide(repostMenuOpen, repostPanelRef, {
+        onGone: () => setRepostMenuOpen(false),
+    });
 
     // Delete State
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
@@ -2335,6 +2341,8 @@ const PostCardBody = memo(
                                     style={{
                                         ...menuStagger(repostDrop.side === "below" ? "top-left" : "bottom-left").style,
                                         translate: repostDrop.shift ? `${repostDrop.shift}px 0` : undefined,
+                                        maxHeight: repostDrop.maxHeight,
+                                        overflowY: repostDrop.maxHeight ? "auto" : undefined,
                                     }}
                                     className={clsx(
                                         "absolute left-0 z-dropdown bg-surface border border-hairline shadow-pop rounded-xl overflow-hidden p-1.5 w-44",
@@ -2560,6 +2568,8 @@ const PostCardBody = memo(
                                         style={{
                                             ...menuStagger(moreDrop.side === "below" ? "top-right" : "bottom-right").style,
                                             translate: moreDrop.shift ? `${moreDrop.shift}px 0` : undefined,
+                                        maxHeight: moreDrop.maxHeight,
+                                        overflowY: moreDrop.maxHeight ? "auto" : undefined,
                                         }}
                                         className={clsx(
                                             "absolute right-0 w-[232px] bg-surface rounded-xl border border-hairline shadow-pop z-dropdown overflow-hidden p-1.5",

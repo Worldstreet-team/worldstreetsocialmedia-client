@@ -1,5 +1,6 @@
 "use client";
 
+import { MobileHeader } from "@/components/layout/MobileHeader";
 import { useBackWithFallback } from "@/lib/nav";
 import { useGatewayRead } from "@/hooks/useGateway";
 import { followUserDirect, unfollowUserDirect } from "@/lib/upload-direct";
@@ -666,6 +667,10 @@ export default function Profile({ username }: { username?: string }) {
 					onClose={() => setIsEditProfileOpen(false)}
 				/>
 			)}
+
+			{/* Phones (owner 2026-12-05, X's header): the person's name in the
+			    global bar, where Home's helmet and Subscribe would sit. */}
+			<MobileHeader title={fullName} />
 
 			{/* The actions ride the avatar's band (prototype port, owner
 			    2026-12-03), so ProfileAbout's `actions` slot is left empty. */}

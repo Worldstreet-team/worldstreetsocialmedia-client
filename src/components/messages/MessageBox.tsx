@@ -1,7 +1,7 @@
 "use client";
 
+import { PhoneAvatarButton } from "@/components/layout/MobileHeader";
 import { UserBadges } from "@/components/ui/UserBadges";
-import { useBackWithFallback } from "@/lib/nav";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -150,6 +150,7 @@ import {
 	Bell as PhBell,
 	BellSlash as PhBellSlash,
 	CaretDown as PhCaretDown,
+	Check as PhCheck,
 	Flag as PhFlag,
 	Hourglass as PhHourglass,
 	MagnifyingGlass as PhMagnifyingGlass,
@@ -455,7 +456,6 @@ export const MessageBox = ({
 	const { getToken } = useAuth();
 	const { isConnected } = useRealtime();
 	const router = useRouter();
-	const goBack = useBackWithFallback();
 
 	const [myProfileId, setMyProfileId] = useState<string | null>(null);
 	const conversationsRef = useRef<Conversation[]>([]);
@@ -924,6 +924,8 @@ export const MessageBox = ({
 	const scopeOpen =
 		searchFocused || searchQuery.trim().length > 0 || kindFilter !== "all";
 	const [fabOpen, setFabOpen] = useState(false);
+	// The phone bar's "All ▾" menu (owner 2026-12-05).
+	const [scopeMenuOpen, setScopeMenuOpen] = useState(false);
 	// The phone compose menu folds away on Escape like every other menu.
 	useEffect(() => {
 		if (!fabOpen) return;
@@ -3304,22 +3306,18 @@ export const MessageBox = ({
 					className={clsx(
 						// One flat column (owner 2026-10-16, the final-picks inbox):
 						// no card grounds, the page itself is the surface.
-						"relative shrink-0 px-4 pb-2 pt-4",
+						"relative shrink-0 px-4 pb-2 pt-1 md:pt-4",
 					)}
 				>
-					<div className="mb-3 flex items-center gap-2">
-						{/* Phones only. On desktop the inbox sits inside the app
-						    shell with the rail right there; on a phone it fills
-						    the screen, and without this the only way out was the
-						    browser's own back gesture. */}
-						<button
-							type="button"
-							onClick={() => goBack("/")}
-							aria-label={t("common.back")}
-							className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-pill bg-primary/5 text-primary ring-1 ring-inset ring-hairline transition-colors hover:bg-primary/10 md:hidden"
-						>
-							<ArrowLeft className="h-5 w-5" />
-						</button>
+					{/* Phones (owner 2026-12-05, X's Chat header): your picture
+					    (the app drawer, which is also the way out; the back
+					    circle it replaces was the only exit before), the title,
+					    then "All ▾", settings and New message on the right,
+					    one 56px row. Vivid moved into the New message menu. */}
+					<div className="mb-1 flex h-14 items-center gap-2 md:mb-3 md:h-auto">
+						<span className="mr-1 flex md:hidden">
+							<PhoneAvatarButton />
+						</span>
 						<h1 className="font-display text-[calc(17px*var(--ws-fs))] font-bold leading-7 tracking-[-0.01em] text-primary md:text-[calc(20px*var(--ws-fs))]">
 							{t("nav.messages")}
 						</h1>
@@ -3346,37 +3344,84 @@ export const MessageBox = ({
 								</motion.span>
 							)}
 						</AnimatePresence>
-						{/* Phones: Vivid and compose live here instead of the
-						    floating stack (see the FAB block above). */}
-						<button
+						{/* Phones: the list's scope as X's "All ▾" pill, the same
+						    `kindFilter` the search's chips drive. */}
+						<div className="relative ml-auto md:hidden">
+							<button
+								type="button"
+								onClick={() => setScopeMenuOpen((v) => !v)}
+								aria-haspopup="menu"
+								aria-expanded={scopeMenuOpen}
+								aria-label={t("header.chatFilter")}
+								className="flex h-8 cursor-pointer items-center gap-1 rounded-pill border border-primary/25 pl-3 pr-2.5 font-sans text-[calc(14px*var(--ws-fs))] font-semibold text-primary transition-colors active:bg-primary/10"
+							>
+								{t(`messages.${kindFilter}`)}
+								<PhCaretDown size={14} weight="bold" />
+							</button>
+							<AnimatePresence>
+								{scopeMenuOpen && (
+									<>
+										<button
+											key="scope-scrim"
+											type="button"
+											aria-label={t("common.close")}
+											onClick={() => setScopeMenuOpen(false)}
+											className="fixed inset-0 z-20 cursor-default"
+										/>
+										<motion.div
+											key="scope-menu"
+											role="menu"
+											{...menuStagger("top-right")}
+											className="absolute right-0 top-[calc(100%+6px)] z-30 flex min-w-[168px] flex-col rounded-2xl bg-surface p-1.5 shadow-pop ring-1 ring-inset ring-hairline"
+										>
+											{(["all", "people", "groups", "unread"] as const).map((key) => (
+												<motion.button
+													key={key}
+													variants={staggerItem}
+													type="button"
+													role="menuitemradio"
+													aria-checked={kindFilter === key}
+													onClick={() => {
+														setKindFilter(key);
+														setScopeMenuOpen(false);
+													}}
+													className={clsx(
+														"flex h-10 w-full cursor-pointer items-center justify-between gap-3 rounded-[10px] px-3 text-left font-sans text-[calc(14px*var(--ws-fs))] text-primary transition-colors hover:bg-primary/5",
+														kindFilter === key ? "font-semibold" : "font-medium",
+													)}
+												>
+													{t(`messages.${key}`)}
+													{kindFilter === key && <PhCheck size={16} weight="bold" className="text-gold" />}
+												</motion.button>
+											))}
+										</motion.div>
+									</>
+								)}
+							</AnimatePresence>
+						</div>
+						{/* Message settings, where the messages are (owner
+						    2026-09-22). Hard right of the title; a bare 36px glyph
+						    in the phone bar, the 40px ringed circle from md. */}
+						<motion.button
 							type="button"
-							onClick={openVivid}
-							aria-label={t("messages.askVivid")}
-							title={t("messages.askVivid")}
-							className="ml-auto flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-pill bg-primary/5 ring-1 ring-inset ring-hairline transition-colors hover:bg-primary/10 md:hidden"
+							{...press}
+							onClick={() => setMsgSettingsOpen(true)}
+							aria-label="Message settings"
+							className="flex md:ml-auto size-9 md:size-10 shrink-0 cursor-pointer items-center justify-center rounded-pill text-primary transition-colors md:bg-primary/5 md:ring-1 md:ring-inset md:ring-hairline hover:bg-primary/10"
 						>
-							<VividOrb size={24} speed={0.7} />
-						</button>
+							<RiSettings3Line size={19} />
+						</motion.button>
+						{/* Phones: compose (and Vivid, in its menu) live here
+						    instead of the floating stack (see the FAB block above). */}
 						<motion.button
 							type="button"
 							{...press}
 							onClick={() => setFabOpen((v) => !v)}
 							aria-expanded={fabOpen}
 							aria-label={t("messages.newChat")}
-							className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-pill bg-brand text-brand-on transition-colors hover:bg-brand-active md:hidden"
+							className="flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-pill bg-brand text-brand-on transition-colors hover:bg-brand-active md:hidden"
 						>
-							{fabOpen ? <RiCloseLine size={20} /> : <RiChatNewLine size={19} />}
-						</motion.button>
-						{/* Message settings, where the messages are (owner
-						    2026-09-22). Hard right of the title, a 40px target. */}
-						<motion.button
-							type="button"
-							{...press}
-							onClick={() => setMsgSettingsOpen(true)}
-							aria-label="Message settings"
-							className="flex md:ml-auto h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-pill bg-primary/5 text-primary ring-1 ring-inset ring-hairline transition-colors hover:bg-primary/10"
-						>
-							<RiSettings3Line size={19} />
+							{fabOpen ? <RiCloseLine size={18} /> : <RiChatNewLine size={17} />}
 						</motion.button>
 						{/* Pinned open beside a chat: fold back into the rail. */}
 						{activeConversation && (
@@ -3405,8 +3450,20 @@ export const MessageBox = ({
 								<motion.div
 									key="fab-options-phone"
 									{...menuStagger("top-right")}
-									className="absolute right-4 top-[60px] z-30 flex min-w-[200px] flex-col rounded-2xl bg-surface p-1.5 shadow-pop ring-1 ring-inset ring-hairline md:hidden"
+									className="absolute right-4 top-[54px] z-30 flex min-w-[200px] flex-col rounded-2xl bg-surface p-1.5 shadow-pop ring-1 ring-inset ring-hairline md:hidden"
 								>
+									<motion.button
+										variants={staggerItem}
+										type="button"
+										onClick={() => {
+											setFabOpen(false);
+											openVivid();
+										}}
+										className="flex h-11 w-full cursor-pointer items-center gap-3 rounded-[10px] px-3 text-left font-sans text-[calc(14px*var(--ws-fs))] font-medium text-primary transition-colors hover:bg-primary/5"
+									>
+										<VividOrb size={18} speed={0.7} />
+										{t("messages.askVivid")}
+									</motion.button>
 									<motion.button
 										variants={staggerItem}
 										type="button"
@@ -3438,7 +3495,7 @@ export const MessageBox = ({
 					<div className="relative">
               <RiSearchLine
                 size={16}
-                className="absolute left-4 top-1/2 -translate-y-1/2 text-muted"
+                className="pointer-events-none absolute left-3.5 top-1/2 size-[18px] -translate-y-1/2 text-muted md:left-4 md:size-4"
               />
 						<input
 							type="text"
@@ -3453,7 +3510,8 @@ export const MessageBox = ({
 							// active chat chip — one fill across the header.
 							// DS search field: the field wash and its hairline, the
 							// gold focus border and halo.
-							className="h-11 w-full rounded-pill border border-[color:var(--cx-field-border)] bg-[var(--cx-field)] pl-11 pr-4 text-base text-primary outline-none transition-[border-color,box-shadow,background-color] placeholder:text-muted hover:bg-[var(--cx-field-hover)] focus:border-[color:var(--cx-focus-border)] focus:[box-shadow:var(--cx-focus-halo)] sm:text-[calc(14px*var(--ws-fs))]"
+							// 40px on a phone (owner 2026-12-05: phone fields were too big).
+							className="h-10 md:h-11 w-full rounded-pill border border-[color:var(--cx-field-border)] bg-[var(--cx-field)] pl-10 pr-3.5 md:pl-11 md:pr-4 text-base text-primary outline-none transition-[border-color,box-shadow,background-color] placeholder:text-muted hover:bg-[var(--cx-field-hover)] focus:border-[color:var(--cx-focus-border)] focus:[box-shadow:var(--cx-focus-halo)] sm:text-[calc(14px*var(--ws-fs))]"
 						/>
 					</div>
 					{/* The scope of the list, offered at the one moment a person
@@ -4589,7 +4647,7 @@ export const MessageBox = ({
 												? `Caption for item ${attachments.findIndex((a) => a.id === selectedAtt.id) + 1} of ${attachments.length}`
 												: "Add a caption…"
 										}
-										className="mt-2 w-full rounded-[7px] bg-transparent px-1.5 py-1 font-sans text-[calc(13px*var(--ws-fs))] text-primary outline-none placeholder:text-subtle"
+										className="mt-2 w-full rounded-[7px] bg-transparent px-1.5 py-1 font-sans text-[length:max(16px,calc(13px*var(--ws-fs)))] md:text-[calc(13px*var(--ws-fs))] text-primary outline-none placeholder:text-subtle"
 									/>
 								)}
 							</motion.div>

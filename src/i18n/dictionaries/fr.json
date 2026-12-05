@@ -985,5 +985,9 @@
   "bm.ov.step2Title": "Mettez-vous d’accord",
   "bm.ov.step2Body": "Le créateur accepte, refuse ou fait une contre-offre. Chaque étape est consignée dans la salle de l’accord.",
   "bm.ov.step3Title": "Payé au fil de la diffusion",
-  "bm.ov.step3Body": "L’argent est placé sous séquestre et réglé période par période pendant la diffusion."
+  "bm.ov.step3Body": "L’argent est placé sous séquestre et réglé période par période pendant la diffusion.",
+  "header.subscribe": "S’abonner",
+  "header.notifSettings": "Paramètres des notifications",
+  "header.feedSettings": "Paramètres du fil et des sujets",
+  "header.chatFilter": "Afficher les discussions"
 }

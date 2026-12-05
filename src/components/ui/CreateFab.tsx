@@ -38,6 +38,12 @@ import { useT } from "@/i18n/client";
 import { DUR, EASE, press, snappySpring } from "@/lib/motion-presets";
 import clsx from "clsx";
 import { navCollapsedAtom } from "@/components/MobileBottomNav";
+import {
+  fabShownAtom,
+  navShownAtom,
+  phoneDock,
+  roomPillShownAtom,
+} from "@/lib/phone-dock";
 
 /**
  * The create FAB — one floating entry point for everything you can make:
@@ -82,6 +88,9 @@ export function CreateFab() {
   // tab bar (64px bar + a 12px gap) and drops level with the bar's folded
   // circle when you scroll down.
   const navCollapsed = useAtomValue(navCollapsedAtom);
+  const navShown = useAtomValue(navShownAtom);
+  const roomPill = useAtomValue(roomPillShownAtom);
+  const setFabShown = useSetAtom(fabShownAtom);
 
   // Routes that bring their own full-screen chrome — no floating create.
   // Reading a post, the button steps aside with the bottom bar.
@@ -179,6 +188,21 @@ export function CreateFab() {
     mq.addEventListener("change", sync);
     return () => mq.removeEventListener("change", sync);
   }, []);
+  // The phone bottom stack (lib/phone-dock, owner 2026-12-05): the + rides
+  // above the open bar, level with the minimised voice room's pill when one
+  // is showing (the pill leaves it a lane, so nothing overlaps), and drops
+  // level with the folded circle.
+  const fabOnPhone = phone && !immersive && visible;
+  useEffect(() => {
+    setFabShown(fabOnPhone);
+    return () => setFabShown(false);
+  }, [fabOnPhone, setFabShown]);
+  const dock = phoneDock({
+    navShown,
+    folded: navCollapsed,
+    fab: fabOnPhone,
+    room: roomPill,
+  });
   const closeFan = useCallback(() => setOpen(false), []);
   useOverlayDismiss(open, closeFan);
 
@@ -247,7 +271,7 @@ export function CreateFab() {
       {!immersive && (
       <motion.div
         initial={false}
-        animate={{ y: phone && !navCollapsed ? -76 : 0 }}
+        animate={{ y: phone ? -dock.fabLift : 0 }}
         transition={reduced ? { duration: 0 } : snappySpring}
         // On a phone the plus sits 12px off the bottom edge above the safe
         // area, lifted over the full tab bar and level with its folded
@@ -255,6 +279,10 @@ export function CreateFab() {
         // The fan rides at z-modal while open so it clears the shared scrim
         // (also z-modal, but earlier in the DOM); closed, it drops back to
         // z-dropdown so real modals stack over it.
+        // Menus treat the + as an obstacle on a phone (lib/dropdown-place).
+        data-ws-dock={phone ? "" : undefined}
+        // And on a desktop, as a floating piece (lib/dropdown-place).
+        data-ws-float={phone ? undefined : ""}
         className={clsx(
           "fixed bottom-[calc(var(--ws-safe-bottom)+12px)] right-4 md:bottom-6 md:right-6 flex flex-col items-end gap-3",
           open ? "z-modal" : "z-dropdown",

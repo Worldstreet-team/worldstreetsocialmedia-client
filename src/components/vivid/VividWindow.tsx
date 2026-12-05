@@ -1,5 +1,6 @@
 "use client";
 
+import { HeaderIconButton, MobileHeader } from "@/components/layout/MobileHeader";
 import clsx from "clsx";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
@@ -590,7 +591,22 @@ export function VividWindow() {
 		// sits in the middle of it (owner 2026-10-16: "take over the side rail,
 		// just it in the middle").
 		<div className="relative mx-auto flex min-h-dvh w-full max-w-[780px] flex-col pb-nav md:pb-0">
-			<header className="sticky top-0 z-sticky flex h-16 shrink-0 items-center gap-1 bg-page px-3 sm:px-4">
+			{/* Phones (owner 2026-12-05, X's header): "Vivid" in the global bar
+			    with your chats and New chat on its right; this header is md+. */}
+			<MobileHeader
+				title="Vivid"
+				right={
+					<>
+						<HeaderIconButton onClick={() => setHistoryOpen(true)} label="Your chats">
+							<I.IconHistory size={20} />
+						</HeaderIconButton>
+						<HeaderIconButton onClick={chat.newChat} disabled={empty} label="New chat">
+							<I.IconCompose size={20} />
+						</HeaderIconButton>
+					</>
+				}
+			/>
+			<header className="sticky top-0 z-sticky hidden h-16 shrink-0 items-center gap-1 bg-page px-3 sm:px-4 md:flex">
 				<IconButton label="Your chats" onClick={() => setHistoryOpen(true)} className={HEADER_BTN}>
 					<I.IconHistory size={20} />
 				</IconButton>
@@ -838,7 +854,7 @@ export function Composer({
 				placeholder={hero ? "Ask Vivid anything" : "Ask a follow-up"}
 				className={clsx(
 					"w-full resize-none bg-transparent font-sans text-primary outline-none placeholder:text-muted",
-					hero ? "min-h-[48px] text-[calc(17px*var(--ws-fs))] leading-relaxed" : "min-h-[26px] text-base sm:text-[calc(15.5px*var(--ws-fs))]",
+					hero ? "min-h-[40px] text-base leading-relaxed sm:min-h-[48px] sm:text-[calc(17px*var(--ws-fs))]" : "min-h-[26px] text-base sm:text-[calc(15.5px*var(--ws-fs))]",
 				)}
 			/>
 			<div className="mt-1.5 flex items-center gap-1">

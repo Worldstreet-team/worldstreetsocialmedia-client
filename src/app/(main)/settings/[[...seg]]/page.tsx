@@ -1,5 +1,6 @@
 "use client";
 
+import { MobileHeader } from "@/components/layout/MobileHeader";
 import { mainScrollEl } from "@/lib/utils";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useAtom, useSetAtom } from "jotai";
@@ -309,6 +310,10 @@ export default function SettingsPage() {
 					valid ? "block" : "hidden lg:block",
 				)}
 			>
+				{/* Phones (owner 2026-12-05, X's header): the section's name sits
+				    in the global bar, so the bar below shrinks to the way back
+				    and the save receipt, and the h1 is md and up. */}
+				<MobileHeader title={valid ? t(activeDef.labelKey) : t("settings.title")} />
 				{/* A plain bar on the page colour (owner 2026-10-07): where you
 				    are on the left, the save receipt on the right. It stays
 				    put while the groups scroll under it. */}
@@ -319,11 +324,11 @@ export default function SettingsPage() {
 					{/* The prototype's `.vhead` size (owner 2026-12-03, round 3):
 					    56px, 8px 16px, md and up. Phones keep the Figma 64px bar
 					    (mobile first, owner 2026-12-04). */}
-					<div className="flex h-16 items-center gap-2 md:h-auto md:min-h-[56px] md:gap-3.5 md:py-2">
+					<div className="flex h-11 items-center gap-1 md:h-auto md:min-h-[56px] md:gap-3.5 md:py-2">
 						<Link
 							href="/settings"
 							aria-label="Back to settings"
-							className="flex h-10 w-10 shrink-0 items-center justify-center rounded-pill bg-primary/5 text-primary ring-1 ring-inset ring-hairline transition-colors hover:bg-primary/10 lg:hidden"
+							className="flex size-9 md:h-10 md:w-10 shrink-0 items-center justify-center rounded-pill bg-primary/5 text-primary ring-1 ring-inset ring-hairline transition-colors hover:bg-primary/10 lg:hidden"
 						>
 							<ArrowLeft className="h-5 w-5" />
 						</Link>
@@ -333,7 +338,7 @@ export default function SettingsPage() {
 						>
 							<Link
 								href="/settings"
-								className="hidden shrink-0 text-muted transition-colors hover:text-primary lg:inline"
+								className="hidden shrink-0 text-muted transition-colors hover:text-primary max-md:inline lg:inline"
 							>
 								{t("settings.title")}
 							</Link>
@@ -342,7 +347,7 @@ export default function SettingsPage() {
 								className="hidden h-4 w-4 shrink-0 text-subtle lg:block"
 								strokeWidth={2.25}
 							/>
-							<span aria-current="page" className="truncate font-medium text-primary">
+							<span aria-current="page" className="truncate font-medium text-primary max-md:hidden">
 								{valid ? t(activeDef.labelKey) : "Overview"}
 							</span>
 						</nav>
@@ -356,10 +361,10 @@ export default function SettingsPage() {
 				>
 					{valid && (
 						<motion.div {...reveal(0)}>
-							<h1 className="font-display text-[calc(17px*var(--ws-fs))] font-bold tracking-tight text-primary md:text-[calc(20px*var(--ws-fs))] md:tracking-[-0.01em]">
+							<h1 className="hidden font-display text-[calc(17px*var(--ws-fs))] font-bold tracking-tight text-primary md:block md:text-[calc(20px*var(--ws-fs))] md:tracking-[-0.01em]">
 								{t(activeDef.labelKey)}
 							</h1>
-							<p className="mt-2 max-w-[62ch] font-sans text-[calc(13px*var(--ws-fs))] leading-relaxed text-muted md:mt-0.5 md:text-[calc(12.5px*var(--ws-fs))] md:leading-snug">
+							<p className="max-w-[62ch] md:mt-2 font-sans text-[calc(13px*var(--ws-fs))] leading-relaxed text-muted md:mt-0.5 md:text-[calc(12.5px*var(--ws-fs))] md:leading-snug">
 								{activeDef.caption}
 							</p>
 						</motion.div>

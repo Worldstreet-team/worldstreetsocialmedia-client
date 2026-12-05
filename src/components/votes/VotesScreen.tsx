@@ -1,5 +1,6 @@
 "use client";
 
+import { MobileHeader } from "@/components/layout/MobileHeader";
 import { useBackWithFallback } from "@/lib/nav";
 import clsx from "clsx";
 import Link from "next/link";
@@ -94,7 +95,10 @@ export function VotesScreen() {
 		<div className="mx-auto min-h-dvh w-full max-w-[680px] pb-nav md:pb-10">
 			{/* Round-3 sizes from md up; phones keep the Figma page (mobile
 			    first, owner 2026-12-04). */}
-			<header className="sticky top-0 z-sticky flex items-center gap-3 bg-page px-4 py-3 md:min-h-[56px] md:gap-3.5 md:border-b md:border-hairline md:py-2">
+			{/* Phones (owner 2026-12-05, X's header): the title is in the
+			    global bar; this header (back, title, prize line) is md+. */}
+			<MobileHeader title="The Weekly Vote" />
+			<header className="sticky top-0 z-sticky hidden items-center gap-3 bg-page px-4 py-3 md:flex md:min-h-[56px] md:gap-3.5 md:border-b md:border-hairline md:py-2">
 				<button
 					type="button"
 					onClick={() => goBack("/")}

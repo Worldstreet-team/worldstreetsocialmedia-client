@@ -14,7 +14,7 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { Switch } from "@/components/ui/Switch";
-import { naturalHeight, placeFixed } from "@/lib/dropdown-place";
+import { naturalHeight, placeFixed, useDropFollow } from "@/lib/dropdown-place";
 import {
 	DUR,
 	EASE,
@@ -392,20 +392,23 @@ export function Select<V extends string | number>({
 			if (!triggerRef.current?.contains(t) && !menuRef.current?.contains(t))
 				close(false);
 		};
-		// The page behind scrolls away from a fixed menu, so a scroll closes
-		// it; a scroll INSIDE the menu is the list itself and is left alone.
-		const onScroll = (e: Event) => {
-			if (!menuRef.current?.contains(e.target as Node)) close(false);
-		};
 		document.addEventListener("pointerdown", onDown, true);
-		window.addEventListener("resize", place);
-		window.addEventListener("scroll", onScroll, true);
 		return () => {
 			document.removeEventListener("pointerdown", onDown, true);
-			window.removeEventListener("resize", place);
-			window.removeEventListener("scroll", onScroll, true);
 		};
 	}, [open, asSheet, place, close]);
+	// The menu follows its trigger through a scroll (owner 2026-12-05; it
+	// used to close on any scroll): the side is sticky and flips only when
+	// it stops fitting, and the trigger scrolled out of view closes it. A
+	// scroll INSIDE the menu is the list itself and is left alone.
+	useDropFollow(open && !asSheet, {
+		trigger: () => triggerRef.current,
+		panel: menuRef,
+		onMove: place,
+		onGone: () => close(false),
+	});
+	const sideRef = useRef<"below" | "above" | null>(null);
+	if (!open) sideRef.current = null;
 
 	// Focus lands on the chosen option, so arrows start from where you are.
 	useEffect(() => {
@@ -448,8 +451,14 @@ export function Select<V extends string | number>({
 	// estimate is replaced by the list's real height before the first paint.
 	const need = Math.min(MENU_MAX, menuH || options.length * 44 + 12);
 	const where = rect
-		? placeFixed(rect, MENU_W, need, { gap: 6, align: "end", minHeight: 120 })
+		? placeFixed(rect, MENU_W, need, {
+				gap: 6,
+				align: "end",
+				minHeight: 120,
+				current: sideRef.current,
+			})
 		: null;
+	if (where) sideRef.current = where.side;
 	const flip = where?.side === "above";
 	const menuMotion = menuStagger(flip ? "bottom-right" : "top-right", 0.018);
 

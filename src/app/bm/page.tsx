@@ -1,5 +1,6 @@
 "use client";
 
+import { HeaderIconButton, PhoneBar } from "@/components/layout/MobileHeader";
 import { useAuth } from "@clerk/nextjs";
 import { syncUrlIfStillOn } from "@/lib/url-sync";
 import axios from "axios";
@@ -564,8 +565,21 @@ export default function BmPage() {
 					activeId && "hidden md:flex",
 				)}
 			>
-				{/* Page header (TYPE-SPEC vhead): 17px on a phone, 20px from md. */}
-				<header className="flex min-h-16 shrink-0 items-center justify-between gap-3 px-4 pb-2 pt-[max(8px,var(--ws-safe-top))] md:px-5 md:pt-3">
+				{/* Phones (owner 2026-12-05, X's header): the shared phone bar,
+				    your picture (the drawer), "Business" centred and New
+				    booking as the brand + on the right. */}
+				<div className="shrink-0 pt-safe md:hidden">
+					<PhoneBar
+						title={t("nav.bm")}
+						right={
+							<HeaderIconButton onClick={() => setComposerOpen(true)} label="New booking" tone="brand">
+								<Plus size={16} weight="bold" />
+							</HeaderIconButton>
+						}
+					/>
+				</div>
+				{/* Page header (TYPE-SPEC vhead): 20px, md and up. */}
+				<header className="hidden min-h-16 shrink-0 items-center justify-between gap-3 px-4 pb-2 pt-[max(8px,var(--ws-safe-top))] md:flex md:px-5 md:pt-3">
 					<div className="min-w-0">
 						<h1 className="font-display text-[calc(17px*var(--ws-fs))] font-bold tracking-[-0.01em] text-primary md:text-[calc(20px*var(--ws-fs))]">
 							{t("nav.bm")}
@@ -1437,7 +1451,7 @@ function RequestQueue({
 										disabled={busy}
 										onClick={() => onAct(r._id, "decline")}
 										aria-label="Decline"
-										className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-pill bg-primary/5 text-muted ring-1 ring-inset ring-hairline transition-colors hover:bg-danger/10 hover:text-danger disabled:opacity-50"
+										className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-pill bg-primary/5 text-muted ring-1 ring-inset ring-hairline transition-colors hover:bg-danger/10 hover:text-danger disabled:opacity-50"
 									>
 										<X size={15} weight="bold" />
 									</motion.button>
@@ -2100,7 +2114,9 @@ function ThreadView({
 
 			{/* composer: ONE pill with the send inside — a row of loose parts
 			    reads as a toolbar; a composer is one object (Messages rule). */}
-			<div className="shrink-0 px-2 pt-2 pb-[max(10px,var(--ws-safe-bottom))] md:px-6 md:pb-4">
+			{/* Phones: the floating tab bar stays up on /bm, so the composer
+			    clears it (mobile round 2026-12-05: it sat under the bar). */}
+			<div className="shrink-0 px-2 pt-2 pb-nav md:px-6 md:pb-4">
 				<div className="flex min-w-0 items-end gap-1 rounded-[28px] bg-primary/5 py-1.5 pl-4 pr-1.5 ring-1 ring-inset ring-hairline transition-colors focus-within:bg-primary/10">
 					<textarea
 						value={draft}
@@ -2474,7 +2490,7 @@ function NewBookingSheet({
 										type="button"
 										onClick={() => setMediaUrl("")}
 										aria-label="Remove creative"
-										className="absolute right-2 top-2 flex h-9 w-9 cursor-pointer items-center justify-center rounded-pill bg-page/85 text-primary ring-1 ring-inset ring-hairline transition-colors hover:bg-page"
+										className="absolute right-2 top-2 flex h-10 w-10 cursor-pointer items-center justify-center rounded-pill bg-page/85 text-primary ring-1 ring-inset ring-hairline transition-colors hover:bg-page"
 									>
 										<X size={14} weight="bold" />
 									</button>
@@ -2537,7 +2553,7 @@ function NewBookingSheet({
 												type="button"
 												onClick={() => setCoverUrl("")}
 												aria-label="Remove cover"
-												className="absolute right-1.5 top-1.5 flex h-7 w-7 cursor-pointer items-center justify-center rounded-pill bg-page/85 text-primary"
+												className="absolute right-1.5 top-1.5 flex h-7 w-7 cursor-pointer items-center justify-center rounded-pill bg-page/85 text-primary after:absolute after:-inset-1.5 after:content-['']"
 											>
 												<X size={12} weight="bold" />
 											</button>

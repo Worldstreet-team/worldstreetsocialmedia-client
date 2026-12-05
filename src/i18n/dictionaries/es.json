@@ -985,5 +985,9 @@
   "bm.ov.step2Title": "Acordad las condiciones",
   "bm.ov.step2Body": "El creador acepta, rechaza o contraoferta. Cada paso queda registrado en la sala del acuerdo.",
   "bm.ov.step3Title": "Pagado mientras se emite",
-  "bm.ov.step3Body": "El dinero queda en depósito y se liquida periodo a periodo mientras el anuncio se muestra."
+  "bm.ov.step3Body": "El dinero queda en depósito y se liquida periodo a periodo mientras el anuncio se muestra.",
+  "header.subscribe": "Suscribirse",
+  "header.notifSettings": "Ajustes de notificaciones",
+  "header.feedSettings": "Ajustes de feed y temas",
+  "header.chatFilter": "Mostrar chats"
 }

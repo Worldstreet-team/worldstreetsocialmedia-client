@@ -760,8 +760,11 @@ export const MessageBubble = memo(function MessageBubble({
 								// face leads an incoming message (owner 2026-09-02;
 								// the old row-reverse painted it backwards).
 								isMe ? "order-1" : "order-3",
-								// Phones only: desktop gets the hover bar below.
-								"-mx-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-pill text-subtle transition hover:bg-primary/5 hover:text-muted md:hidden",
+								// Narrow windows with a mouse only: desktop gets the
+								// hover bar below, and a touch phone replies by swiping
+								// right or from the hold menu, so the 40px glyph beside
+								// every bubble was clutter there (owner 2026-12-05).
+								"-mx-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-pill text-subtle transition hover:bg-primary/5 hover:text-muted pointer-coarse:hidden md:hidden",
 							)}
 						>
 							<RiReplyLine size={14} />

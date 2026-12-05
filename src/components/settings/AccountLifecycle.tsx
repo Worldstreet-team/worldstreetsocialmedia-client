@@ -188,7 +188,7 @@ export function AccountLifecycle() {
 									value={confirmText}
 									onChange={(e) => setConfirmText(e.target.value)}
 									autoComplete="off"
-									className="mt-2 h-12 w-full rounded-xl border border-[var(--cx-field-border)] bg-[var(--cx-field)] px-4 font-sans text-[calc(15px*var(--ws-fs))] text-primary outline-none transition-[border-color,box-shadow] placeholder:text-muted focus:border-[var(--cx-focus-border)] focus:shadow-[var(--cx-focus-halo)]"
+									className="mt-2 h-10 w-full rounded-xl border border-[var(--cx-field-border)] bg-[var(--cx-field)] px-3.5 font-sans text-base md:h-12 md:px-4 md:text-[calc(15px*var(--ws-fs))] text-primary outline-none transition-[border-color,box-shadow] placeholder:text-muted focus:border-[var(--cx-focus-border)] focus:shadow-[var(--cx-focus-halo)]"
 									placeholder={user?.username ?? ""}
 								/>
 

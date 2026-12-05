@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { followUserDirect, unfollowUserDirect } from "@/lib/upload-direct";
 import { AnimatePresence, motion } from "framer-motion";
-import { Check } from "@phosphor-icons/react";
+import { Check, Checks, GearSix } from "@phosphor-icons/react";
+import { HeaderIconButton, HeaderIconLink } from "@/components/layout/MobileHeader";
 import { useAtom, useSetAtom } from "jotai";
 import { StateArt, type StateScene } from "@/components/ui/state-art/StateArt";
 import { HEADER_CHIP, PageHeader, SegTabs } from "@/components/ui/PageHeader";
@@ -271,6 +272,21 @@ export default function NotificationsPage() {
       <PageHeader
         title={t("nav.notifications")}
         sub={t("notif.eyebrow")}
+        // X's phone header (owner 2026-12-05): the title in the bar, the
+        // settings gear on the right; Mark all read rides beside it as a
+        // glyph while there is anything unread.
+        phoneRight={
+          <>
+            {totalUnread > 0 && (
+              <HeaderIconButton onClick={markAllRead} label={t("notif.markAllRead")}>
+                <Checks size={20} />
+              </HeaderIconButton>
+            )}
+            <HeaderIconLink href="/settings/notifications" label={t("header.notifSettings")}>
+              <GearSix size={20} />
+            </HeaderIconLink>
+          </>
+        }
         trailing={
           <AnimatePresence>
             {totalUnread > 0 && (
@@ -298,7 +314,7 @@ export default function NotificationsPage() {
             value={filter}
             onChange={setFilter}
             ariaLabel={t("nav.notifications")}
-            phone={{ className: "px-4 pb-3" }}
+            phone={{ className: "px-4 pb-2.5 pt-1" }}
           />
         }
       />

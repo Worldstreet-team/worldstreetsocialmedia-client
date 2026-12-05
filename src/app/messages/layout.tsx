@@ -1,4 +1,5 @@
 import { LeftSidebar } from "@/components/layout/LeftSidebar";
+import { MobileNavigation } from "@/components/layout/MobileNavigation";
 import { RouteTransitionMain } from "@/components/layout/useRouteTransition";
 import { MessagesFeatureTour } from "@/components/messages/MessagesFeatureTour";
 
@@ -18,6 +19,9 @@ export default function MessagesLayout({
 	return (
 		<div className="mx-auto flex min-h-dvh w-full max-w-[1316px]">
 			<LeftSidebar />
+			{/* The phone drawer alone (owner 2026-12-05): the inbox draws its
+			    own phone bar, whose avatar opens it. */}
+			<MobileNavigation bar={false} />
 			<div className="flex min-h-dvh min-w-0 flex-1 flex-col">
 				{/* Page transition on arrival from another page (owner
 				    2026-12-03, prototype port); moving between chats is a pane

@@ -79,11 +79,13 @@ export function SettingsNav({
 		);
 
 	return (
-		<div className="flex min-h-full flex-col gap-4 px-3 pb-4 pt-5 lg:px-4 lg:pt-7">
+		<div className="flex min-h-full flex-col gap-4 px-3 pb-4 pt-3 md:pt-5 lg:px-4 lg:pt-7">
 			{/* Masthead: title and master search. On a phone it also says
 			    whose settings these are; a desktop has the Overview for that. */}
 			<div className="flex flex-col gap-4">
-				<div className="flex items-center gap-3 px-2">
+				{/* Phones (owner 2026-12-05): "Settings" is in the global bar,
+				    and the bar's avatar already says whose; this row is md+. */}
+				<div className="hidden items-center gap-3 px-2 md:flex">
 					<div className="min-w-0 flex-1">
 						<h1 className="font-display text-[calc(17px*var(--ws-fs))] font-bold tracking-tight text-primary md:text-[calc(20px*var(--ws-fs))] md:tracking-[-0.01em]">
 							{t("settings.title")}
@@ -99,7 +101,7 @@ export function SettingsNav({
 				<label className="relative block">
 					<MagnifyingGlass
 						size={18}
-						className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted"
+						className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted md:left-4"
 					/>
 					<input
 						ref={inputRef}
@@ -129,7 +131,8 @@ export function SettingsNav({
 						aria-autocomplete="list"
 						placeholder={t("settings.search.placeholder")}
 						aria-label={t("settings.search.placeholder")}
-						className="h-11 w-full rounded-pill border border-[var(--cx-field-border)] bg-[var(--cx-field)] pl-11 pr-11 font-sans text-[calc(16px*var(--ws-fs))] text-primary md:text-[calc(15px*var(--ws-fs))] transition-[background-color,border-color,box-shadow] placeholder:text-muted hover:bg-[var(--cx-field-hover)] focus:border-[var(--cx-focus-border)] focus:shadow-[var(--cx-focus-halo)] focus:outline-none"
+						// 40px on a phone (owner 2026-12-05), 16px type there.
+						className="h-10 md:h-11 w-full rounded-pill border border-[var(--cx-field-border)] bg-[var(--cx-field)] pl-10 md:pl-11 pr-11 font-sans text-base text-primary md:text-[calc(15px*var(--ws-fs))] transition-[background-color,border-color,box-shadow] placeholder:text-muted hover:bg-[var(--cx-field-hover)] focus:border-[var(--cx-focus-border)] focus:shadow-[var(--cx-focus-halo)] focus:outline-none"
 					/>
 					{searching && (
 						<button

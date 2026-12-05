@@ -1293,7 +1293,7 @@ export default function StoryStudio({
               maxLength={CAPTION_MAX}
               rows={2}
               placeholder="Say something about it…"
-              className="w-full bg-transparent outline-none resize-none font-sans text-[calc(13px*var(--ws-fs))] leading-relaxed placeholder:text-subtle"
+              className="w-full bg-transparent outline-none resize-none font-sans text-[length:max(16px,calc(13px*var(--ws-fs)))] md:text-[calc(13px*var(--ws-fs))] leading-relaxed placeholder:text-subtle"
             />
             <div className="flex justify-end">
               <span
@@ -1412,7 +1412,7 @@ export default function StoryStudio({
                     setWatermarkText(e.target.value.slice(0, 40))
                   }
                   placeholder="Watermark text (default: your @handle)"
-                  className="mt-2 h-11 w-full rounded-pill glass-input px-4 font-sans text-[calc(12.5px*var(--ws-fs))] outline-none placeholder:glass-ink-faint"
+                  className="mt-2 h-10 md:h-11 w-full rounded-pill glass-input px-3.5 md:px-4 font-sans text-[length:max(16px,calc(12.5px*var(--ws-fs)))] md:text-[calc(12.5px*var(--ws-fs))] outline-none placeholder:glass-ink-faint"
                 />
               </motion.div>
             )}

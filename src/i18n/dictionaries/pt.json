@@ -985,5 +985,9 @@
   "bm.ov.step2Title": "Acertem os termos",
   "bm.ov.step2Body": "O criador aceita, recusa ou faz uma contraproposta. Cada passo fica registrado na sala do acordo.",
   "bm.ov.step3Title": "Pago enquanto roda",
-  "bm.ov.step3Body": "O dinheiro fica em custódia e é liquidado período a período enquanto o anúncio roda."
+  "bm.ov.step3Body": "O dinheiro fica em custódia e é liquidado período a período enquanto o anúncio roda.",
+  "header.subscribe": "Assinar",
+  "header.notifSettings": "Configurações de notificações",
+  "header.feedSettings": "Configurações de feed e tópicos",
+  "header.chatFilter": "Mostrar conversas"
 }

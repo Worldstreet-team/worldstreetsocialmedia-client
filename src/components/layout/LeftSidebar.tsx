@@ -7,12 +7,10 @@ import {
 	ArrowRight,
 	CaretDown,
 	Flame,
-	List,
 } from "@phosphor-icons/react";
 import clsx from "clsx";
 import { AnimatePresence, motion, useReducedMotionConfig } from "framer-motion";
 import {
-	collapse as collapseRegion,
 	navSlide,
 	pop,
 	staggerParent,
@@ -43,6 +41,7 @@ import {
 	WorldStreetTile,
 } from "@/components/layout/ProductSwitcher";
 import { useSidebarCollapsed } from "@/components/layout/sidebar-collapse";
+import { RailTips } from "@/components/layout/RailTips";
 import { useT } from "@/i18n/client";
 import { SafeAvatar } from "@/components/ui/SafeAvatar";
 
@@ -91,7 +90,7 @@ const HIDDEN = "pointer-events-none opacity-0 transition-opacity duration-[var(-
  * page ground. A hairline on its right edge, except in the (main) shell,
  * whose column draws its own (`edge={false}`).
  * Header: the product switcher (WorldSpace + chevron, opening the
- * WorldStreet grid) and the collapse control. Then the everyday
+ * WorldStreet grid). Then the everyday
  * destinations (Notifications among them, with its unread badge), "Your
  * WorldSpace", and at the foot Settings, the capsule back to the Hub and
  * the account row, in the prototype's order (owner 2026-12-03, prototype
@@ -99,11 +98,14 @@ const HIDDEN = "pointer-events-none opacity-0 transition-opacity duration-[var(-
  * round 3): the gold plus in the corner (`CreateFab`) appears once the
  * feed composer has scrolled away, and on every page without one.
  *
- * Collapsed, it is the 88px icon rail: every label becomes a tooltip and
- * stays the accessible name. On The Space (/live) the page frames the rail in
- * a fixed column, so it never collapses there. On Messages and Settings
- * it folds by itself (prototype port, owner 2026-12-03) without touching the
- * saved preference; expanding it there lasts until you leave that route.
+ * Collapsed, it is the 88px icon rail: every label becomes a custom tooltip
+ * (`RailTips`, owner 2026-12-05) and stays the accessible name. On The
+ * Space (/live) the page frames the rail in a fixed column, so it never
+ * collapses there. On Messages, Settings and a narrow window it folds by
+ * itself (prototype port, owner 2026-12-03). There is no manual
+ * collapse / expand control any more (owner 2026-12-05: "remove the
+ * hamburger icon for collapsing the sidebar, there's no need for it"); a
+ * `prefs.advanced.sidebarCollapsed` saved before that still applies.
  *
  * Nothing is re-laid out by a fold: icons sit 14px into a row in both
  * states and only the rail's side padding eases (12 to 20, so the folded
@@ -153,34 +155,17 @@ export function LeftSidebar({
 	const under = (base: string) => pathname === base || pathname.startsWith(`${base}/`);
 	const onSpace = under("/live");
 
-	const [collapsedPref, setCollapsed] = useSidebarCollapsed();
-	// Auto-fold: the route's own key, so moving between the two fold routes
-	// folds again. `expandedOn` is the person's "open it here anyway"; it is
-	// route-local and resets the moment the route changes (state adjusted
-	// during render, React's documented pattern), and it never writes
-	// `prefs.advanced.sidebarCollapsed`.
+	const [collapsedPref] = useSidebarCollapsed();
+	// Auto-fold on the routes with their own second column.
 	// Also folds on a narrow desktop (owner 2026-12-04, the prototype's
 	// ≤1260px rule): below 1280px the 276px sidebar + 660px column + 380px
 	// rail don't fit, and keeping the sidebar wide crushed the feed.
 	const narrow = useSyncExternalStore(subscribeNarrow, isNarrow, () => false);
 	const foldRoute =
 		AUTO_FOLD.find((r) => under(r)) ?? (narrow ? "narrow-window" : null);
-	const [expandedOn, setExpandedOn] = useState<string | null>(null);
-	if (expandedOn !== null && expandedOn !== foldRoute) setExpandedOn(null);
-	const expandedHere = foldRoute !== null && expandedOn === foldRoute;
-	const collapsed =
-		!onSpace && (collapsedPref || foldRoute !== null) && !expandedHere;
+	const collapsed = !onSpace && (collapsedPref || foldRoute !== null);
 	const fade = collapsed ? HIDDEN : SHOWN;
-
-	const collapseRail = () => {
-		// Expanded only for this visit: fold back, the saved choice untouched.
-		if (expandedHere) setExpandedOn(null);
-		else setCollapsed(true);
-	};
-	const expandRail = () => {
-		if (foldRoute !== null) setExpandedOn(foldRoute);
-		else setCollapsed(false);
-	};
+	const railRef = useRef<HTMLElement>(null);
 
 	// One wash per sidebar instance: the document can hold a second, hidden
 	// copy of the shell, and two washes sharing a layoutId would fly between
@@ -253,7 +238,7 @@ export function LeftSidebar({
 				href={href}
 				{...press(href)}
 				aria-label={collapsed ? label : undefined}
-				title={collapsed ? label : undefined}
+				data-tip={collapsed ? label : undefined}
 				aria-current={isActive ? "page" : undefined}
 				// The notification island points its notch at this row.
 				data-notif-anchor={item.link === "/notifications" ? "" : undefined}
@@ -318,6 +303,7 @@ export function LeftSidebar({
 
 	return (
 		<header
+			ref={railRef}
 			data-ws-rail=""
 			// The width animates on the DS curve; everything inside is laid out
 			// the same in both states, so only clipping and fades change.
@@ -327,7 +313,8 @@ export function LeftSidebar({
 				collapsed ? "w-[88px] px-5" : "w-[276px] pr-[18px] pl-3",
 			)}
 		>
-			{/* Header: the product switcher + the collapse control. The mark
+			<RailTips root={railRef} enabled={collapsed} />
+			{/* Header: the product switcher. The mark
 			    centres on the glyph column in either state, the rest fades.
 			    The prototype's `.logo`: the word at 22px, 4px above, 18px
 			    below (TYPE-SPEC). */}
@@ -339,13 +326,10 @@ export function LeftSidebar({
 					aria-haspopup="dialog"
 					aria-expanded={productsOpen}
 					aria-label={collapsed ? t("nav.switchProductLabel") : undefined}
-					title={collapsed ? t("nav.switchProduct") : undefined}
+					data-tip={collapsed ? t("nav.switchProduct") : undefined}
 					className={clsx(
-						// Sized so the 22px word, the mark and the caret fit
-						// beside the 36px collapse control in the 246px the
-						// padding leaves; the mark centres on the glyph column.
+						// The mark centres on the glyph column.
 						"flex h-10 min-w-0 max-w-full cursor-pointer items-center gap-1 overflow-hidden rounded-[14px] pl-2.5 pr-1.5 transition-colors hover:bg-primary/5",
-						!collapsed && "mr-9",
 					)}
 				>
 					{/* WorldSpace's own mark, the space helmet (owner 2026-10-15). */}
@@ -374,22 +358,6 @@ export function LeftSidebar({
 						/>
 					</span>
 				</button>
-				{/* Absolute, so it never takes width from the mark while the
-				    rail folds; it leaves the moment it is pressed. */}
-				{!collapsed && !onSpace && (
-					<button
-						type="button"
-						onClick={collapseRail}
-						aria-label={t("nav.collapseSidebar")}
-						title={t("nav.collapseSidebar")}
-						className={clsx(
-							"absolute right-0 top-0.5 flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-pill text-muted transition-colors hover:bg-primary/5 hover:text-primary",
-							fade,
-						)}
-					>
-						<List size={20} />
-					</button>
-				)}
 				<ProductSwitcher
 					anchor={productsRef}
 					open={productsOpen}
@@ -435,7 +403,7 @@ export function LeftSidebar({
 					href="/votes"
 					{...press("/votes")}
 					aria-label={collapsed ? "Votes" : undefined}
-					title={collapsed ? "Votes" : undefined}
+					data-tip={collapsed ? "Votes" : undefined}
 					aria-current={votesActive ? "page" : undefined}
 					style={{ animationDelay: "300ms" }}
 					className={rowClass(votesActive)}
@@ -489,7 +457,7 @@ export function LeftSidebar({
 					type="button"
 					onClick={() => setPremiumOpen(true)}
 					aria-label={collapsed ? t("nav.premium") : undefined}
-					title={collapsed ? t("nav.premium") : undefined}
+					data-tip={collapsed ? t("nav.premium") : undefined}
 					style={{ animationDelay: "420ms" }}
 					className={clsx(rowClass(false), "cursor-pointer text-left")}
 				>
@@ -500,36 +468,13 @@ export function LeftSidebar({
 				</button>
 			</nav>
 
-			{/* Foot: expand (rail only), Settings, the capsule back to the
+			{/* Foot: Settings, the capsule back to the
 			    Hub and the account row at the very bottom (owner 2026-12-03,
 			    prototype port). The Post button left in round 3. */}
 			<div
 				className="mt-3 flex shrink-0 animate-rise flex-col gap-1"
 				style={{ animationDelay: "450ms" }}
 			>
-				{/* The expand control opens its own height rather than
-				    appearing, so Settings above the Hub glides, never hops. */}
-				<AnimatePresence initial={false}>
-					{collapsed && (
-						<motion.div
-							key="expand"
-							// Height is not a transform, so MotionConfig would
-							// still play it: reduced motion cuts instead.
-							{...(reduced ? {} : collapseRegion)}
-							className="shrink-0 overflow-hidden"
-						>
-							<button
-								type="button"
-								onClick={expandRail}
-								aria-label={t("nav.expandSidebar")}
-								title={t("nav.expandSidebar")}
-								className="flex h-11 w-12 cursor-pointer items-center justify-center rounded-[14px] text-primary transition-colors hover:bg-primary/5"
-							>
-								<List size={20} />
-							</button>
-						</motion.div>
-					)}
-				</AnimatePresence>
 				{settings && renderItem(settings, 0, 450)}
 				{/* One capsule in both states: on the rail its padding, border
 				    and wash ease away and it settles to the bare tile. */}
@@ -538,7 +483,7 @@ export function LeftSidebar({
 					target="_blank"
 					rel="noopener noreferrer"
 					aria-label={collapsed ? t("nav.backToHubLabel") : undefined}
-					title={collapsed ? t("nav.backToHub") : undefined}
+					data-tip={collapsed ? t("nav.backToHub") : undefined}
 					className={clsx(
 						"group mt-2 flex items-center gap-3 overflow-hidden border transition-[padding,background-color,border-color,border-radius] duration-[var(--ws-motion-base)]",
 						collapsed
@@ -569,7 +514,10 @@ export function LeftSidebar({
 					</span>
 				</a>
 				{user && (
-					<div className={clsx("mt-1.5 shrink-0", collapsed && "px-1")}>
+					<div
+						className={clsx("mt-1.5 shrink-0", collapsed && "px-1")}
+						data-tip={collapsed && user.username ? `@${user.username}` : undefined}
+					>
 						<AccountMenu variant={collapsed ? "rail" : "row"} />
 					</div>
 				)}

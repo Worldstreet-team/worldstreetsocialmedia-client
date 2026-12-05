@@ -6,6 +6,7 @@ import { useId, type ReactNode } from "react";
 import { Badge } from "@/components/ui/Badge";
 import { Tabs } from "@/components/ui/Tabs";
 import { thumbSpring } from "@/lib/motion-presets";
+import { MobileHeader } from "@/components/layout/MobileHeader";
 
 /**
  * THE page title row (owner 2026-12-03, prototype port round 3): the
@@ -24,6 +25,13 @@ import { thumbSpring } from "@/lib/motion-presets";
  * 700 title (TYPE-SPEC "Phones") over a 13px muted line, the tabs inside, one hairline under the
  * whole header. `phoneTitle={false}` drops the title row on a phone, for a
  * page that shows its own scrolling title above (Explore).
+ *
+ * Since 2026-12-05 (owner, after X's iOS app) a phone shows the title in the
+ * global phone bar instead (`MobileHeader`), with `phoneRight` as the bar's
+ * right side; this header keeps only its `children` and `tabs` on a phone
+ * and disappears there when it has neither. `trailing` is md and up; pass
+ * its phone twin as `phoneRight`. `phoneTitle={false}` opts out of the bar
+ * too (the page claims it itself).
  */
 export function PageHeader({
   title,
@@ -34,6 +42,8 @@ export function PageHeader({
   tabs,
   sticky = true,
   phoneTitle = true,
+  phoneRight,
+  phoneChildren = true,
   className,
 }: {
   title: ReactNode;
@@ -44,30 +54,32 @@ export function PageHeader({
   tabs?: ReactNode;
   sticky?: boolean;
   phoneTitle?: boolean;
+  phoneRight?: ReactNode;
+  /** false: `children` are md and up (Explore's search moved to the bar). */
+  phoneChildren?: boolean;
   className?: string;
 }) {
   return (
+    <>
+    {phoneTitle && <MobileHeader title={title} right={phoneRight} />}
     <header
       className={clsx(
         "border-b border-hairline bg-page md:border-b-0",
         sticky && "sticky top-0 z-sticky",
+        // Nothing left on a phone once the title is in the bar.
+        (!children || !phoneChildren) && !tabs && "hidden md:block",
         className,
       )}
     >
       <div
         className={clsx(
-          "flex flex-col px-4",
-          phoneTitle ? "min-h-16 justify-center py-3" : "pb-3 pt-3",
+          "flex-col px-4 pb-3 pt-3",
+          children && phoneChildren ? "flex" : "hidden md:flex",
           "md:min-h-0 md:justify-start md:gap-2.5 md:border-b md:border-hairline md:pt-2",
           children ? "md:pb-3" : "md:pb-2",
         )}
       >
-        <div
-          className={clsx(
-            "items-center gap-3 md:flex md:min-h-10 md:gap-3.5",
-            phoneTitle ? "flex" : "hidden",
-          )}
-        >
+        <div className="hidden items-center md:flex md:min-h-10 md:gap-3.5">
           {leading}
           <div className="min-w-0 flex-1">
             <h1 className="font-display text-[calc(17px*var(--ws-fs))] font-bold leading-tight text-primary md:truncate md:font-sans md:text-[calc(20px*var(--ws-fs))] md:font-bold md:tracking-[-0.01em]">
@@ -85,6 +97,7 @@ export function PageHeader({
       </div>
       {tabs}
     </header>
+    </>
   );
 }
 

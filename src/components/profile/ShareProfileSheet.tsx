@@ -327,12 +327,12 @@ export function ShareProfileSheet({
 							<section>
 								<h3 className={label13}>{t("share.sendTo")}</h3>
 								<div className="relative mt-2">
-									<Search className="absolute left-4 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-muted" />
+									<Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted sm:left-4 sm:h-[18px] sm:w-[18px]" />
 									<input
 										value={q}
 										onChange={(e) => setQ(e.target.value)}
 										placeholder={t("share.searchPeople")}
-										className="h-12 w-full rounded-pill border border-[var(--cx-field-border)] bg-[var(--cx-field)] pl-11 pr-4 text-base text-primary outline-none transition-[border-color,box-shadow] placeholder:text-subtle focus:border-[var(--cx-focus-border)] focus:shadow-[var(--cx-focus-halo)] sm:text-[calc(15px*var(--ws-fs))]"
+										className="h-10 w-full rounded-pill border border-[var(--cx-field-border)] bg-[var(--cx-field)] pl-10 pr-4 text-base sm:h-12 sm:pl-11 text-primary outline-none transition-[border-color,box-shadow] placeholder:text-subtle focus:border-[var(--cx-focus-border)] focus:shadow-[var(--cx-focus-halo)] sm:text-[calc(15px*var(--ws-fs))]"
 									/>
 								</div>
 

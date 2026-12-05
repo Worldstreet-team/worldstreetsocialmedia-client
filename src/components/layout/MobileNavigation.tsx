@@ -1,6 +1,6 @@
 "use client";
 
-import { useAtomValue } from "jotai";
+import { useAtom, useAtomValue, useSetAtom } from "jotai";
 import { userAtom } from "@/store/user.atom";
 import { useClerk } from "@clerk/nextjs";
 import { useAppPathname } from "@/i18n/useAppPathname";
@@ -14,8 +14,6 @@ import {
 } from "@/lib/motion-presets";
 import {
 	ArrowRight,
-	List,
-	MonitorPlay,
 	Moon,
 	SignOut,
 	Sun,
@@ -43,6 +41,12 @@ import {
 	unreadNotificationsCountAtom,
 } from "@/store/ui.atom";
 import { SafeAvatar } from "@/components/ui/SafeAvatar";
+import {
+	mobileDrawerOpenAtom,
+	mobileHeaderClaimsAtom,
+	mobileHeaderSlotsAtom,
+} from "@/store/mobileHeader.atom";
+import { PhoneAvatarButton, SubscribeButton } from "@/components/layout/MobileHeader";
 
 /** The DS icon button: a 40px circle on a hairline ring. */
 const CIRCLE =
@@ -60,7 +64,12 @@ const DRAWER_ORDER = [
 	"nav.settings",
 ];
 
-export function MobileNavigation() {
+/**
+ * `bar={false}` mounts the drawer alone, for the shells that draw their own
+ * phone bar (Messages, Business, Studio) with `PhoneBar`, whose avatar
+ * opens this same drawer through `mobileDrawerOpenAtom`.
+ */
+export function MobileNavigation({ bar = true }: { bar?: boolean } = {}) {
 	const t = useT();
 	const user = useAtomValue(userAtom);
 	const unreadCount = useAtomValue(unreadMessagesCountAtom);
@@ -70,7 +79,19 @@ export function MobileNavigation() {
 	const { resolvedTheme, setTheme } = useTheme();
 	const [mounted, setMounted] = useState(false);
 	const pathname = useAppPathname();
-	const [isOpen, setIsOpen] = useState(false);
+	const [isOpen, setIsOpen] = useAtom(mobileDrawerOpenAtom);
+	const claims = useAtomValue(mobileHeaderClaimsAtom);
+	const setSlots = useSetAtom(mobileHeaderSlotsAtom);
+	// The page-owned slots (see MobileHeader). Callback refs so a page that
+	// mounted first still finds them the moment the bar exists.
+	const centerRef = useCallback(
+		(el: HTMLDivElement | null) => setSlots((s) => ({ ...s, center: el })),
+		[setSlots],
+	);
+	const rightRef = useCallback(
+		(el: HTMLDivElement | null) => setSlots((s) => ({ ...s, right: el })),
+		[setSlots],
+	);
 	const [langOpen, setLangOpen] = useState(false);
 	const [productsOpen, setProductsOpen] = useState(false);
 	// The Products row: where the wheel's blur spreads from.
@@ -82,12 +103,12 @@ export function MobileNavigation() {
 	// Close sidebar on route change
 	useEffect(() => {
 		setIsOpen(false);
-	}, [pathname]);
+	}, [pathname, setIsOpen]);
 
 	// Escape and the body scroll lock are the overlay grammar's job now; the
 	// scrim catches the outside tap. The hand-rolled overflow effect that used
 	// to live here did half of that and left Escape unhandled.
-	const closeDrawer = useCallback(() => setIsOpen(false), []);
+	const closeDrawer = useCallback(() => setIsOpen(false), [setIsOpen]);
 	useOverlayDismiss(isOpen, closeDrawer);
 
 	if (!user) return null;
@@ -117,54 +138,35 @@ export function MobileNavigation() {
 		<>
 			{/* Frosted, no rule under it (owner 2026-10-16): the bar, the stories
 			    and the tabs read as one glass top, cleanly. */}
-			<header className="fixed top-0 left-0 right-0 pt-safe bg-page/80 backdrop-blur-xl backdrop-saturate-150 z-sticky md:hidden">
-				{/* The Figma feed header: a menu circle on the left, the brand
-				    centred, the actions as circles on the right. Every circle is
-				    the DS icon button (40px, hairline ring, 20px glyph). */}
-				<div className="relative flex h-14 items-center justify-between px-4">
-					{/* Like X (owner 2026-12-04): your own picture opens the
-					    drawer, where a menu circle used to sit. */}
-					<button
-						type="button"
-						onClick={() => setIsOpen(true)}
-						aria-label="Open navigation menu"
-						className="relative size-9 shrink-0 cursor-pointer overflow-hidden rounded-pill bg-raised transition-opacity active:opacity-80"
-					>
-						{user?.avatar ? (
-							<SafeAvatar src={user.avatar} className="object-cover" alt="" />
-						) : (
-							<span className="flex size-full items-center justify-center">
-								<List size={20} />
-							</span>
+			{bar && (
+			<header data-ws-float="" className="fixed top-0 left-0 right-0 pt-safe bg-page/80 backdrop-blur-xl backdrop-saturate-150 z-sticky md:hidden">
+				{/* X's phone header (owner 2026-12-05): your picture on the left
+				    never changes and opens the drawer; the centre and the right
+				    are the page's (`<MobileHeader>` portals into the two slots).
+				    Nothing claimed = Home: the WorldSpace helmet centred and
+				    Subscribe on the right, where The Space used to sit ("remove
+				    the Space live logo on the top-right, replace it with the
+				    Subscribe button"); The Space stays in the drawer. 56px. */}
+				<div className="relative flex h-14 items-center gap-3 px-4">
+					<PhoneAvatarButton />
+					<div ref={centerRef} className="flex min-w-0 flex-1 items-center">
+						{claims === 0 && (
+							<Link
+								href="/"
+								aria-label="WorldSpace home"
+								className="absolute left-1/2 top-1/2 flex size-10 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-pill transition-colors active:bg-primary/10"
+							>
+								{/* eslint-disable-next-line @next/next/no-img-element */}
+								<img src="/images/worldspace-mark.png" alt="" width={30} height={30} className="size-[30px] rounded-[8px] object-cover" />
+							</Link>
 						)}
-					</button>
-
-					{/* The WorldSpace helmet alone, centred, like X's mark (owner
-					    2026-12-04): the same mark the desktop lockup leads with.
-					    Absolute so it stays centred however wide the actions grow. */}
-					<Link
-						href="/"
-						aria-label="WorldSpace home"
-						className="absolute left-1/2 -translate-x-1/2 flex size-11 items-center justify-center rounded-pill active:bg-primary/10 transition-colors"
-					>
-						{/* eslint-disable-next-line @next/next/no-img-element */}
-						<img src="/images/worldspace-mark.png" alt="" width={32} height={32} className="size-8 rounded-[9px] object-cover" />
-					</Link>
-
-					{/* The Space, where Vivid and the bell used to sit (owner
-					    2026-12-05: "remove the notification bell"). The bell and
-					    Vivid are tabs in the bottom bar now; The Space left the
-					    bar, so it stays one tap away up here (and in the
-					    drawer). */}
-					<Link
-						href="/live"
-						aria-label={t("nav.videos")}
-						className={CIRCLE}
-					>
-						<MonitorPlay size={20} aria-hidden />
-					</Link>
+					</div>
+					<div ref={rightRef} className="flex shrink-0 items-center gap-1">
+						{claims === 0 && <SubscribeButton />}
+					</div>
 				</div>
 			</header>
+			)}
 
 			{/* The navigation drawer, on the standard overlay grammar. It used to
 			    be an always-mounted left drawer with its own scrim, its own CSS

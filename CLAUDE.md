@@ -164,6 +164,24 @@ performance notes below still hold.
 - **Reference pack** (git-ignored, local only): `design-ref/REDESIGN-BRIEF.md`,
   `design-ref/FIGMA-SPEC.md`, `design-ref/figma/**` (655 captures; the Figma
   is view-only and the MCP cannot read it), `design-ref/ds/` (DS CSS).
+- **Phone chrome round (owner 2026-12-05):** the phone header is X's: your
+  avatar left (drawer) always, centre/right set per page through
+  `<MobileHeader title center right />` (`layout/MobileHeader.tsx`,
+  `store/mobileHeader.atom.ts`; `PhoneBar` for shells with their own header;
+  `PageHeader` hands its title over on phones). Home = helmet + Subscribe
+  (Premium sheet); no bell. Tab bar = one pill of five icons (Home, Explore,
+  Vivid, Notifications, Messages) that folds to the active icon on scroll
+  down (`navCollapsedAtom`); the + and the minimised voice-room pill share
+  one layout (`lib/phone-dock.ts`). Phone inputs are 40px with 16px text.
+  Post rows on phones show Like/Reply/Repost; Save/Share/views live in ⋯.
+  Dropdowns place through `lib/dropdown-place.ts` + `useDropFollow`: they
+  flip by room, follow scroll, close when the trigger leaves, and treat
+  `[data-ws-dock]` (bottom docks) and `[data-ws-float]` (sticky headers) as
+  obstacles; keep those attributes. Desktop: no sidebar collapse button;
+  the folded rail has custom tooltips (`layout/RailTips.tsx`, `data-tip`).
+  Stories fold while a post is open at every width. The Pulse hides under
+  the drawer and dialogs. The voice room's mic request is "Request mic"
+  (icons only on phones). The Space like is a toggle (GET/POST/DELETE).
 - **Mobile first (owner 2026-12-04):** phones follow the Greatness Figma; the
   desktop prototype sizes (TYPE-SPEC) apply from md up.
 

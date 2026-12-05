@@ -1,5 +1,6 @@
 "use client";
 
+import { PhoneAvatarButton } from "@/components/layout/MobileHeader";
 import { useBackWithFallback } from "@/lib/nav";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -194,18 +195,15 @@ export function StudioShell({ children }: { children: React.ReactNode }) {
 					{/* Mobile bar: back + title + section chips. */}
 					<motion.header
 						layoutRoot
-						className="sticky top-0 z-sticky border-b border-hairline bg-page px-4 pb-3 pt-3 md:hidden"
+						data-ws-float=""
+						className="sticky top-0 z-sticky border-b border-hairline bg-page px-4 pb-3 pt-safe md:hidden"
 					>
-						<div className="flex items-center gap-2">
-							<Link
-								href="/"
-						onClick={(e) => { e.preventDefault(); goBack("/"); }}
-								aria-label={t("studio.back")}
-								className="flex h-10 w-10 items-center justify-center rounded-pill border border-hairline text-primary transition-colors hover:bg-primary/5"
-							>
-								<ArrowLeft size={20} />
-							</Link>
-							<h1 className="min-w-0 flex-1 font-display text-[calc(18px*var(--ws-fs))] font-semibold">
+						{/* X's phone header (owner 2026-12-05): your picture on the
+						    left (the app drawer, which is also the way back to the
+						    socials) and the section's name centred, 56px. */}
+						<div className="relative flex h-14 items-center gap-2">
+							<PhoneAvatarButton />
+							<h1 className="pointer-events-none absolute left-1/2 top-1/2 max-w-[calc(100%-120px)] -translate-x-1/2 -translate-y-1/2 font-display text-[calc(17px*var(--ws-fs))] font-bold">
 								<AnimatePresence mode="wait" initial={false}>
 									<motion.span
 										key={current.key}
@@ -221,7 +219,7 @@ export function StudioShell({ children }: { children: React.ReactNode }) {
 						    has to account for that offset. */}
 						<motion.div
 							layoutScroll
-							className="mt-3 flex items-center gap-2 overflow-x-auto [scrollbar-width:none]"
+							className="mt-1 flex items-center gap-2 overflow-x-auto [scrollbar-width:none]"
 						>
 							{allItems.map(({ href, key, Icon }) => (
 								<Link

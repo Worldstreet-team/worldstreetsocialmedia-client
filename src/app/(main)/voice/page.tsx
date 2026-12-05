@@ -1,5 +1,6 @@
 "use client";
 
+import { HeaderIconButton, MobileHeader } from "@/components/layout/MobileHeader";
 import {
   CalendarBlank,
   CaretDown,
@@ -762,14 +763,35 @@ function VoiceDirectory() {
     // cards) beside Later (one hairline box of date-tiled rows). One column
     // on a phone in the Figma order, 16px gutters; 24 to 32px rhythm above.
     <div className="w-full min-w-0 px-4 pb-nav pt-4 md:px-6 md:pb-12 md:pt-7 lg:px-8">
+      {/* Phones (owner 2026-12-05, X's header): "Space Voice" in the global
+          bar with settings and New space as its right actions; the hero's
+          eyebrow and title are md and up, the live counts and the compact
+          search stay. */}
+      <MobileHeader
+        title={t("nav.voice")}
+        right={
+          <>
+            <HeaderIconButton onClick={() => setSettingsOpen(true)} label={t("voice.settingsLabel")}>
+              <GearSix size={20} />
+            </HeaderIconButton>
+            <HeaderIconButton
+              onClick={() => setCreating(true)}
+              label={t("voice.create")}
+              tone="brand"
+            >
+              <Plus size={18} weight="bold" />
+            </HeaderIconButton>
+          </>
+        }
+      />
       {/* ── Hero ───────────────────────────────────────────────────── */}
-      <header className="flex flex-wrap items-end gap-x-6 gap-y-4">
+      <header className="flex flex-wrap items-end gap-x-6 gap-y-3 md:gap-y-4">
         <div className="min-w-0 flex-1 basis-[260px]">
-          <span className="flex items-center gap-1.5 font-sans text-[calc(13px*var(--ws-fs))] font-semibold text-muted">
+          <span className="hidden items-center gap-1.5 font-sans text-[calc(13px*var(--ws-fs))] font-semibold text-muted md:flex">
             <Waveform size={15} weight="bold" className="text-gold" />
             {t("voice.eyebrow")}
           </span>
-          <h1 className="mt-1.5 flex flex-wrap items-center gap-2.5 font-display text-[calc(22px*var(--ws-fs))] font-bold leading-tight tracking-[-0.02em] text-primary md:text-[calc(28px*var(--ws-fs))]">
+          <h1 className="mt-1.5 hidden flex-wrap items-center gap-2.5 font-display md:flex text-[calc(22px*var(--ws-fs))] font-bold leading-tight tracking-[-0.02em] text-primary md:text-[calc(28px*var(--ws-fs))]">
             {t("voice.heroTitle")}
             {demo && (
               <span className="rounded-pill bg-warning-chip px-2 py-0.5 font-sans text-[calc(10px*var(--ws-fs))] font-semibold uppercase tracking-[0.08em] text-warning">
@@ -780,10 +802,10 @@ function VoiceDirectory() {
           {/* What is on, in numbers: live, upcoming and how soon the next
               room starts. Never a guess: nothing until the listing lands. */}
           {showSkeleton ? (
-            <span aria-hidden className="mt-2 block skeleton h-3.5 w-48 rounded-pill" />
+            <span aria-hidden className="block skeleton h-3.5 w-48 rounded-pill md:mt-2" />
           ) : (
             !offline && (
-              <p className="mt-2 flex flex-wrap items-center gap-x-1.5 gap-y-1 font-sans text-[calc(13px*var(--ws-fs))] text-muted md:text-[calc(14px*var(--ws-fs))]">
+              <p className="flex md:mt-2 flex-wrap items-center gap-x-1.5 gap-y-1 font-sans text-[calc(13px*var(--ws-fs))] text-muted md:text-[calc(14px*var(--ws-fs))]">
                 <span className="flex items-center gap-1.5">
                   <span
                     aria-hidden
@@ -814,7 +836,7 @@ function VoiceDirectory() {
           <label className="relative block min-w-0 flex-1 md:w-[280px] md:flex-none">
             <MagnifyingGlass
               size={16}
-              className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted"
+              className="pointer-events-none absolute left-3.5 top-1/2 size-[18px] -translate-y-1/2 text-muted md:size-4"
             />
             <input
               type="search"
@@ -828,8 +850,9 @@ function VoiceDirectory() {
               }}
               placeholder={t("voice.searchPlaceholder")}
               aria-label={t("voice.searchPlaceholder")}
-              // 16px on a phone, or iOS zooms the page on focus.
-              className="h-11 w-full rounded-pill border border-[var(--cx-field-border)] bg-[var(--cx-field)] pl-10 pr-4 font-sans text-base text-primary outline-none transition-[border-color,box-shadow] placeholder:text-muted focus:border-[var(--cx-focus-border)] focus:shadow-[var(--cx-focus-halo)] md:text-[calc(15px*var(--ws-fs))]"
+              // 16px on a phone, or iOS zooms the page on focus; 40px tall
+              // there (owner 2026-12-05: phone fields were too big).
+              className="h-10 md:h-11 w-full rounded-pill border border-[var(--cx-field-border)] bg-[var(--cx-field)] pl-10 pr-4 font-sans text-base text-primary outline-none transition-[border-color,box-shadow] placeholder:text-muted focus:border-[var(--cx-focus-border)] focus:shadow-[var(--cx-focus-halo)] md:text-[calc(15px*var(--ws-fs))]"
             />
           </label>
           <button
@@ -837,7 +860,7 @@ function VoiceDirectory() {
             onClick={() => setSettingsOpen(true)}
             aria-label={t("voice.settingsLabel")}
             title={t("voice.settingsLabel")}
-            className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-pill bg-primary/5 text-primary ring-1 ring-inset ring-hairline transition-colors hover:bg-primary/10"
+            className="hidden md:flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-pill bg-primary/5 text-primary ring-1 ring-inset ring-hairline transition-colors hover:bg-primary/10"
           >
             <GearSix size={20} />
           </button>
@@ -845,7 +868,7 @@ function VoiceDirectory() {
             {...press}
             type="button"
             onClick={() => setCreating(true)}
-            className="flex h-11 shrink-0 cursor-pointer items-center gap-1.5 rounded-pill bg-brand px-4 font-sans text-[calc(14px*var(--ws-fs))] font-semibold text-brand-on transition-[background-color,box-shadow] hover:bg-brand-active hover:glow-cta md:px-5 md:text-[calc(15px*var(--ws-fs))]"
+            className="hidden md:flex h-11 shrink-0 cursor-pointer items-center gap-1.5 rounded-pill bg-brand px-4 font-sans text-[calc(14px*var(--ws-fs))] font-semibold text-brand-on transition-[background-color,box-shadow] hover:bg-brand-active hover:glow-cta md:px-5 md:text-[calc(15px*var(--ws-fs))]"
           >
             <Plus size={15} weight="bold" />
             {t("voice.create")}

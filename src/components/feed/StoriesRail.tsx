@@ -302,10 +302,13 @@ export function StoriesRail({ compact }: { compact?: boolean | "thumbs" } = {}) 
 	// finds it, and an early return makes that silently do nothing.
 	const { prefs: wsPrefs } = usePreferences();
 	const collapsed = collapsedByScroll || !wsPrefs.content.showStories;
-	// A post open in the layer folds the rail on a phone (mobile audit
-	// 2026-12-05): the rail sits above the layer's box, so it ate a fifth of
-	// the screen over the post and its replies. md and up keep it.
+	// A post open in the layer folds the rail at every width (mobile audit
+	// 2026-12-05 on phones; owner 2026-12-05 on desktop: "if I click on a
+	// post and I'm on the post page I should not still be seeing the
+	// stories"). The rail sits above the layer's box, so it read as part
+	// of the post page. Same fold as the scroll collapse, still mounted.
 	const layerOpen = usePostLayerOpen();
+	const folded = collapsed || layerOpen;
 
 	useEffect(() => {
 		if (others.length > 0) railIntroPlayed = true;
@@ -324,10 +327,10 @@ export function StoriesRail({ compact }: { compact?: boolean | "thumbs" } = {}) 
 			ref={wrapRef}
 			className={clsx(
 				"grid transition-[grid-template-rows,opacity] duration-[var(--ws-motion-slow)]",
-				collapsed ? "grid-rows-[0fr] opacity-0" : "grid-rows-[1fr] opacity-100",
-				!collapsed && layerOpen && "max-md:grid-rows-[0fr] max-md:opacity-0",
+				folded ? "grid-rows-[0fr] opacity-0" : "grid-rows-[1fr] opacity-100",
 			)}
-			aria-hidden={collapsed}
+			aria-hidden={folded}
+			inert={folded || undefined}
 		>
 			<div className="min-h-0 overflow-hidden">
 				<div className={clsx(thumbs ? "py-1" : spec ? "py-2 md:py-0" : "py-2")}>

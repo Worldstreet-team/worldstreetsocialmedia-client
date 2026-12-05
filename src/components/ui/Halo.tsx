@@ -11,7 +11,7 @@ import {
 	useState,
 } from "react";
 import { createPortal } from "react-dom";
-import { naturalHeight, pickSide } from "@/lib/dropdown-place";
+import { naturalHeight, useDropFollow, useStickySide } from "@/lib/dropdown-place";
 import { DUR, EASE, EASE_IN, press } from "@/lib/motion-presets";
 
 /**
@@ -184,15 +184,15 @@ export function HaloPopover({
 		};
 		document.addEventListener("pointerdown", down, true);
 		window.addEventListener("keydown", key);
-		window.addEventListener("resize", place);
-		window.addEventListener("scroll", place, true);
 		return () => {
 			document.removeEventListener("pointerdown", down, true);
 			window.removeEventListener("keydown", key);
-			window.removeEventListener("resize", place);
-			window.removeEventListener("scroll", place, true);
 		};
 	}, [open, onClose, place, anchor]);
+	// Follows its trigger through any scroll; the side is sticky and flips
+	// only when it stops fitting; the trigger scrolled away closes it.
+	useDropFollow(open, { trigger: () => anchor.current, panel, onMove: place, onGone: onClose });
+	const pick = useStickySide(open);
 	if (typeof document === "undefined") return null;
 	const w = Math.min(width, window.innerWidth - 24);
 	const left = rect
@@ -200,7 +200,10 @@ export function HaloPopover({
 		: 0;
 	const placed =
 		rect && height
-			? pickSide(rect, height, offset, side === "top" ? "above" : "below") === "above"
+			? pick(rect, height, offset, side === "top" ? "above" : "below", {
+					left: Math.max(12, left),
+					right: Math.max(12, left) + w,
+				}) === "above"
 				? "top"
 				: "bottom"
 			: side;

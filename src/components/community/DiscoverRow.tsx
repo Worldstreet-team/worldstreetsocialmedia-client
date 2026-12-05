@@ -198,7 +198,7 @@ export function DiscoverRow({
             onClick={() => onToggle(row)}
             {...press}
             className={clsx(
-              "h-[34px] shrink-0 cursor-pointer self-end rounded-pill px-4 font-sans text-[calc(14px*var(--ws-fs))] font-semibold transition-colors active:translate-y-px",
+              "h-10 shrink-0 cursor-pointer self-end rounded-pill px-4 md:h-[34px] font-sans text-[calc(14px*var(--ws-fs))] font-semibold transition-colors active:translate-y-px",
               row.joined
                 ? "bg-primary/5 text-muted ring-1 ring-inset ring-hairline hover:bg-danger/10 hover:text-danger"
                 : "bg-primary text-page hover:bg-primary/85",

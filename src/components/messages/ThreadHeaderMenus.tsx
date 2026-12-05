@@ -5,7 +5,7 @@ import clsx from "clsx";
 import { AnimatePresence, motion } from "framer-motion";
 import { type ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { naturalHeight, placeFixed } from "@/lib/dropdown-place";
+import { naturalHeight, placeFixed, useDropFollow } from "@/lib/dropdown-place";
 import { menuStagger, staggerItem } from "@/lib/motion-presets";
 
 /**
@@ -83,22 +83,24 @@ export function Popover({
 		const key = (e: KeyboardEvent) => {
 			if (e.key === "Escape") onClose();
 		};
-		const scroll = (e: Event) => {
-			if (!panel.current?.contains(e.target as Node)) onClose();
-		};
 		document.addEventListener("pointerdown", down, true);
 		window.addEventListener("keydown", key);
-		window.addEventListener("resize", place);
-		window.addEventListener("scroll", scroll, true);
 		return () => {
 			document.removeEventListener("pointerdown", down, true);
 			window.removeEventListener("keydown", key);
-			window.removeEventListener("resize", place);
-			window.removeEventListener("scroll", scroll, true);
 		};
 	}, [open, onClose, place, anchor]);
+	// Follows the trigger through a scroll (owner 2026-12-05; it used to
+	// close on any scroll): sticky side, flips only when it stops fitting,
+	// closes when the trigger scrolls out of view.
+	useDropFollow(open, { trigger: () => anchor.current, panel, onMove: place, onGone: onClose });
+	const sideRef = useRef<"below" | "above" | null>(null);
+	if (!open) sideRef.current = null;
 	if (typeof document === "undefined") return null;
-	const where = rect ? placeFixed(rect, width, height || 240, { gap: offset, align, minHeight: 0 }) : null;
+	const where = rect
+		? placeFixed(rect, width, height || 240, { gap: offset, align, minHeight: 0, current: sideRef.current })
+		: null;
+	if (where) sideRef.current = where.side;
 	const left = where?.style.left ?? 0;
 	return createPortal(
 		<AnimatePresence>

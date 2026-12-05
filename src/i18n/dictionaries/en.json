@@ -1106,5 +1106,9 @@
   "bm.ov.step2Title": "Agree the terms",
   "bm.ov.step2Body": "The creator accepts, declines or counters. Every step is recorded in the deal room.",
   "bm.ov.step3Title": "Paid as it runs",
-  "bm.ov.step3Body": "The money is held in escrow and settled period by period while the ad serves."
+  "bm.ov.step3Body": "The money is held in escrow and settled period by period while the ad serves.",
+  "header.subscribe": "Subscribe",
+  "header.notifSettings": "Notification settings",
+  "header.feedSettings": "Feed and topic settings",
+  "header.chatFilter": "Show chats"
 }

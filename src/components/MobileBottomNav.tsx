@@ -9,13 +9,14 @@ import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
 import { Bell, ChatCircleDots, House, Binoculars } from "@phosphor-icons/react";
 import clsx from "clsx";
 import { motion, useReducedMotionConfig } from "framer-motion";
-import { atom, useAtom, useAtomValue } from "jotai";
+import { atom, useAtom, useAtomValue, useSetAtom } from "jotai";
 import { BadgedIcon } from "@/components/ui/Badge";
 import { VividOrb } from "@/components/vivid/VividOrb";
 import { unreadMessagesCountAtom } from "@/store/messageCache";
 import { unreadNotificationsCountAtom } from "@/store/ui.atom";
 import { useT } from "@/i18n/client";
 import { usePostLayerOpen } from "@/components/feed/PostLayer";
+import { navShownAtom } from "@/lib/phone-dock";
 // Aliased: `press` in this file is already the prefetch-on-pointer-down hook.
 import { DUR, EASE, press as pressTap, snappySpring } from "@/lib/motion-presets";
 
@@ -151,6 +152,25 @@ export const MobileBottomNav = () => {
 		document.addEventListener("scroll", onScroll, { capture: true, passive: true });
 		return () => document.removeEventListener("scroll", onScroll, { capture: true });
 	}, [pathname, onSpace, setCollapsed]);
+
+	// The phone bottom stack (lib/phone-dock) needs to know whether the bar
+	// is on screen: the room pill and the + sit relative to it.
+	const hiddenRoute =
+		pathname.startsWith("/sign-in") ||
+		pathname.startsWith("/sign-up") ||
+		pathname.startsWith("/onboarding") ||
+		(pathname.startsWith("/messages/") && pathname.split("/").length > 2);
+	const setNavShown = useSetAtom(navShownAtom);
+	useEffect(() => {
+		const phone = window.matchMedia("(max-width: 767px)");
+		const sync = () => setNavShown(phone.matches && !hiddenRoute && !tucked);
+		sync();
+		phone.addEventListener("change", sync);
+		return () => {
+			phone.removeEventListener("change", sync);
+			setNavShown(false);
+		};
+	}, [hiddenRoute, tucked, setNavShown]);
 
 	const navItems = [
 		{

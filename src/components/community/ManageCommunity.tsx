@@ -332,7 +332,7 @@ function EditCommunitySheet({
               onChange={(e) => setDescription(e.target.value)}
               maxLength={280}
               rows={3}
-              className="mt-1.5 w-full resize-none rounded-xl border border-[var(--cx-field-border)] bg-[var(--cx-field)] px-4 py-3 font-sans text-base text-primary md:text-[calc(15px*var(--ws-fs))] outline-none transition-[border-color,box-shadow] placeholder:text-subtle focus:border-[var(--cx-focus-border)] focus:shadow-[var(--cx-focus-halo)]"
+              className="mt-1.5 w-full resize-none rounded-xl border border-[var(--cx-field-border)] bg-[var(--cx-field)] px-3.5 py-2 font-sans text-base text-primary md:px-4 md:py-3 md:text-[calc(15px*var(--ws-fs))] outline-none transition-[border-color,box-shadow] placeholder:text-subtle focus:border-[var(--cx-focus-border)] focus:shadow-[var(--cx-focus-halo)]"
             />
           </label>
 
@@ -482,7 +482,7 @@ function MembersSheet({
                     onClick={() => setRemoveTarget(m)}
                     aria-label={t("community.remove")}
                     title={t("community.remove")}
-                    className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-pill text-subtle transition-colors hover:bg-danger/10 hover:text-danger"
+                    className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-pill text-subtle transition-colors hover:bg-danger/10 hover:text-danger"
                   >
                     <UserMinus size={16} />
                   </button>

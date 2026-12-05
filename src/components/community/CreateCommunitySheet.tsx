@@ -111,7 +111,7 @@ export default function CreateCommunitySheet({
     "font-sans text-[calc(14px*var(--ws-fs))] font-medium text-muted";
   // Soft fills from the theme tokens, no rules (Communities v2 "Start one").
   const input =
-    "w-full rounded-xl border border-[var(--cx-field-border)] bg-[var(--cx-field)] px-4 py-3 font-sans text-base text-primary outline-none transition-[border-color,box-shadow] placeholder:text-subtle focus:border-[var(--cx-focus-border)] focus:shadow-[var(--cx-focus-halo)] sm:text-[calc(15px*var(--ws-fs))]";
+    "w-full rounded-xl border border-[var(--cx-field-border)] bg-[var(--cx-field)] px-3.5 py-2 font-sans text-base text-primary outline-none transition-[border-color,box-shadow] placeholder:text-subtle focus:border-[var(--cx-focus-border)] focus:shadow-[var(--cx-focus-halo)] sm:px-4 sm:py-3 sm:text-[calc(15px*var(--ws-fs))]";
   const chip = (on: boolean) =>
     clsx(
       "flex h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-pill px-4 font-sans text-[calc(14px*var(--ws-fs))] transition-colors",

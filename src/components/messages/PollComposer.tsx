@@ -96,7 +96,7 @@ export function PollComposer({
 								maxLength={300}
 								autoFocus
 								placeholder="Ask something"
-								className="mb-3 w-full rounded-[10px] bg-primary/5 px-4 py-3 font-sans text-[calc(15px*var(--ws-fs))] font-medium text-primary outline-none placeholder:text-subtle focus:bg-primary/10"
+								className="mb-3 w-full rounded-[10px] bg-primary/5 px-3.5 py-2 md:px-4 md:py-3 font-sans text-[length:max(16px,calc(15px*var(--ws-fs)))] md:text-[calc(15px*var(--ws-fs))] font-medium text-primary outline-none placeholder:text-subtle focus:bg-primary/10"
 							/>
 							<div className="flex flex-col gap-1.5">
 								{options.map((o, i) => (
@@ -108,7 +108,7 @@ export function PollComposer({
 											}
 											maxLength={100}
 											placeholder={`Option ${i + 1}`}
-											className="min-w-0 flex-1 rounded-pill bg-primary/5 px-4 py-2.5 font-sans text-[calc(14px*var(--ws-fs))] text-primary outline-none placeholder:text-subtle focus:bg-primary/10"
+											className="min-w-0 flex-1 rounded-pill bg-primary/5 px-3.5 py-2 md:px-4 md:py-2.5 font-sans text-[length:max(16px,calc(14px*var(--ws-fs)))] md:text-[calc(14px*var(--ws-fs))] text-primary outline-none placeholder:text-subtle focus:bg-primary/10"
 										/>
 										{options.length > 2 && (
 											<button

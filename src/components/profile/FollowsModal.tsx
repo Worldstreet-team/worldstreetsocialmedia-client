@@ -274,15 +274,15 @@ export default function FollowsModal({
 							<div className="relative shrink-0 px-4 pb-3">
 								<MagnifyingGlass
 									aria-hidden
-									size={18}
-									className="pointer-events-none absolute left-8 top-[14px] text-muted"
+									size={16}
+									className="pointer-events-none absolute left-[30px] top-[12px] text-muted md:left-8 md:top-[16px]"
 								/>
 								<input
 									value={query}
 									onChange={(e) => setQuery(e.target.value)}
 									placeholder={t("search.placeholder.people")}
 									aria-label={t("search.placeholder.people")}
-									className="h-12 w-full rounded-pill border border-[var(--cx-field-border)] bg-[var(--cx-field)] pl-11 pr-4 font-sans text-[calc(15px*var(--ws-fs))] text-primary outline-none transition-[border-color,box-shadow] placeholder:text-subtle focus:border-[var(--cx-focus-border)] focus:shadow-[var(--cx-focus-halo)]"
+									className="h-10 w-full rounded-pill border border-[var(--cx-field-border)] bg-[var(--cx-field)] pl-10 pr-4 font-sans text-[16px] md:h-12 md:pl-11 md:text-[calc(15px*var(--ws-fs))] text-primary outline-none transition-[border-color,box-shadow] placeholder:text-subtle focus:border-[var(--cx-focus-border)] focus:shadow-[var(--cx-focus-halo)]"
 								/>
 							</div>
 

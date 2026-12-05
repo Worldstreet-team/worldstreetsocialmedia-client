@@ -52,7 +52,7 @@ const MAX_WEBSITE = 100;
 /* The panel follows the theme now, so fields and labels come from tokens —
    a fixed-white `glass-input` is a white block on the light frost. */
 const INPUT =
-	"w-full rounded-xl border border-[var(--cx-field-border)] bg-[var(--cx-field)] px-4 py-3 font-sans text-[calc(15px*var(--ws-fs))] text-primary outline-none transition-[border-color,box-shadow] placeholder:text-subtle focus:border-[var(--cx-focus-border)] focus:shadow-[var(--cx-focus-halo)]";
+	"w-full rounded-xl border border-[var(--cx-field-border)] bg-[var(--cx-field)] px-3.5 py-2 font-sans text-base text-primary outline-none md:px-4 md:py-3 md:text-[calc(15px*var(--ws-fs))] transition-[border-color,box-shadow] placeholder:text-subtle focus:border-[var(--cx-focus-border)] focus:shadow-[var(--cx-focus-halo)]";
 
 const EYEBROW =
 	"block font-sans text-[calc(14px*var(--ws-fs))] font-medium text-muted";

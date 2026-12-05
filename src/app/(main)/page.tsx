@@ -84,6 +84,7 @@ export default function Home() {
 			    gold pill marks the timeline and the cards carry their own
 			    edges (WorldStreet DS redesign). */}
 			<header
+				data-ws-float=""
 				className="sticky top-0 z-sticky h-14 bg-page/80 backdrop-blur-xl backdrop-saturate-150 animate-rise"
 				style={{ animationDelay: "70ms" }}
 			>

@@ -1,6 +1,6 @@
 "use client";
 
-import { pickSide } from "@/lib/dropdown-place";
+import { pickSide, useDropFollow } from "@/lib/dropdown-place";
 import Image from "next/image";
 import { effectiveFollowing } from "@/lib/engagementStore";
 import { followUserDirect, unfollowUserDirect } from "@/lib/upload-direct";
@@ -130,7 +130,13 @@ export function ProfileHoverCard({
 		// chip unless the card does not fit there and there is more room
 		// above. Anchored by its BOTTOM edge when above, so a card taller or
 		// shorter than the estimate still touches the chip.
-		const above = pickSide(rect, CARD_EST_H, 8) === "above";
+		// Sticky while it is showing: a scroll flips it only when its side
+		// stops fitting.
+		const above =
+			pickSide(rect, CARD_EST_H, 8, "below", {
+				current: open && pos ? (pos.above ? "above" : "below") : null,
+				span: { left, right: left + CARD_W },
+			}) === "above";
 		// `above` is kept so the card can unfold from the corner that
 		// touches the chip, whichever side it landed on.
 		setPos({
@@ -152,6 +158,13 @@ export function ProfileHoverCard({
 			setOpen(true);
 		}, OPEN_DELAY);
 	};
+
+	// Follows its chip through a scroll; the chip scrolled away closes it.
+	useDropFollow(open, {
+		trigger: () => anchorRef.current,
+		onMove: place,
+		onGone: () => setOpen(false),
+	});
 
 	const scheduleClose = () => {
 		window.clearTimeout(timers.current.open);

@@ -92,12 +92,12 @@ export function MutedWords() {
 					disabled={words === null}
 					placeholder="Add a word, phrase or #hashtag"
 					aria-label="Add a muted word"
-					className="h-11 min-w-0 flex-1 rounded-xl border border-[var(--cx-field-border)] bg-[var(--cx-field)] px-4 font-sans text-[calc(15px*var(--ws-fs))] text-primary transition-[border-color,box-shadow] placeholder:text-muted focus:border-[var(--cx-focus-border)] focus:shadow-[var(--cx-focus-halo)] focus:outline-none"
+					className="h-10 min-w-0 flex-1 rounded-xl border border-[var(--cx-field-border)] bg-[var(--cx-field)] px-3.5 font-sans text-base md:h-11 md:px-4 md:text-[calc(15px*var(--ws-fs))] text-primary transition-[border-color,box-shadow] placeholder:text-muted focus:border-[var(--cx-focus-border)] focus:shadow-[var(--cx-focus-halo)] focus:outline-none"
 				/>
 				<button
 					type="submit"
 					disabled={!draft.trim() || words === null}
-					className="flex h-11 shrink-0 cursor-pointer items-center gap-1.5 rounded-pill bg-brand px-5 font-sans text-[calc(14px*var(--ws-fs))] font-semibold text-brand-on transition-[box-shadow,opacity] hover:glow-cta active:translate-y-px disabled:cursor-default disabled:opacity-40 disabled:shadow-none"
+					className="flex h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-pill bg-brand px-4 md:h-11 md:px-5 font-sans text-[calc(14px*var(--ws-fs))] font-semibold text-brand-on transition-[box-shadow,opacity] hover:glow-cta active:translate-y-px disabled:cursor-default disabled:opacity-40 disabled:shadow-none"
 				>
 					<Plus size={14} weight="bold" aria-hidden />
 					Mute
@@ -126,7 +126,7 @@ export function MutedWords() {
 										type="button"
 										onClick={() => remove(w)}
 										aria-label={`Unmute “${w}”`}
-										className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-pill text-muted transition-colors hover:bg-primary/10 hover:text-primary"
+										className="relative flex h-7 w-7 cursor-pointer items-center justify-center rounded-pill text-muted after:absolute after:-inset-1.5 after:content-[''] transition-colors hover:bg-primary/10 hover:text-primary"
 									>
 										<X size={12} weight="bold" aria-hidden />
 									</button>

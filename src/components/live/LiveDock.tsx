@@ -30,6 +30,13 @@ import { LiveChatPanel } from "@/components/live/LiveChatPanel";
 import { useAtomValue } from "jotai";
 import { DUR, EASE, press, reveal, swap } from "@/lib/motion-presets";
 import { userAtom } from "@/store/user.atom";
+import { navCollapsedAtom } from "@/components/MobileBottomNav";
+import {
+	fabShownAtom,
+	navShownAtom,
+	phoneDock,
+	roomPillShownAtom,
+} from "@/lib/phone-dock";
 import type { Room } from "livekit-client";
 
 /**
@@ -55,20 +62,31 @@ export function LiveDock() {
 	const [connecting, setConnecting] = useState(true);
 	const [publishError, setPublishError] = useState<string | null>(null);
 	const [ending, setEnding] = useState(false);
-	// Offset from bottom-right, nudged up in an effect (never in the initial
-	// state — a `typeof window` branch there renders a different inline style
-	// on server and client, which is a hydration mismatch).
+	// Offset from bottom-right. Never branched on `window` in the initial
+	// state (a different inline style on server and client is a hydration
+	// mismatch); the phone case is resolved after mount.
 	const [pos, setPos] = useState({ x: 24, y: 24 });
-	const nudgedRef = useRef(false);
+	const [phone, setPhone] = useState(false);
 	useEffect(() => {
-		// Below md the fixed bottom tab bar owns the last ~80px of the
-		// viewport, so the dock clears it instead of sitting on top of it.
-		if (nudgedRef.current) return;
-		nudgedRef.current = true;
-		if (window.matchMedia("(max-width: 767px)").matches) {
-			setPos((p) => (p.y === 24 ? { ...p, y: 96 } : p));
-		}
+		const mq = window.matchMedia("(max-width: 767px)");
+		const sync = () => setPhone(mq.matches);
+		sync();
+		mq.addEventListener("change", sync);
+		return () => mq.removeEventListener("change", sync);
 	}, []);
+	// On a phone, until it is dragged, the dock parks 12px above the whole
+	// bottom stack (owner 2026-12-05: nothing overlaps): the tab bar or its
+	// folded circle, the minimised voice room and the + (lib/phone-dock),
+	// following them as the bar folds and opens.
+	const [dragged, setDragged] = useState(false);
+	const dockStack = phoneDock({
+		navShown: useAtomValue(navShownAtom),
+		folded: useAtomValue(navCollapsedAtom),
+		fab: useAtomValue(fabShownAtom),
+		room: useAtomValue(roomPillShownAtom),
+	});
+	const parked = phone && !dragged;
+	const parkedY = Math.max(dockStack.stackTop, 12) + 12;
 	const roomRef = useRef<Room | null>(null);
 	const videoRef = useRef<HTMLVideoElement>(null);
 	// Reclaim: a page reload wipes client state, but the stream stays live on
@@ -234,11 +252,19 @@ export function LiveDock() {
 
 	// ── drag (from the header handle) ─────────────────────────────────────
 	const onDragStart = (e: React.PointerEvent) => {
+		// Picking it up from its parked place on a phone: the drag starts
+		// from where it is drawn, and from then on it stays where it is put.
+		const baseX = parked ? 16 : pos.x;
+		const baseY = parked ? parkedY : pos.y;
+		if (parked) {
+			setPos({ x: baseX, y: baseY });
+			setDragged(true);
+		}
 		dragRef.current = {
 			startX: e.clientX,
 			startY: e.clientY,
-			baseX: pos.x,
-			baseY: pos.y,
+			baseX,
+			baseY,
 		};
 		(e.target as HTMLElement).setPointerCapture(e.pointerId);
 	};
@@ -321,11 +347,20 @@ export function LiveDock() {
 				animate={{ opacity: 1, y: 0, scale: 1 }}
 				exit={{ opacity: 0, y: 16, scale: 0.96 }}
 				transition={{ duration: DUR.base, ease: EASE }}
+				// Menus keep clear of it on a phone (lib/dropdown-place).
+				data-ws-dock={phone ? "" : undefined}
+				// And on a desktop, as a floating piece (lib/dropdown-place).
+				data-ws-float={phone ? undefined : ""}
 				className={clsx(
 					"fixed z-toast rounded-2xl bg-surface ring-1 ring-hairline shadow-sheet overflow-hidden select-none",
 					expanded ? "w-[720px] max-w-[94vw]" : "w-[264px]",
+					parked && "transition-[bottom] duration-[var(--ws-motion-base,240ms)] ease-[var(--ws-ease)]",
 				)}
-				style={{ right: pos.x, bottom: pos.y }}
+				style={
+					parked
+						? { right: 16, bottom: `calc(${parkedY}px + var(--ws-safe-bottom))` }
+						: { right: pos.x, bottom: pos.y }
+				}
 			>
 				{/* drag handle header */}
 				<div

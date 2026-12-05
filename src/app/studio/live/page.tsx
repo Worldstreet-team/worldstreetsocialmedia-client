@@ -151,7 +151,7 @@ export default function StudioLive() {
 						onChange={(e) => setName(e.target.value)}
 						placeholder={t("studio.live.name")}
 						maxLength={60}
-						className="h-12 rounded-xl border border-[var(--cx-field-border)] bg-[var(--cx-field)] px-4 font-sans text-base outline-none glass-ink transition-[background-color,border-color,box-shadow] placeholder:text-subtle focus:border-[var(--cx-focus-border)] focus:shadow-[var(--cx-focus-halo)] sm:text-[calc(15px*var(--ws-fs))]"
+						className="h-10 rounded-xl border border-[var(--cx-field-border)] bg-[var(--cx-field)] px-3.5 font-sans text-base sm:h-12 sm:px-4 outline-none glass-ink transition-[background-color,border-color,box-shadow] placeholder:text-subtle focus:border-[var(--cx-focus-border)] focus:shadow-[var(--cx-focus-halo)] sm:text-[calc(15px*var(--ws-fs))]"
 					/>
 					<GlassSelect
 						label={t("studio.live.vertical")}

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { StudioShell } from "@/components/studio/StudioShell";
+import { MobileNavigation } from "@/components/layout/MobileNavigation";
 
 export const metadata: Metadata = { title: "Studio" };
 
@@ -13,5 +14,11 @@ export default function StudioLayout({
 }: {
 	children: React.ReactNode;
 }) {
-	return <StudioShell>{children}</StudioShell>;
+	return (
+		<>
+			{/* The phone drawer alone; the studio's phone bar opens it. */}
+			<MobileNavigation bar={false} />
+			<StudioShell>{children}</StudioShell>
+		</>
+	);
 }

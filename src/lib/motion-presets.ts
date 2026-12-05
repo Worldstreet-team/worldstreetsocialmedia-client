@@ -667,3 +667,13 @@ export const OPEN_FROM = {
 	/** Reduced motion, every surface. */
 	fade: 140,
 } as const;
+
+/** The folded sidebar's label tooltip (owner 2026-12-05): a soft slide in
+ *  from the rail, quicker out. `RAIL_TIP_DELAY` (ms) is the hover wait;
+ *  moving from one icon to the next while a tip shows swaps it at once. */
+export const RAIL_TIP_DELAY = 120;
+export const railTip = {
+	initial: { opacity: 0, x: -6 },
+	animate: { opacity: 1, x: 0, transition: { duration: DUR.base, ease: EASE_OUT_EXPO } },
+	exit: { opacity: 0, x: -3, transition: { duration: DUR.fast * 0.7, ease: EASE_IN } },
+} as const;

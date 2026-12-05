@@ -370,8 +370,15 @@ type Placed = {
  *  lib/dropdown-place, owner 2026-12-05). `w`/`h` are the panel's natural
  *  size (an estimate before the first measure). Feeds left/top/bottom and
  *  max-height only. */
-function placeAt(r: DOMRect, w: number, h: number): Placed {
-	const p = placeFixed(r, w, Math.min(h, CAP), { gap: GAP });
+function placeAt(
+	r: DOMRect,
+	w: number,
+	h: number,
+	current?: "below" | "above" | null,
+): Placed {
+	// `current`: the side it shows now, so a scroll flips it only when that
+	// side stops fitting (sticky, lib/dropdown-place).
+	const p = placeFixed(r, w, Math.min(h, CAP), { gap: GAP, current });
 	return {
 		style: { ...p.style, right: "auto", maxHeight: Math.min(CAP, p.style.maxHeight) },
 		origin: p.origin,
@@ -487,7 +494,14 @@ export function OverlayPanel({
 			if (!el || !opener.isConnected) return;
 			const r = opener.getBoundingClientRect();
 			if (r.width === 0 && r.height === 0) return;
-			setPlaced(placeAt(r, el.offsetWidth || 380, naturalHeight(el, 320)));
+			setPlaced((prev) =>
+				placeAt(
+					r,
+					el.offsetWidth || 380,
+					naturalHeight(el, 320),
+					prev ? (prev.origin.startsWith("top") ? "below" : "above") : null,
+				),
+			);
 		};
 		const soon = () => {
 			cancelAnimationFrame(raf);

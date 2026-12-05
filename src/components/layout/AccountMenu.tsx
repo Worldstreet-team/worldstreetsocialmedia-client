@@ -10,7 +10,7 @@ import { useTheme } from "next-themes";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import ConfirmModalPortal from "@/components/ui/ConfirmModalPortal";
 import { LanguageMenu } from "@/components/ui/LanguageMenu";
-import { naturalHeight, pickSide } from "@/lib/dropdown-place";
+import { naturalHeight, pickSide, useDropFollow } from "@/lib/dropdown-place";
 import {
 	OverlayHeader,
 	OverlayPanel,
@@ -64,6 +64,14 @@ export function AccountMenu({
 
 	const trigger = useRef<HTMLButtonElement | null>(null);
 	const [anchor, setAnchor] = useState<Anchor | null>(null);
+	// Re-placed on any scroll while open, closed if the trigger scrolls out
+	// of view (owner 2026-12-05, lib/dropdown-place).
+	const [follow, setFollow] = useState(0);
+	useDropFollow(open, {
+		trigger: () => trigger.current,
+		onMove: () => setFollow((n) => n + 1),
+		onGone: close,
+	});
 	// Layout effect: the anchor must land before the first paint.
 	useLayoutEffect(() => {
 		if (!open) return;
@@ -117,7 +125,7 @@ export function AccountMenu({
 			cancelAnimationFrame(raf);
 			window.removeEventListener("resize", measure);
 		};
-	}, [open, variant, user?.username]);
+	}, [open, variant, user?.username, follow]);
 
 	if (!user) return null;
 
@@ -267,7 +275,6 @@ export function AccountMenu({
 					aria-haspopup="dialog"
 					aria-expanded={open}
 					aria-label={`@${user.username}`}
-					title={variant === "rail" ? `@${user.username}` : undefined}
 					className={clsx(
 						"relative flex shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-pill ring-1 ring-hairline transition-shadow hover:ring-primary/30",
 						variant === "avatar" ? "h-9 w-9" : "h-10 w-10",

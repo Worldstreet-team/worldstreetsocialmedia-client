@@ -91,7 +91,9 @@ export function ShareMenu({
 	// Under the button when it fits, over it when it does not, nudged inside
 	// the screen edge (owner 2026-12-05). It used to always open upward.
 	const panelRef = useRef<HTMLDivElement>(null);
-	const { side, shift } = useInFlowSide(true, panelRef);
+	// Follows the scroll: flips when its side stops fitting, closes when the
+	// button scrolls out of view.
+	const { side, shift, maxHeight } = useInFlowSide(true, panelRef, { onGone: onClose });
 	const stagger = menuStagger(side === "below" ? "top-right" : "bottom-right");
 	return (
 		<>
@@ -112,7 +114,12 @@ export function ShareMenu({
 			<motion.div
 				ref={panelRef}
 				{...stagger}
-				style={{ ...stagger.style, translate: shift ? `${shift}px 0` : undefined }}
+				style={{
+					...stagger.style,
+					translate: shift ? `${shift}px 0` : undefined,
+					maxHeight,
+					overflowY: maxHeight ? "auto" : undefined,
+				}}
 				role="menu"
 				aria-label="Share this post"
 				className={`absolute right-0 z-dropdown w-52 overflow-hidden rounded-xl bg-surface p-1.5 shadow-pop ${inFlowSideClass(side)}`}

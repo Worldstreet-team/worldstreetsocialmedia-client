@@ -985,5 +985,9 @@
   "bm.ov.step2Title": "Konditionen vereinbaren",
   "bm.ov.step2Body": "Der Creator nimmt an, lehnt ab oder macht ein Gegenangebot. Jeder Schritt wird im Deal-Raum festgehalten.",
   "bm.ov.step3Title": "Bezahlt während der Laufzeit",
-  "bm.ov.step3Body": "Das Geld liegt treuhänderisch bereit und wird Zeitraum für Zeitraum abgerechnet, solange die Anzeige läuft."
+  "bm.ov.step3Body": "Das Geld liegt treuhänderisch bereit und wird Zeitraum für Zeitraum abgerechnet, solange die Anzeige läuft.",
+  "header.subscribe": "Abonnieren",
+  "header.notifSettings": "Benachrichtigungseinstellungen",
+  "header.feedSettings": "Feed- und Themeneinstellungen",
+  "header.chatFilter": "Chats anzeigen"
 }

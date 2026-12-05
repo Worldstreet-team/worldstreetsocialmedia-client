@@ -151,7 +151,7 @@ export function StatCard({
 	sub?: string;
 }) {
 	return (
-		<div className="flex h-full flex-col px-5 py-5">
+		<div className="flex h-full flex-col px-4 py-4 sm:px-5 sm:py-5">
 			<div className="flex items-center gap-2.5">
 				<span className="flex h-9 w-9 items-center justify-center rounded-pill bg-primary/5 text-gold">
 					<Icon size={18} />
@@ -170,7 +170,9 @@ export function StatCard({
 				</span>
 				{chart}
 			</div>
-			<div className="mt-2.5 min-h-[18px]">
+			{/* Phones: no reserved line when there is nothing to say under
+			    the number (mobile round 2026-12-05). */}
+			<div className="mt-2.5 empty:hidden sm:min-h-[18px] sm:empty:block">
 				{delta !== null ? (
 					<DeltaChip
 						delta={delta}

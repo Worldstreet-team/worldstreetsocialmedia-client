@@ -2,8 +2,15 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { followUserDirect, unfollowUserDirect } from "@/lib/upload-direct";
-import { Broadcast, Hash, MagnifyingGlass, X } from "@phosphor-icons/react";
+import { Broadcast, GearSix, Hash, MagnifyingGlass, X } from "@phosphor-icons/react";
+import {
+  HeaderIconLink,
+  MobileHeader,
+  PHONE_FIELD,
+  PHONE_FIELD_ICON,
+} from "@/components/layout/MobileHeader";
 import { AnimatePresence, motion } from "framer-motion";
+import clsx from "clsx";
 import { Compass } from "@/components/ui/icons";
 import { useGatewayRead } from "@/hooks/useGateway";
 import { searchPostsAction } from "@/lib/post.actions";
@@ -71,6 +78,8 @@ export default function ExploreClient({
   const t = useT();
   const { toast } = useToast();
   const inputRef = useRef<HTMLInputElement>(null);
+  // The phone's copy of the field, in the global bar (owner 2026-12-05).
+  const phoneInputRef = useRef<HTMLInputElement>(null);
 
   const [query, setQuery] = useState(initialQuery);
   const [tab, setTab] = useState<SearchTab>("top");
@@ -202,7 +211,9 @@ export default function ExploreClient({
   const runSearch = useCallback((term: string) => {
     setQuery(term);
     setTab("posts");
-    inputRef.current?.focus();
+    // Whichever field is on screen: the bar's on a phone, the header's above.
+    const phone = phoneInputRef.current;
+    (phone && phone.offsetParent !== null ? phone : inputRef.current)?.focus();
   }, []);
 
   const remindSpace = useCallback(
@@ -282,16 +293,46 @@ export default function ExploreClient({
 
   return (
     <div className="w-full min-w-0 pb-nav md:pb-10">
-      {/* Phones keep the Figma head (mobile first, owner 2026-12-04): the
-          title scrolls away and only the search stays pinned. */}
-      <div className="animate-rise px-4 pt-6 md:hidden" style={{ animationDelay: "40ms" }}>
-        <h1 className="font-display text-[calc(17px*var(--ws-fs))] font-bold leading-tight text-primary">
-          {t("nav.explore")}
-        </h1>
-        <span className="mt-0.5 block font-sans text-[calc(13px*var(--ws-fs))] text-muted">
-          {t("explore.eyebrow")}
-        </span>
-      </div>
+      {/* Phones (owner 2026-12-05, X's Explore): the search sits in the
+          middle of the global bar and the gear on its right goes to Feed &
+          topics; the page's own "Explore / Discover" title and its search
+          row are gone on a phone. Same state as the desktop field. */}
+      <MobileHeader
+        center={
+          <div className="group relative w-full">
+            <MagnifyingGlass className={PHONE_FIELD_ICON} />
+            <input
+              ref={phoneInputRef}
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              // X's short "Search": the long line truncated in the bar.
+              placeholder={t("search.title")}
+              aria-label={t("explore.placeholder")}
+              className={clsx(PHONE_FIELD, query && "pr-10")}
+            />
+            {query && (
+              <button
+                type="button"
+                onClick={() => {
+                  setQuery("");
+                  phoneInputRef.current?.focus();
+                }}
+                aria-label={t("explore.clear")}
+                className="absolute inset-y-0 right-0 my-auto flex size-10 cursor-pointer items-center justify-center rounded-pill text-muted"
+              >
+                <span className="flex size-5 items-center justify-center rounded-pill bg-primary/10">
+                  <X size={11} weight="bold" />
+                </span>
+              </button>
+            )}
+          </div>
+        }
+        right={
+          <HeaderIconLink href="/settings/feed" label={t("header.feedSettings")}>
+            <GearSix size={20} />
+          </HeaderIconLink>
+        }
+      />
 
       {/* The prototype's .vhead, column form (owner 2026-12-03, round 3):
           title and its line, then the search inside the same sticky bar. */}
@@ -299,6 +340,7 @@ export default function ExploreClient({
         title={t("nav.explore")}
         sub={t("explore.eyebrow")}
         phoneTitle={false}
+        phoneChildren={false}
         tabs={
           isSearching ? (
             <SegTabs
@@ -310,12 +352,12 @@ export default function ExploreClient({
               value={tab}
               onChange={setTab}
               ariaLabel={t("nav.explore")}
-              phone={{ className: "px-4 pb-3" }}
+              phone={{ className: "px-4 pb-2.5 pt-2.5" }}
             />
           ) : undefined
         }
       >
-        <div className="group relative">
+        <div className="group relative hidden md:block">
           <MagnifyingGlass
             size={19}
             className="pointer-events-none absolute left-4 top-1/2 md:left-3.5 md:size-[18px] -translate-y-1/2 text-muted transition-colors group-focus-within:text-primary"

@@ -1,5 +1,6 @@
 "use client";
 
+import { HeaderIconButton, MobileHeader } from "@/components/layout/MobileHeader";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowRight, Compass as CompassIcon, House, MagnifyingGlass, Plus } from "@phosphor-icons/react";
@@ -271,7 +272,18 @@ export default function CommunitiesPage() {
 			    communities should be like the home for the for you and
 			    following ... same clean style"): the tab row IS the header, a
 			    small + at the end. */}
-			<header className="sticky top-0 z-sticky h-14 md:h-[50px] border-b border-hairline bg-page">
+			{/* Phones (owner 2026-12-05, X's header): "Communities" in the
+			    global bar with create as its right action; the tab row
+			    below keeps the page's sections. */}
+			<MobileHeader
+				title={t("nav.communities")}
+				right={
+					<HeaderIconButton onClick={() => setCreating(true)} label={t("community.create")}>
+						<Plus size={20} />
+					</HeaderIconButton>
+				}
+			/>
+			<header className="sticky top-0 z-sticky h-12 md:h-[50px] border-b border-hairline bg-page">
 				<h1 className="sr-only">{t("nav.communities")}</h1>
 				<div className="flex h-full items-stretch">
 					<Tabs
@@ -283,7 +295,7 @@ export default function CommunitiesPage() {
 						rootClassName="h-full min-w-0 flex-1"
 						className="h-full"
 					/>
-					<div className="flex shrink-0 items-center px-3">
+					<div className="hidden shrink-0 items-center px-3 md:flex">
 						<motion.button
 							type="button"
 							{...press}
@@ -318,7 +330,7 @@ export default function CommunitiesPage() {
 										type="button"
 										{...press}
 										onClick={() => setTab("explore")}
-										className="flex h-9 cursor-pointer items-center gap-1.5 rounded-pill bg-primary/5 px-4 font-sans text-[calc(14px*var(--ws-fs))] font-medium md:h-[34px] md:px-[13px] md:text-[calc(13.5px*var(--ws-fs))] text-primary ring-1 ring-inset ring-hairline transition-colors hover:bg-primary/10"
+										className="flex h-10 cursor-pointer items-center gap-1.5 rounded-pill bg-primary/5 px-4 font-sans text-[calc(14px*var(--ws-fs))] font-medium md:h-[34px] md:px-[13px] md:text-[calc(13.5px*var(--ws-fs))] text-primary ring-1 ring-inset ring-hairline transition-colors hover:bg-primary/10"
 									>
 										{t("community.exploreAll")}
 										<ArrowRight size={14} />
@@ -404,14 +416,15 @@ export default function CommunitiesPage() {
 						<div className="group relative">
 							<MagnifyingGlass
 								size={19}
-								className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted transition-colors group-focus-within:text-primary"
+								className="pointer-events-none absolute left-3.5 top-1/2 size-[18px] -translate-y-1/2 text-muted transition-colors group-focus-within:text-primary md:left-4 md:size-[19px]"
 							/>
 							<input
 								value={query}
 								onChange={(e) => setQuery(e.target.value)}
 								placeholder={t("community.search")}
-								// text-base on mobile or iOS Safari zooms on focus.
-								className="h-12 w-full rounded-pill border border-[var(--cx-field-border)] bg-[var(--cx-field)] pl-12 pr-4 font-sans text-base text-primary outline-none transition-[border-color,box-shadow] placeholder:text-subtle md:h-11 md:placeholder:text-muted focus:border-[var(--cx-focus-border)] focus:shadow-[var(--cx-focus-halo)] sm:text-[calc(15px*var(--ws-fs))]"
+								// Phones (owner 2026-12-05): the compact 40px field,
+								// still 16px so iOS Safari never zooms on focus.
+								className="h-10 w-full rounded-pill border border-[var(--cx-field-border)] bg-[var(--cx-field)] pl-10 pr-3.5 font-sans text-base text-primary outline-none transition-[border-color,box-shadow] placeholder:text-muted md:h-11 md:pl-12 md:pr-4 md:placeholder:text-muted focus:border-[var(--cx-focus-border)] focus:shadow-[var(--cx-focus-halo)] md:text-[calc(15px*var(--ws-fs))]"
 							/>
 						</div>
 					</div>

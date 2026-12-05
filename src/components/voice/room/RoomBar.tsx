@@ -29,13 +29,15 @@ function LiveFor({ since }: { since: number }) {
 }
 
 /**
- * One control in the bar. On a phone it is a tile with the label under the
- * glyph; from `sm` it is a pill with the label beside it. `lead` is the
- * mic control (Request mic, Requested, Mute, Unmute): on a phone it is a
- * wider pill with the label beside the glyph, so the one thing a listener
- * comes to the bar for reads as a button and not as a fifth icon (owner
- * 2026-12-05: "I can't find where to request for mic"). Either way the
- * target is at least 44px tall.
+ * One control in the bar. On a phone it is a 48px round key with the glyph
+ * only (owner 2026-12-05: "On mobile remove the texts, leave only the
+ * icons"); the name rides on aria-label and the title tooltip. From `sm` it
+ * is a pill with the label beside the glyph. `lead` is the mic control
+ * (Request mic, Requested, Mute, Unmute): it keeps the filled key on a
+ * phone, so the one thing a listener comes to the bar for still reads as
+ * the primary control (owner 2026-12-05: "I can't find where to request for
+ * mic"). `corner` is a small mark on the key's shoulder, phone only (the
+ * Requested state's cross; the pill spells it out from `sm`).
  */
 function BarButton({
   icon,
@@ -48,48 +50,51 @@ function BarButton({
   haspopup,
   lead,
   ariaLabel,
+  corner,
 }: {
   icon: ReactNode;
   label: ReactNode;
   lead?: boolean;
   ariaLabel?: string;
   onClick: () => void;
-  tone?: "ghost" | "on" | "white" | "leave" | "end";
+  tone?: "ghost" | "on" | "white" | "requested" | "leave" | "end";
   /** Toggle state for a button whose label does not change with it. */
   pressed?: boolean;
   disabled?: boolean;
   badge?: number;
   haspopup?: boolean;
+  corner?: ReactNode;
 }) {
+  const name = ariaLabel ?? (typeof label === "string" ? label : undefined);
   return (
     <motion.button
       {...press}
       type="button"
       onClick={onClick}
       disabled={disabled}
-      aria-label={ariaLabel}
+      aria-label={name}
+      title={name}
+      data-lead={lead ? "" : undefined}
       aria-pressed={haspopup ? undefined : pressed}
       aria-haspopup={haspopup ? "menu" : undefined}
       aria-expanded={haspopup ? pressed : undefined}
       className={clsx(
-        "relative flex min-w-0 cursor-pointer items-center justify-center font-sans font-semibold transition-colors sm:h-12 sm:flex-none sm:flex-row sm:gap-2 sm:rounded-pill sm:px-5 sm:py-0 sm:text-[calc(14.5px*var(--ws-fs))]",
-        lead
-          ? "min-h-12 flex-[1.9] flex-row gap-2 rounded-pill px-3 text-[calc(14px*var(--ws-fs))]"
-          : "flex-1 flex-col gap-1 rounded-xl px-1 py-1.5 text-[calc(11.5px*var(--ws-fs))]",
+        "relative flex size-12 shrink-0 cursor-pointer items-center justify-center rounded-pill font-sans font-semibold transition-colors",
+        "sm:size-auto sm:h-12 sm:flex-none sm:gap-2 sm:px-5 sm:text-[calc(14.5px*var(--ws-fs))]",
         "disabled:cursor-not-allowed disabled:opacity-40",
-        tone === "ghost" && "text-primary hover:bg-primary/[0.08]",
+        tone === "ghost" &&
+          "bg-primary/[0.08] text-primary hover:bg-primary/[0.12] sm:bg-transparent sm:hover:bg-primary/[0.08]",
         tone === "on" && "bg-primary/[0.12] text-primary",
         tone === "white" && "bg-primary text-page hover:bg-(--ws-room-key-hover)",
+        // Requested: the filled key goes hollow on a phone, so the state
+        // change reads at a glance; the pill keeps the pressed wash.
+        tone === "requested" &&
+          "text-primary ring-[1.5px] ring-inset ring-primary/60 sm:bg-primary/[0.12] sm:ring-0",
         tone === "leave" && "bg-danger/20 text-(--ws-room-leave) hover:bg-danger/30",
         tone === "end" && "bg-danger text-white hover:bg-danger/90",
       )}
     >
-      <span
-        className={clsx(
-          "relative flex shrink-0 items-center justify-center sm:size-5",
-          lead ? "size-5" : "size-6",
-        )}
-      >
+      <span className="relative flex size-6 shrink-0 items-center justify-center sm:size-5">
         {icon}
         <AnimatePresence>
           {badge !== undefined && badge > 0 && (
@@ -103,7 +108,19 @@ function BarButton({
           )}
         </AnimatePresence>
       </span>
-      <span className="max-w-full truncate">{label}</span>
+      <AnimatePresence>
+        {corner && (
+          <motion.span
+            key="corner"
+            {...pop}
+            aria-hidden
+            className="absolute -right-0.5 -top-0.5 flex size-[18px] items-center justify-center rounded-pill bg-primary text-page shadow-card sm:hidden"
+          >
+            {corner}
+          </motion.span>
+        )}
+      </AnimatePresence>
+      <span className="hidden max-w-full truncate sm:inline">{label}</span>
     </motion.button>
   );
 }
@@ -296,7 +313,8 @@ export function RoomBar({
         )}
       </div>
 
-      <div className="relative flex items-stretch gap-1 sm:items-center sm:justify-end sm:gap-1.5">
+      {/* Phone: four equal round keys spread across the bar. */}
+      <div className="relative flex items-center justify-evenly sm:justify-end sm:gap-1.5">
         {canRaise && !canSpeak && (
           <BarButton
             lead
@@ -319,13 +337,14 @@ export function RoomBar({
                 : tf("voice.requestMic", "Request mic")
             }
             onClick={onRaise}
-            tone={hand ? "on" : "white"}
+            tone={hand ? "requested" : "white"}
+            corner={hand ? <X size={10} weight="bold" /> : undefined}
           />
         )}
         {canSpeak && micButton}
         <div
           ref={reactRef}
-          className="relative flex min-w-0 flex-1 sm:flex-none"
+          className="relative flex shrink-0"
         >
           <BarButton
             icon={
@@ -341,7 +360,7 @@ export function RoomBar({
             open={reactOpen}
             onReact={onReact}
             label={tf("voice.react", "React")}
-            className="bottom-full left-0 mb-3 sm:left-1/2 sm:-ml-[118px]"
+            className="bottom-full left-1/2 mb-3 -ml-[118px]"
           />
         </div>
         <BarButton

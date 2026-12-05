@@ -1171,7 +1171,12 @@ function ChatRowMenu({
 	const need = rows * 44 + 20;
 	// Under the held row unless the menu does not fit there and there is
 	// more room above (owner 2026-12-05, lib/dropdown-place).
-	const flip = rect ? pickSide(rect, need, 8) === "above" : false;
+	// The held row is a snapshot, so a scroll closes the menu rather than
+	// following it (see the effect above); only the floating bars it would
+	// cross count against the room.
+	const flip = rect
+		? pickSide(rect, need, 8, "below", { span: { left: rect.left, right: rect.left + MENU_W } }) === "above"
+		: false;
 	const menuMotion = menuStagger(flip ? "bottom-left" : "top-left");
 	const item =
 		"flex min-h-[44px] w-full cursor-pointer items-center gap-3 rounded-[10px] px-3 text-left font-sans text-[calc(14px*var(--ws-fs))] font-medium transition-colors";

@@ -614,7 +614,7 @@ export function LiveChatPanel({
 					disabled={!me}
 					maxLength={500}
 					className={clsx(
-						"flex-1 min-w-0 h-10 rounded-pill px-4 font-sans text-[calc(14px*var(--ws-fs))] outline-none border-0",
+						"flex-1 min-w-0 h-10 rounded-pill px-3.5 md:px-4 font-sans text-[length:max(16px,calc(14px*var(--ws-fs)))] md:text-[calc(14px*var(--ws-fs))] outline-none border-0",
 						glass
 							? "bg-white/[0.08] ring-1 ring-inset ring-white/25 glass-ink placeholder:text-white/45"
 							: "bg-[var(--cx-field)] ring-1 ring-inset ring-[var(--cx-field-border)] text-primary placeholder:text-subtle focus:ring-[var(--cx-focus-border)]",

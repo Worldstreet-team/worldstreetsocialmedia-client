@@ -227,7 +227,7 @@ export const ComposerInput = forwardRef<
 		{/* The WorldStreet glass pill (Figma Message Composer): a hairline
 		    ring with a lit top edge, + in its own raised disc, and 28px
 		    corners so a multi-line draft stays a soft capsule. */}
-		<div className="chat-chrome relative flex min-w-0 items-end gap-1 rounded-[28px] py-1.5 pl-1.5 pr-1.5 shadow-[inset_0_1px_0_color-mix(in_srgb,var(--ws-text-primary)_8%,transparent)] ring-1 ring-inset ring-hairline transition-shadow focus-within:ring-primary/20 sm:gap-1.5">
+		<div className="chat-chrome relative flex min-w-0 items-end gap-1 rounded-[28px] p-0.5 md:py-1.5 md:pl-1.5 md:pr-1.5 shadow-[inset_0_1px_0_color-mix(in_srgb,var(--ws-text-primary)_8%,transparent)] ring-1 ring-inset ring-hairline transition-shadow focus-within:ring-primary/20 sm:gap-1.5">
 			<motion.button
 				type="button"
 				{...press}
@@ -290,7 +290,7 @@ export const ComposerInput = forwardRef<
 					}
 				}}
 				placeholder="Message..."
-				className="flex-1 min-w-0 bg-transparent border-none outline-none pl-1 text-[calc(15px*var(--ws-fs))] leading-[1.35] text-primary placeholder:text-muted resize-none max-h-[100px] py-[9px]"
+				className="flex-1 min-w-0 bg-transparent border-none outline-none pl-1 text-[length:max(16px,calc(15px*var(--ws-fs)))] md:text-[calc(15px*var(--ws-fs))] leading-[1.3] md:leading-[1.35] text-primary placeholder:text-muted resize-none max-h-[100px] py-[9px]"
 				rows={1}
 				style={{ minHeight: "24px" }}
 			/>
@@ -301,7 +301,9 @@ export const ComposerInput = forwardRef<
 					onClick={onMoney}
 					aria-label="Send money"
 					title="Send money"
-					className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-pill text-muted transition-colors hover:bg-primary/10 hover:text-primary"
+					// Phones: Send money lives in the + sheet (its last, lit row),
+					// so the pill keeps room for the draft (owner 2026-12-05).
+					className="hidden md:flex h-10 w-10 cursor-pointer items-center justify-center rounded-pill text-muted transition-colors hover:bg-primary/10 hover:text-primary"
 				>
 					<RiMoneyDollarCircleLine size={20} />
 				</motion.button>

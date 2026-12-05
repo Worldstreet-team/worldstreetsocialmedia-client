@@ -1,6 +1,9 @@
 "use client";
 
 import { AnimatePresence } from "framer-motion";
+import clsx from "clsx";
+import { useAtomValue } from "jotai";
+import { mobileDrawerOpenAtom } from "@/store/mobileHeader.atom";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { PulsePill } from "./Toast";
 import type { PulseEntry } from "./ToastContext";
@@ -66,10 +69,59 @@ function dialogOpen() {
 	);
 }
 
+/** A modal, sheet or menu is on screen (not the Pulse itself). Popovers
+ *  count too: the pill floats over everything, and a menu is what the
+ *  person is looking at. Only boxes that are really painted. */
+function coveredByOverlay(pill: HTMLElement | null) {
+	for (const el of Array.from(
+		document.querySelectorAll<HTMLElement>('[aria-modal="true"], [role="dialog"], [role="alertdialog"]'),
+	)) {
+		if (pill?.contains(el) || el.contains(pill)) continue;
+		const r = el.getBoundingClientRect();
+		if (r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== "hidden") return true;
+	}
+	return false;
+}
+
 export const ToastContainer = ({ current, waiting, onDismiss }: ToastContainerProps) => {
 	const [top, setTop] = useState<number | null>(null);
 	const [held, setHeld] = useState(false);
 	const pillRef = useRef<HTMLDivElement | null>(null);
+
+	// ── covered: the phone drawer or any modal/sheet is open ──
+	// The pill draws at z-toast, over the drawer and every modal (owner
+	// 2026-12-05: "the Pulse pill draws over the open side drawer and
+	// modals"). While one is open the pill steps out of sight and its clock
+	// pauses; it comes back with the time it had left.
+	const drawerOpen = useAtomValue(mobileDrawerOpenAtom);
+	const [overlayOpen, setOverlayOpen] = useState(false);
+	const showingNow = current !== null;
+	useEffect(() => {
+		if (!showingNow) {
+			setOverlayOpen(false);
+			return;
+		}
+		let raf = 0;
+		const check = () => {
+			raf = 0;
+			setOverlayOpen(coveredByOverlay(pillRef.current));
+		};
+		check();
+		const mo = new MutationObserver(() => {
+			if (!raf) raf = requestAnimationFrame(check);
+		});
+		mo.observe(document.body, {
+			childList: true,
+			subtree: true,
+			attributes: true,
+			attributeFilter: ["role", "aria-modal"],
+		});
+		return () => {
+			mo.disconnect();
+			if (raf) cancelAnimationFrame(raf);
+		};
+	}, [showingNow]);
+	const covered = drawerOpen || overlayOpen;
 
 	// ── placement ──
 	const showing = current !== null;
@@ -99,7 +151,7 @@ export const ToastContainer = ({ current, waiting, onDismiss }: ToastContainerPr
 	// after PULSE_MS of being shown. Only the open card (the person is
 	// reading it) and a busy pill (a load in flight) wait.
 	useEffect(() => {
-		if (!current || current.card || current.busy || held) return;
+		if (!current || current.card || current.busy || held || covered) return;
 		const duration = current.duration && current.duration > 0 ? current.duration : PULSE_MS;
 		startedAt.current = performance.now();
 		let left = duration - accrued.current;
@@ -116,7 +168,7 @@ export const ToastContainer = ({ current, waiting, onDismiss }: ToastContainerPr
 			// countdown instead of restarting it.
 			accrued.current += performance.now() - startedAt.current;
 		};
-	}, [current, held, waiting, onDismiss]);
+	}, [current, held, covered, waiting, onDismiss]);
 
 	// A pill that leaves while hovered must not leave the next one frozen.
 	useEffect(() => {
@@ -173,7 +225,12 @@ export const ToastContainer = ({ current, waiting, onDismiss }: ToastContainerPr
 			</div>
 			<div
 				// Centred on the viewport at every width (owner 2026-12-04).
-				className="pointer-events-none fixed left-1/2 z-toast flex w-[calc(100vw-32px)] -translate-x-1/2 justify-center sm:w-[520px] sm:max-w-[calc(100vw-32px)]"
+				// Out of sight (and out of reach) while covered, see above.
+				aria-hidden={covered || undefined}
+				className={clsx(
+					"pointer-events-none fixed left-1/2 z-toast flex w-[calc(100vw-32px)] -translate-x-1/2 justify-center transition-[opacity,visibility] duration-[var(--ws-motion-fast)] sm:w-[520px] sm:max-w-[calc(100vw-32px)]",
+					covered && "invisible opacity-0 [&_*]:!pointer-events-none",
+				)}
 				style={{
 					top: top ?? "calc(env(safe-area-inset-top, 0px) + 12px)",
 				}}

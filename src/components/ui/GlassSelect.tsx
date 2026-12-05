@@ -12,7 +12,7 @@ import {
   useState,
 } from "react";
 import { createPortal } from "react-dom";
-import { naturalHeight, pickSide } from "@/lib/dropdown-place";
+import { naturalHeight, useDropFollow, useStickySide } from "@/lib/dropdown-place";
 import {
   menuStagger,
   staggerItem,
@@ -103,22 +103,27 @@ export default function GlassSelect({
     };
     document.addEventListener("pointerdown", onDown, true);
     document.addEventListener("keydown", onKey, true);
-    window.addEventListener("resize", place);
-    window.addEventListener("scroll", place, true);
     return () => {
       document.removeEventListener("pointerdown", onDown, true);
       document.removeEventListener("keydown", onKey, true);
-      window.removeEventListener("resize", place);
-      window.removeEventListener("scroll", place, true);
     };
   }, [open, place]);
+  // Follows the trigger through any scroll; the side is sticky (flips only
+  // when it stops fitting); the trigger scrolled away closes the list.
+  useDropFollow(open, {
+    trigger: () => triggerRef.current,
+    panel: menuRef,
+    onMove: place,
+    onGone: () => setOpen(false),
+  });
+  const pick = useStickySide(open);
 
   // Above the trigger when the list does not fit below and there is more
   // room above (owner 2026-12-05, lib/dropdown-place: the real height, the
   // room on both sides, the phone tab bar kept clear).
   const MENU_MAX = 240;
   const need = Math.min(MENU_MAX, menuH || options.length * 44 + 12);
-  const flip = rect ? pickSide(rect, need, 6) === "above" : false;
+  const flip = rect ? pick(rect, need, 6, "below", { left: rect.left, right: rect.right }) === "above" : false;
   // Unfolds from the edge that touches the trigger.
   const menuMotion = menuStagger(flip ? "bottom" : "top", LIST_PACE);
 

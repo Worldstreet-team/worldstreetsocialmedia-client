@@ -1,6 +1,6 @@
 "use client";
 
-import { type RefObject, useLayoutEffect, useState } from "react";
+import { type RefObject, useEffect, useLayoutEffect, useRef, useState } from "react";
 
 /**
  * Dropdowns open where there is room (owner 2026-12-05: "dropdowns need to
@@ -12,8 +12,9 @@ import { type RefObject, useLayoutEffect, useState } from "react";
  * - Below the trigger when the panel's REAL height fits under it, or when
  *   there is at least as much room under it as over it; above otherwise.
  * - The room is the viewport minus a 12px edge and minus the phone's
- *   floating tab bar (`[data-ws-dock]`), so a menu never opens under the
- *   pill. A tucked bar sits off screen and costs nothing.
+ *   floating tab bar and everything stacked on it (`[data-ws-dock]`: the
+ *   +, the minimised voice room, the live dock), so a menu never opens
+ *   under them. A tucked bar sits off screen and costs nothing.
  * - Clamped horizontally inside the same 12px edge.
  *
  * Two shapes of caller:
@@ -33,32 +34,160 @@ export const DROP_EDGE = 12;
 export type DropSide = "below" | "above";
 export type DropOrigin = "top-left" | "top-right" | "bottom-left" | "bottom-right";
 
-/** The usable box for a dropdown, in viewport coordinates. */
-export function dropBounds() {
-	const vw = document.documentElement.clientWidth || window.innerWidth;
+export type DropSpan = { left: number; right: number };
+
+const OBSTACLES = "[data-ws-dock],[data-ws-float]";
+
+/** The room between the floating bars, in viewport coordinates, with no
+ *  edge margin. `span` limits the bars to those the panel would cross. */
+function openRoom(span?: DropSpan) {
 	const vh = window.innerHeight;
+	let top = 0;
 	let bottom = vh;
-	const dock = document.querySelector<HTMLElement>("[data-ws-dock]");
-	if (dock) {
-		const r = dock.getBoundingClientRect();
-		// Only while it is on screen and has a box (hidden from md up).
-		if (r.height > 0 && r.top < vh && r.top > vh / 2) bottom = r.top;
+	for (const el of Array.from(document.querySelectorAll<HTMLElement>(OBSTACLES))) {
+		const r = el.getBoundingClientRect();
+		// Only while it is on screen and has a box (hidden from md up, or
+		// tucked away by a scroll).
+		if (r.height <= 0 || r.width <= 0 || r.bottom <= 0 || r.top >= vh) continue;
+		if (span && (r.right <= span.left || r.left >= span.right)) continue;
+		const cs = getComputedStyle(el);
+		if (cs.visibility === "hidden" || Number(cs.opacity) === 0) continue;
+		if ((r.top + r.bottom) / 2 > vh / 2) bottom = Math.min(bottom, r.top);
+		else top = Math.max(top, r.bottom);
 	}
+	return { top, bottom };
+}
+
+/** The usable box for a dropdown, in viewport coordinates. */
+export function dropBounds(span?: DropSpan) {
+	const vw = document.documentElement.clientWidth || window.innerWidth;
+	const room = openRoom(span);
 	return {
-		top: DROP_EDGE,
-		bottom: bottom - DROP_EDGE,
+		top: room.top + DROP_EDGE,
+		bottom: room.bottom - DROP_EDGE,
 		left: DROP_EDGE,
 		right: vw - DROP_EDGE,
 	};
 }
 
-/** Below or above `r`, for a panel `h` tall, `gap` away from the trigger. */
-export function pickSide(r: DOMRect, h: number, gap = 6, prefer: DropSide = "below"): DropSide {
-	const b = dropBounds();
+/**
+ * Below or above `r`, for a panel `h` tall, `gap` away from the trigger.
+ * With `current` (the side it is showing now) the side is sticky: kept
+ * while the panel fits there, swapped only when it no longer does and the
+ * other side fits or has more room. Without it, a fresh pick.
+ */
+export function pickSide(
+	r: DOMRect,
+	h: number,
+	gap = 6,
+	prefer: DropSide = "below",
+	{ current, span }: { current?: DropSide | null; span?: DropSpan } = {},
+): DropSide {
+	const b = dropBounds(span);
 	const below = b.bottom - r.bottom - gap;
 	const above = r.top - gap - b.top;
+	if (current) {
+		const here = current === "below" ? below : above;
+		const there = current === "below" ? above : below;
+		if (here >= h) return current;
+		const other: DropSide = current === "below" ? "above" : "below";
+		return there >= h || there > here ? other : current;
+	}
 	if (prefer === "above") return above >= h || above >= below ? "above" : "below";
 	return below >= h || below >= above ? "below" : "above";
+}
+
+/**
+ * True when the trigger has left the visible room: scrolled under a
+ * floating bar or off the screen, or out of one of its scrolling
+ * ancestors. The menu should close then (owner 2026-12-05).
+ */
+export function triggerGone(el: Element | null | undefined): boolean {
+	if (!el || !el.isConnected) return true;
+	const r = el.getBoundingClientRect();
+	if (r.width === 0 && r.height === 0) return true;
+	const room = openRoom({ left: r.left, right: r.right });
+	if (r.bottom <= room.top || r.top >= room.bottom) return true;
+	for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
+		const cs = getComputedStyle(p);
+		if (!/(auto|scroll|hidden|clip)/.test(cs.overflowY)) continue;
+		const pr = p.getBoundingClientRect();
+		if (pr.height === 0) continue;
+		if (r.bottom <= pr.top || r.top >= pr.bottom) return true;
+	}
+	return false;
+}
+
+/**
+ * Keeps an open dropdown on its trigger while anything scrolls. One
+ * capture-phase listener on the window hears every scroll container (a
+ * scroll event does not bubble, but it does pass the window on capture);
+ * work is batched to one animation frame. Scrolls inside the panel itself
+ * (its own long list) are ignored. Each frame: the trigger gone, `onGone`
+ * (close the menu); otherwise `onMove` (re-measure and re-pick the side).
+ * Resizes re-measure too. Pass stable-ish callbacks; the latest is used.
+ */
+export function useDropFollow(
+	open: boolean,
+	{
+		trigger,
+		panel,
+		onMove,
+		onGone,
+	}: {
+		/** The element the dropdown hangs off. */
+		trigger: () => Element | null | undefined;
+		panel?: RefObject<HTMLElement | null>;
+		onMove?: () => void;
+		onGone?: () => void;
+	},
+) {
+	const cb = useRef({ trigger, panel, onMove, onGone });
+	cb.current = { trigger, panel, onMove, onGone };
+	useEffect(() => {
+		if (!open) return;
+		let raf = 0;
+		const frame = () => {
+			raf = 0;
+			const c = cb.current;
+			const el = c.trigger();
+			// Not mounted yet (a panel between renders): nothing to follow.
+			if (!el) return;
+			if (c.onGone && triggerGone(el)) c.onGone();
+			else c.onMove?.();
+		};
+		const onScroll = (e: Event) => {
+			const t = e.target;
+			const p = cb.current.panel?.current;
+			if (p && t instanceof Node && p.contains(t)) return;
+			if (!raf) raf = requestAnimationFrame(frame);
+		};
+		const onResize = () => {
+			if (!raf) raf = requestAnimationFrame(frame);
+		};
+		window.addEventListener("scroll", onScroll, { capture: true, passive: true });
+		window.addEventListener("resize", onResize);
+		return () => {
+			if (raf) cancelAnimationFrame(raf);
+			window.removeEventListener("scroll", onScroll, { capture: true });
+			window.removeEventListener("resize", onResize);
+		};
+	}, [open]);
+}
+
+/**
+ * The sticky side for a panel placed in render: returns a picker that
+ * remembers the side it last returned until `open` goes false, so a
+ * re-render from a scroll keeps the side while it fits.
+ */
+export function useStickySide(open: boolean) {
+	const last = useRef<DropSide | null>(null);
+	if (!open) last.current = null;
+	return (r: DOMRect, h: number, gap = 6, prefer: DropSide = "below", span?: DropSpan) => {
+		const side = pickSide(r, h, gap, prefer, { current: last.current, span });
+		last.current = side;
+		return side;
+	};
 }
 
 export type FixedPlacement = {
@@ -86,21 +215,26 @@ export function placeFixed(
 		align = "auto",
 		prefer = "below",
 		minHeight = 160,
+		current,
 	}: {
 		gap?: number;
 		align?: "start" | "end" | "auto";
 		prefer?: DropSide;
 		minHeight?: number;
+		/** The side it shows now, for a sticky re-place on scroll. */
+		current?: DropSide | null;
 	} = {},
 ): FixedPlacement {
-	const b = dropBounds();
+	const vw = document.documentElement.clientWidth || window.innerWidth;
 	const vh = window.innerHeight;
-	const side = pickSide(r, h, gap, prefer);
-	const room = side === "below" ? b.bottom - r.bottom - gap : r.top - gap - b.top;
 	const alignRight =
-		align === "end" ? true : align === "start" ? false : (r.left + r.right) / 2 > (b.left + b.right) / 2;
+		align === "end" ? true : align === "start" ? false : (r.left + r.right) / 2 > vw / 2;
 	const raw = alignRight ? r.right - w : r.left;
-	const left = Math.max(b.left, Math.min(raw, b.right - w));
+	const left = Math.max(DROP_EDGE, Math.min(raw, vw - DROP_EDGE - w));
+	const span = { left, right: left + w };
+	const b = dropBounds(span);
+	const side = pickSide(r, h, gap, prefer, { current, span });
+	const room = side === "below" ? b.bottom - r.bottom - gap : r.top - gap - b.top;
 	return {
 		side,
 		origin: `${side === "below" ? "top" : "bottom"}-${alignRight ? "right" : "left"}`,
@@ -133,42 +267,69 @@ export function naturalHeight(el: HTMLElement | null, fallback: number) {
 /**
  * Side and horizontal nudge for an `absolute` menu inside its trigger's
  * positioned wrapper (the panel's `offsetParent`). Measured before paint
- * when it opens, and again when the window or the panel resizes. Not on
- * scroll: an in-flow menu travels with its trigger, and a side that swaps
- * under a moving finger reads as a glitch.
+ * when it opens, again when the window or the panel resizes, and on every
+ * scroll while open (owner 2026-12-05: the post menu used to ride the page
+ * down over the tab bar, the room bar and the +). An in-flow menu already
+ * travels with its trigger, so a scroll only ever FLIPS it, and only when
+ * the side it is on stops fitting (sticky, so it never flickers under a
+ * moving finger). `onGone`: the trigger scrolled out of view, close it.
  */
 export function useInFlowSide(
 	open: boolean,
 	panelRef: RefObject<HTMLElement | null>,
-	{ gap = 6, prefer = "below" }: { gap?: number; prefer?: DropSide } = {},
+	{
+		gap = 6,
+		prefer = "below",
+		onGone,
+	}: { gap?: number; prefer?: DropSide; onGone?: () => void } = {},
 ) {
 	const [side, setSide] = useState<DropSide>(prefer);
 	const [shift, setShift] = useState(0);
+	const [maxHeight, setMaxHeight] = useState<number | undefined>(undefined);
+	const current = useRef<DropSide | null>(null);
+	const measure = useRef<() => void>(() => {});
+	measure.current = () => {
+		const el = panelRef.current;
+		const parent = el?.offsetParent as HTMLElement | null;
+		if (!el || !parent) return;
+		const pr = parent.getBoundingClientRect();
+		const w = el.offsetWidth;
+		const left = pr.left + el.offsetLeft;
+		const span = { left, right: left + w };
+		const h = naturalHeight(el, 240);
+		const next = pickSide(pr, h, gap, prefer, { current: current.current, span });
+		current.current = next;
+		setSide(next);
+		// When neither side has room for all of it, the panel scrolls inside
+		// the room it has rather than running under a bar or off the top.
+		const room = (() => {
+			const bb = dropBounds(span);
+			return next === "below" ? bb.bottom - pr.bottom - gap : pr.top - gap - bb.top;
+		})();
+		setMaxHeight(room >= h ? undefined : Math.round(Math.max(160, room)));
+		const b = dropBounds();
+		setShift(
+			left < b.left ? Math.round(b.left - left) : left + w > b.right ? Math.round(b.right - (left + w)) : 0,
+		);
+	};
 	useLayoutEffect(() => {
-		if (!open) return;
-		const measure = () => {
-			const el = panelRef.current;
-			const parent = el?.offsetParent as HTMLElement | null;
-			if (!el || !parent) return;
-			const pr = parent.getBoundingClientRect();
-			setSide(pickSide(pr, naturalHeight(el, 240), gap, prefer));
-			const b = dropBounds();
-			const left = pr.left + el.offsetLeft;
-			const w = el.offsetWidth;
-			setShift(
-				left < b.left ? Math.round(b.left - left) : left + w > b.right ? Math.round(b.right - (left + w)) : 0,
-			);
-		};
-		measure();
-		const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(measure) : null;
+		if (!open) {
+			current.current = null;
+			return;
+		}
+		const run = () => measure.current();
+		run();
+		const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(run) : null;
 		if (panelRef.current) ro?.observe(panelRef.current);
-		window.addEventListener("resize", measure);
-		return () => {
-			ro?.disconnect();
-			window.removeEventListener("resize", measure);
-		};
-	}, [open, panelRef, gap, prefer]);
-	return { side, shift };
+		return () => ro?.disconnect();
+	}, [open, panelRef]);
+	useDropFollow(open, {
+		trigger: () => (panelRef.current?.offsetParent as HTMLElement | null) ?? null,
+		panel: panelRef,
+		onMove: () => measure.current(),
+		onGone,
+	});
+	return { side, shift, maxHeight };
 }
 
 /** Tailwind classes for the in-flow side (the default 6px gap). */

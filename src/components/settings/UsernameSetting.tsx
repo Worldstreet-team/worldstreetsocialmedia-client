@@ -131,7 +131,7 @@ export function UsernameSetting() {
 			</button>
 			<div className="col-span-2 min-w-0">
 			<div
-				className={`flex h-12 items-center gap-2 rounded-xl border bg-[var(--cx-field)] px-4 transition-[border-color,box-shadow] focus-within:shadow-[var(--cx-focus-halo)] ${
+				className={`flex h-10 items-center gap-2 rounded-xl border bg-[var(--cx-field)] px-3.5 md:h-12 md:px-4 transition-[border-color,box-shadow] focus-within:shadow-[var(--cx-focus-halo)] ${
 					state === "taken" || state === "invalid"
 						? "border-danger/60"
 						: "border-[var(--cx-field-border)] focus-within:border-[var(--cx-focus-border)]"
@@ -149,7 +149,7 @@ export function UsernameSetting() {
 					autoCorrect="off"
 					maxLength={20}
 					aria-label="Username"
-					className="min-w-0 flex-1 bg-transparent font-sans text-[calc(15px*var(--ws-fs))] text-primary outline-none placeholder:text-muted"
+					className="min-w-0 flex-1 bg-transparent font-sans text-base text-primary outline-none md:text-[calc(15px*var(--ws-fs))] placeholder:text-muted"
 				/>
 				{state === "checking" && (
 					<LoaderCircle className="h-4 w-4 shrink-0 animate-spin text-muted" />

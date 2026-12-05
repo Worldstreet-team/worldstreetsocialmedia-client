@@ -109,6 +109,24 @@ interface CommentRow {
 	timestamp: string;
 }
 
+/**
+ * The like fields of an Xstream `/streams/:id/like` answer, taken only when
+ * they have the right type. A body without them (an older server, a proxy's
+ * placeholder) used to become `likes: 0, liked: false`, which is how the rail
+ * showed 0 over a stream with thousands of likes.
+ */
+function likeStateFrom(
+	body: any,
+): { likes?: number; isLiked?: boolean } | null {
+	const d = body?.data;
+	if (!d || typeof d !== "object" || Array.isArray(d)) return null;
+	const out: { likes?: number; isLiked?: boolean } = {};
+	if (typeof d.likes === "number" && Number.isFinite(d.likes))
+		out.likes = Math.max(0, d.likes);
+	if (typeof d.liked === "boolean") out.isLiked = d.liked;
+	return Object.keys(out).length ? out : null;
+}
+
 const fmt = (n: number) =>
 	n < 1000 ? String(n) : `${(n / 1000).toFixed(1).replace(/\.0$/, "")}K`;
 
@@ -585,37 +603,10 @@ function VerticalSurface() {
 		if (idx >= 0) deepLinkRef.current = null;
 	}, [slides]);
 
-	// The stream's like count is shared with Xstream; seed it when a live
-	// slide becomes the active one (the directory list doesn't carry it).
-	useEffect(() => {
-		const slide = slides[active];
-		if (!slide?.streamId || slide.postId) return;
-		let cancelled = false;
-		(async () => {
-			try {
-				const token = await (window as any).Clerk?.session?.getToken();
-				const res = await fetch(
-					`${XSTREAM_API_URL}/v1/streams/${slide.streamId}/like`,
-					{
-						headers: token ? { Authorization: `Bearer ${token}` } : undefined,
-					},
-				);
-				const body = await res.json().catch(() => null);
-				if (!cancelled && body?.data) {
-					patchSlide(slide.key, {
-						likes: Number(body.data.likes ?? 0),
-						isLiked: Boolean(body.data.liked),
-					});
-				}
-			} catch {
-				/* count stays at its listed value */
-			}
-		})();
-		return () => {
-			cancelled = true;
-		};
-		// biome-ignore lint/correctness/useExhaustiveDependencies: keyed by the active slide only.
-	}, [active, slides[active]?.streamId]);
+	// (A second, unguarded copy of the like sync lived here. It re-ran per
+	// slide change, raced the guarded sync below and the optimistic tap, and
+	// overwrote the listing's real count with 0 whenever the answer had no
+	// `likes`. The one sync is "the active stream's like state" below.)
 
 	// Likes fan out from the Xstream API into the room (server-side), so
 	// every watcher's count moves together — whichever platform they're on.
@@ -781,6 +772,7 @@ function VerticalSurface() {
 		}
 	}, [activeSlideKey]);
 	const likeSyncedRef = useRef<string | null>(null);
+	const likeInFlightRef = useRef<Set<string>>(new Set());
 	useEffect(() => {
 		if (!activeStreamId || !activeSlideKey) return;
 		// One sync per broadcast. Re-running would fight the optimistic
@@ -798,11 +790,11 @@ function VerticalSurface() {
 					{ headers: { Authorization: `Bearer ${token}` } },
 				);
 				const body = await res.json().catch(() => null);
-				if (cancelled || !body?.data) return;
-				patchSlide(activeSlideKey, {
-					likes: Number(body.data.likes ?? 0),
-					isLiked: Boolean(body.data.liked),
-				});
+				if (cancelled || !res.ok) return;
+				// A tap already moved the heart; its own answer is newer.
+				if (likeInFlightRef.current.has(activeSlideKey)) return;
+				const patch = likeStateFrom(body);
+				if (patch) patchSlide(activeSlideKey, patch);
 			} catch {
 				// A rail that shows the listing's total is fine; leave it be.
 			}
@@ -816,7 +808,17 @@ function VerticalSurface() {
 		// A live slide's heart is the STREAM's like, shared with Xstream —
 		// it used to like the backing feed post, so hearts sent here never
 		// reached Xstream's counter and theirs never reached ours.
+		//
+		// Xstream's like is a per-viewer TOGGLE (POST adds your one like and is
+		// idempotent, DELETE takes it back), so the heart toggles too. Owner
+		// 2026-12-05: the count started at 0, a tap showed the real total but
+		// the heart never filled, and every further tap added another like.
+		// The answer's `liked` is trusted only when it is a boolean; otherwise
+		// the verb we sent says what state we are in. A tap while one is in
+		// flight is ignored, so a burst of taps cannot stack likes.
 		if (slide.streamId && !slide.postId) {
+			if (likeInFlightRef.current.has(slide.key)) return;
+			likeInFlightRef.current.add(slide.key);
 			const wasLiked = slide.isLiked;
 			patchSlide(slide.key, {
 				isLiked: !wasLiked,
@@ -832,18 +834,19 @@ function VerticalSurface() {
 						headers: { Authorization: `Bearer ${token}` },
 					},
 				);
+				if (!res.ok) throw new Error(`like ${res.status}`);
 				const body = await res.json().catch(() => null);
-				if (body?.data) {
-					patchSlide(slide.key, {
-						likes: Number(body.data.likes ?? 0),
-						isLiked: Boolean(body.data.liked),
-					});
-				}
+				patchSlide(slide.key, {
+					isLiked: !wasLiked,
+					...likeStateFrom(body),
+				});
 			} catch {
 				patchSlide(slide.key, {
 					isLiked: wasLiked,
 					likes: slide.likes,
 				});
+			} finally {
+				likeInFlightRef.current.delete(slide.key);
 			}
 			return;
 		}
@@ -1346,6 +1349,7 @@ function VerticalSurface() {
 								type="button"
 								onClick={() => toggleLike(slide)}
 								aria-label={t("post.like")}
+								aria-pressed={slide.isLiked}
 								className="flex flex-col items-center gap-1 cursor-pointer"
 							>
 								<motion.span
@@ -1652,7 +1656,7 @@ function VerticalSurface() {
 										}}
 										placeholder={t("vertical.addComment")}
 										maxLength={280}
-										className="h-12 w-full rounded-pill bg-white/[0.06] pl-4 pr-12 font-sans text-[calc(15px*var(--ws-fs))] glass-ink outline-none ring-1 ring-inset ring-white/15 transition-[background-color,box-shadow] placeholder:text-white/45 focus:bg-white/[0.1] focus:ring-white/35"
+										className="h-10 md:h-12 w-full rounded-pill bg-white/[0.06] pl-3.5 md:pl-4 pr-12 font-sans text-[length:max(16px,calc(15px*var(--ws-fs)))] md:text-[calc(15px*var(--ws-fs))] glass-ink outline-none ring-1 ring-inset ring-white/15 transition-[background-color,box-shadow] placeholder:text-white/45 focus:bg-white/[0.1] focus:ring-white/35"
 									/>
 									<motion.button
 										type="button"
