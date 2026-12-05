@@ -16,7 +16,6 @@ import { AnimatePresence, motion, useReducedMotionConfig } from "framer-motion";
 import { useAtomValue, useSetAtom } from "jotai";
 import { useRouter } from "next/navigation";
 import {
-  type CSSProperties,
   useCallback,
   useEffect,
   useRef,
@@ -31,11 +30,7 @@ import { Tabs } from "@/components/ui/Tabs";
 import { useToast } from "@/components/ui/Toast/ToastContext";
 import { ListenerGrid } from "@/components/voice/room/ListenerGrid";
 import { ManagerMenu } from "@/components/voice/room/ManagerMenu";
-import {
-  ROOM_HOUSE_NIGHT,
-  ROOM_INK,
-  RoomBackdrop,
-} from "@/components/voice/room/RoomBackdrop";
+import { RoomBackdrop } from "@/components/voice/room/RoomBackdrop";
 import { RoomBar } from "@/components/voice/room/RoomBar";
 import { RoomChat } from "@/components/voice/room/RoomChat";
 import { ReactionFloats } from "@/components/voice/room/reactions";
@@ -75,18 +70,6 @@ import {
 import { formatCompact } from "@/lib/utils";
 import { pendingDraftAtom } from "@/store/drafts.atom";
 import { userAtom } from "@/store/user.atom";
-
-/**
- * The room is fixed dark in both themes, so inside it the brand INK is the
- * room's own light ink (an ink palette's light-mode brand is near black,
- * which would vanish here) and the house background is always the night
- * picture. The text and surface tokens are re-pointed by `.ws-on-dark`.
- */
-const ROOM_STYLE = {
-  ...ROOM_INK,
-  "--ws-space-house": ROOM_HOUSE_NIGHT,
-  "--ws-brand-gold-text": "#eef2f6",
-} as CSSProperties;
 
 /** Wide enough to seat the Chat | Vivid panel beside the stage. */
 const WIDE = "(min-width: 1024px)";
@@ -496,8 +479,7 @@ export default function SpaceRoom({
           aria-modal="true"
           aria-label={row.title}
           tabIndex={-1}
-          style={ROOM_STYLE}
-          className="ws-on-dark absolute inset-0 flex flex-col overflow-hidden outline-none"
+          className="ws-room absolute inset-0 flex flex-col overflow-hidden outline-none"
         >
           <RoomBackdrop row={row} />
 
@@ -512,7 +494,7 @@ export default function SpaceRoom({
               <div className="min-w-0 flex-1">
                 <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 font-sans text-[calc(12.5px*var(--ws-fs))] text-muted lg:text-[calc(13.5px*var(--ws-fs))]">
                   {/* A badge, so it may shout; everything after it is words. */}
-                  <span className="flex shrink-0 items-center gap-1.5 rounded-pill bg-danger/15 px-2 py-0.5 font-sans text-[calc(10.5px*var(--ws-fs))] font-semibold uppercase tracking-[0.08em] text-[#ff9b9b]">
+                  <span className="flex shrink-0 items-center gap-1.5 rounded-pill bg-danger/15 px-2 py-0.5 font-sans text-[calc(10.5px*var(--ws-fs))] font-semibold uppercase tracking-[0.08em] text-(--ws-room-live)">
                     <span className="size-1.5 animate-pulse rounded-pill bg-danger" />
                     {tf("voice.onAir", "On air")}
                   </span>
@@ -598,7 +580,7 @@ export default function SpaceRoom({
                         key="share-menu"
                         role="menu"
                         {...menuStagger("top-right")}
-                        className="absolute right-0 top-full z-dropdown mt-2 w-[212px] overflow-hidden rounded-xl bg-[#111722]/90 p-1.5 shadow-pop ring-1 ring-inset ring-hairline backdrop-blur-2xl"
+                        className="absolute right-0 top-full z-dropdown mt-2 w-[212px] overflow-hidden rounded-xl bg-(--ws-room-menu)/90 p-1.5 shadow-pop ring-1 ring-inset ring-hairline backdrop-blur-2xl"
                       >
                         <motion.button
                           variants={staggerItem}
@@ -760,7 +742,7 @@ export default function SpaceRoom({
                         {...press}
                         type="button"
                         onClick={() => void unlockAudio()}
-                        className="pointer-events-auto flex h-11 cursor-pointer items-center gap-2 rounded-pill bg-[#eef2f6] px-5 font-sans text-[calc(14px*var(--ws-fs))] font-semibold text-[#05070a] shadow-pop"
+                        className="pointer-events-auto flex h-11 cursor-pointer items-center gap-2 rounded-pill bg-primary px-5 font-sans text-[calc(14px*var(--ws-fs))] font-semibold text-page shadow-pop"
                       >
                         <SpeakerHigh size={16} weight="fill" />
                         {tf("voice.tapToListen", "Tap to listen")}
@@ -780,9 +762,9 @@ export default function SpaceRoom({
                       exit={{ opacity: 0 }}
                       transition={{ duration: DUR.base, ease: EASE }}
                       onClick={openChat}
-                      className="absolute inset-x-0 bottom-2 flex cursor-pointer items-center gap-2 rounded-pill bg-[#0b0f15]/90 px-3 py-2 text-left"
+                      className="absolute inset-x-0 bottom-2 flex cursor-pointer items-center gap-2 rounded-pill bg-surface/90 px-3 py-2 text-left"
                     >
-                      <span className="relative size-5 shrink-0 overflow-hidden rounded-pill bg-[#1c2533]">
+                      <span className="relative size-5 shrink-0 overflow-hidden rounded-pill bg-raised">
                         <SafeAvatar src={avatarOf(lastMsg.from)} eager />
                       </span>
                       <span className="min-w-0 flex-1 truncate font-sans text-[calc(13px*var(--ws-fs))] text-primary">
@@ -792,7 +774,7 @@ export default function SpaceRoom({
                         {lastMsg.text}
                       </span>
                       {unread > 1 && (
-                        <span className="shrink-0 rounded-pill bg-[#eef2f6] px-1.5 py-px font-sans text-[calc(10.5px*var(--ws-fs))] font-semibold text-[#05070a] tabular-nums">
+                        <span className="shrink-0 rounded-pill bg-primary px-1.5 py-px font-sans text-[calc(10.5px*var(--ws-fs))] font-semibold text-page tabular-nums">
                           {unread}
                         </span>
                       )}
@@ -851,7 +833,7 @@ export default function SpaceRoom({
                     exit={{ opacity: 0 }}
                     transition={{ duration: DUR.base, ease: EASE }}
                     onClick={() => setSheetOpen(false)}
-                    className="absolute inset-0 cursor-default bg-[#05070a]/55"
+                    className="absolute inset-0 cursor-default bg-(--ws-room-scrim)"
                   />
                   <motion.div
                     key="sheet"
@@ -868,7 +850,7 @@ export default function SpaceRoom({
                           }
                     }
                     transition={{ duration: DUR.slow, ease: EASE_SHEET }}
-                    className="absolute inset-x-0 bottom-0 top-[14%] flex flex-col rounded-t-2xl bg-[#0b0f15]"
+                    className="absolute inset-x-0 bottom-0 top-[14%] flex flex-col rounded-t-2xl bg-surface"
                   >
                     <div className="flex shrink-0 items-center gap-2 pl-3 pr-2 pt-2">
                       <div className="min-w-0 flex-1">{panelTabs}</div>
@@ -891,8 +873,8 @@ export default function SpaceRoom({
           </motion.div>
         </div>
 
-        {/* The host's controls for one person. Outside the fixed-dark room
-            on purpose: a popover follows the person's theme. */}
+        {/* The host's controls for one person. Outside the room's
+            root on purpose: a popover takes the app's own tokens. */}
         <AnimatePresence>
           {menuFor && (
             <ManagerMenu

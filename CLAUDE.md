@@ -1468,7 +1468,15 @@ the pick, with the motion spec).
   one slow idle. `SpaceEmptyState` kinds live (a mic waiting to go on air), upcoming,
   search, offline. Reach for the kit for any new empty state; never bend a wire into
   a symbol.
-- **The room** follows the owner's mock: fixed dark in both themes, stage faces with
+- **The room** follows the owner's mock, and FOLLOWS THE THEME (owner 2026-12-05:
+  "I'm currently on light mode, but this page is still dark mode"; supersedes "fixed
+  dark in both themes"). The root wears `.ws-room` (styles/spaces.css): in the dark it
+  pins the night stage's values (the former `.ws-on-dark` ladder, so dark is
+  unchanged), on paper the light tokens stand and `--ws-space-house` gives the day
+  picture under a paper veil (`--ws-room-veil-*`). Parts use tokens (`bg-primary
+  text-page` for the solid key, `bg-raised` behind faces, `bg-surface` for sheets);
+  what has no token is a `--ws-room-*` variable. Never put a literal colour back. Stage
+  faces with
   role lines in sentence case, "In the room" paged 40 at a time with hands first, a
   Chat | Vivid panel, a bottom bar with Space to mute. Parts live in
   `src/components/voice/room/`. Vivid shows an honest "not taking notes" state until

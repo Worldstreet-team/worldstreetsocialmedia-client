@@ -31,9 +31,9 @@ export const REACTION_SET: {
   label: string;
 }[] = [
   { kind: "heart", Icon: Heart, tint: "text-danger", label: "Heart" },
-  { kind: "clap", Icon: HandsClapping, tint: "text-[#eef2f6]", label: "Clap" },
+  { kind: "clap", Icon: HandsClapping, tint: "text-primary", label: "Clap" },
   { kind: "fire", Icon: Fire, tint: "text-warning", label: "Fire" },
-  { kind: "laugh", Icon: Smiley, tint: "text-[#eef2f6]", label: "Laugh" },
+  { kind: "laugh", Icon: Smiley, tint: "text-primary", label: "Laugh" },
   { kind: "plus-one", Icon: ThumbsUp, tint: "text-success", label: "Plus one" },
 ];
 
@@ -86,7 +86,7 @@ export function ReactionFloats({ reactions }: { reactions: RoomReaction[] }) {
               <span className="flex flex-col items-center gap-1">
                 <def.Icon size={26} weight="fill" className={def.tint} />
                 {r.from?.name && (
-                  <span className="max-w-[92px] truncate rounded-pill bg-[#05070a]/70 px-2 py-px font-sans text-[calc(10.5px*var(--ws-fs))] font-semibold text-[#eef2f6]/90">
+                  <span className="max-w-[92px] truncate rounded-pill bg-page/70 px-2 py-px font-sans text-[calc(10.5px*var(--ws-fs))] font-semibold text-primary/90">
                     {r.from.name}
                   </span>
                 )}
@@ -125,7 +125,7 @@ export function ReactTray({
           aria-label={label}
           {...menuStagger("bottom")}
           className={clsx(
-            "absolute z-dropdown flex w-[236px] items-center justify-between rounded-pill bg-[#111722]/90 p-1.5 shadow-pop backdrop-blur-2xl",
+            "absolute z-dropdown flex w-[236px] items-center justify-between rounded-pill bg-(--ws-room-menu)/90 p-1.5 shadow-pop backdrop-blur-2xl",
             className,
           )}
         >

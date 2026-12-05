@@ -28,3 +28,59 @@ html[data-ws-theme="platform-light"] {
 	--ws-space-house: url("/images/spaces/house-light.webp") center / cover
 		no-repeat #f4f6f9;
 }
+
+/*
+ * The open room (owner 2026-12-05: "I'm currently on light mode, but this
+ * page is still dark mode"). The room follows the theme. It used to wear
+ * `.ws-on-dark` in both modes; in the dark it still wears exactly those
+ * values (the selector below), so the dark room is unchanged, and on paper
+ * every token keeps the light theme's value: page ground, dark ink, light
+ * surfaces. The house art swaps itself through `--ws-space-house` above.
+ *
+ * The room's parts use theme tokens wherever a value was a literal
+ * (`bg-primary` + `text-page` for the solid key, `bg-raised` behind a face,
+ * `bg-surface` for the sheet), because in the dark those tokens ARE the
+ * old literals. What has no token lives here as a room variable.
+ */
+.ws-room {
+	/* Floating menus (share, react) and their solid fill. */
+	--ws-room-menu: var(--ws-bg-surface);
+	/* The solid key's hover: one step brighter on dark, softer on paper. */
+	--ws-room-key-hover: color-mix(in srgb, var(--ws-text-primary) 86%, var(--ws-bg-page));
+	/* On air, and the Leave label on its red wash. */
+	--ws-room-live: var(--ws-status-danger);
+	--ws-room-leave: var(--ws-status-danger);
+	/* The phone sheet's scrim. */
+	--ws-room-scrim: var(--ws-overlay-scrim);
+	/* The veil over the blurred art, per kind of art: enough page colour
+	   that the ink holds on any picture. The day house is already pale. */
+	--ws-room-veil-house: 58%;
+	--ws-room-veil-swatch: 80%;
+	--ws-room-veil-photo: 84%;
+	color: var(--ws-text-primary);
+}
+
+html:not([data-ws-theme="platform-light"]) .ws-room {
+	/* The 2026-12-04 dark room, value for value (was `.ws-on-dark`). */
+	--ws-text-primary: #eef2f6;
+	--ws-text-muted: #8c97a6;
+	--ws-text-subtle: #5d6878;
+	--ws-bg-page: #05070a;
+	--ws-bg-sunken: #080b0f;
+	--ws-bg-surface: #0b0f15;
+	--ws-bg-raised: #1c2533;
+	--ws-bg-chip: #1c2533;
+	--ws-bg-track: #080b0f;
+	--ws-border-hairline: rgb(255 255 255 / 0.08);
+	/* An ink palette's dark brand would vanish on the night stage. */
+	--ws-brand-gold-text: #eef2f6;
+	--ws-room-menu: #111722;
+	--ws-room-key-hover: #ffffff;
+	--ws-room-live: #ff9b9b;
+	--ws-room-leave: #ff8f8f;
+	--ws-room-scrim: rgb(5 7 10 / 0.55);
+	--ws-room-veil-house: 72%;
+	--ws-room-veil-swatch: 80%;
+	--ws-room-veil-photo: 86%;
+	color-scheme: dark;
+}

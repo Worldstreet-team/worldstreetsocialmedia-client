@@ -67,7 +67,7 @@ export function RoomChat({
           <div className="flex flex-col gap-3">
             {messages.map((m) => (
               <div key={m.id} className="flex items-start gap-2.5">
-                <span className="relative mt-0.5 size-6 shrink-0 overflow-hidden rounded-pill bg-[#1c2533]">
+                <span className="relative mt-0.5 size-6 shrink-0 overflow-hidden rounded-pill bg-raised">
                   <SafeAvatar src={avatarOf(m.from)} eager sizes="24px" />
                 </span>
                 <p className="min-w-0 font-sans text-[calc(13.5px*var(--ws-fs))] leading-snug text-primary [overflow-wrap:anywhere]">
@@ -106,7 +106,7 @@ export function RoomChat({
           type="submit"
           disabled={!text.trim()}
           aria-label={labels.send}
-          className="flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-pill bg-[#eef2f6] text-[#05070a] transition-opacity disabled:cursor-default disabled:opacity-30"
+          className="flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-pill bg-primary text-page transition-opacity disabled:cursor-default disabled:opacity-30"
         >
           <PaperPlaneRight size={15} weight="fill" />
         </button>

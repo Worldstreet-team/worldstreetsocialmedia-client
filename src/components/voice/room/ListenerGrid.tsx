@@ -70,8 +70,8 @@ export function ListenerGrid({
       <span className="relative block size-12 sm:size-14 lg:size-[68px]">
         <span
           className={clsx(
-            "absolute inset-0 overflow-hidden rounded-pill bg-[#1c2533]",
-            m.hand && "ring-2 ring-[#eef2f6]/70",
+            "absolute inset-0 overflow-hidden rounded-pill bg-raised",
+            m.hand && "ring-2 ring-primary/70",
           )}
         >
           <SafeAvatar src={m.avatar} eager sizes="68px" />
@@ -81,7 +81,7 @@ export function ListenerGrid({
             <motion.span
               key="hand"
               {...pop}
-              className="absolute -right-1 -top-1 flex size-6 items-center justify-center rounded-pill bg-[#eef2f6] text-[#05070a] ring-2 ring-[#05070a]"
+              className="absolute -right-1 -top-1 flex size-6 items-center justify-center rounded-pill bg-primary text-page ring-2 ring-page"
             >
               <HandPalm size={13} weight="fill" />
             </motion.span>

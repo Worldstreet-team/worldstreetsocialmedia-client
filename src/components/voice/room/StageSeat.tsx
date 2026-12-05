@@ -62,9 +62,8 @@ export function SpeakingRing({
       ref={ref}
       aria-hidden
       className={clsx(
-        // The ink token, not a literal: inside the room `.ws-on-dark` makes it
-        // the room's light ink (#eef2f6, as before); in the rail it follows
-        // the theme, so the ring still shows on paper.
+        // The ink token, not a literal: it follows the theme in the room
+        // (`.ws-room`) and in the rail, so the ring shows on night and paper.
         "pointer-events-none absolute rounded-pill ring-2 ring-primary transition-opacity will-change-transform",
         inset,
         active ? "opacity-100" : "opacity-0",
@@ -114,7 +113,7 @@ export function StageSeat({
     <>
       <span className="relative block size-[clamp(68px,22vw,96px)] lg:size-28 xl:size-32">
         <SpeakingRing room={room} identity={seat.id} active={seat.speaking} />
-        <span className="absolute inset-0 overflow-hidden rounded-pill bg-[#1c2533]">
+        <span className="absolute inset-0 overflow-hidden rounded-pill bg-raised">
           <SafeAvatar src={seat.avatar} eager sizes="128px" />
         </span>
         <AnimatePresence initial={false}>
@@ -122,7 +121,7 @@ export function StageSeat({
             <motion.span
               key="muted"
               {...pop}
-              className="absolute bottom-0.5 right-0.5 flex size-7 items-center justify-center rounded-pill bg-[#0b0f15] text-[#eef2f6] ring-2 ring-[#05070a] lg:bottom-1.5 lg:right-1.5"
+              className="absolute bottom-0.5 right-0.5 flex size-7 items-center justify-center rounded-pill bg-surface text-primary ring-2 ring-page lg:bottom-1.5 lg:right-1.5"
             >
               <MicrophoneSlash size={14} weight="bold" />
             </motion.span>
