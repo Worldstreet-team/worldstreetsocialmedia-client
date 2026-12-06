@@ -75,7 +75,12 @@ export function LivePulse() {
 	const [room, setRoom] = useState<SpaceRow | null>(null);
 	const [expanded, setExpanded] = useState(false);
 
-	const onVoice = pathname.startsWith("/voice");
+	// Quiet on Space Voice (the rooms are the page) and on The Space, a
+	// full-screen viewer whose own header the pill would sit on.
+	const onVoice =
+		pathname.startsWith("/voice") ||
+		pathname === "/live" ||
+		pathname.startsWith("/live/");
 	const inRoomId = session?.row.id ?? null;
 
 	// Pick the next room to announce, once the Pulse is idle.
