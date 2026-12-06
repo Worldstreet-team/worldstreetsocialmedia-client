@@ -3568,7 +3568,7 @@ export const MessageBox = ({
 					    Hidden while searching or on a shelf, where it would only
 					    repeat the list. */}
 					{inboxTab === "primary" && !scopeOpen && inboxConversations.length >= 3 && (
-						<div className="-mx-1 mt-3 flex justify-between gap-1 overflow-x-auto px-1 pb-0.5 [scrollbar-width:none] md:hidden [&::-webkit-scrollbar]:hidden">
+						<div className="-mx-1 mt-2.5 flex justify-between gap-1 overflow-x-auto px-1 py-0.5 [scrollbar-width:none] md:hidden [&::-webkit-scrollbar]:hidden">
 							{inboxConversations.slice(0, 6).map((c) => {
 								const id = conversationIdentity(c as never);
 								const hot = c.unreadCount > 0;
