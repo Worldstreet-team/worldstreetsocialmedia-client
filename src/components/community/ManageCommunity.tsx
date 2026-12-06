@@ -95,7 +95,9 @@ export function ManageCommunity({
         aria-haspopup="dialog"
         aria-expanded={open}
         {...press}
-        className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-pill text-muted transition-colors hover:bg-raised hover:text-primary"
+        // A bare header icon (X's ⋯, owner 2026-12-06): 36px target, 20px
+        // glyph, no ring; it sits on the community's bar.
+        className="flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-pill text-primary transition-colors hover:bg-primary/5 active:bg-primary/10"
       >
         <DotsThree size={20} weight="bold" />
       </motion.button>
@@ -168,11 +170,11 @@ export function ManageCommunity({
                       item.run();
                     }}
                     className={clsx(
-                      "flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-left font-sans text-[calc(13px*var(--ws-fs))] font-medium transition-colors hover:bg-raised",
+                      "flex h-11 w-full cursor-pointer items-center gap-3 rounded-[10px] px-3 text-left font-sans text-[calc(14px*var(--ws-fs))] font-medium transition-colors hover:bg-primary/5",
                       item.danger ? "text-danger" : "text-primary",
                     )}
                   >
-                    <item.icon size={15} weight="bold" />
+                    <item.icon size={18} />
                     {item.label}
                   </motion.button>
                 ))}
@@ -288,7 +290,7 @@ function EditCommunitySheet({
               type="button"
               onClick={() => fileRef.current?.click()}
               aria-label={t("community.changeAvatar")}
-              className="group relative h-16 w-16 shrink-0 cursor-pointer overflow-hidden rounded-xl bg-raised"
+              className="group relative h-16 w-16 shrink-0 cursor-pointer overflow-hidden rounded-pill bg-raised ring-1 ring-inset ring-hairline"
             >
               {avatarPreview || community.avatar ? (
                 <SafeAvatar src={avatarPreview ?? community.avatar} className="object-cover" sizes="64px" />
@@ -305,7 +307,7 @@ function EditCommunitySheet({
               <p className="truncate font-sans text-[calc(15px*var(--ws-fs))] font-semibold text-primary">
                 {community.name}
               </p>
-              <p className="font-sans text-[calc(12px*var(--ws-fs))] text-subtle">
+              <p className="font-sans text-[calc(13px*var(--ws-fs))] text-muted">
                 {t("community.nameLocked")}
               </p>
             </div>
@@ -324,7 +326,7 @@ function EditCommunitySheet({
           </div>
 
           <label className="mt-4 block">
-            <span className="font-sans text-[calc(11px*var(--ws-fs))] font-semibold uppercase tracking-[0.12em] text-subtle">
+            <span className="font-sans text-[calc(14px*var(--ws-fs))] font-medium text-muted">
               {t("community.descriptionLabel")}
             </span>
             <textarea
@@ -332,11 +334,11 @@ function EditCommunitySheet({
               onChange={(e) => setDescription(e.target.value)}
               maxLength={280}
               rows={3}
-              className="mt-1.5 w-full resize-none rounded-lg border border-hairline bg-sunken px-3 py-2.5 font-sans text-sm text-primary outline-none placeholder:text-subtle focus:border-brand/60"
+              className="mt-1.5 w-full resize-none rounded-xl border border-[var(--cx-field-border)] bg-[var(--cx-field)] px-3.5 py-2 font-sans text-base text-primary md:px-4 md:py-3 md:text-[calc(15px*var(--ws-fs))] outline-none transition-[border-color,box-shadow] placeholder:text-subtle focus:border-[var(--cx-focus-border)] focus:shadow-[var(--cx-focus-halo)]"
             />
           </label>
 
-          <span className="mt-3 block font-sans text-[calc(11px*var(--ws-fs))] font-semibold uppercase tracking-[0.12em] text-subtle">
+          <span className="mt-4 block font-sans text-[calc(14px*var(--ws-fs))] font-medium text-muted">
             {t("community.categoryLabel")}
           </span>
           <div className="mt-1.5 flex max-h-32 flex-wrap gap-1.5 overflow-y-auto">
@@ -348,10 +350,10 @@ function EditCommunitySheet({
                 aria-pressed={category === c.id}
                 {...press}
                 className={clsx(
-                  "h-7 cursor-pointer rounded-pill px-2.5 font-sans text-[calc(12px*var(--ws-fs))] font-medium transition-colors",
+                  "h-9 cursor-pointer rounded-pill px-3.5 font-sans text-[calc(13px*var(--ws-fs))] font-medium transition-colors",
                   category === c.id
                     ? "bg-primary text-page font-semibold"
-                    : "bg-chip text-muted hover:text-primary",
+                    : "bg-primary/5 text-muted ring-1 ring-inset ring-hairline hover:text-primary",
                 )}
               >
                 {c.label}
@@ -364,7 +366,7 @@ function EditCommunitySheet({
             onClick={save}
             disabled={saving}
             {...press}
-            className="mt-5 flex h-11 w-full cursor-pointer items-center justify-center rounded-pill bg-primary font-sans text-[calc(14px*var(--ws-fs))] font-semibold text-page transition-colors hover:bg-muted disabled:opacity-50"
+            className="mt-5 flex h-12 w-full cursor-pointer items-center justify-center rounded-pill bg-brand font-sans text-[calc(15px*var(--ws-fs))] font-semibold text-brand-on transition-[background-color,box-shadow] hover:bg-brand-active hover:glow-cta active:translate-y-px disabled:opacity-50"
           >
             {t("voice.saveChanges")}
           </motion.button>
@@ -443,7 +445,7 @@ function MembersSheet({
 
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 pb-[calc(8px+var(--ws-safe-bottom))]">
           {loading ? (
-            <p className="py-8 text-center font-sans text-sm text-subtle">…</p>
+            <p className="py-8 text-center font-sans text-[calc(14px*var(--ws-fs))] text-subtle">…</p>
           ) : (
             // No `layout` on the rows: a roster can run long. A removed
             // member fades out and the list closes up behind it.
@@ -461,17 +463,17 @@ function MembersSheet({
                 // An object, not the "exit" label: a label would make the
                 // row its own variant root and drop it from the cascade.
                 exit={staggerItem.exit}
-                className="flex items-center gap-3 rounded-xl px-3 py-2.5 transition-colors hover:bg-raised/50"
+                className="flex items-center gap-3 rounded-xl px-3 py-2.5 transition-colors hover:bg-primary/5"
               >
-                <span className="relative h-9 w-9 shrink-0 overflow-hidden rounded-pill bg-raised">
+                <span className="relative h-11 w-11 shrink-0 overflow-hidden rounded-pill bg-raised">
                   <SafeAvatar src={m.avatar} />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate font-sans text-[calc(13.5px*var(--ws-fs))] font-semibold text-primary">
+                  <span className="block truncate font-sans text-[calc(15px*var(--ws-fs))] font-semibold text-primary">
                     {[m.firstName, m.lastName].filter(Boolean).join(" ") ||
                       `@${m.username}`}
                   </span>
-                  <span className="block truncate font-sans text-[calc(12px*var(--ws-fs))] text-subtle">
+                  <span className="block truncate font-sans text-[calc(13px*var(--ws-fs))] text-muted">
                     @{m.username}
                     {m.isOwner ? ` · ${t("community.owner")}` : ""}
                   </span>
@@ -482,7 +484,7 @@ function MembersSheet({
                     onClick={() => setRemoveTarget(m)}
                     aria-label={t("community.remove")}
                     title={t("community.remove")}
-                    className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-pill text-subtle transition-colors hover:bg-danger/10 hover:text-danger"
+                    className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-pill text-subtle transition-colors hover:bg-danger/10 hover:text-danger"
                   >
                     <UserMinus size={16} />
                   </button>
@@ -500,7 +502,7 @@ function MembersSheet({
                 setPaged(true);
                 void load(nextOffset);
               }}
-              className="mx-auto my-2 block h-9 cursor-pointer rounded-pill bg-raised px-4 font-sans text-[calc(13px*var(--ws-fs))] font-medium text-muted transition-colors hover:text-primary"
+              className="mx-auto my-2 block h-10 cursor-pointer rounded-pill bg-primary/5 px-5 font-sans text-[calc(14px*var(--ws-fs))] font-medium text-primary ring-1 ring-inset ring-hairline transition-colors hover:bg-primary/10"
             >
               {t("rail.showMore")}
             </button>

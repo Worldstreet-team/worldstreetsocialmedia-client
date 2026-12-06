@@ -131,7 +131,7 @@ export function ReceiptSheet({
 						ground="none"
 						dragClose={onClose}
 						label="Payment receipt"
-						className="!top-[6vh] !max-h-[88vh] !w-[min(420px,94vw)] overflow-hidden !rounded-[28px] bg-surface/80 shadow-pop backdrop-blur-2xl backdrop-saturate-150"
+						className="!top-[6vh] !max-h-[88vh] !w-[min(420px,94vw)] overflow-hidden !rounded-2xl bg-surface/80 shadow-sheet backdrop-blur-2xl backdrop-saturate-150"
 					>
 						<div className="flex min-h-0 flex-col overflow-y-auto">
 							<div
@@ -139,8 +139,8 @@ export function ReceiptSheet({
 								style={{
 									background:
 										heroFill ||
-										"#087A94",
-									color: heroInk || "#FFFFFF",
+										"var(--ws-brand-primary)",
+									color: heroInk || "var(--ws-brand-on-primary)",
 								}}
 							>
 								<div className="flex items-center">

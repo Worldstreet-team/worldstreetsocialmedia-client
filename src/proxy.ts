@@ -150,7 +150,7 @@ var r=a.reduceMotion;if(r==="on"||((r==null||r==="auto")&&window.matchMedia&&mat
 <style>
 :root{--page:#000000;--ink:#FFFFFF;--muted:rgba(255,255,255,.62);--subtle:rgba(255,255,255,.42);--line:rgba(255,255,255,.16);--wash:rgba(255,255,255,.05);--brand:#22B8D6;--brand-ink:#0C0A09;--focus:#EAB308;--doodle:.2;color-scheme:dark}
 html[data-mode="light"]{--page:#FFFFFF;--ink:#0C0A09;--muted:#6F6862;--subtle:#7A736D;--line:#E2DFDD;--wash:rgba(0,0,0,.04);--focus:#CA8A04;--doodle:.14;color-scheme:light}
-html{background:var(--page);color:var(--ink);font:15px/1.6 "Instrument Sans","Public Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+html{background:var(--page);color:var(--ink);font:15px/1.6 "Manrope",-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 [hidden]{display:none!important}
 body{margin:0;min-height:100dvh;display:grid;place-items:center;padding:32px 20px;box-sizing:border-box}
 body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--brand);opacity:var(--doodle);--clear:radial-gradient(ellipse 320px 300px at 50% 50%,transparent 60%,#000 100%);--art:url("/images/backgrounds/worldspace-doodle-mask.webp");-webkit-mask-image:var(--clear),var(--art);-webkit-mask-size:100% 100%,cover;-webkit-mask-position:center;-webkit-mask-repeat:no-repeat;-webkit-mask-composite:source-in;mask-image:var(--clear),var(--art);mask-size:100% 100%,cover;mask-position:center;mask-repeat:no-repeat;mask-composite:intersect}

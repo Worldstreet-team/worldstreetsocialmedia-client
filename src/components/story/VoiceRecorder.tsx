@@ -323,7 +323,7 @@ export default function VoiceRecorder({
 
       {micState === "ready" && !take && (
         <div className="absolute top-4 inset-x-0 flex justify-center">
-          <span className="rounded-pill glass-chip-canvas backdrop-blur-md px-3 py-1 font-sans text-xs font-semibold tabular-nums">
+          <span className="rounded-pill glass-chip-canvas backdrop-blur-md px-3.5 py-1.5 font-sans text-[calc(13px*var(--ws-fs))] font-semibold tabular-nums">
             <AnimatePresence initial={false}>
               {recording && (
                 <motion.span
@@ -367,7 +367,7 @@ export default function VoiceRecorder({
             <motion.span
               key={recording ? "finish" : "record"}
               {...swap}
-              className="font-sans text-xs glass-ink-dim"
+              className="font-sans text-[calc(13px*var(--ws-fs))] glass-ink-dim"
             >
               {recording ? "Tap to finish" : "Tap to record"}
             </motion.span>
@@ -377,7 +377,7 @@ export default function VoiceRecorder({
 
       {analysing && (
         <div className="absolute bottom-6 inset-x-0 flex justify-center">
-          <span className="font-sans text-xs glass-ink-dim">
+          <span className="font-sans text-[calc(13px*var(--ws-fs))] glass-ink-dim">
             Preparing your take…
           </span>
         </div>
@@ -436,7 +436,7 @@ export default function VoiceRecorder({
                 </motion.span>
               </AnimatePresence>
             </button>
-            <span className="flex h-10 min-w-10 items-center justify-center rounded-pill glass-chip-canvas backdrop-blur-md px-3 font-sans text-[calc(11px*var(--ws-fs))] font-semibold tabular-nums">
+            <span className="flex h-10 min-w-10 items-center justify-center rounded-pill glass-chip-canvas backdrop-blur-md px-3 font-sans text-[calc(12px*var(--ws-fs))] font-semibold tabular-nums">
               {formatClock(take.duration)}
             </span>
           </div>
@@ -451,10 +451,10 @@ export default function VoiceRecorder({
           <span className="flex h-14 w-14 items-center justify-center rounded-pill glass-chip backdrop-blur-md backdrop-saturate-150">
             <Microphone size={24} />
           </span>
-          <p className="font-sans text-sm font-medium glass-ink">
+          <p className="font-sans text-[calc(15px*var(--ws-fs))] font-medium glass-ink">
             Microphone access is blocked
           </p>
-          <p className="font-sans text-xs glass-ink-dim">
+          <p className="font-sans text-[calc(13px*var(--ws-fs))] glass-ink-dim">
             Allow the mic in your browser&apos;s site settings, then try again.
           </p>
         </motion.div>

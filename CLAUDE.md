@@ -75,6 +75,129 @@ The gateway **verifies that JWT against a specific Clerk instance**. Consequence
 frontend-only auth mocking cannot produce real data — the Clerk keys must match
 the instance the backend trusts. There is no offline/fixture mode in this repo.
 
+## WorldStreet DS redesign (2026-12-02) — READ FIRST, it overrides older look rules below
+
+The whole client was re-skinned to the parent platform's design system
+(https://worldstreet-design-system.vercel.app/, WorldStreet skin) and the
+WORLDSTREET-BRANCH Figma (Greatness). Visual only: every behaviour, route,
+action, atom and prefs key was kept. Where a rule further down this file
+contradicts this section (Poppins /
+Instrument Sans, "radii are tight", "never rounded-2xl", "only two shadows",
+"cards get no shadow", flat settings groups), THIS section
+wins. Architecture, behaviour, a11y and
+performance notes below still hold.
+
+- **Colours are NOT part of the redesign** (owner 2026-12-04, confirmed
+  with the task owner): the house aqua/cyan palette (`tide`, the default)
+  and the original grounds (`lagoon`, the default) stay, exactly as on
+  `main`; so do the favicon, app icons and every illustration. ws-ds.css
+  derives from the existing tokens. Never introduce WorldStreet gold or
+  the stone ladder as a default; where a DS spec says "gold", read "the
+  brand token" (`bg-brand`, `text-gold`, `--ws-brand-primary`).
+- **`src/styles/ws-ds.css`** carries the DS `--cx-*` vocabulary (washes,
+  hairline, field, focus border/halo, shadows sm–xl, radii, control
+  heights, motion, `linear()` springs) plus the `ws-card` (wash + 20px +
+  corner-lit edge), `lit` and `glow-cta` utilities. Every `--cx-*` colour
+  is derived from the `--ws-*` tokens (ink washes from `--ws-text-primary`,
+  brand from `--ws-brand-*`), so it follows palette, ground and mode. Use
+  tokens; never hexes.
+- **Font: Manrope only** (next/font in `layout.tsx` → `--font-manrope`);
+  headings take weight from size (500–600, never bold), body 400.
+- **Radii:** `rounded-sm` 6, `md` 8, `lg` 12, `xl` 16, `2xl` 20 (cards,
+  sheets, modals), `3xl` 30, `pill`. Menus 16 with 10px rows.
+- **Shadows** map to the DS: `shadow-card` sm, `shadow-nav` md,
+  `shadow-pop` lg (menus, popovers), `shadow-sheet` xl (sheets, modals).
+- **Motion:** `EASE` is the DS curve `cubic-bezier(.22,1,.36,1)`;
+  durations 140/240/600ms (`motion-presets.ts`, `--ws-motion-*`).
+- **Theme switch is the DS circle reveal:** `withThemeTransition(apply,
+  event)` grows the new theme from the click point (View Transitions,
+  `--vt-x/y/r`, `ws-theme-reveal`). Always pass the click event.
+- **Shell (desktop):** 264px `LeftSidebar` (folds to a 72px rail, saved as
+  `prefs.advanced.sidebarCollapsed`). NO top bar since owner round 2
+  (2026-12-03): `WebTopBar.tsx` is kept but not rendered; Notifications and
+  the account row live in the sidebar, search is `RailSearch` at the top of
+  the right rail (prototype rail: search, wallet, bare banners, live room,
+  Weekly Vote board, people to align with), stories show on Home only, and
+  a live room announces itself as a `LivePulse` pill that expands to Join. `ProductSwitcher` (replaces the products
+  dial; the old ProductsOrbit/ProductsWheel/EcosystemSheet files are kept
+  on purpose, never delete them), "Back to the Hub" →
+  `https://www.worldstreetgold.com`. Rail cards are quiet `RailCard`s.
+  Phone: floating pill tab bar, gold + beside it, Figma side drawer.
+  Messages has no top bar either (round 2) and auto-folds the sidebar.
+  The sidebar also auto-folds on desktops narrower than 1280px (the
+  three columns don't fit). Phone header (owner 2026-12-04, like X): your
+  avatar on the left opens the drawer, the WorldSpace helmet is centred.
+  `WorldStreetTile` is always WorldStreet gold (it is WorldStreet's mark).
+- **Language of components:** posts are rounded-20 cards on `bg-sunken`
+  with wash action pills (like stays `text-danger`); one gold primary per
+  view, repeated actions (Follow, Join) are neutral pills; chips select
+  gold or `bg-primary/10`; DS fields are 48px, radius 16, `--cx-field` +
+  focus border/halo; settings groups are hairline cards; stories are
+  CIRCLES (owner 2026-12-03, never rounded squares) with a brand-to-red
+  live ring; a post card's hover is an edge, not a lighter fill
+  (`ws-card-hover` in ws-ds.css: hairline ring + corner-lit edge, mouse
+  only); the voice house art is main's, kept quiet behind text; toasts are the Figma pill
+  with the tone disc on the right; sticky headers are solid, never blurred.
+  Labels are sentence case; uppercase survives only on badges.
+- **Creator glass stays fixed dark** over media (MediaEditor, VideoEditor,
+  StoryStudio, StoryViewer, StoryPaywall, CallSurface, PremiumSheet,
+  app/live, the voice room). Creator Studio follows the theme (owner
+  2026-10-16), flat, no borders, no gradients.
+- **Prototype port (owner 2026-12-03)**: calm + motion ported from the
+  owner's prototype (`design-ref/PROTOTYPE-NOTES.md`, `PORT-BRIEF.md`).
+  The shell is ONE centred block (`max-w: 264 + feed + 350`), Messages
+  too. The right rail is four cards only (Wallet with hide-balance blur
+  `prefs.advanced.hideBalance`, WorldStreet banners, one Space Voice
+  card, Weekly vote); Live now, Trending (chips, fold) and Suggested live
+  on Explore. The composer rests as one quiet row and unfolds on focus
+  (`alwaysOpen` in ComposeSheet). The sidebar auto-folds on /messages and
+  /settings without writing the pref; one sliding highlight (`navSlide`).
+  ALL feedback is the Pulse: one pill over the column (`useToast`,
+  `usePulse`) that morphs instead of stacking. Motion: page-in on route
+  change via WAAPI on `#ws-main-scroll` (never remount, never
+  template.tsx), posts/stories/compose open from their origin
+  (`lib/origin.ts`), own-action like burst / repost spin / bookmark drop
+  (this overrides the old "0.98-1 settle" budget for the person's OWN
+  taps only), `RollingNumber` for counts, fresh posts grow in, rows
+  (notifications, trends) open in place. Not ported on purpose: orange,
+  liquid glass, ripples, endless motion, hover zoom.
+- **Reference pack** (git-ignored, local only): `design-ref/REDESIGN-BRIEF.md`,
+  `design-ref/FIGMA-SPEC.md`, `design-ref/figma/**` (655 captures; the Figma
+  is view-only and the MCP cannot read it), `design-ref/ds/` (DS CSS).
+- **Phone chrome round (owner 2026-12-05):** the phone header is X's: your
+  avatar left (drawer) always, centre/right set per page through
+  `<MobileHeader title center right />` (`layout/MobileHeader.tsx`,
+  `store/mobileHeader.atom.ts`; `PhoneBar` for shells with their own header;
+  `PageHeader` hands its title over on phones). Home = helmet + Subscribe
+  (Premium sheet); no bell. Tab bar = one pill of five icons (Home, Explore,
+  Vivid, Notifications, Messages) that folds to the active icon on scroll
+  down (`navCollapsedAtom`); the + and the minimised voice-room pill share
+  one layout (`lib/phone-dock.ts`). Phone inputs are 40px with 16px text.
+  Post rows on phones show Like/Reply/Repost; Save/Share/views live in ⋯.
+  Dropdowns place through `lib/dropdown-place.ts` + `useDropFollow`: they
+  flip by room, follow scroll, close when the trigger leaves, and treat
+  `[data-ws-dock]` (bottom docks) and `[data-ws-float]` (sticky headers) as
+  obstacles; keep those attributes. Desktop: no sidebar collapse button;
+  the folded rail has custom tooltips (`layout/RailTips.tsx`, `data-tip`).
+  Stories fold while a post is open at every width. The Pulse hides under
+  the drawer and dialogs. The voice room's mic request is "Request mic"
+  (icons only on phones). The Space like is a toggle (GET/POST/DELETE).
+- **Headers are X's, checked on x.com (owner 2026-12-06):** the bar is
+  53px at every width. Avatar on the left only on the five tab pages (Home,
+  Explore, Vivid, Notifications, Messages); every other page has a bare ←
+  (`<MobileHeader back="/fallback">`, `PageHeader phoneBack`/`leading`,
+  `PhoneBar back`) with the title centred 17px 700; Profile is ← + name and
+  "N posts" left-aligned (`titleAlign="start"`). Desktop `PageHeader` is the
+  same bar (title centred, ← left, bare icons right). Tabs are X's strip
+  (15px, active 700, 4px rounded underline as wide as the word), never
+  pills; joined communities on Home stay avatar pills. No duplicate row
+  under the bar on any page. The Messages and Business columns keep a left
+  title on desktop (narrow columns). next-themes 0.4.6 stamps the raw
+  "dark"/"light" before paint; `PREPAINT_THEME` (first child of
+  ThemeProvider) maps it, or reloads flash the token file's base colours.
+- **Mobile first (owner 2026-12-04):** phones follow the Greatness Figma; the
+  desktop prototype sizes (TYPE-SPEC) apply from md up.
+
 ## Design system
 
 **Read `<workspace>/design-system/` first** — six markdown files that are the
@@ -1007,8 +1130,12 @@ Supersedes the floating header pill (2026-09-20), the segmented call pill
   debounce, none when cached, dismissible per URL). ThreadList re-pins to the bottom on
   `totalListHeightChanged` when the reader was at the bottom, so a card
   landing late never lifts the newest message off the floor.
-- **Reading column is `max-w-[44rem]`** (ThreadList, MessageBubble, and the
-  composer on md+). Bubbles, wallpaper and chat themes are unchanged.
+- **Reading column is `max-w-[60rem]`** with `px-4 sm:px-6 lg:px-8` gutters
+  (ThreadList, MessageBubble, and the composer on md+). Widened from 44rem
+  (owner 2026-12-04: "the chats are too close to each other, too centred"):
+  theirs sit near the pane's left edge, mine near its right; a bubble stays
+  at most 70% of the column (85% on a phone). Bubbles, wallpaper and chat
+  themes are unchanged.
 - **Title header** is a hairline bar (`chat-chrome … border-b`), not a
   floating pill. The DM name opens a name card (View profile, Pay). Actions:
   a labelled brand **Call** with a chevron that opens Voice / Video, search,
@@ -1372,7 +1499,15 @@ the pick, with the motion spec).
   one slow idle. `SpaceEmptyState` kinds live (a mic waiting to go on air), upcoming,
   search, offline. Reach for the kit for any new empty state; never bend a wire into
   a symbol.
-- **The room** follows the owner's mock: fixed dark in both themes, stage faces with
+- **The room** follows the owner's mock, and FOLLOWS THE THEME (owner 2026-12-05:
+  "I'm currently on light mode, but this page is still dark mode"; supersedes "fixed
+  dark in both themes"). The root wears `.ws-room` (styles/spaces.css): in the dark it
+  pins the night stage's values (the former `.ws-on-dark` ladder, so dark is
+  unchanged), on paper the light tokens stand and `--ws-space-house` gives the day
+  picture under a paper veil (`--ws-room-veil-*`). Parts use tokens (`bg-primary
+  text-page` for the solid key, `bg-raised` behind faces, `bg-surface` for sheets);
+  what has no token is a `--ws-room-*` variable. Never put a literal colour back. Stage
+  faces with
   role lines in sentence case, "In the room" paged 40 at a time with hands first, a
   Chat | Vivid panel, a bottom bar with Space to mute. Parts live in
   `src/components/voice/room/`. Vivid shows an honest "not taking notes" state until

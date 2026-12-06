@@ -35,6 +35,7 @@ const StoryStudio = dynamic(
 	{ ssr: false },
 );
 import { SafeAvatar } from "@/components/ui/SafeAvatar";
+import { usePostLayerOpen } from "@/components/feed/PostLayer";
 import { displayName } from "@/components/ui/PersonName";
 import { press, staggerItem, staggerParentFast } from "@/lib/motion-presets";
 
@@ -189,6 +190,12 @@ export function StoriesRail({ compact }: { compact?: boolean | "thumbs" } = {}) 
 	// circle instead"). The tall cover card is retired; its sm: classes
 	// below are inert while this is false.
 	const card = false;
+	// The feed's own rail wears the prototype's sizes (owner 2026-12-03,
+	// round 3, TYPE-SPEC): 66px items 18px apart, a 62px ring of 2.5px with
+	// a 2.5px page gap round a 52px face, 12px names. The inbox thumbs and
+	// the bare circles keep their own. From md up only: a phone keeps the
+	// Figma rail (64px rings, 68px items; mobile first, owner 2026-12-04).
+	const spec = !thumbs && !circlesOnly;
 	const t = useT();
 	const [rail, setRail] = useAtom(storyRailAtom) as [
 		RailEntry[],
@@ -196,6 +203,11 @@ export function StoriesRail({ compact }: { compact?: boolean | "thumbs" } = {}) 
 	];
 	const router = useRouter();
 	const [open, setOpen] = useState<RailEntry | null>(null);
+	// The ring a story was opened from: the viewer grows out of it and
+	// shrinks back into it (owner 2026-12-03, prototype port).
+	const [openRing, setOpenRing] = useState<Element | null>(null);
+	const ringOf = (e: { currentTarget: Element }) =>
+		e.currentTarget.querySelector("[data-story-ring]") ?? e.currentTarget;
 	// Posting now runs through the Story Studio (crop/filters/text/stickers/
 	// draw), which owns its own picker, preview and posting state. The plus
 	// first opens the frosted create sheet, which picks the studio's lane
@@ -290,6 +302,13 @@ export function StoriesRail({ compact }: { compact?: boolean | "thumbs" } = {}) 
 	// finds it, and an early return makes that silently do nothing.
 	const { prefs: wsPrefs } = usePreferences();
 	const collapsed = collapsedByScroll || !wsPrefs.content.showStories;
+	// A post open in the layer folds the rail at every width (mobile audit
+	// 2026-12-05 on phones; owner 2026-12-05 on desktop: "if I click on a
+	// post and I'm on the post page I should not still be seeing the
+	// stories"). The rail sits above the layer's box, so it read as part
+	// of the post page. Same fold as the scroll collapse, still mounted.
+	const layerOpen = usePostLayerOpen();
+	const folded = collapsed || layerOpen;
 
 	useEffect(() => {
 		if (others.length > 0) railIntroPlayed = true;
@@ -308,15 +327,19 @@ export function StoriesRail({ compact }: { compact?: boolean | "thumbs" } = {}) 
 			ref={wrapRef}
 			className={clsx(
 				"grid transition-[grid-template-rows,opacity] duration-[var(--ws-motion-slow)]",
-				collapsed ? "grid-rows-[0fr] opacity-0" : "grid-rows-[1fr] opacity-100",
+				folded ? "grid-rows-[0fr] opacity-0" : "grid-rows-[1fr] opacity-100",
 			)}
-			aria-hidden={collapsed}
+			aria-hidden={folded}
+			inert={folded || undefined}
 		>
 			<div className="min-h-0 overflow-hidden">
-				<div className={clsx(thumbs ? "py-1" : "py-2")}>
+				<div className={clsx(thumbs ? "py-1" : spec ? "py-2 md:py-0" : "py-2")}>
 					<div
 						ref={rootRef}
-						className={clsx("flex overflow-x-auto py-1.5 [scrollbar-width:none]", thumbs ? "gap-1 px-1" : "gap-3 px-3")}
+						className={clsx(
+							"flex overflow-x-auto [scrollbar-width:none]",
+							thumbs ? "gap-1 px-1 py-1.5" : spec ? "gap-3 px-3 py-1.5 md:gap-[18px] md:px-[22px] md:pb-3 md:pt-[18px]" : "gap-3 px-3 py-1.5",
+						)}
 					>
 			{/* self / add.
 			    Two shapes, one markup: a ringed circle with the name beneath it
@@ -326,37 +349,43 @@ export function StoriesRail({ compact }: { compact?: boolean | "thumbs" } = {}) 
 				ref={selfRef}
 				{...press}
 				type="button"
-				onClick={() =>
-					upload && upload.status !== "done"
-						? setUploadMenu((v) => !v)
-						: self && self.stories.length > 0
-							? setOpen(self)
-							: setCreateOpen(true)
-				}
+				onClick={(e) => {
+					if (upload && upload.status !== "done") setUploadMenu((v) => !v);
+					else if (self && self.stories.length > 0) {
+						setOpenRing(ringOf(e));
+						setOpen(self);
+					} else setCreateOpen(true);
+				}}
 				className={clsx(
 						"flex shrink-0 cursor-pointer flex-col items-center",
 						// With no name beneath it, the column is just the circle —
 						// the 68px width and the gap were both reserving room for
 						// a label that is no longer rendered.
-						circlesOnly ? "w-16 gap-0" : thumbs ? "w-[72px] gap-1.5" : "w-[68px] gap-1.5",
+						circlesOnly ? "w-16 gap-0" : thumbs ? "w-[72px] gap-1.5" : "w-[68px] gap-1.5 md:w-[66px]",
 						card && "sm:w-[100px] sm:gap-0",
 					)}
 				aria-label={t("story.add")}
 			>
 				<span
+					data-story-ring
 					className={clsx(
-						"relative block h-16 w-16 rounded-pill p-[3px]",
+						"relative block rounded-pill",
+						spec ? "h-16 w-16 p-[3px] md:h-[62px] md:w-[62px] md:p-[5px]" : "h-16 w-16 p-[3px]",
 							card &&
 								"sm:h-[152px] sm:w-[100px] sm:rounded-xl sm:p-0",
 						upload
 							? ""
-							: self?.hasUnseen
-								? "ring-2 ring-brand"
-								: "ring-1 ring-hairline",
+							: spec
+								? self?.hasUnseen
+									? "ring-2 ring-brand md:bg-brand md:ring-0"
+									: "ring-1 ring-hairline md:bg-hairline md:ring-0"
+								: self?.hasUnseen
+									? "ring-2 ring-brand"
+									: "ring-1 ring-hairline",
 					)}
 				>
 					{upload && <UploadRing upload={upload} />}
-					<span className={clsx("relative block h-full w-full overflow-hidden rounded-pill bg-sunken", card && "sm:rounded-xl")}>
+					<span className={clsx("relative block h-full w-full overflow-hidden rounded-pill bg-sunken", spec && !upload && "md:ring-[2.5px] md:ring-page", card && "sm:rounded-xl")}>
 						{upload?.thumb ? (
 							// eslint-disable-next-line @next/next/no-img-element
 							<img
@@ -422,8 +451,9 @@ export function StoriesRail({ compact }: { compact?: boolean | "thumbs" } = {}) 
 				{/* Circle-only: name beneath. */}
 				<span
 					className={clsx(
-						"w-full truncate text-center font-sans text-[calc(12px*var(--ws-fs))] font-medium tabular-nums",
-						upload?.status === "failed" ? "text-danger" : upload ? "text-primary" : "text-muted",
+						"w-full truncate text-center font-sans text-[calc(12px*var(--ws-fs))] tabular-nums",
+						spec ? "font-medium md:font-normal" : "font-medium",
+						upload?.status === "failed" ? "text-danger" : upload ? "text-primary" : spec ? "text-muted md:text-primary/80" : "text-muted",
 						card && "sm:hidden",
 						circlesOnly ? "hidden" : "block",
 					)}
@@ -461,7 +491,7 @@ export function StoriesRail({ compact }: { compact?: boolean | "thumbs" } = {}) 
 						variants={i < CASCADE_RINGS ? staggerItem : undefined}
 						{...press}
 						type="button"
-						onClick={() => {
+						onClick={(e) => {
 							if (entry.isLive && liveStory?.streamRef) {
 								// Client navigation. location.assign was a full
 								// document load: every cache and socket died,
@@ -473,6 +503,7 @@ export function StoriesRail({ compact }: { compact?: boolean | "thumbs" } = {}) 
 								);
 								return;
 							}
+							setOpenRing(ringOf(e));
 							setOpen(entry);
 						}}
 						className={clsx(
@@ -480,25 +511,32 @@ export function StoriesRail({ compact }: { compact?: boolean | "thumbs" } = {}) 
 						// With no name beneath it, the column is just the circle —
 						// the 68px width and the gap were both reserving room for
 						// a label that is no longer rendered.
-						circlesOnly ? "w-16 gap-0" : thumbs ? "w-[72px] gap-1.5" : "w-[68px] gap-1.5",
+						circlesOnly ? "w-16 gap-0" : thumbs ? "w-[72px] gap-1.5" : "w-[68px] gap-1.5 md:w-[66px]",
 						card && "sm:w-[100px] sm:gap-0",
 					)}
 						aria-label={name}
 					>
 						<span
+							data-story-ring
 							className={clsx(
-								"relative block h-16 w-16 rounded-pill p-[3px]",
+								"relative block rounded-pill",
+								spec ? "h-16 w-16 md:h-[62px] md:w-[62px]" : "h-16 w-16",
 							card &&
 								"sm:h-[152px] sm:w-[100px] sm:rounded-xl sm:p-0",
 								// The ring is the unseen state; live outranks it.
+								// Live wears the gradient band (Figma story
+								// avatar): gold into danger, a page-coloured
+								// gap inside it.
 								entry.isLive
-									? "ring-2 ring-danger"
-									: entry.hasUnseen
-										? "ring-2 ring-brand"
-										: "ring-1 ring-hairline",
+									? clsx("bg-[linear-gradient(135deg,var(--color-brand),var(--color-danger))]", spec ? "p-1 md:p-[5px]" : "p-1")
+									: spec
+										? clsx("p-[3px] md:p-[5px]", entry.hasUnseen ? "ring-2 ring-brand md:bg-brand md:ring-0" : "ring-1 ring-hairline md:bg-hairline md:ring-0")
+										: entry.hasUnseen
+											? "p-[3px] ring-2 ring-brand"
+											: "p-[3px] ring-1 ring-hairline",
 							)}
 						>
-							<span className={clsx("relative block h-full w-full overflow-hidden rounded-pill bg-sunken", card && "sm:rounded-xl")}>
+							<span className={clsx("relative block h-full w-full overflow-hidden bg-sunken", "rounded-pill", spec ? clsx(entry.isLive && "ring-2 ring-page", "md:ring-[2.5px] md:ring-page") : entry.isLive && "ring-2 ring-page", card && "sm:rounded-xl")}>
 								{cover?.type === "video" ? (
 									// eslint-disable-next-line jsx-a11y/media-has-caption
 									<video
@@ -536,14 +574,14 @@ export function StoriesRail({ compact }: { compact?: boolean | "thumbs" } = {}) 
 							</span>
 
 							{entry.isLive && (
-								<span className={clsx("absolute -bottom-1 left-1/2 -translate-x-1/2 rounded-[4px] bg-danger px-1.5 py-px font-sans text-[calc(9px*var(--ws-fs))] font-bold tracking-wide text-white", card && "sm:bottom-auto sm:left-auto sm:right-2 sm:top-2 sm:translate-x-0")}>
+								<span className={clsx("absolute -bottom-1.5 left-1/2 -translate-x-1/2 rounded-pill bg-danger px-2 py-px font-sans text-[calc(10px*var(--ws-fs))] font-semibold tracking-wide text-white ring-2 ring-page", card && "sm:bottom-auto sm:left-auto sm:right-2 sm:top-2 sm:translate-x-0")}>
 									{t("live.badge")}
 								</span>
 							)}
 						</span>
 
 						{/* Circle-only: name beneath. */}
-						<span className={clsx("w-full truncate text-center font-sans text-[calc(12px*var(--ws-fs))] font-medium", card && "sm:hidden", circlesOnly ? "hidden" : "block", thumbs ? "text-primary" : "text-muted")}>
+						<span className={clsx("w-full truncate text-center font-sans text-[calc(12px*var(--ws-fs))]", spec ? "font-medium text-muted md:font-normal md:text-primary/80" : "font-medium", card && "sm:hidden", circlesOnly ? "hidden" : "block", thumbs ? "text-primary" : !spec && "text-muted")}>
 							{/* Thumbs: the first name, whole, in the ink the chat rows
 							    use; a truncated @handle under a face read as broken. */}
 							{thumbs ? name.split(" ")[0] : `@${name}`}
@@ -589,7 +627,7 @@ export function StoriesRail({ compact }: { compact?: boolean | "thumbs" } = {}) 
 							<span className="block truncate font-sans text-[calc(14px*var(--ws-fs))] font-semibold text-primary">
 								{upload.status === "failed" ? t("story.notPosted") : t("story.posting")}
 							</span>
-							<span className="block truncate font-sans text-[calc(12px*var(--ws-fs))] text-subtle tabular-nums">
+							<span className="block truncate font-sans text-[calc(13px*var(--ws-fs))] text-muted tabular-nums">
 								{upload.status === "failed"
 									? upload.message
 									: upload.total > 1
@@ -626,7 +664,11 @@ export function StoriesRail({ compact }: { compact?: boolean | "thumbs" } = {}) 
 
 			{open &&
 				createPortal(
-					<StoryViewer entry={open} onClose={() => setOpen(null)} />,
+					<StoryViewer
+						entry={open}
+						origin={openRing}
+						onClose={() => setOpen(null)}
+					/>,
 					document.body,
 				)}
 			{createOpen &&
@@ -662,10 +704,10 @@ export function StoriesRail({ compact }: { compact?: boolean | "thumbs" } = {}) 
  * stacking on them.
  */
 function UploadRing({ upload }: { upload: StoryUpload }) {
-	const r = 30;
-	const c = 2 * Math.PI * r;
 	const done = upload.status === "done";
 	const failed = upload.status === "failed";
+	// Stories are circles (owner 2026-12-03), so the ring is a circle;
+	// pathLength 1 lets the dash run as a plain fraction.
 	return (
 		<svg
 			aria-hidden="true"
@@ -673,16 +715,17 @@ function UploadRing({ upload }: { upload: StoryUpload }) {
 			viewBox="0 0 64 64"
 			className="pointer-events-none absolute inset-0 h-full w-full -rotate-90"
 		>
-			<circle cx="32" cy="32" r={r} fill="none" strokeWidth="3" className="stroke-hairline" />
+			<circle cx="32" cy="32" r="30" fill="none" strokeWidth="3" className="stroke-hairline" />
 			<circle
 				cx="32"
 				cy="32"
-				r={r}
+				r="30"
 				fill="none"
 				strokeWidth="3"
 				strokeLinecap="round"
-				strokeDasharray={c}
-				strokeDashoffset={failed || done ? 0 : c * (1 - upload.pct)}
+				pathLength={1}
+				strokeDasharray={1}
+				strokeDashoffset={failed || done ? 0 : 1 - upload.pct}
 				className={clsx(
 					"transition-[stroke-dashoffset] duration-300 ease-out",
 					failed ? "stroke-danger" : "stroke-brand",

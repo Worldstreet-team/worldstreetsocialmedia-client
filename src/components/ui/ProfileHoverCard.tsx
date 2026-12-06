@@ -1,5 +1,6 @@
 "use client";
 
+import { pickSide, useDropFollow } from "@/lib/dropdown-place";
 import Image from "next/image";
 import { effectiveFollowing } from "@/lib/engagementStore";
 import { followUserDirect, unfollowUserDirect } from "@/lib/upload-direct";
@@ -106,7 +107,8 @@ export function ProfileHoverCard({
 	const [open, setOpen] = useState(false);
 	const [profile, setProfile] = useState<HoverProfile | null>(null);
 	const [pos, setPos] = useState<{
-		top: number;
+		top: number | "auto";
+		bottom: number | "auto";
 		left: number;
 		above: boolean;
 	} | null>(null);
@@ -124,12 +126,25 @@ export function ProfileHoverCard({
 			Math.max(8, rect.left),
 			window.innerWidth - CARD_W - 8,
 		);
-		const below = rect.bottom + 8;
-		const above = below + CARD_EST_H > window.innerHeight;
-		const top = above ? Math.max(8, rect.top - CARD_EST_H - 8) : below;
+		// The shared rule (owner 2026-12-05, lib/dropdown-place): under the
+		// chip unless the card does not fit there and there is more room
+		// above. Anchored by its BOTTOM edge when above, so a card taller or
+		// shorter than the estimate still touches the chip.
+		// Sticky while it is showing: a scroll flips it only when its side
+		// stops fitting.
+		const above =
+			pickSide(rect, CARD_EST_H, 8, "below", {
+				current: open && pos ? (pos.above ? "above" : "below") : null,
+				span: { left, right: left + CARD_W },
+			}) === "above";
 		// `above` is kept so the card can unfold from the corner that
 		// touches the chip, whichever side it landed on.
-		setPos({ top, left, above });
+		setPos({
+			top: above ? "auto" : rect.bottom + 8,
+			bottom: above ? window.innerHeight - rect.top + 8 : "auto",
+			left,
+			above,
+		});
 	};
 
 	const scheduleOpen = () => {
@@ -143,6 +158,13 @@ export function ProfileHoverCard({
 			setOpen(true);
 		}, OPEN_DELAY);
 	};
+
+	// Follows its chip through a scroll; the chip scrolled away closes it.
+	useDropFollow(open, {
+		trigger: () => anchorRef.current,
+		onMove: place,
+		onGone: () => setOpen(false),
+	});
 
 	const scheduleClose = () => {
 		window.clearTimeout(timers.current.open);
@@ -230,12 +252,13 @@ export function ProfileHoverCard({
 								style={{
 									...cardMotion.style,
 									top: pos.top,
+									bottom: pos.bottom,
 									left: pos.left,
 									width: CARD_W,
 								}}
 								/* z-dropdown, not z-modal: nothing dismisses this, so it must
 								   never outrank a real overlay that does. */
-								className={`${overlayPanelClass} fixed z-dropdown rounded-xl`}
+								className={`${overlayPanelClass} fixed z-dropdown rounded-2xl`}
 							>
 								{/* Banner well. Without a banner this is a gold wash rather
 								    than dead space: a brand moment, never a gold fill. */}
@@ -259,7 +282,7 @@ export function ProfileHoverCard({
 									<div className="-mt-8 flex items-end justify-between">
 										<Link
 											href={`/profile/${profile.username}`}
-											className="relative block h-16 w-16 overflow-hidden rounded-pill bg-raised ring-2 ring-page"
+											className="relative block h-16 w-16 overflow-hidden rounded-pill bg-raised ring-[3px] ring-surface"
 										>
 											<SafeAvatar src={profile.avatar} className="object-cover" />
 										</Link>
@@ -284,7 +307,7 @@ export function ProfileHoverCard({
 															   bg-primary/text-page pattern the rest of the app
 															   uses for it. Gold stays reserved for the one
 															   primary CTA on a surface. */
-															className="h-9 shrink-0 cursor-pointer rounded-pill bg-primary px-4 font-sans text-[calc(13px*var(--ws-fs))] font-semibold text-page transition-colors hover:bg-muted disabled:opacity-60"
+															className="h-9 shrink-0 cursor-pointer rounded-pill bg-primary px-4 font-sans text-[calc(14px*var(--ws-fs))] font-medium text-page transition-colors hover:bg-primary/85 disabled:opacity-60"
 														>
 															{t("profile.follow")}
 														</motion.button>
@@ -293,7 +316,7 @@ export function ProfileHoverCard({
 													<motion.span
 														key="following"
 														{...swap}
-														className="h-9 shrink-0 whitespace-nowrap rounded-pill bg-chip px-4 font-sans text-[calc(13px*var(--ws-fs))] font-semibold leading-9 text-primary"
+														className="h-9 shrink-0 whitespace-nowrap rounded-pill bg-primary/5 px-4 font-sans text-[calc(14px*var(--ws-fs))] font-medium leading-9 text-primary ring-1 ring-inset ring-hairline"
 													>
 														{t("profile.followingState")}
 													</motion.span>
@@ -307,7 +330,7 @@ export function ProfileHoverCard({
 										className="mt-2.5 block min-w-0"
 									>
 										<span className="flex min-w-0 items-center gap-1">
-											<span className="truncate font-sans text-[calc(15px*var(--ws-fs))] font-bold text-primary hover:underline">
+											<span className="truncate font-sans text-[calc(16px*var(--ws-fs))] font-semibold text-primary hover:underline">
 												{name}
 											</span>
 											<UserBadges
@@ -323,20 +346,20 @@ export function ProfileHoverCard({
 									</Link>
 
 									{profile.bio && (
-										<p className="mt-2 line-clamp-2 font-sans text-[calc(13px*var(--ws-fs))] leading-snug text-primary opacity-90">
+										<p className="mt-2 line-clamp-2 font-sans text-[calc(14px*var(--ws-fs))] leading-snug text-primary/85">
 											{profile.bio}
 										</p>
 									)}
 
 									<div className="mt-3 flex gap-4 border-t border-hairline pt-2.5 font-sans text-[calc(13px*var(--ws-fs))]">
 										<span className="tabular-nums text-muted">
-											<strong className="font-semibold text-primary">
+											<strong className="font-medium text-primary">
 												{formatCompact(profile.followersCount ?? 0)}
 											</strong>{" "}
 											{t("profile.followers")}
 										</span>
 										<span className="tabular-nums text-muted">
-											<strong className="font-semibold text-primary">
+											<strong className="font-medium text-primary">
 												{formatCompact(profile.followingCount ?? 0)}
 											</strong>{" "}
 											{t("profile.following")}

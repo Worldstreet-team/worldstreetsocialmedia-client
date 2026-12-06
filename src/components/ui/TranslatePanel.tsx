@@ -131,8 +131,8 @@ export function TranslatePanel({
 			<OverlayScrim onClose={onClose} label={t("fab.close")} />
 			<OverlayPanel dragClose={onClose} variant="sheet" label={t("translate.panel")}>
 				<OverlayHeader onClose={onClose} closeLabel={t("fab.close")}>
-					<span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-pill bg-brand/10 text-gold">
-						<Translate size={17} />
+					<span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-pill bg-primary/5 text-gold ring-1 ring-inset ring-hairline">
+						<Translate size={18} />
 					</span>
 					<h2 className="flex-1 truncate font-display text-[calc(16px*var(--ws-fs))] font-semibold text-primary">
 						{t("translate.panel")}
@@ -152,9 +152,9 @@ export function TranslatePanel({
 							type="button"
 							onClick={() => setTarget(loc)}
 							className={clsx(
-								"relative h-8 px-3.5 rounded-pill bg-raised/60 font-sans text-[calc(12.5px*var(--ws-fs))] font-semibold uppercase tracking-wide transition-colors cursor-pointer shrink-0",
+								"relative h-9 px-4 rounded-pill bg-primary/5 font-sans text-[calc(13px*var(--ws-fs))] font-medium uppercase tracking-wide transition-colors cursor-pointer shrink-0",
 								target === loc
-									? "text-page"
+									? "text-brand-on"
 									: "text-muted hover:text-primary",
 							)}
 						>
@@ -163,7 +163,7 @@ export function TranslatePanel({
 									aria-hidden
 									layoutId={thumbId}
 									transition={thumbSpring}
-									className="absolute inset-0 rounded-pill bg-primary"
+									className="absolute inset-0 rounded-pill bg-brand"
 								/>
 							)}
 							<span className="relative">{loc}</span>
@@ -173,15 +173,15 @@ export function TranslatePanel({
 
 				<div className="flex-1 min-h-0 overflow-y-auto px-4 py-4">
 					{/* original */}
-					<p className="font-sans text-[calc(11px*var(--ws-fs))] font-semibold uppercase tracking-[0.12em] text-subtle mb-1.5">
+					<p className="font-sans text-[calc(12px*var(--ws-fs))] font-medium text-muted mb-1.5">
 						{t("translate.original")}
 					</p>
-					<p className="font-sans text-[calc(13.5px*var(--ws-fs))] text-muted whitespace-pre-wrap leading-relaxed mb-4">
+					<p className="font-sans text-[calc(14px*var(--ws-fs))] text-muted whitespace-pre-wrap leading-relaxed mb-4">
 						{content}
 					</p>
 
 					{/* translation */}
-					<p className="font-sans text-[calc(11px*var(--ws-fs))] font-semibold uppercase tracking-[0.12em] text-subtle mb-1.5">
+					<p className="font-sans text-[calc(12px*var(--ws-fs))] font-medium text-muted mb-1.5">
 						{target.toUpperCase()}
 					</p>
 					{/* Skeleton, translation, "same language" and "failed" trade
@@ -192,8 +192,8 @@ export function TranslatePanel({
 							<motion.div key={bodyKey} {...swap}>
 								{pending ? (
 									<div className="space-y-2">
-										<div className="h-4 skeleton rounded w-full" />
-										<div className="h-4 skeleton rounded w-2/3" />
+										<div className="h-4 skeleton rounded-pill w-full" />
+										<div className="h-4 skeleton rounded-pill w-2/3" />
 									</div>
 								) : current?.kind === "translated" ? (
 									<div>
@@ -223,7 +223,7 @@ export function TranslatePanel({
 					<div className="border-t border-hairline my-4" />
 
 					{/* decoded */}
-					<p className="flex items-center gap-1.5 font-sans text-[calc(11px*var(--ws-fs))] font-semibold uppercase tracking-[0.12em] text-subtle mb-2.5">
+					<p className="flex items-center gap-1.5 font-sans text-[calc(12px*var(--ws-fs))] font-medium text-muted mb-2.5">
 						<Lightbulb size={13} />
 						{t("translate.decoded")}
 					</p>
@@ -251,9 +251,9 @@ export function TranslatePanel({
 													e.kind === "ticker" &&
 														"bg-convert/10 text-gold font-mono",
 													e.kind === "slang" &&
-														"bg-raised text-primary",
+														"bg-primary/5 text-primary",
 													e.kind === "topic" &&
-														"bg-raised text-muted",
+														"bg-primary/5 text-muted",
 												)}
 											>
 												{e.kind === "topic" ? (
@@ -284,7 +284,7 @@ export function TranslatePanel({
 										decoded.tone === "bearish" &&
 											"bg-danger/10 text-danger",
 										decoded.tone === "neutral" &&
-											"bg-raised text-muted",
+											"bg-primary/5 text-muted",
 									)}
 								>
 									<ToneIcon size={13} weight="bold" />
@@ -294,7 +294,7 @@ export function TranslatePanel({
 									<motion.span
 										key={sig}
 										variants={staggerPop}
-										className="flex items-center gap-1 h-7 px-3 rounded-pill bg-raised text-primary text-[calc(12px*var(--ws-fs))] font-semibold font-sans tabular-nums"
+										className="flex items-center gap-1 h-7 px-3 rounded-pill bg-primary/5 ring-1 ring-inset ring-hairline text-primary text-[calc(12px*var(--ws-fs))] font-medium font-sans tabular-nums"
 									>
 										<CurrencyCircleDollar
 											size={13}

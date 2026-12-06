@@ -121,10 +121,10 @@ function GlassSelect({
 			<button
 				type="button"
 				onClick={() => setOpen((v) => !v)}
-				className="w-full flex items-center gap-1.5 rounded-pill glass-chip px-3 h-8 cursor-pointer"
+				className="w-full flex items-center gap-1.5 rounded-pill glass-chip px-3 h-9 cursor-pointer"
 			>
 				<span className="shrink-0 opacity-80">{icon}</span>
-				<span className="flex-1 min-w-0 truncate text-left text-[calc(12px*var(--ws-fs))] font-sans">
+				<span className="flex-1 min-w-0 truncate text-left text-[calc(13px*var(--ws-fs))] font-medium font-sans">
  {current?.label ?? ""}
 				</span>
 				<CaretDown
@@ -148,7 +148,7 @@ function GlassSelect({
 					<motion.div
 						key="options"
 						{...menuStagger("bottom")}
-						className="absolute bottom-10 left-0 right-0 glass-panel !rounded-xl py-1 max-h-44 overflow-y-auto"
+						className="absolute bottom-10 left-0 right-0 glass-panel !rounded-2xl p-1.5 max-h-48 overflow-y-auto"
 					>
 						{options.map((o) => (
 							<motion.button
@@ -159,7 +159,7 @@ function GlassSelect({
 									onChange(o.id);
 									setOpen(false);
 								}}
-								className="w-full flex items-center gap-2 px-3 py-2 text-left font-sans text-[calc(12px*var(--ws-fs))] glass-ink-dim hover:glass-ink hover:bg-white/10 transition-colors cursor-pointer"
+								className="w-full flex items-center gap-2 rounded-[10px] px-3 h-9 text-left font-sans text-[calc(13px*var(--ws-fs))] glass-ink-dim hover:glass-ink hover:bg-white/10 transition-colors cursor-pointer"
 							>
 								<span className="flex-1 truncate">{o.label}</span>
 								{o.id === value && (
@@ -424,14 +424,14 @@ export function GoLiveSheet({
 					/* ── OBS connect state ─────────────────────────────── */
 					<>
 						<OverlayHeader onClose={close} closeLabel={t("common.close")}>
-							<span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-pill bg-danger/15 text-danger">
+							<span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-pill bg-danger/15 text-danger">
 								<Plugs size={16} weight="fill" />
 							</span>
 							<div className="min-w-0 flex-1">
-								<p className="truncate font-display text-[calc(15px*var(--ws-fs))] font-semibold leading-tight text-primary">
+								<p className="truncate font-display text-[calc(17px*var(--ws-fs))] font-semibold leading-tight text-primary">
 									{t("golive.obs.title")}
 								</p>
-								<p className="truncate font-sans text-[calc(12px*var(--ws-fs))] text-muted">
+								<p className="truncate font-sans text-[calc(13px*var(--ws-fs))] text-muted">
 									{t("golive.obs.note")}
 								</p>
 							</div>
@@ -458,11 +458,11 @@ export function GoLiveSheet({
 							]
 						).map((row) => (
 							<div key={row.kind}>
-								<p className="font-sans text-[calc(10.5px*var(--ws-fs))] font-semibold uppercase tracking-[0.12em] text-subtle mb-1.5">
+								<p className="font-sans text-[calc(13px*var(--ws-fs))] font-medium text-muted mb-1.5">
 									{row.label}
 								</p>
 								<div className="flex items-center gap-2">
-									<code className="flex-1 min-w-0 truncate rounded-lg bg-sunken text-primary px-3 h-10 leading-10 font-mono text-[calc(12.5px*var(--ws-fs))]">
+									<code className="flex-1 min-w-0 truncate rounded-xl bg-[var(--cx-field)] ring-1 ring-inset ring-[var(--cx-field-border)] text-primary px-3.5 h-11 leading-[44px] font-mono text-[calc(13px*var(--ws-fs))]">
 										{row.kind === "key"
 											? "•".repeat(Math.min(24, row.value.length || 12))
  : row.value || ""}
@@ -471,7 +471,7 @@ export function GoLiveSheet({
 										type="button"
 										onClick={() => void copyValue(row.kind, row.value)}
 										aria-label={t("golive.obs.copy")}
-										className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-chip text-muted transition-colors hover:text-primary cursor-pointer"
+										className="flex h-11 w-11 shrink-0 items-center justify-center rounded-pill bg-primary/5 ring-1 ring-inset ring-hairline text-muted transition-colors hover:bg-primary/10 hover:text-primary cursor-pointer"
 									>
 										<span className="relative inline-flex">
 											<AnimatePresence mode="popLayout" initial={false}>
@@ -503,7 +503,7 @@ export function GoLiveSheet({
 									href={`${XSTREAM_WEB_URL}/stream/${obsInfo.streamId}`}
 									target="_blank"
 									rel="noopener noreferrer"
-									className="flex-1 h-11 flex items-center justify-center gap-2 rounded-pill bg-chip text-primary transition-colors hover:bg-raised font-sans text-[calc(13px*var(--ws-fs))] font-semibold"
+									className="flex-1 h-12 flex items-center justify-center gap-2 rounded-pill bg-primary/5 ring-1 ring-inset ring-hairline text-primary transition-colors hover:bg-primary/10 font-sans text-[calc(14px*var(--ws-fs))] font-medium"
 								>
 									<ArrowSquareOut size={15} />
 									{t("golive.obs.open")}
@@ -512,7 +512,7 @@ export function GoLiveSheet({
 							<button
 								type="button"
 								onClick={close}
-								className="flex-1 h-11 rounded-pill bg-brand text-brand-on font-sans text-[calc(13px*var(--ws-fs))] font-semibold transition-colors hover:bg-brand-active cursor-pointer"
+								className="flex-1 h-12 rounded-pill bg-brand text-brand-on font-sans text-[calc(14px*var(--ws-fs))] font-semibold transition-[background-color,box-shadow] hover:glow-cta cursor-pointer"
 							>
 								{t("golive.obs.done")}
 							</button>
@@ -535,7 +535,7 @@ export function GoLiveSheet({
 										<button
 											type="button"
 											onClick={() => void openPreview()}
-											className="mt-1 px-4 h-9 rounded-pill glass-chip text-sm font-semibold font-sans cursor-pointer"
+											className="mt-1 px-5 h-10 rounded-pill glass-chip text-[calc(14px*var(--ws-fs))] font-medium font-sans cursor-pointer"
 										>
 											{t("rail.retry")}
 										</button>
@@ -550,7 +550,7 @@ export function GoLiveSheet({
 											muted
 											className="absolute inset-0 w-full h-full object-cover [transform:scaleX(-1)]"
 										/>
-										<span className="absolute top-3 left-3 flex items-center gap-1.5 rounded-pill glass-chip px-2.5 h-6 text-[calc(10.5px*var(--ws-fs))] font-bold tracking-wide font-sans">
+										<span className="absolute top-3 left-3 flex items-center gap-1.5 rounded-pill glass-chip px-2.5 h-7 text-[calc(12px*var(--ws-fs))] font-semibold font-sans">
 											<span className="relative flex h-1.5 w-1.5">
 												<span className="absolute inline-flex h-full w-full rounded-pill bg-danger opacity-70 animate-ping" />
 												<span className="relative inline-flex h-1.5 w-1.5 rounded-pill bg-danger" />
@@ -613,12 +613,12 @@ export function GoLiveSheet({
 								type="button"
 								onClick={close}
 								aria-label={t("common.close")}
-								className="absolute top-3 right-3 z-10 flex h-8 w-8 items-center justify-center rounded-pill bg-chip text-muted transition-colors hover:text-primary cursor-pointer"
+								className="absolute top-3 right-3 z-10 flex h-10 w-10 items-center justify-center rounded-pill bg-primary/5 ring-1 ring-inset ring-hairline text-muted transition-colors hover:bg-primary/10 hover:text-primary cursor-pointer"
 							>
 								<X size={15} />
 							</button>
 							{/* Link status: quiet chip, a touch of green. */}
-							<div className="flex items-center gap-2.5 font-sans text-[calc(12px*var(--ws-fs))] pr-10">
+							<div className="flex items-center gap-2.5 font-sans text-[calc(13px*var(--ws-fs))] pr-10">
 								{link.kind === "linked" ? (
 									<span className="relative shrink-0">
 										<span className="block h-7 w-7 rounded-pill overflow-hidden bg-chip">
@@ -674,17 +674,17 @@ export function GoLiveSheet({
 							</div>
 
 							{/* Source */}
-							<div className="grid grid-cols-3 gap-1.5">
+							<div className="grid grid-cols-3 gap-1 rounded-pill bg-[var(--cx-surface)] p-1 ring-1 ring-inset ring-hairline">
 								{SOURCES.map(({ value, labelKey, Icon }) => (
 									<button
 										key={value}
 										type="button"
 										onClick={() => setSource(value)}
 										className={clsx(
-											"relative flex items-center justify-center rounded-pill h-9 font-sans text-[calc(12px*var(--ws-fs))] font-semibold transition-colors cursor-pointer",
+											"relative flex items-center justify-center rounded-pill h-9 font-sans text-[calc(13px*var(--ws-fs))] font-medium transition-colors cursor-pointer",
 											source === value
-												? "text-page"
-												: "bg-chip text-muted transition-colors hover:text-primary",
+												? "text-primary"
+												: "text-muted transition-colors hover:text-primary",
 										)}
 									>
 										{/* ONE fill sliding between the three, not a
@@ -694,7 +694,7 @@ export function GoLiveSheet({
 												aria-hidden
 												layoutId={sourceThumbId}
 												transition={thumbSpring}
-												className="absolute inset-0 rounded-pill bg-primary"
+												className="absolute inset-0 rounded-pill bg-[var(--cx-surface-3)]"
 											/>
 										)}
 										<span className="relative flex items-center gap-1.5">
@@ -711,13 +711,13 @@ export function GoLiveSheet({
 							{/* One seamless group: title, category, and the
 							    broadcast toggle share a single surface with
 							    hairline separators instead of three boxes. */}
-							<div className="rounded-xl overflow-hidden bg-chip">
+							<div className="rounded-2xl overflow-hidden bg-primary/5 ring-1 ring-inset ring-hairline">
 								<input
 									value={title}
 									onChange={(e) => setTitle(e.target.value)}
 									maxLength={100}
 									placeholder={t("golive.placeholder")}
-									className="w-full bg-transparent border-0 outline-none px-3.5 h-12 text-[calc(15px*var(--ws-fs))] font-semibold font-sans text-primary placeholder:text-subtle"
+									className="w-full bg-transparent border-0 outline-none px-4 h-12 text-[calc(15px*var(--ws-fs))] font-medium font-sans text-primary placeholder:text-subtle"
 								/>
 
 								<div className="h-px bg-hairline" />
@@ -725,9 +725,9 @@ export function GoLiveSheet({
 								<button
 									type="button"
 									onClick={() => setPickerOpen((v) => !v)}
-									className="w-full flex items-center gap-2 px-3.5 h-11 cursor-pointer text-left hover:bg-raised transition-colors"
+									className="w-full flex items-center gap-2 px-3.5 h-11 cursor-pointer text-left hover:bg-primary/5 transition-colors"
 								>
-									<span className="font-sans text-[calc(10.5px*var(--ws-fs))] font-semibold uppercase tracking-[0.1em] text-subtle shrink-0">
+									<span className="font-sans text-[calc(13px*var(--ws-fs))] font-medium text-muted shrink-0">
 										{t("golive.category")}
 									</span>
 									<span className="shrink-0 text-[calc(13px*var(--ws-fs))] leading-none">
@@ -736,7 +736,7 @@ export function GoLiveSheet({
 												?.vertical ?? ""
 										] ?? ""}
 									</span>
-									<span className="flex-1 min-w-0 truncate font-sans text-[calc(13px*var(--ws-fs))] font-semibold text-primary">
+									<span className="flex-1 min-w-0 truncate font-sans text-[calc(14px*var(--ws-fs))] font-medium text-primary">
 										{category}
 									</span>
 									<CaretDown
@@ -761,13 +761,13 @@ export function GoLiveSheet({
 										<button
 											type="button"
 											onClick={() => setNativeMode((v) => !v)}
-											className="w-full flex items-center gap-3 px-3.5 py-2.5 cursor-pointer text-left hover:bg-raised transition-colors"
+											className="w-full flex items-center gap-3 px-3.5 py-2.5 cursor-pointer text-left hover:bg-primary/5 transition-colors"
 										>
 											<span className="flex-1 min-w-0">
-												<span className="block font-sans text-[calc(13px*var(--ws-fs))] font-semibold text-primary">
+												<span className="block font-sans text-[calc(14px*var(--ws-fs))] font-medium text-primary">
 													{t("golive.native.title")}
 												</span>
-												<span className="block font-sans text-[calc(11.5px*var(--ws-fs))] text-subtle truncate">
+												<span className="block font-sans text-[calc(13px*var(--ws-fs))] text-muted truncate">
 													{nativeMode
 														? t("golive.native.on")
 														: t("golive.native.off")}
@@ -797,9 +797,9 @@ export function GoLiveSheet({
 								<button
 									type="button"
 									onClick={() => setNotifyFollowers((v) => !v)}
-									className="w-full flex items-center gap-3 px-3.5 py-2.5 cursor-pointer text-left hover:bg-raised transition-colors"
+									className="w-full flex items-center gap-3 px-3.5 py-2.5 cursor-pointer text-left hover:bg-primary/5 transition-colors"
 								>
-									<span className="flex-1 min-w-0 font-sans text-[calc(13px*var(--ws-fs))] font-semibold text-primary">
+									<span className="flex-1 min-w-0 font-sans text-[calc(14px*var(--ws-fs))] font-medium text-primary">
 										{t("golive.notify")}
 									</span>
 									<span
@@ -827,7 +827,7 @@ export function GoLiveSheet({
 										{...collapse}
 										className="overflow-hidden"
 									>
-									<div className="rounded-xl bg-chip p-2.5">
+									<div className="rounded-2xl bg-primary/5 ring-1 ring-inset ring-hairline p-2.5">
 										<div className="relative mb-2">
 											<MagnifyingGlass
 												size={13}
@@ -837,7 +837,7 @@ export function GoLiveSheet({
 												value={search}
 												onChange={(e) => setSearch(e.target.value)}
 												placeholder={t("golive.categorySearch")}
-												className="w-full rounded-pill bg-sunken border-0 outline-none pl-8 pr-3 h-8 text-[calc(12px*var(--ws-fs))] font-sans text-primary placeholder:text-subtle"
+												className="w-full rounded-pill bg-[var(--cx-field)] ring-1 ring-inset ring-[var(--cx-field-border)] border-0 outline-none pl-8 pr-3 h-9 text-[calc(13px*var(--ws-fs))] font-sans text-primary placeholder:text-subtle focus:ring-[var(--cx-focus-border)]"
 											/>
 										</div>
 										<div className="max-h-52 overflow-y-auto flex flex-col gap-0.5 pr-0.5">
@@ -853,10 +853,10 @@ export function GoLiveSheet({
 																setSearch("");
 															}}
 															className={clsx(
-																"flex items-center gap-1.5 px-2.5 h-7 rounded-pill text-[calc(11.5px*var(--ws-fs))] font-medium font-sans cursor-pointer",
+																"flex items-center gap-1.5 px-3 h-8 rounded-pill text-[calc(12.5px*var(--ws-fs))] font-medium font-sans cursor-pointer",
 																category === c.label
-																	? "bg-primary text-page"
-																	: "bg-chip text-muted transition-colors hover:text-primary",
+																	? "bg-brand text-brand-on"
+																	: "bg-primary/5 text-muted transition-colors hover:bg-primary/10 hover:text-primary",
 															)}
 														>
 															<span className="leading-none">
@@ -878,15 +878,15 @@ export function GoLiveSheet({
 																onClick={() =>
 																	setOpenVertical(open ? null : v.id)
 																}
-																className="w-full flex items-center gap-2 px-2 h-8 rounded-lg hover:bg-raised cursor-pointer transition-colors"
+																className="w-full flex items-center gap-2 px-2.5 h-9 rounded-[10px] hover:bg-primary/5 cursor-pointer transition-colors"
 															>
 																<span className="shrink-0 text-[calc(13px*var(--ws-fs))] leading-none">
 																	{VERTICAL_ICON[v.id] ?? ""}
 																</span>
-																<span className="flex-1 text-left font-sans text-[calc(12px*var(--ws-fs))] font-semibold text-muted">
+																<span className="flex-1 text-left font-sans text-[calc(13px*var(--ws-fs))] font-medium text-primary">
 																	{v.label}
 																</span>
-																<span className="font-sans text-[calc(10.5px*var(--ws-fs))] text-subtle tabular-nums">
+																<span className="font-sans text-[calc(13px*var(--ws-fs))] text-subtle tabular-nums">
 																	{cats.length}
 																</span>
 																<CaretDown
@@ -923,10 +923,10 @@ export function GoLiveSheet({
 																				setPickerOpen(false);
 																			}}
 																			className={clsx(
-																				"flex items-center gap-1.5 px-2.5 h-7 rounded-pill text-[calc(11.5px*var(--ws-fs))] font-medium font-sans cursor-pointer",
+																				"flex items-center gap-1.5 px-3 h-8 rounded-pill text-[calc(12.5px*var(--ws-fs))] font-medium font-sans cursor-pointer",
 																				category === c.label
-																					? "bg-primary text-page"
-																					: "bg-chip text-muted transition-colors hover:text-primary",
+																					? "bg-brand text-brand-on"
+																					: "bg-primary/5 text-muted transition-colors hover:bg-primary/10 hover:text-primary",
 																			)}
 																		>
 																			<span className="leading-none">

@@ -1,12 +1,14 @@
 "use client";
 
+import { MobileHeader } from "@/components/layout/MobileHeader";
 import { mainScrollEl } from "@/lib/utils";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useAtom, useSetAtom } from "jotai";
 import { useTheme } from "next-themes";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, ChevronRight, Info } from "@/components/ui/icons";
+import { ArrowLeft } from "@phosphor-icons/react";
+import { Info } from "@/components/ui/icons";
 import clsx from "clsx";
 import { AnimatePresence, motion } from "framer-motion";
 import { AccessibilitySettings } from "@/components/settings/AccessibilitySettings";
@@ -64,6 +66,7 @@ import { LOCALE_COOKIE, LOCALES, type Locale } from "@/i18n/config";
 import { MAX_INTERESTS, MIN_INTERESTS } from "@/data/categories";
 import { normalizeCategoryIds } from "@/lib/categories";
 import { useT } from "@/i18n/client";
+import { useIsPhone } from "@/hooks/useIsPhone";
 
 const LANGUAGE_NAMES: Record<Locale, string> = {
 	en: "English",
@@ -88,6 +91,7 @@ const LANGUAGE_NAMES: Record<Locale, string> = {
  */
 export default function SettingsPage() {
 	const t = useT();
+	const isPhone = useIsPhone();
 	const { toast } = useToast();
 	const [user, setUser] = useAtom(userAtom);
 	const { resolvedTheme, setTheme } = useTheme();
@@ -307,54 +311,45 @@ export default function SettingsPage() {
 					valid ? "block" : "hidden lg:block",
 				)}
 			>
-				{/* A plain bar on the page colour (owner 2026-10-07): where you
-				    are on the left, the save receipt on the right. It stays
-				    put while the groups scroll under it. */}
+				{/* Phones (owner 2026-12-06, X exactly): the global bar is the
+				    only header. X's back arrow (to the hub from a section, home
+				    from the hub), the title centred, and the save receipt as a
+				    quiet glyph on the right. No second row under the bar. */}
+				<MobileHeader
+					title={valid ? t(activeDef.labelKey) : t("settings.title")}
+					back={valid ? "/settings" : "/"}
+					right={<SaveStatus compact />}
+				/>
+				{/* md and up: X's desktop header (2026-12-06). A solid 53px
+				    sticky bar, the title centred at 17px 700, a bare back
+				    arrow while the map is not beside it (under lg), the save
+				    receipt on the right. Never blurred (house rule). */}
 				<header
 					data-settings-header
-					className="sticky top-0 z-sticky bg-page/85 px-2 backdrop-blur-xl md:px-6 lg:px-12"
+					className="sticky top-0 z-sticky hidden border-b border-hairline bg-page px-4 md:block"
 				>
-					<div className="flex h-14 items-center gap-2">
+					<div className="relative flex h-[53px] items-center gap-3">
 						<Link
 							href="/settings"
 							aria-label="Back to settings"
-							className="flex h-10 w-10 shrink-0 items-center justify-center rounded-pill text-muted transition-colors hover:bg-primary/5 hover:text-primary lg:hidden"
+							className="-ml-1.5 flex size-9 shrink-0 items-center justify-center rounded-pill text-primary transition-colors hover:bg-primary/10 lg:hidden"
 						>
-							<ArrowLeft className="h-5 w-5" strokeWidth={2.5} />
+							<ArrowLeft size={20} weight="bold" />
 						</Link>
-						<nav
-							aria-label="Breadcrumb"
-							className="flex min-w-0 flex-1 items-center gap-1.5 font-sans text-[calc(14px*var(--ws-fs))]"
-						>
-							<Link
-								href="/settings"
-								className="hidden shrink-0 text-subtle transition-colors hover:text-primary lg:inline"
-							>
-								{t("settings.title")}
-							</Link>
-							<ChevronRight
-								aria-hidden
-								className="hidden h-3.5 w-3.5 shrink-0 text-subtle lg:block"
-								strokeWidth={2.25}
-							/>
-							<span aria-current="page" className="truncate font-semibold text-primary">
-								{valid ? t(activeDef.labelKey) : "Overview"}
-							</span>
-						</nav>
-						<SaveStatus />
+						<h1 className="pointer-events-none absolute left-1/2 top-1/2 max-w-[calc(100%-320px)] -translate-x-1/2 -translate-y-1/2 truncate text-center font-display text-[calc(17px*var(--ws-fs))] font-bold leading-tight text-primary">
+							{valid ? t(activeDef.labelKey) : "Overview"}
+						</h1>
+						<SaveStatus className="ml-auto" />
 					</div>
 				</header>
 
 				<div
 					ref={detailRef}
-					className="flex w-full max-w-[880px] flex-col gap-8 px-4 pt-2 md:px-6 lg:px-12"
+					className="flex w-full max-w-[880px] flex-col gap-7 px-4 pt-3 md:gap-4 md:pb-12 md:pt-4"
 				>
 					{valid && (
 						<motion.div {...reveal(0)}>
-							<h1 className="font-display text-[calc(26px*var(--ws-fs))] font-semibold tracking-tight text-primary lg:text-[calc(30px*var(--ws-fs))]">
-								{t(activeDef.labelKey)}
-							</h1>
-							<p className="mt-2 max-w-[62ch] font-sans text-[calc(15px*var(--ws-fs))] leading-relaxed text-muted">
+							<p className="max-w-[62ch] font-sans text-[calc(13px*var(--ws-fs))] leading-relaxed text-muted md:mt-0.5 md:text-[calc(12.5px*var(--ws-fs))] md:leading-snug">
 								{activeDef.caption}
 							</p>
 						</motion.div>
@@ -390,18 +385,19 @@ export default function SettingsPage() {
 									<motion.div
 										key="moved"
 										{...reveal(0)}
-										exit={{ opacity: 0, height: 0, marginBottom: -32 }}
-										className="flex items-center gap-3 overflow-hidden rounded-2xl bg-brand/10 px-4 py-3"
+										// The column gap it closes: 28px on a phone, 16px from md.
+										exit={{ opacity: 0, height: 0, marginBottom: isPhone ? -32 : -16 }}
+										className="flex items-center gap-3 overflow-hidden rounded-2xl border border-hairline bg-[var(--cx-surface)] px-4 py-3 md:rounded-[22px]"
 									>
-										<Info className="h-[17px] w-[17px] shrink-0 text-brand" strokeWidth={2.25} />
-										<p className="min-w-0 flex-1 font-sans text-[calc(13.5px*var(--ws-fs))] leading-snug text-primary">
+										<Info className="h-5 w-5 shrink-0 text-gold" />
+										<p className="min-w-0 flex-1 font-sans text-[calc(14px*var(--ws-fs))] leading-snug text-primary/85">
 											Chat settings used to be split across Safety, Data &amp; feed
 											and Notifications. They&apos;re all here now.
 										</p>
 										<button
 											type="button"
 											onClick={moved.markSeen}
-											className="shrink-0 cursor-pointer font-sans text-[calc(13.5px*var(--ws-fs))] font-semibold text-brand"
+											className="h-9 shrink-0 cursor-pointer rounded-pill border border-hairline bg-primary/5 px-3.5 font-sans text-[calc(13.5px*var(--ws-fs))] font-medium text-primary transition-colors hover:bg-primary/10 active:translate-y-px"
 										>
 											Got it
 										</button>
@@ -469,8 +465,8 @@ export default function SettingsPage() {
 								<div className="py-4">
 									<InterestPicker selected={interests} onToggle={toggleInterest} />
 								</div>
-								<div className="flex min-h-[52px] items-center justify-between gap-3 border-y border-hairline py-1.5">
-									<span className="font-sans text-[calc(13px*var(--ws-fs))] tabular-nums text-muted">
+								<div className="flex min-h-[60px] items-center justify-between gap-3 border-y border-hairline py-2.5">
+									<span className="font-sans text-[calc(14px*var(--ws-fs))] tabular-nums text-muted">
 										{countBefore}
 										<span className="relative inline-flex overflow-hidden align-bottom">
 											<AnimatePresence mode="popLayout" initial={false}>
@@ -490,7 +486,7 @@ export default function SettingsPage() {
 										{...press}
 										onClick={saveTopics}
 										disabled={!dirty || savingTopics}
-										className="h-10 cursor-pointer rounded-pill bg-brand px-5 font-sans text-[calc(13px*var(--ws-fs))] font-semibold text-brand-on transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+										className="h-11 cursor-pointer rounded-pill bg-brand px-6 font-sans text-[calc(14px*var(--ws-fs))] font-semibold text-brand-on transition-[box-shadow,opacity] hover:glow-cta disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none"
 									>
 										<AnimatePresence mode="wait" initial={false}>
 											<motion.span
@@ -532,7 +528,7 @@ export default function SettingsPage() {
 										["dark", t("settings.display.dark")],
 										["light", t("settings.display.light")],
 									]}
-									onPick={(v) => withThemeTransition(() => setTheme(v))}
+									onPick={(v, e) => withThemeTransition(() => setTheme(v), e)}
 								/>
 
 								<GroundSetting />
@@ -560,13 +556,13 @@ export default function SettingsPage() {
 						<>
 							{/* Identity: gives the page a subject rather than
 							    opening on a bare label/value list. */}
-							<motion.div {...reveal(0)} className="flex items-center gap-3.5">
-								<span className="relative h-14 w-14 shrink-0 overflow-hidden rounded-pill bg-sunken">
+							<motion.div {...reveal(0)} className="flex items-center gap-4 rounded-2xl border border-hairline bg-[var(--cx-surface)] p-4 md:rounded-[22px]">
+								<span className="relative h-14 w-14 shrink-0 overflow-hidden rounded-pill bg-sunken ring-1 ring-hairline">
 									<SafeAvatar src={user?.avatar} />
 								</span>
 								<div className="min-w-0">
 									<div className="flex items-center gap-1.5">
-										<span className="truncate font-display text-[calc(17px*var(--ws-fs))] font-semibold text-primary">
+										<span className="truncate font-display text-[calc(15px*var(--ws-fs))] font-semibold text-primary md:text-[calc(18px*var(--ws-fs))]">
 											{[user?.firstName, user?.lastName]
 												.filter(Boolean)
 												.join(" ") || user?.username}
@@ -578,7 +574,7 @@ export default function SettingsPage() {
 											size={16}
 										/>
 									</div>
-									<span className="block truncate font-sans text-[calc(13px*var(--ws-fs))] text-muted">
+									<span className="block truncate font-sans text-[calc(14px*var(--ws-fs))] text-muted">
 										@{user?.username}
 									</span>
 								</div>
@@ -639,7 +635,7 @@ export default function SettingsPage() {
 									type="button"
 									{...press}
 									onClick={() => setPremiumOpen(true)}
-									className="h-10 cursor-pointer rounded-pill bg-brand px-5 font-sans text-[calc(13px*var(--ws-fs))] font-semibold text-brand-on transition-opacity hover:opacity-90"
+									className="h-10 cursor-pointer rounded-pill bg-brand px-5 font-sans text-[calc(13.5px*var(--ws-fs))] font-semibold text-brand-on transition-shadow hover:glow-cta"
 								>
 									{subState?.subscription
 										? t("premium.manageTitle")
@@ -655,7 +651,7 @@ export default function SettingsPage() {
 }
 
 /**
- * A settings group: a small uppercase heading over its rows (the kit lives
+ * A settings group: a sentence-case label over its card of rows (the kit lives
  * in settings/inspector.tsx). This adds the first-open rise.
  */
 function Section({

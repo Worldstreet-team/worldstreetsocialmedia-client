@@ -110,7 +110,7 @@ export function AccessibilitySettings() {
 					<motion.span
 						key={synced ? "saved" : "saving"}
 						{...swap}
-						className="font-sans text-[calc(12.5px*var(--ws-fs))] text-subtle"
+						className="font-sans text-[calc(13px*var(--ws-fs))] text-muted"
 					>
 						{synced
 							? "Saved to your account and applied on every device."
@@ -132,17 +132,17 @@ export function AccessibilitySettings() {
 /** Real app text at the chosen size, so the choice is judged not guessed. */
 function Preview() {
 	return (
-		<div className="border-b border-hairline py-3">
+		<div className="border-b border-hairline py-4">
 			{/* A quote, not a card: a rule down the side and the real type. */}
-			<div className="border-l-2 border-hairline pl-4">
-				<p className="font-sans text-[calc(15px*var(--ws-fs))] font-semibold text-primary">
+			<div className="rounded-xl border border-hairline bg-primary/5 px-4 py-3">
+				<p className="font-sans text-[calc(15px*var(--ws-fs))] font-medium text-primary">
 					John Doe
 				</p>
 				<p className="mt-0.5 font-sans text-[calc(14px*var(--ws-fs))] leading-relaxed text-primary">
 					Good morning. This is what a message and a post will look like at
 					the size you have picked.
 				</p>
-				<p className="mt-1 font-sans text-[calc(12px*var(--ws-fs))] text-muted">
+				<p className="mt-1 font-sans text-[calc(13px*var(--ws-fs))] tabular-nums text-muted">
 					2:46 PM · Seen
 				</p>
 			</div>

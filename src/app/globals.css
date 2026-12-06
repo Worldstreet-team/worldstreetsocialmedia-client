@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "../styles/ws-tokens.css";
+@import "../styles/ws-ds.css";
 @import "../styles/ws-palettes.css";
 @import "../styles/ws-grounds.css";
 @import "../styles/chat-chrome.css";
@@ -8,6 +9,20 @@
 /* WorldSpace's brand is cyan, not gold: tint the platform switcher to match. */
 .ws-switch {
   --ws-switch-accent: #22b8d6;
+}
+
+/* The vendored switcher knows dark only as `.dark` / [data-theme="dark"] or
+   the OS; WorldSpace's mode is html[data-ws-theme]. Drive its palette from
+   our tokens in both modes (html[...] outranks both of its selectors), so it
+   is never a light panel on the black theme, or dark on paper because the
+   OS is dark. The vendored file stays untouched. */
+html[data-ws-theme] .ws-switch {
+  --_bg: var(--ws-bg-surface);
+  --_wash: var(--ws-bg-surface);
+  --_surface: var(--ws-bg-raised);
+  --_fg: var(--ws-text-primary);
+  --_muted: var(--ws-text-muted);
+  --_line: var(--ws-border-hairline, rgb(127 127 127 / 0.16));
 }
 
 /* Map the WorldStreet design tokens onto Tailwind utilities.
@@ -30,12 +45,11 @@
    hand-rolled html.light palette is gone, do not reintroduce it.) */
 [data-ws-theme="platform"],
 [data-ws-theme="platform-light"] {
-  --ws-font-display: var(--font-poppins), "Poppins", system-ui, sans-serif;
-  /* Instrument Sans first (owner 2026-09-22); Public Sans stays in the
-     stack as the loaded fallback, then the system face. */
-  --ws-font-ui:
-    var(--font-instrument-sans), "Instrument Sans", var(--font-public-sans),
-    "Public Sans", system-ui, sans-serif;
+  /* Manrope for everything (WorldStreet DS, adopted 2026-12-02): display
+     and UI are one face; headings get their weight from size. Replaces
+     Poppins + Instrument Sans. */
+  --ws-font-display: var(--font-manrope), "Manrope", "Noto Sans", system-ui, sans-serif;
+  --ws-font-ui: var(--font-manrope), "Manrope", "Noto Sans", system-ui, sans-serif;
   /* Creator-only voices — the Story Studio font picker reads these. App
        chrome never uses them. */
   --ws-font-editorial:
@@ -92,17 +106,29 @@ html[data-ws-theme="platform-light"] {
   --ws-border-hairline: color-mix(in srgb, var(--ws-text-primary) 8%, transparent);
 }
 
-/* Elevation and corners, Lagoon (owner 2026-10-09): diffuse shadows that
-   lift a surface without an outline, and softer corners across the
-   ladder (6 / 8 / 10 / 14, cards 24). Referenced from @theme inline. */
+/* Elevation and corners, WorldStreet DS (2026-12-02). Corners: 6 / 8 / 12 /
+   16, cards 20, large 30, pill. Shadows only for floating things; each DS
+   shadow carries an inset hairline. Referenced from @theme inline. */
 :root {
   --radius: 0.625rem;
-  --radius-2xl: 24px;
-  --ws-shadow-nav: 0 4px 14px rgb(0 0 0 / 0.4);
-  --ws-shadow-sheet: 0 -8px 40px rgb(0 0 0 / 0.45);
-  /* A card resting on the page; a menu or popover floating over it. */
-  --ws-shadow-card: 0 4px 14px rgb(0 0 0 / 0.35);
-  --ws-shadow-pop: 0 12px 32px rgb(0 0 0 / 0.5), 0 2px 6px rgb(0 0 0 / 0.3);
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-2xl: 20px;
+  --radius-3xl: 30px;
+  --ws-shadow-nav: var(--cx-shadow-md);
+  --ws-shadow-sheet: var(--cx-shadow-xl);
+  /* A card resting on the page (rare: DS cards separate by wash and the
+     lit edge); a menu or popover floating over it. */
+  --ws-shadow-card: var(--cx-shadow-sm);
+  --ws-shadow-pop: var(--cx-shadow-lg);
+
+  /* Motion, WorldStreet DS: one ease-out, hover / state / reveal. */
+  --ws-motion-fast: 140ms;
+  --ws-motion-base: 240ms;
+  --ws-motion-slow: 600ms;
+  --ws-ease: cubic-bezier(0.22, 1, 0.36, 1);
 
   /* Mobile chrome geometry. MobileBottomNav is a 64px bar plus the iOS home
        indicator, and it's `fixed`, so it covers the tail of every scrolling
@@ -122,12 +148,6 @@ html[data-ws-theme="platform-light"] {
     var(--ws-nav-float) +
     16px
   );
-}
-[data-ws-theme="platform-light"] {
-  --ws-shadow-nav: 0 4px 14px rgb(26 43 66 / 0.08);
-  --ws-shadow-sheet: 0 -8px 40px rgb(26 43 66 / 0.14);
-  --ws-shadow-card: 0 4px 14px rgb(26 43 66 / 0.08);
-  --ws-shadow-pop: 0 12px 32px rgb(26 43 66 / 0.16), 0 2px 6px rgb(26 43 66 / 0.06);
 }
 
 /* One extra breakpoint below Tailwind's `sm`. Small-phone territory (320-399px)
@@ -278,6 +298,10 @@ body {
   background: var(--ws-bg-page);
   color: var(--ws-text-primary);
   font-family: var(--ws-font-ui);
+  /* The DS body voice: Manrope with its stylistic set and a hair of
+     negative tracking (-0.2px at 16px). */
+  font-feature-settings: var(--cx-font-features);
+  letter-spacing: -0.0125em;
 
   /* Nothing in this app is meant to scroll sideways. `clip` (not `hidden`)
        so the many `position: sticky` headers keep working — `hidden` would
@@ -334,15 +358,15 @@ html {
   padding-bottom: max(var(--ws-safe-bottom), 0.75rem);
 }
 
-/* Clear the fixed mobile top bar (56px + the status-bar safe area). Columns
+/* Clear the fixed mobile top bar (53px, X's height + the status-bar safe area). Columns
    under MobileNavigation pad with pt-topbar; their sticky headers pin at
    top-topbar. `md:` variants turn both off once the bar is gone. */
 @utility pt-topbar {
-  padding-top: calc(3.5rem + var(--ws-safe-top));
+  padding-top: calc(53px + var(--ws-safe-top));
 }
 
 @utility top-topbar {
-  top: calc(3.5rem + var(--ws-safe-top));
+  top: calc(53px + var(--ws-safe-top));
 }
 
 /* The feed is a dark, dense surface; keep scrollbars from punching a bright
@@ -609,12 +633,20 @@ html {
    dark everywhere, so their ink is pinned light here. The theme tokens are
    wired @theme inline, so re-pointing them on a subtree is enough. */
 .ws-on-dark {
+  /* The whole ladder, not just the inks (2026-12-04, light-mode audit):
+     on paper an unlisted step (`bg-page`, `bg-chip`, `text-page` on a
+     light key) resolved to the light theme's value inside the dark room. */
   --ws-text-primary: #eef2f6;
   --ws-text-muted: #8c97a6;
   --ws-text-subtle: #5d6878;
+  --ws-bg-page: #05070a;
+  --ws-bg-sunken: #080b0f;
   --ws-bg-surface: #0b0f15;
   --ws-bg-raised: #1c2533;
+  --ws-bg-chip: #1c2533;
+  --ws-bg-track: #080b0f;
   --ws-border-hairline: rgb(255 255 255 / 0.08);
+  color-scheme: dark;
   color: var(--ws-text-primary);
 }
 
@@ -776,15 +808,33 @@ html.ws-intro-done .animate-rise {
   animation-duration: 1.6s;
 }
 
-/* Theme switch (light <-> dark): one motion-slow cross-fade instead of a hard
-   snap. Browsers with the View Transitions API get a whole-page cross-fade;
-   the rest get `.theme-switching`, which src/lib/theme-transition.ts attaches
-   to <html> for the duration of the swap. The helper skips both paths under
-   prefers-reduced-motion, so the reduced-motion block above stays authoritative. */
+/* Theme switch (light <-> dark), the WorldStreet DS's: the new theme is
+   revealed as a circle growing from where the person clicked, 0.75s on the
+   snappy spring. src/lib/theme-transition.ts sets --vt-x / --vt-y (the
+   click, or top centre with no click) and --vt-r (the distance to the
+   farthest corner) before starting the View Transition. Browsers without
+   the API get `.theme-switching` (a colour cross-fade, below). The helper
+   skips both under reduced motion, either trigger. The old snapshot never
+   animates; it just sits under the growing circle. */
 ::view-transition-old(root),
 ::view-transition-new(root) {
-  animation-duration: var(--ws-motion-slow);
-  animation-timing-function: var(--ws-ease);
+  mix-blend-mode: normal;
+  animation: none;
+}
+::view-transition-new(root) {
+  animation: ws-theme-reveal 0.75s var(--ws-ease);
+  animation-timing-function: var(--cx-spring-snappy);
+}
+@keyframes ws-theme-reveal {
+  from {
+    clip-path: circle(0 at var(--vt-x, 50%) var(--vt-y, 0%));
+  }
+  to {
+    clip-path: circle(var(--vt-r, 150vmax) at var(--vt-x, 50%) var(--vt-y, 0%));
+  }
+}
+html[data-ws-motion="reduce"]::view-transition-new(root) {
+  animation: none;
 }
 
 .theme-switching,
@@ -792,12 +842,12 @@ html.ws-intro-done .animate-rise {
 .theme-switching *::before,
 .theme-switching *::after {
   transition:
-    background-color var(--ws-motion-slow) var(--ws-ease),
-    color var(--ws-motion-slow) var(--ws-ease),
-    border-color var(--ws-motion-slow) var(--ws-ease),
-    fill var(--ws-motion-slow) var(--ws-ease),
-    stroke var(--ws-motion-slow) var(--ws-ease),
-    box-shadow var(--ws-motion-slow) var(--ws-ease) !important;
+    background-color var(--ws-motion-base) var(--ws-ease),
+    color var(--ws-motion-base) var(--ws-ease),
+    border-color var(--ws-motion-base) var(--ws-ease),
+    fill var(--ws-motion-base) var(--ws-ease),
+    stroke var(--ws-motion-base) var(--ws-ease),
+    box-shadow var(--ws-motion-base) var(--ws-ease) !important;
 }
 
 /* ── UI revamp utilities ──────────────────────────────────────────────────
@@ -1546,6 +1596,23 @@ video,
 	animation: ws-ballot-drop 0.55s var(--ws-ease) 0.16s both;
 }
 
+/* A leaderboard row whose rank just changed glows once in the brand wash
+   and fades back (prototype port, owner 2026-12-03). Painted on an overlay
+   span so it never fights the row's own hover. Its rest is transparent, so
+   the reduced-motion flatten needs no twin: the flash simply never shows. */
+@keyframes ws-row-flash {
+  0%,
+  35% {
+    background-color: color-mix(in srgb, var(--ws-brand-primary) 14%, transparent);
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+.ws-row-flash {
+  animation: ws-row-flash 2.2s var(--ws-ease) both;
+}
+
 /* Toast glass.
    glass-frost sits at 82/86% so text stays legible on a full panel, which
    over a dark page reads as a flat box: the blur has nothing to show. A
@@ -1674,9 +1741,9 @@ video,
   /* Text-size multipliers. --ws-fs scales every text-[Npx] in the app;
      --ws-fs-chat multiplies again inside the messages surface, because
      chat is read one-handed at arm's length. */
-  /* 1.15 is the default text size (owner 2026-09-22); the pre-paint script
-     and preferences overwrite it the moment they run. */
-  --ws-fs-app: 1.15;
+  /* 1 is the default text size (owner 2026-12-03; 1.15 before); the
+     pre-paint script and preferences overwrite it the moment they run. */
+  --ws-fs-app: 1;
   --ws-fs-chat: 1;
   /* The value every text-[calc(Npx*var(--ws-fs))] reads. Derived, never
      set directly: JS writes --ws-fs-app, and the chat surface re-derives
@@ -2096,4 +2163,20 @@ html[data-ws-motion="reduce"] .ws-wm-fill,
 html[data-ws-motion="reduce"] .ws-wm-drop,
 html[data-ws-motion="reduce"] .ws-wm-glint {
   animation: none;
+}
+
+/* A post that arrived during the session (your own, or the "N new posts"
+   reveal) holds a faint brand wash and lets it fade (owner 2026-12-03,
+   prototype port, PROTOTYPE-NOTES 3.8 `.fresh`). The keyframes carry no 100%
+   step, so the card fades back to its own bg-sunken in either theme. The
+   grow itself is WAAPI in Feed.tsx (FRESH_GROW). Reduced motion's flatten
+   ends this on the card's resting fill, which is the right rest. */
+@keyframes ws-fresh {
+  0%,
+  30% {
+    background-color: color-mix(in srgb, var(--ws-brand-primary) 9%, var(--ws-bg-sunken));
+  }
+}
+.ws-fresh {
+  animation: ws-fresh 2.6s var(--ws-ease, ease) both;
 }

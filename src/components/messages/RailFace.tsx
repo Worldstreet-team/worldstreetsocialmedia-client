@@ -88,7 +88,7 @@ export function RailFace({
 				aria-label={title}
 				aria-current={active ? "true" : undefined}
 				className={clsx(
-					"relative flex h-14 w-14 shrink-0 cursor-pointer items-center justify-center rounded-[18px] transition-colors",
+					"relative flex h-14 w-14 shrink-0 cursor-pointer items-center justify-center rounded-xl transition-colors",
 					active ? "bg-primary/10" : "hover:bg-primary/5",
 				)}
 			>
@@ -123,9 +123,9 @@ export function RailFace({
 								    with the card's own translucent fill. */}
 								<span
 									aria-hidden
-									className="absolute left-[-9px] top-1/2 h-5 w-[10px] -translate-y-1/2 bg-surface/80 backdrop-blur-2xl [clip-path:polygon(100%_0,0_50%,100%_100%)]"
+									className="absolute left-[-9px] top-1/2 h-5 w-[10px] -translate-y-1/2 bg-surface/90 backdrop-blur-2xl [clip-path:polygon(100%_0,0_50%,100%_100%)]"
 								/>
-								<div className="relative flex flex-col gap-2 rounded-[22px] bg-surface/80 shadow-pop backdrop-blur-2xl backdrop-saturate-150 p-3">
+								<div className="relative flex flex-col gap-2 rounded-xl bg-surface/90 shadow-pop ring-1 ring-inset ring-hairline backdrop-blur-2xl backdrop-saturate-150 p-3">
 									<div className="flex items-center gap-2.5">
 										<span className="relative h-9 w-9 shrink-0 overflow-hidden rounded-pill bg-raised">
 											{avatar ? <SafeAvatar src={avatar} /> : <Users size={16} className="m-2.5 text-muted" />}

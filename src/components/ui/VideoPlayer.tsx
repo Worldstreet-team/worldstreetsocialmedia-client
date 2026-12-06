@@ -860,7 +860,7 @@ export function VideoPlayer({
 						: "pointer-events-none opacity-0",
 				)}
 			>
-				<div className="flex items-center gap-1.5 rounded-xl glass-dock backdrop-blur-xl backdrop-saturate-150 glass-ink px-1.5 py-1">
+				<div className="flex items-center gap-1.5 rounded-pill glass-dock backdrop-blur-xl backdrop-saturate-150 glass-ink px-2 py-1">
 					<button
 						type="button"
 						onClick={toggle}

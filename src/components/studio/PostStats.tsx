@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useCallback, useEffect, useState } from "react";
 import { useT } from "@/i18n/client";
 import { getCreatorPostStatsAction } from "@/lib/creator.actions";
-import { WindowSwitch, fmt } from "@/components/studio/studio-ui";
+import { CARD, LABEL, WindowSwitch, fmt } from "@/components/studio/studio-ui";
 import {
 	BarList,
 	TrendChart,
@@ -40,9 +40,9 @@ function dwellLabel(ms: number) {
 /** The drilldown's four-up header tile: eyebrow + number, nothing else. */
 function StatTileCell({ label, value }: { label: string; value: string }) {
 	return (
-		<div className="rounded-2xl bg-primary/[0.04] px-5 py-4">
-			<span className="glass-eyebrow font-sans">{label}</span>
-			<span className="relative mt-2 block font-display text-[calc(26px*var(--ws-fs))] font-semibold leading-none tracking-tight glass-ink tabular-nums">
+		<div className={`${CARD} px-5 py-4`}>
+			<span className={LABEL}>{label}</span>
+			<span className="relative mt-2.5 block font-display text-[calc(26px*var(--ws-fs))] font-medium leading-none tracking-tight glass-ink tabular-nums">
 				{/* Rolls when the window changes; still on first paint. */}
 				<AnimatePresence mode="popLayout" initial={false}>
 					<motion.span key={value} {...swap} className="inline-block">
@@ -102,7 +102,7 @@ export function PostStats({
 					{[1, 2, 3, 4].map((i) => (
 						<div
 							key={i}
-							className="h-[96px] animate-pulse rounded-[24px] bg-primary/[0.04]"
+							className="skeleton h-[96px] rounded-2xl"
 						/>
 					))}
 				</div>
@@ -130,8 +130,8 @@ export function PostStats({
 					</div>
 
 					<div className="mt-3 grid gap-3 md:grid-cols-2">
-						<section className="rounded-2xl bg-primary/[0.04] p-4">
-							<h2 className="glass-eyebrow mb-4 font-sans">
+						<section className={`${CARD} p-5`}>
+							<h2 className={`${LABEL} mb-4`}>
 								{t("studio.daily")}
 							</h2>
 							{data.stats.daily.length > 0 ? (
@@ -141,15 +141,15 @@ export function PostStats({
 									engagementsLabel={t("studio.engagements")}
 								/>
 							) : (
-								<p className="py-8 text-center font-sans text-sm glass-ink-faint">
+								<p className="py-8 text-center font-sans text-[calc(14px*var(--ws-fs))] glass-ink-dim">
 									{t("studio.noData")}
 								</p>
 							)}
 						</section>
 
 						<div className="flex flex-col gap-3">
-							<section className="rounded-2xl bg-primary/[0.04] p-4">
-								<h2 className="glass-eyebrow mb-3 font-sans">
+							<section className={`${CARD} p-5`}>
+								<h2 className={`${LABEL} mb-3`}>
 									{t("studio.byAction")}
 								</h2>
 								<div className="flex flex-col gap-2">
@@ -171,12 +171,12 @@ export function PostStats({
 								</div>
 							</section>
 
-							<section className="rounded-2xl bg-primary/[0.04] p-4">
-								<h2 className="glass-eyebrow mb-3 font-sans">
+							<section className={`${CARD} p-5`}>
+								<h2 className={`${LABEL} mb-3`}>
 									{t("studio.bySurface")}
 								</h2>
 								{data.stats.surfaces.length === 0 ? (
-									<p className="font-sans text-sm glass-ink-faint">
+									<p className="font-sans text-[calc(14px*var(--ws-fs))] glass-ink-dim">
 										{t("studio.noData")}
 									</p>
 								) : (
@@ -190,12 +190,12 @@ export function PostStats({
 								)}
 							</section>
 
-							<section className="rounded-2xl bg-primary/[0.04] p-4">
-								<h2 className="glass-eyebrow mb-3 font-sans">
+							<section className={`${CARD} p-5`}>
+								<h2 className={`${LABEL} mb-3`}>
 									{t("studio.topCountries")}
 								</h2>
 								{data.stats.byCountry.length === 0 ? (
-									<p className="font-sans text-sm glass-ink-faint">
+									<p className="font-sans text-[calc(14px*var(--ws-fs))] glass-ink-dim">
 										{t("studio.noData")}
 									</p>
 								) : (
@@ -214,7 +214,7 @@ export function PostStats({
 					</div>
 				</motion.div>
 			) : (
-				<p className="py-10 text-center font-sans text-sm glass-ink-faint">
+				<p className="py-10 text-center font-sans text-[calc(14px*var(--ws-fs))] glass-ink-dim">
 					{t("studio.noData")}
 				</p>
 			)}

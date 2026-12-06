@@ -34,7 +34,7 @@ export default function ScrollStrip({
   const fadeFrom = variant === "page" ? "from-page" : "from-[#100e0d]";
   const nudgeSkin =
     variant === "page"
-      ? "bg-raised text-primary hover:bg-chip ring-1 ring-hairline"
+      ? "bg-raised text-primary hover:bg-chip ring-1 ring-inset ring-hairline shadow-nav"
       : "glass-chip-canvas backdrop-blur-md";
   const ref = useRef<HTMLDivElement>(null);
   const [edges, setEdges] = useState({ start: false, end: false });
@@ -105,11 +105,11 @@ export default function ScrollStrip({
           aria-label={`Scroll ${ariaLabel} left`}
           tabIndex={-1}
           className={clsx(
-            "absolute left-0 top-1/2 hidden -translate-y-1/2 h-7 w-7 items-center justify-center rounded-pill transition-colors cursor-pointer sm:flex",
+            "absolute left-0 top-1/2 hidden -translate-y-1/2 h-8 w-8 items-center justify-center rounded-pill transition-colors cursor-pointer sm:flex",
             nudgeSkin,
           )}
         >
-          <CaretLeft size={12} weight="bold" />
+          <CaretLeft size={14} weight="bold" />
         </button>
       )}
       {edges.end && (
@@ -119,11 +119,11 @@ export default function ScrollStrip({
           aria-label={`Scroll ${ariaLabel} right`}
           tabIndex={-1}
           className={clsx(
-            "absolute right-0 top-1/2 hidden -translate-y-1/2 h-7 w-7 items-center justify-center rounded-pill transition-colors cursor-pointer sm:flex",
+            "absolute right-0 top-1/2 hidden -translate-y-1/2 h-8 w-8 items-center justify-center rounded-pill transition-colors cursor-pointer sm:flex",
             nudgeSkin,
           )}
         >
-          <CaretRight size={12} weight="bold" />
+          <CaretRight size={14} weight="bold" />
         </button>
       )}
     </div>

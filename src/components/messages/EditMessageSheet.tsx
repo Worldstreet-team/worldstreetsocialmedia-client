@@ -74,7 +74,7 @@ export function EditMessageSheet({
 								maxLength={4000}
 								rows={4}
 								autoFocus
-								className="w-full resize-none rounded-[10px] bg-primary/5 px-4 py-3 font-sans text-[calc(15px*var(--ws-fs))] text-primary outline-none focus:bg-primary/10"
+								className="w-full resize-none rounded-[10px] bg-primary/5 px-3.5 py-2.5 md:px-4 md:py-3 font-sans text-[length:max(16px,calc(15px*var(--ws-fs)))] md:text-[calc(15px*var(--ws-fs))] text-primary outline-none focus:bg-primary/10"
 							/>
 							<p className="mt-1 font-sans text-[calc(12px*var(--ws-fs))] text-subtle">
 								Everyone sees the new text, marked as edited.

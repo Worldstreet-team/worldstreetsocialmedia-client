@@ -4,17 +4,20 @@ import { motionReduced } from "@/lib/motion";
 import { navigationInFlight } from "@/lib/pending-nav";
 
 import clsx from "clsx";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, type MotionProps, motion } from "framer-motion";
 import { X } from "@phosphor-icons/react";
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
 	DUR,
 	EASE,
 	EASE_IN,
 	EASE_SHEET,
+	menu,
 	press,
 	swap,
 } from "@/lib/motion-presets";
+import { naturalHeight, placeFixed } from "@/lib/dropdown-place";
+import { recentOrigin } from "@/lib/origin";
 
 /**
  * THE overlay grammar. Every popover, sheet, select and modal in the app is
@@ -34,12 +37,13 @@ import {
  *   `text-subtle` — never `glass-ink`, which is fixed white and vanishes on
  *   the light panel.
  * - **Chips inside are tints**, not another glass layer.
- * - Radius is `rounded-2xl`. This is the sanctioned exception to the tight
- *   radius ladder; glass surfaces are their own family.
+ * - Radius is `rounded-2xl` (20, the WorldStreet DS modal/sheet radius);
+ *   phone sheets round their top corners only. Depth is the DS sheet shadow
+ *   plus a hairline rim, never a border colour of its own.
  */
 
 export const overlayPanelClass =
-	"glass-frost backdrop-blur-2xl backdrop-saturate-150 overflow-hidden flex flex-col";
+	"glass-frost backdrop-blur-2xl backdrop-saturate-150 shadow-sheet ring-1 ring-hairline overflow-hidden flex flex-col";
 
 /** Same box, no glass fill — for callers that own their ground. */
 export const overlayPanelBare = "overflow-hidden flex flex-col";
@@ -93,6 +97,60 @@ export const anchoredMotion = {
 		transition: { duration: DUR.base, ease: EASE },
 	},
 };
+
+// Sentinel entries whose owner closed this task and that are waiting to be
+// stepped back over. Module state on purpose: the remount that reclaims an
+// entry is a different effect run (or a different overlay) from the cleanup
+// that released it.
+let pendingBacks = 0;
+let pendingBackTimer: ReturnType<typeof setTimeout> | null = null;
+
+function scheduleSentinelBack() {
+	pendingBacks += 1;
+	if (pendingBackTimer !== null) return;
+	pendingBackTimer = setTimeout(() => {
+		const n = pendingBacks;
+		pendingBacks = 0;
+		pendingBackTimer = null;
+		if (n <= 0 || navigationInFlight() || !window.history.state?.wsOverlay) return;
+		markSelfPop();
+		if (n === 1) window.history.back();
+		else window.history.go(-n);
+	}, 0);
+}
+
+// True from the moment an overlay steps back over its own sentinel until
+// every listener has heard the popstate that step causes. Other popstate
+// listeners (PostLayer's, a parent overlay's) must ignore that pop: it is
+// the overlay tidying up after a button close, not the person pressing back.
+let selfPop = false;
+let selfPopSafety: ReturnType<typeof setTimeout> | null = null;
+
+function markSelfPop() {
+	selfPop = true;
+	if (selfPopSafety !== null) clearTimeout(selfPopSafety);
+	// Cleared one task AFTER the popstate, so every listener in that
+	// dispatch sees it, whatever order they were added in.
+	const clear = () => {
+		window.removeEventListener("popstate", onSelfPop);
+		if (selfPopSafety !== null) clearTimeout(selfPopSafety);
+		selfPopSafety = null;
+		setTimeout(() => {
+			selfPop = false;
+		}, 0);
+	};
+	const onSelfPop = () => clear();
+	window.addEventListener("popstate", onSelfPop);
+	// A traversal that never lands (nothing to go back to) must not leave
+	// the flag up and swallow the next real back press.
+	selfPopSafety = setTimeout(clear, 1000);
+}
+
+/** True while the current popstate was caused by an overlay stepping back
+ *  over its own sentinel entry; such a pop is not a back press. */
+export function overlaySelfPopInProgress() {
+	return selfPop;
+}
 
 /**
  * Esc to dismiss, and the page behind must not scroll under the panel.
@@ -151,8 +209,25 @@ export function useOverlayDismiss(
 		let popped = false;
 		let onPop: (() => void) | null = null;
 		if (backSentinel) {
-			window.history.pushState({ wsOverlay: true }, "");
+			// A sentinel whose step back is still pending (the cleanup of a
+			// mount that is immediately mounting again: StrictMode's
+			// mount -> cleanup -> mount, or one overlay handing over to the
+			// next in the same task) is reused instead of popped and pushed.
+			// Popping it here fired a popstate that THIS mount heard, so the
+			// story viewer flashed open and shut (owner 2026-12-04).
+			if (pendingBacks > 0 && window.history.state?.wsOverlay) {
+				pendingBacks -= 1;
+				if (pendingBacks === 0 && pendingBackTimer !== null) {
+					clearTimeout(pendingBackTimer);
+					pendingBackTimer = null;
+				}
+			} else {
+				window.history.pushState({ wsOverlay: true }, "");
+			}
 			onPop = () => {
+				// Another overlay's tidy-up step back (one closed inside this
+				// one) is not a back press for this one.
+				if (selfPop) return;
 				popped = true;
 				onCloseRef.current();
 			};
@@ -171,8 +246,10 @@ export function useOverlayDismiss(
 			// next page loads or after it lands, or the back cancels that
 			// navigation and returns them to the page they left (owner
 			// 2026-10-16: "if someone click on something let it go").
+			// The step back is deferred one task so a remount can claim the
+			// entry back (see above); it re-checks both guards when it runs.
 			if (backSentinel && !popped && !navigationInFlight() && window.history.state?.wsOverlay)
-				window.history.back();
+				scheduleSentinelBack();
 		};
 	}, [open, backSentinel]);
 }
@@ -248,25 +325,96 @@ const VARIANT: Record<OverlayVariant, string> = {
 	// Search, command palette, pickers: a plate that drops from the top.
 	center:
 		"fixed inset-x-0 top-[7vh] z-modal mx-auto w-[min(680px,94vw)] max-h-[78vh] rounded-2xl",
-	// Comments, chat, menus: bottom sheet on a phone, floating card on desktop.
+	// Menus, pickers, small dialogs: bottom sheet on a phone. On a desktop
+	// the box is unplaced here: `ANCHORED_DESKTOP` decides, under the opener
+	// (popover) or centred (dialog). It used to park at `sm:right-6
+	// sm:bottom-6`, so every menu opened in the bottom-right corner, nowhere
+	// near what was clicked (owner 2026-12-03, prototype port: "dropdowns
+	// are supposed to appear under the button that is being clicked, and a
+	// modal is supposed to appear in the middle of the page").
 	anchored:
-		"fixed z-modal inset-x-0 bottom-0 max-h-[74vh] rounded-t-2xl sm:inset-x-auto sm:right-6 sm:bottom-6 sm:w-[380px] sm:max-h-[min(600px,72vh)] sm:rounded-2xl",
+		"fixed z-modal inset-x-0 bottom-0 max-h-[74vh] rounded-t-2xl sm:rounded-2xl",
 	// Forms and flows that want the width: full sheet up from the bottom.
 	sheet:
 		"fixed z-modal inset-x-0 bottom-0 max-h-[88vh] rounded-t-2xl sm:bottom-auto sm:top-[7vh] sm:mx-auto sm:w-[min(560px,94vw)] sm:rounded-2xl",
 };
 
+/**
+ * Desktop placement of an `anchored` panel (owner 2026-12-03, prototype
+ * port). `popover` sits under the control that opened it (or above it when
+ * there is no room), aligned to the edge on its side of the screen, clamped
+ * inside the viewport, growing out of the corner that touches the trigger.
+ * `dialog` is centred, like the prototype's modals. A popover that cannot
+ * find its opener (opened by a shortcut or a timer) centres too, so nothing
+ * ever lands in a corner. `custom` is a caller that measured its own
+ * trigger and passes inline `top/left/right/bottom`: its numbers win.
+ */
+const ANCHORED_DESKTOP = {
+	popover: "sm:inset-x-auto sm:bottom-auto sm:w-[380px] sm:max-h-[min(600px,72vh)]",
+	dialog:
+		"sm:inset-0 sm:m-auto sm:h-fit sm:w-[min(440px,94vw)] sm:max-h-[min(640px,84vh)]",
+	custom: "sm:inset-x-auto sm:bottom-auto sm:w-[380px] sm:max-h-[min(600px,72vh)]",
+} as const;
+
+const SM_QUERY = "(min-width: 640px)";
+const GAP = 8;
+const CAP = 600;
+
+type Placed = {
+	style: React.CSSProperties;
+	origin: "top-left" | "top-right" | "bottom-left" | "bottom-right";
+};
+
+/** Under (or above) the trigger rect, aligned to the edge on the trigger's
+ *  side of the screen, inside the viewport (the shared rule in
+ *  lib/dropdown-place, owner 2026-12-05). `w`/`h` are the panel's natural
+ *  size (an estimate before the first measure). Feeds left/top/bottom and
+ *  max-height only. */
+function placeAt(
+	r: DOMRect,
+	w: number,
+	h: number,
+	current?: "below" | "above" | null,
+): Placed {
+	// `current`: the side it shows now, so a scroll flips it only when that
+	// side stops fitting (sticky, lib/dropdown-place).
+	const p = placeFixed(r, w, Math.min(h, CAP), { gap: GAP, current });
+	return {
+		style: { ...p.style, right: "auto", maxHeight: Math.min(CAP, p.style.maxHeight) },
+		origin: p.origin,
+	};
+}
+
+function hasInlinePosition(style?: React.CSSProperties) {
+	return (
+		!!style &&
+		(style.top !== undefined ||
+			style.left !== undefined ||
+			style.right !== undefined ||
+			style.bottom !== undefined)
+	);
+}
+
 export function OverlayPanel({
 	variant = "center",
+	desktop = "popover",
 	className,
 	style,
 	ground = "frost",
 	label,
 	role = "dialog",
 	dragClose,
+	motionOverride,
 	children,
 }: {
 	variant?: OverlayVariant;
+	/**
+	 * `anchored` only, desktop only (phones always get the bottom sheet).
+	 * `popover` (default): menus, pickers, small choices, placed under the
+	 * control that opened it, found through `recentOrigin()`. `dialog`: a
+	 * real modal (a list, a form, analytics), centred.
+	 */
+	desktop?: "popover" | "dialog";
 	className?: string;
 	/** Inline positioning, for a panel anchored to a measured trigger rect. */
 	style?: React.CSSProperties;
@@ -301,10 +449,101 @@ export function OverlayPanel({
 	 * fought over. No-op on desktop pointers and on the centred plate.
 	 */
 	dragClose?: () => void;
+	/**
+	 * Replaces the variant's enter/exit, for a caller that animates the
+	 * panel itself (the compose window pours out of its button with WAAPI,
+	 * owner 2026-12-03 prototype port). Omit it everywhere else.
+	 */
+	motionOverride?: Pick<MotionProps, "initial" | "animate" | "exit">;
 	children: React.ReactNode;
 }) {
-	const motionProps = variant === "center" ? centerMotion : anchoredMotion;
 	const panelRef = useRef<HTMLDivElement | null>(null);
+
+	// Desktop placement of an anchored panel. The opener and the breakpoint
+	// are read once, at mount (the press that opened the panel is the newest
+	// one then); the first placement is computed during that render so the
+	// panel never paints anywhere else first, then corrected with the
+	// measured size before paint and again on resize.
+	const anchoredDesk = variant === "anchored";
+	const [isDesk] = useState(
+		() =>
+			anchoredDesk &&
+			typeof window !== "undefined" &&
+			window.matchMedia(SM_QUERY).matches,
+	);
+	const [opener] = useState<Element | null>(() =>
+		isDesk && desktop === "popover" ? recentOrigin() : null,
+	);
+	const [placed, setPlaced] = useState<Placed | null>(() => {
+		if (!opener) return null;
+		const r = opener.getBoundingClientRect();
+		return r.width > 0 || r.height > 0 ? placeAt(r, 380, 320) : null;
+	});
+	const custom = hasInlinePosition(style);
+	useLayoutEffect(() => {
+		if (!opener || custom) return;
+		// The NATURAL height decides the side (scrollHeight: a panel already
+		// clamped by max-height on the short side would otherwise measure
+		// small and never flip back). Re-measured when the content lands
+		// (a list that loads after open grows the panel), on resize, and on
+		// any scroll, since the panel is fixed and its trigger is not
+		// (owner 2026-12-05: dropdowns follow the space left).
+		let raf = 0;
+		const measure = () => {
+			const el = panelRef.current;
+			if (!el || !opener.isConnected) return;
+			const r = opener.getBoundingClientRect();
+			if (r.width === 0 && r.height === 0) return;
+			setPlaced((prev) =>
+				placeAt(
+					r,
+					el.offsetWidth || 380,
+					naturalHeight(el, 320),
+					prev ? (prev.origin.startsWith("top") ? "below" : "above") : null,
+				),
+			);
+		};
+		const soon = () => {
+			cancelAnimationFrame(raf);
+			raf = requestAnimationFrame(measure);
+		};
+		measure();
+		const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(soon) : null;
+		const el = panelRef.current;
+		if (el && ro) {
+			ro.observe(el);
+			for (const c of Array.from(el.children)) ro.observe(c);
+		}
+		window.addEventListener("resize", soon);
+		window.addEventListener("scroll", soon, true);
+		return () => {
+			cancelAnimationFrame(raf);
+			ro?.disconnect();
+			window.removeEventListener("resize", soon);
+			window.removeEventListener("scroll", soon, true);
+		};
+	}, [opener, custom]);
+
+	const mode: keyof typeof ANCHORED_DESKTOP = custom
+		? "custom"
+		: desktop === "popover" && placed
+			? "popover"
+			: "dialog";
+	const deskPopover = isDesk && mode === "popover" && placed;
+	const deskDialog = isDesk && mode === "dialog";
+
+	const motionProps: Pick<MotionProps, "initial" | "animate" | "exit"> =
+		motionOverride ??
+		(variant === "center" || deskDialog
+			? centerMotion
+			: deskPopover
+				? (() => {
+						// A dropdown unfolds from the corner touching its
+						// trigger and folds back into it (the house menu curve).
+						const { initial, animate, exit } = menu(placed.origin);
+						return { initial, animate, exit };
+					})()
+				: anchoredMotion);
 	const dragRef = useRef<{ y: number; t: number; dy: number } | null>(null);
 	const closingRef = useRef(false);
 
@@ -364,23 +603,33 @@ export function OverlayPanel({
 			{...motionProps}
 			{...(drag ?? {})}
 			style={{
-				...(variant === "anchored" ? { transformOrigin: "bottom right" } : null),
+				...(variant === "anchored"
+					? {
+							transformOrigin: deskPopover
+								? placed.origin.replace("-", " ")
+								: deskDialog
+									? "center"
+									: // Phones keep HEAD's bottom sheet origin
+										// (mobile first, owner 2026-12-04).
+										"bottom right",
+						}
+					: null),
+				...(deskPopover ? placed.style : null),
 				...style,
 			}}
 			className={clsx(
 				ground === "frost" ? overlayPanelClass : overlayPanelBare,
 				VARIANT[variant],
+				variant === "anchored" && ANCHORED_DESKTOP[mode],
 				ground === "solid" &&
 					clsx(
 						// Glass since 2026-10-12 (owner: "clean dark blurs",
-						// white in the light theme): the surface step at 80%
-						// over a strong backdrop blur, so it follows the theme.
-						// The raised step reads as lighter glass over the dimmed
-						// page (owner 2026-10-16, matching the Messages designs).
-						"bg-raised/75 [html[data-ws-theme=platform-light]_&]:bg-surface/90 shadow-pop backdrop-blur-2xl backdrop-saturate-150",
-						variant === "center"
-							? "!rounded-[28px]"
-							: "!rounded-t-[28px] sm:!rounded-[28px]",
+						// white in the light theme). WorldStreet DS (2026-12):
+						// the surface step as strong glass (the Figma's
+						// glass/surface-strong) over a strong backdrop blur, a
+						// hairline rim and the DS sheet shadow, on the same 20px
+						// corners as every other panel.
+						"bg-surface/90 shadow-sheet ring-1 ring-hairline backdrop-blur-2xl backdrop-saturate-150",
 					),
 				className,
 			)}
@@ -390,7 +639,7 @@ export function OverlayPanel({
 			{variant !== "center" && (
 				<span
 					aria-hidden
-					className="mx-auto mt-2 h-1 w-9 shrink-0 rounded-pill bg-primary/25 sm:hidden"
+					className="mx-auto mt-2.5 h-1 w-10 shrink-0 rounded-pill bg-primary/20 sm:hidden"
 				/>
 			)}
 			{children}
@@ -415,12 +664,12 @@ export function OverlayHeader({
 	children?: React.ReactNode;
 }) {
 	return (
-		<div className="flex h-12 shrink-0 items-center gap-2 px-4">
+		<div className="flex h-14 shrink-0 items-center gap-2 px-4">
 			{children ?? (
-				<h2 className="flex-1 truncate font-sans text-[calc(14px*var(--ws-fs))] font-semibold text-primary">
+				<h2 className="flex-1 truncate font-sans text-[calc(16px*var(--ws-fs))] font-semibold tracking-[-0.005em] text-primary">
 					{title}
 					{count != null && (
-						<span className="relative ml-1.5 inline-block font-normal tabular-nums text-subtle">
+						<span className="relative ml-1.5 inline-block font-normal tabular-nums text-muted">
 							{/* A list shrinking or growing rolls its number. Not on
 							    open: the panel's own entrance is the event then. */}
 							<AnimatePresence mode="popLayout" initial={false}>
@@ -446,10 +695,12 @@ export function OverlayHeader({
 				aria-label={closeLabel}
 				{...press}
 				/* A tint, not another blur — nesting backdrop-filter inside a
-				   blurred panel blurs the panel's own fill. */
-				className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-pill bg-chip text-muted transition-colors hover:text-primary"
+				   blurred panel blurs the panel's own fill. The DS secondary
+				   icon button at sm: 32px circle, wash fill, hairline ring,
+				   16px glyph; touch screens extend it to a 44px hit area. */
+				className="relative flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-pill bg-primary/5 text-muted ring-1 ring-inset ring-hairline transition-colors before:absolute before:-inset-1.5 before:content-[''] hover:bg-primary/10 hover:text-primary"
 			>
-				<X size={14} weight="bold" />
+				<X size={16} />
 			</motion.button>
 		</div>
 	);

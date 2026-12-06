@@ -10,6 +10,7 @@ import { VividOrb } from "@/components/vivid/VividOrb";
 import {
 	Composer,
 	HistorySheet,
+	HEADER_BTN,
 	IconButton,
 	PlanBar,
 	type QuickStart,
@@ -123,25 +124,25 @@ export function VividChat({
 		// avatars behind it bleed through as coloured blobs. Glass is for
 		// popups and sheets only.
 		<div className="relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-none bg-page md:rounded-2xl md:bg-surface">
-			<header className="flex h-16 shrink-0 items-center gap-1 px-2 md:px-3">
+			<header className="flex h-16 shrink-0 items-center gap-1.5 border-b border-hairline px-3 md:px-4">
 				{onBack && (
-					<IconButton label="Back" onClick={onBack} className="md:hidden">
+					<IconButton label="Back" onClick={onBack} className={clsx(HEADER_BTN, "md:hidden")}>
 						<ArrowLeft size={20} />
 					</IconButton>
 				)}
-				<span className="ml-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-pill bg-raised">
+				<span className="ml-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-pill bg-raised ring-1 ring-inset ring-hairline">
 					<VividOrb size={32} speed={chat.busy ? 1.6 : 0.4} />
 				</span>
 				<span className="ml-2 flex min-w-0 flex-1 flex-col">
-					<span className="truncate font-sans text-[calc(15px*var(--ws-fs))] font-semibold text-primary">Vivid</span>
+					<span className="truncate font-sans text-[calc(16px*var(--ws-fs))] font-semibold text-primary">Vivid</span>
 					<span className="truncate font-sans text-[calc(12.5px*var(--ws-fs))] text-muted">
 						{chat.busy ? "Working on it" : dealWith ? `About your deal with ${dealWith}` : business ? "Your deals assistant" : "Your assistant"}
 					</span>
 				</span>
-				<IconButton label="Your chats" onClick={() => setHistoryOpen(true)}>
+				<IconButton label="Your chats" onClick={() => setHistoryOpen(true)} className={HEADER_BTN}>
 					<I.IconHistory size={20} />
 				</IconButton>
-				<IconButton label="New chat" onClick={chat.newChat} disabled={empty}>
+				<IconButton label="New chat" onClick={chat.newChat} disabled={empty} className={HEADER_BTN}>
 					<I.IconCompose size={20} />
 				</IconButton>
 			</header>
@@ -150,11 +151,11 @@ export function VividChat({
 				{loading ? (
 					// The shape of a conversation while the last one loads.
 					<div className="mx-auto flex w-full max-w-[44rem] flex-col gap-8 px-4 pt-6" aria-hidden="true">
-						<span className="skeleton ml-auto h-10 w-[46%] rounded-[22px]" />
+						<span className="skeleton ml-auto h-10 w-[46%] rounded-2xl" />
 						<span className="flex flex-col gap-2.5">
-							<span className="skeleton h-3.5 w-[86%] rounded-[4px]" />
-							<span className="skeleton h-3.5 w-[72%] rounded-[4px]" />
-							<span className="skeleton h-3.5 w-[54%] rounded-[4px]" />
+							<span className="skeleton h-3.5 w-[86%] rounded-sm" />
+							<span className="skeleton h-3.5 w-[72%] rounded-sm" />
+							<span className="skeleton h-3.5 w-[54%] rounded-sm" />
 						</span>
 					</div>
 				) : empty ? (
@@ -229,17 +230,18 @@ export function VividInboxRow({ active, onOpen }: { active: boolean; onOpen: () 
 			onClick={onOpen}
 			aria-current={active ? "true" : undefined}
 			className={clsx(
-				"group relative mb-1 flex w-full cursor-pointer items-center gap-3.5 rounded-[18px] px-3 py-2.5 text-left transition-colors",
-				active ? "bg-primary/[0.09]" : "hover:bg-primary/[0.05]",
+				"group relative mb-1 flex w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors md:gap-3.5",
+				active ? "bg-primary/10" : "hover:bg-primary/5",
 			)}
 		>
-			<span className="relative flex h-[52px] w-[52px] shrink-0 items-center justify-center overflow-hidden rounded-pill bg-raised">
-				<VividOrb size={40} speed={0.35} />
+			{/* 48px on a phone, like every chat row under it (mobile round 2026-12-05). */}
+			<span className="relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-pill bg-raised md:h-[52px] md:w-[52px]">
+				<VividOrb size={38} speed={0.35} />
 			</span>
 			<span className="min-w-0 flex-1">
 				<span className="flex items-center gap-1.5">
 					<span className="truncate font-sans text-[calc(15px*var(--ws-fs))] font-medium text-primary">Vivid</span>
-					<span className="shrink-0 rounded-pill bg-primary/5 px-1.5 py-px font-sans text-[calc(11px*var(--ws-fs))] font-medium text-muted">
+					<span className="shrink-0 rounded-pill bg-primary/5 px-2 py-px font-sans text-[calc(11px*var(--ws-fs))] font-medium text-muted ring-1 ring-inset ring-hairline">
 						Assistant
 					</span>
 				</span>
@@ -262,7 +264,7 @@ export function VividRailFace({ active, onOpen }: { active: boolean; onOpen: () 
 			title="Vivid"
 			aria-current={active ? "true" : undefined}
 			className={clsx(
-				"relative flex h-14 w-14 shrink-0 cursor-pointer items-center justify-center rounded-[18px] transition-colors",
+				"relative flex h-14 w-14 shrink-0 cursor-pointer items-center justify-center rounded-xl transition-colors",
 				active ? "bg-primary/10" : "hover:bg-primary/5",
 			)}
 		>

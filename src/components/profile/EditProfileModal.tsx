@@ -52,10 +52,10 @@ const MAX_WEBSITE = 100;
 /* The panel follows the theme now, so fields and labels come from tokens —
    a fixed-white `glass-input` is a white block on the light frost. */
 const INPUT =
-	"w-full rounded-xl bg-sunken px-3.5 py-3 font-sans text-[calc(15px*var(--ws-fs))] text-primary outline-none transition-colors placeholder:text-subtle focus:bg-raised";
+	"w-full rounded-xl border border-[var(--cx-field-border)] bg-[var(--cx-field)] px-3.5 py-2 font-sans text-base text-primary outline-none md:px-4 md:py-3 md:text-[calc(15px*var(--ws-fs))] transition-[border-color,box-shadow] placeholder:text-subtle focus:border-[var(--cx-focus-border)] focus:shadow-[var(--cx-focus-halo)]";
 
 const EYEBROW =
-	"block font-sans text-[calc(11px*var(--ws-fs))] font-bold uppercase tracking-[0.14em] text-subtle";
+	"block font-sans text-[calc(14px*var(--ws-fs))] font-medium text-muted";
 
 /** Label + optional counter above a borderless control. */
 function Field({
@@ -76,7 +76,7 @@ function Field({
 				{counter && (
 					<span
 						className={clsx(
-							"font-sans text-[calc(11px*var(--ws-fs))] tabular-nums",
+							"font-sans text-[calc(13px*var(--ws-fs))] tabular-nums",
 							counterWarn ? "text-primary" : "text-subtle",
 						)}
 					>
@@ -271,10 +271,10 @@ export default function EditProfileModal({
 				    without scrolling the form to its end. */}
 				<OverlayHeader onClose={onClose}>
 					<div className="min-w-0 flex-1">
-						<h2 className="truncate font-sans text-[calc(14px*var(--ws-fs))] font-semibold text-primary">
+						<h2 className="truncate font-display text-[calc(17px*var(--ws-fs))] font-semibold text-primary md:text-[calc(18px*var(--ws-fs))]">
 							Edit profile
 						</h2>
-						<p className="truncate font-sans text-[calc(11.5px*var(--ws-fs))] text-subtle">
+						<p className="truncate font-sans text-[calc(13px*var(--ws-fs))] text-muted">
 							How you appear across WorldStreet.
 						</p>
 					</div>
@@ -283,7 +283,7 @@ export default function EditProfileModal({
 						type="button"
 						onClick={handleSave}
 						disabled={isLoading}
-						className="h-8 shrink-0 cursor-pointer rounded-pill bg-brand px-4 font-sans text-[calc(13px*var(--ws-fs))] font-semibold text-brand-on transition-colors hover:bg-brand-active disabled:cursor-not-allowed disabled:opacity-60"
+						className="h-10 shrink-0 cursor-pointer rounded-pill bg-brand px-5 font-sans text-[calc(14px*var(--ws-fs))] font-semibold text-brand-on transition-[background-color,box-shadow] hover:bg-brand-active hover:glow-cta disabled:cursor-not-allowed disabled:opacity-60"
 					>
 						<span className="relative inline-flex justify-center">
 							<AnimatePresence mode="popLayout" initial={false}>
@@ -304,7 +304,7 @@ export default function EditProfileModal({
 					{/* Banner. A chip fill, not a black well: pure black reads
 					    as a hole when no banner is set, and it would not
 					    survive the light theme the frost panel follows. */}
-					<div className="group relative mx-4 h-28 overflow-hidden rounded-xl bg-chip sm:h-36">
+					<div className="group relative mx-4 h-28 overflow-hidden rounded-2xl bg-chip sm:h-36">
 						{bannerPreview ? (
 							<Image
 								src={bannerPreview}
@@ -359,8 +359,8 @@ export default function EditProfileModal({
 					</div>
 
 					{/* Avatar */}
-					<div className="relative mb-5 px-4">
-						<div className="group relative -mt-[38px] h-[76px] w-[76px] overflow-hidden rounded-full bg-chip ring-4 ring-surface sm:-mt-[46px] sm:h-[92px] sm:w-[92px]">
+					<div className="relative mb-5 flex justify-center px-4">
+						<div className="group relative -mt-[44px] h-[88px] w-[88px] overflow-hidden rounded-full bg-chip ring-4 ring-surface sm:-mt-[52px] sm:h-[104px] sm:w-[104px]">
 							<SafeAvatar src={avatarPreview} className="object-cover" alt="Avatar" />
 							<div className="absolute inset-0 bg-page/30 sm:bg-page/40 flex items-center justify-center opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
 								<button
@@ -426,8 +426,8 @@ export default function EditProfileModal({
 						</Field>
 
 						<Field label="Location">
-							<div className="flex items-center gap-2 rounded-xl bg-sunken px-3.5 transition-colors focus-within:bg-raised">
-								<MapPin className="h-4 w-4 shrink-0 text-subtle" />
+							<div className="flex items-center gap-2 rounded-xl border border-[var(--cx-field-border)] bg-[var(--cx-field)] px-4 transition-[border-color,box-shadow] focus-within:border-[var(--cx-focus-border)] focus-within:shadow-[var(--cx-focus-halo)]">
+								<MapPin className="h-[18px] w-[18px] shrink-0 text-muted" />
 								<input
 									type="text"
 									name="location"
@@ -441,8 +441,8 @@ export default function EditProfileModal({
 						</Field>
 
 						<Field label="Website">
-							<div className="flex items-center gap-2 rounded-xl bg-sunken px-3.5 transition-colors focus-within:bg-raised">
-								<LinkIcon className="h-4 w-4 shrink-0 text-subtle" />
+							<div className="flex items-center gap-2 rounded-xl border border-[var(--cx-field-border)] bg-[var(--cx-field)] px-4 transition-[border-color,box-shadow] focus-within:border-[var(--cx-focus-border)] focus-within:shadow-[var(--cx-focus-halo)]">
+								<LinkIcon className="h-[18px] w-[18px] shrink-0 text-muted" />
 								<input
 									type="text"
 									name="website"
@@ -464,18 +464,18 @@ export default function EditProfileModal({
 								type="button"
 								onClick={() => setTopicsOpen((v) => !v)}
 								aria-expanded={topicsOpen}
-								className="flex w-full cursor-pointer items-center justify-between gap-3 rounded-xl bg-chip px-3.5 py-3 text-left transition-colors hover:bg-raised"
+								className="flex w-full cursor-pointer items-center justify-between gap-3 rounded-2xl bg-primary/5 px-4 py-3.5 text-left ring-1 ring-inset ring-hairline transition-colors hover:bg-primary/10"
 							>
 								<span className="min-w-0">
 									<span className={EYEBROW}>Topics</span>
-									<span className="mt-1 block truncate font-sans text-[calc(13.5px*var(--ws-fs))] text-primary">
+									<span className="mt-1 block truncate font-sans text-[calc(15px*var(--ws-fs))] text-primary">
 										{topicSummary}
 									</span>
 								</span>
 								<span className="flex shrink-0 items-center gap-2">
 									<span
 										className={clsx(
-											"font-sans text-[calc(11px*var(--ws-fs))] tabular-nums",
+											"font-sans text-[calc(13px*var(--ws-fs))] tabular-nums",
 											interests.length >= MAX_INTERESTS
 												? "text-primary"
 												: "text-subtle",

@@ -109,6 +109,24 @@ interface CommentRow {
 	timestamp: string;
 }
 
+/**
+ * The like fields of an Xstream `/streams/:id/like` answer, taken only when
+ * they have the right type. A body without them (an older server, a proxy's
+ * placeholder) used to become `likes: 0, liked: false`, which is how the rail
+ * showed 0 over a stream with thousands of likes.
+ */
+function likeStateFrom(
+	body: any,
+): { likes?: number; isLiked?: boolean } | null {
+	const d = body?.data;
+	if (!d || typeof d !== "object" || Array.isArray(d)) return null;
+	const out: { likes?: number; isLiked?: boolean } = {};
+	if (typeof d.likes === "number" && Number.isFinite(d.likes))
+		out.likes = Math.max(0, d.likes);
+	if (typeof d.liked === "boolean") out.isLiked = d.liked;
+	return Object.keys(out).length ? out : null;
+}
+
 const fmt = (n: number) =>
 	n < 1000 ? String(n) : `${(n / 1000).toFixed(1).replace(/\.0$/, "")}K`;
 
@@ -171,8 +189,11 @@ function AmbientGlow({ video, active }: { video: () => HTMLVideoElement | undefi
 					on ? "opacity-90" : "opacity-0",
 				)}
 			/>
-			{/* Keeps the chrome and the captions readable over a bright clip. */}
-			<span className="absolute inset-0 bg-black/30" />
+			{/* Keeps the chrome and the captions readable over a bright clip.
+			    On desktop the glow spreads onto the page around the plate, so
+			    the wash there is the page's own colour: a calm tint on paper
+			    instead of a dark smudge (owner 2026-12-04, light mode). */}
+			<span className="absolute inset-0 bg-black/30 lg:bg-page/30" />
 		</span>
 	);
 }
@@ -216,7 +237,7 @@ function SoundLine({ username, active }: { username: string; active: boolean }) 
 			<MusicNotesSimple size={13} weight="bold" className="shrink-0" />
 			<span className="relative min-w-0 flex-1 overflow-hidden [mask-image:linear-gradient(90deg,transparent,#000_8%,#000_85%,transparent)]">
 				<motion.span
-					className="flex w-max gap-10 whitespace-nowrap font-sans text-[calc(12.5px*var(--ws-fs))]"
+					className="flex w-max gap-10 whitespace-nowrap font-sans text-[calc(13px*var(--ws-fs))]"
 					animate={active ? { x: ["0%", "-50%"] } : { x: "0%" }}
 					transition={active ? { duration: 9, ease: "linear", repeat: Infinity } : { duration: 0.3 }}
 				>
@@ -582,37 +603,10 @@ function VerticalSurface() {
 		if (idx >= 0) deepLinkRef.current = null;
 	}, [slides]);
 
-	// The stream's like count is shared with Xstream; seed it when a live
-	// slide becomes the active one (the directory list doesn't carry it).
-	useEffect(() => {
-		const slide = slides[active];
-		if (!slide?.streamId || slide.postId) return;
-		let cancelled = false;
-		(async () => {
-			try {
-				const token = await (window as any).Clerk?.session?.getToken();
-				const res = await fetch(
-					`${XSTREAM_API_URL}/v1/streams/${slide.streamId}/like`,
-					{
-						headers: token ? { Authorization: `Bearer ${token}` } : undefined,
-					},
-				);
-				const body = await res.json().catch(() => null);
-				if (!cancelled && body?.data) {
-					patchSlide(slide.key, {
-						likes: Number(body.data.likes ?? 0),
-						isLiked: Boolean(body.data.liked),
-					});
-				}
-			} catch {
-				/* count stays at its listed value */
-			}
-		})();
-		return () => {
-			cancelled = true;
-		};
-		// biome-ignore lint/correctness/useExhaustiveDependencies: keyed by the active slide only.
-	}, [active, slides[active]?.streamId]);
+	// (A second, unguarded copy of the like sync lived here. It re-ran per
+	// slide change, raced the guarded sync below and the optimistic tap, and
+	// overwrote the listing's real count with 0 whenever the answer had no
+	// `likes`. The one sync is "the active stream's like state" below.)
 
 	// Likes fan out from the Xstream API into the room (server-side), so
 	// every watcher's count moves together — whichever platform they're on.
@@ -778,6 +772,7 @@ function VerticalSurface() {
 		}
 	}, [activeSlideKey]);
 	const likeSyncedRef = useRef<string | null>(null);
+	const likeInFlightRef = useRef<Set<string>>(new Set());
 	useEffect(() => {
 		if (!activeStreamId || !activeSlideKey) return;
 		// One sync per broadcast. Re-running would fight the optimistic
@@ -795,11 +790,11 @@ function VerticalSurface() {
 					{ headers: { Authorization: `Bearer ${token}` } },
 				);
 				const body = await res.json().catch(() => null);
-				if (cancelled || !body?.data) return;
-				patchSlide(activeSlideKey, {
-					likes: Number(body.data.likes ?? 0),
-					isLiked: Boolean(body.data.liked),
-				});
+				if (cancelled || !res.ok) return;
+				// A tap already moved the heart; its own answer is newer.
+				if (likeInFlightRef.current.has(activeSlideKey)) return;
+				const patch = likeStateFrom(body);
+				if (patch) patchSlide(activeSlideKey, patch);
 			} catch {
 				// A rail that shows the listing's total is fine; leave it be.
 			}
@@ -813,7 +808,17 @@ function VerticalSurface() {
 		// A live slide's heart is the STREAM's like, shared with Xstream —
 		// it used to like the backing feed post, so hearts sent here never
 		// reached Xstream's counter and theirs never reached ours.
+		//
+		// Xstream's like is a per-viewer TOGGLE (POST adds your one like and is
+		// idempotent, DELETE takes it back), so the heart toggles too. Owner
+		// 2026-12-05: the count started at 0, a tap showed the real total but
+		// the heart never filled, and every further tap added another like.
+		// The answer's `liked` is trusted only when it is a boolean; otherwise
+		// the verb we sent says what state we are in. A tap while one is in
+		// flight is ignored, so a burst of taps cannot stack likes.
 		if (slide.streamId && !slide.postId) {
+			if (likeInFlightRef.current.has(slide.key)) return;
+			likeInFlightRef.current.add(slide.key);
 			const wasLiked = slide.isLiked;
 			patchSlide(slide.key, {
 				isLiked: !wasLiked,
@@ -829,18 +834,19 @@ function VerticalSurface() {
 						headers: { Authorization: `Bearer ${token}` },
 					},
 				);
+				if (!res.ok) throw new Error(`like ${res.status}`);
 				const body = await res.json().catch(() => null);
-				if (body?.data) {
-					patchSlide(slide.key, {
-						likes: Number(body.data.likes ?? 0),
-						isLiked: Boolean(body.data.liked),
-					});
-				}
+				patchSlide(slide.key, {
+					isLiked: !wasLiked,
+					...likeStateFrom(body),
+				});
 			} catch {
 				patchSlide(slide.key, {
 					isLiked: wasLiked,
 					likes: slide.likes,
 				});
+			} finally {
+				likeInFlightRef.current.delete(slide.key);
 			}
 			return;
 		}
@@ -952,7 +958,9 @@ function VerticalSurface() {
 		// glyph that gets a soft disc under the pointer.
 		// Desktop: solid soft discs so they read as live buttons beside the
 		// stage, not faint glyphs (owner 2026-10-16, "looks disabled").
-		"flex h-12 w-12 items-center justify-center rounded-pill transition-colors cursor-pointer [filter:drop-shadow(0_1px_3px_rgb(0_0_0/0.45))] lg:[filter:none] lg:bg-white/[0.14] lg:hover:bg-white/[0.22]";
+		// Beside the stage the discs sit on the page, so they take the
+		// theme's ink wash (owner 2026-12-04: white discs vanished on paper).
+		"flex h-12 w-12 items-center justify-center rounded-pill transition-colors cursor-pointer [filter:drop-shadow(0_1px_3px_rgb(0_0_0/0.45))] lg:[filter:none] lg:bg-primary/[0.1] lg:hover:bg-primary/[0.16]";
 
 	// `commentsFor` is a snapshot taken when the panel opened. Read the live
 	// slide so the header count moves when a comment lands.
@@ -964,15 +972,15 @@ function VerticalSurface() {
 	return (
 		<div
 			ref={containerRef}
-			className="fixed inset-x-0 top-0 bottom-[calc(56px+var(--ws-safe-bottom))] md:bottom-0 lg:left-[264px] z-dropdown bg-black overflow-y-auto snap-y snap-mandatory [scrollbar-width:none]"
+			className="fixed inset-x-0 top-0 bottom-[calc(56px+var(--ws-safe-bottom))] md:bottom-0 lg:left-[276px] z-dropdown bg-black lg:bg-page overflow-y-auto snap-y snap-mandatory [scrollbar-width:none]"
 		>
 			{/* The app's own sidebar stays on desktop (owner 2026-10-16): The
 			    Space is a place in WorldSpace, not a separate app. */}
-			<div className="fixed inset-y-0 left-0 z-modal hidden w-[264px] bg-page lg:block">
+			<div className="fixed inset-y-0 left-0 z-modal hidden w-[276px] bg-page lg:block">
 				<LeftSidebar />
 			</div>
 			{/* ── top chrome ── */}
-			<div className="fixed top-0 inset-x-0 lg:left-[264px] z-modal flex items-center px-4 h-16 pt-safe box-content bg-gradient-to-b from-black/70 to-transparent pointer-events-none">
+			<div className="fixed top-0 inset-x-0 lg:left-[276px] z-modal flex items-center px-4 h-16 pt-safe box-content bg-gradient-to-b from-black/70 to-transparent lg:bg-none pointer-events-none">
 				{/* Back, not home: entering from Explore, a live-now row or a
 				    deep link, the X used to dump you at "/" and stack a ghost
 				    history entry. Fallback home only when there is no in-app
@@ -986,10 +994,13 @@ function VerticalSurface() {
 					<X size={20} />
 				</button>
 
-				{/* Tabs as words with a short bar under the one you're on, the
-				    way TikTok does it (owner 2026-10-16). */}
+				{/* Tabs as words; the one you're on wears the gold pill that
+				    slides between them (Figma reels feed switcher). */}
 				<div className="flex-1 flex justify-center pointer-events-auto">
-					<div className="flex items-center gap-6">
+					{/* On desktop the switcher may sit over the page or the
+					    plate's top edge, so it rides its own surface track and
+					    reads on either, in both themes. */}
+					<div className="flex items-center gap-1 lg:rounded-pill lg:bg-surface lg:p-1 lg:shadow-card lg:ring-1 lg:ring-inset lg:ring-hairline">
 						{[
 							{ key: "street" as Tab, label: t("vertical.tabStreet") },
 							{ key: "live" as Tab, label: t("vertical.tabLive") },
@@ -999,11 +1010,11 @@ function VerticalSurface() {
 								type="button"
 								onClick={() => setTab(key)}
 								className={clsx(
-									"relative flex h-10 flex-col items-center justify-center font-sans text-[calc(16px*var(--ws-fs))] transition-colors cursor-pointer [text-shadow:0_1px_3px_rgb(0_0_0/0.4)]",
-									tab === key ? "font-bold text-white" : "font-semibold text-white/75 hover:text-white",
+									"relative flex h-9 items-center justify-center rounded-pill px-4 font-sans text-[calc(15px*var(--ws-fs))] font-medium transition-colors cursor-pointer",
+									tab === key ? "text-brand-on" : "text-white/75 hover:text-white [text-shadow:0_1px_3px_rgb(0_0_0/0.4)] lg:text-muted lg:hover:text-primary lg:[text-shadow:none]",
 								)}
 							>
-								<span className="flex items-center gap-1.5">
+								<span className="relative z-10 flex items-center gap-1.5">
 									{key === "live" && (
 										<span className="relative flex h-1.5 w-1.5">
 											<span
@@ -1021,7 +1032,7 @@ function VerticalSurface() {
 									<motion.span
 										layoutId="street-tab"
 										transition={{ duration: 0.2, ease: [0.2, 0, 0, 1] }}
-										className="absolute -bottom-0.5 h-[3px] w-6 rounded-pill bg-white"
+										className="absolute inset-0 rounded-pill bg-brand"
 									/>
 								)}
 							</button>
@@ -1030,7 +1041,7 @@ function VerticalSurface() {
 				</div>
 
 				{demo && (
-					<span className="pointer-events-none mr-2 rounded-pill bg-warning-chip px-2 py-1 font-sans text-[calc(9px*var(--ws-fs))] font-bold uppercase tracking-[0.1em] text-warning">
+					<span className="pointer-events-none mr-2 rounded-sm bg-warning-chip px-1.5 py-0.5 font-sans text-[calc(11px*var(--ws-fs))] font-semibold uppercase text-warning">
 						Demo
 					</span>
 				)}
@@ -1038,7 +1049,7 @@ function VerticalSurface() {
 					type="button"
 					onClick={() => setMuted((m) => !m)}
 					aria-label={t("vertical.unmute")}
-					className="pointer-events-auto relative flex h-10 w-10 items-center justify-center rounded-pill text-white [filter:drop-shadow(0_1px_3px_rgb(0_0_0/0.45))] hover:bg-white/[0.08] transition-colors cursor-pointer"
+					className="pointer-events-auto relative flex h-10 w-10 items-center justify-center rounded-pill text-white [filter:drop-shadow(0_1px_3px_rgb(0_0_0/0.45))] hover:bg-white/[0.08] transition-colors cursor-pointer lg:text-primary lg:[filter:none] lg:bg-primary/5 lg:ring-1 lg:ring-inset lg:ring-hairline lg:hover:bg-primary/10"
 				>
 					<AnimatePresence mode="popLayout" initial={false}>
 						<motion.span
@@ -1074,9 +1085,10 @@ function VerticalSurface() {
 								const el = containerRef.current;
 								if (el) el.scrollBy({ top: dir * el.clientHeight, behavior: "smooth" });
 							}}
-							className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-pill bg-white/[0.08] text-white transition-colors hover:bg-white/[0.16] disabled:cursor-default disabled:opacity-30 disabled:hover:bg-white/[0.08]"
+							// Desktop only, on the page beside the plate: the theme's ink.
+							className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-pill bg-primary/5 text-primary ring-1 ring-inset ring-hairline transition-colors hover:bg-primary/10 disabled:cursor-default disabled:opacity-30 disabled:hover:bg-primary/5"
 						>
-							<Icon size={18} weight="bold" />
+							<Icon size={20} />
 						</motion.button>
 					))}
 				</div>
@@ -1093,18 +1105,18 @@ function VerticalSurface() {
 					{...reveal()}
 					className="h-[calc(100dvh-56px-var(--ws-safe-bottom))] md:h-dvh flex flex-col items-center justify-center gap-3 px-8"
 				>
-					<span className="flex h-16 w-16 items-center justify-center rounded-pill bg-white/[0.07] text-white/60">
+					<span className="flex h-16 w-16 items-center justify-center rounded-pill bg-white/[0.07] text-white/60 lg:bg-primary/5 lg:text-muted">
 						<Broadcast size={26} weight="light" />
 					</span>
-					<p className="text-center text-white font-display text-[calc(17px*var(--ws-fs))] font-semibold">
+					<p className="text-center text-white lg:text-primary font-display text-[calc(20px*var(--ws-fs))] font-semibold">
 						{tab === "live" ? t("liveNow.emptyTitle") : t("vertical.empty")}
 					</p>
-					<p className="max-w-[300px] text-center text-white/50 font-sans text-[calc(13px*var(--ws-fs))] leading-relaxed">
+					<p className="max-w-[300px] text-center text-white/50 lg:text-muted font-sans text-[calc(13px*var(--ws-fs))] leading-relaxed">
 						{t("liveNow.emptyCaption")}
 					</p>
 					<Link
 						href="/"
-						className="mt-2 flex h-10 items-center rounded-pill bg-white px-5 font-sans text-[calc(13px*var(--ws-fs))] font-semibold text-black hover:bg-white/90 transition-colors"
+						className="mt-2 flex h-11 items-center rounded-pill bg-white px-6 font-sans text-[calc(14px*var(--ws-fs))] font-semibold text-black hover:bg-white/90 transition-colors lg:bg-primary lg:text-page lg:hover:bg-primary/90"
 					>
 						{t("watch.browse")}
 					</Link>
@@ -1152,7 +1164,7 @@ function VerticalSurface() {
 						)}
 						{/* The stage: full-bleed on phones, a floating 9:16 plate on
 						    desktop — the same object grammar as the Story Studio. */}
-						<div className="relative h-full w-full lg:h-[min(calc(100dvh-56px),960px)] lg:w-auto lg:aspect-[9/16] lg:shrink-0 lg:overflow-hidden lg:rounded-[22px] lg:bg-[#0a0a0a]">
+						<div className="relative h-full w-full lg:h-[min(calc(100dvh-56px),960px)] lg:w-auto lg:aspect-[9/16] lg:shrink-0 lg:overflow-hidden lg:rounded-2xl lg:bg-[#0a0a0a]">
 							{/* media */}
 							{near && slide.streamId ? (
 								<LiveSlidePlayer
@@ -1219,7 +1231,7 @@ function VerticalSurface() {
 							{/* live status row */}
 							{slide.streamId && (
 								<div className="absolute top-20 left-4 z-10 flex items-center gap-2">
-									<span className="flex items-center gap-1.5 rounded-[4px] bg-danger px-2 h-6 text-[calc(10.5px*var(--ws-fs))] font-bold tracking-wide text-white font-sans">
+									<span className="flex items-center gap-1.5 rounded-sm bg-danger px-2 h-6 text-[calc(12px*var(--ws-fs))] font-semibold text-white font-sans">
 										<span className="relative flex h-1.5 w-1.5">
 											<span className="absolute inline-flex h-full w-full rounded-pill bg-white opacity-70 animate-ping" />
 											<span className="relative inline-flex h-1.5 w-1.5 rounded-pill bg-white" />
@@ -1227,13 +1239,13 @@ function VerticalSurface() {
 										{t("live.badge")}
 									</span>
 									{isActive && (
-										<span className="flex items-center gap-1.5 rounded-[4px] bg-black/50 backdrop-blur-md px-2 h-6 text-[calc(11px*var(--ws-fs))] font-semibold text-white/85 font-sans tabular-nums">
+										<span className="flex items-center gap-1.5 rounded-pill bg-black/50 backdrop-blur-md px-2.5 h-6 text-[calc(12px*var(--ws-fs))] font-medium text-white font-sans tabular-nums">
 											<Eye size={12} />
 											<Roll value={formatCompact(viewers)} />
 										</span>
 									)}
 									{slide.category && (
-										<span className="rounded-[4px] bg-black/50 backdrop-blur-md px-2 h-6 flex items-center text-[calc(11px*var(--ws-fs))] font-medium text-white/75 font-sans">
+										<span className="rounded-pill bg-black/50 backdrop-blur-md px-2.5 h-6 flex items-center text-[calc(12px*var(--ws-fs))] font-medium text-white/80 font-sans">
 											{slide.category}
 										</span>
 									)}
@@ -1259,7 +1271,7 @@ function VerticalSurface() {
 									{slide.community && (
 										<Link
 											href={`/communities/${slide.community.slug}`}
-											className="mb-2.5 inline-flex h-7 max-w-full items-center gap-1.5 rounded-pill bg-black/35 px-2.5 font-sans text-[calc(12px*var(--ws-fs))] font-semibold text-white backdrop-blur-md transition-colors hover:bg-black/50"
+											className="mb-2.5 inline-flex h-7 max-w-full items-center gap-1.5 rounded-pill bg-black/35 px-2.5 font-sans text-[calc(13px*var(--ws-fs))] font-medium text-white backdrop-blur-md transition-colors hover:bg-black/50"
 										>
 											<UsersThree size={13} weight="bold" className="shrink-0" />
 											<span className="truncate">{slide.community.name}</span>
@@ -1268,7 +1280,7 @@ function VerticalSurface() {
 									<div className="mb-1.5 flex min-w-0 items-center gap-1.5 [text-shadow:0_1px_2px_rgb(0_0_0/0.5)]">
 										<Link
 											href={`/profile/${slide.username}`}
-											className="truncate font-sans text-[calc(15.5px*var(--ws-fs))] font-bold text-white hover:underline"
+											className="truncate font-sans text-[calc(16px*var(--ws-fs))] font-semibold text-white hover:underline"
 										>
 											{slide.name || slide.username}
 										</Link>
@@ -1302,14 +1314,14 @@ function VerticalSurface() {
 						{/* lg:relative z-10, never static: the ambient glow is a positioned
 						    layer, and a static rail painted UNDER its wash and read
 						    as disabled (owner 2026-10-16). */}
-						<div className="absolute right-3 bottom-8 z-10 flex flex-col items-center gap-4 text-white lg:relative lg:self-end lg:pb-10">
+						<div className="absolute right-3 bottom-8 z-10 flex flex-col items-center gap-4 text-white lg:relative lg:self-end lg:pb-10 lg:text-primary">
 							{/* The creator's face heads the rail with a + to follow,
 							    TikTok's grammar; the + leaves once you follow. */}
 							<div className="relative mb-2.5">
 								<Link
 									href={`/profile/${slide.username}`}
 									aria-label={`@${slide.username}`}
-									className="relative block h-12 w-12 overflow-hidden rounded-pill bg-white/10 ring-2 ring-white"
+									className="relative block h-12 w-12 overflow-hidden rounded-pill bg-white/10 ring-2 ring-white lg:bg-raised lg:ring-surface"
 								>
 									<SafeAvatar src={slide.avatar} className="object-cover" alt={slide.username} />
 								</Link>
@@ -1337,6 +1349,7 @@ function VerticalSurface() {
 								type="button"
 								onClick={() => toggleLike(slide)}
 								aria-label={t("post.like")}
+								aria-pressed={slide.isLiked}
 								className="flex flex-col items-center gap-1 cursor-pointer"
 							>
 								<motion.span
@@ -1348,7 +1361,7 @@ function VerticalSurface() {
 								</motion.span>
 								<Roll
 									value={fmt(slide.likes)}
-									className="text-[calc(12.5px*var(--ws-fs))] font-bold font-sans tabular-nums text-white [text-shadow:0_1px_2px_rgb(0_0_0/0.5)]"
+									className="text-[calc(13px*var(--ws-fs))] font-medium font-sans tabular-nums text-white [text-shadow:0_1px_2px_rgb(0_0_0/0.5)] lg:text-primary lg:[text-shadow:none]"
 								/>
 							</button>
 
@@ -1365,7 +1378,7 @@ function VerticalSurface() {
 										</span>
 										<Roll
 											value={fmt(slide.replies)}
-											className="text-[calc(12.5px*var(--ws-fs))] font-bold font-sans tabular-nums text-white [text-shadow:0_1px_2px_rgb(0_0_0/0.5)]"
+											className="text-[calc(13px*var(--ws-fs))] font-medium font-sans tabular-nums text-white [text-shadow:0_1px_2px_rgb(0_0_0/0.5)] lg:text-primary lg:[text-shadow:none]"
 										/>
 									</button>
 
@@ -1466,8 +1479,8 @@ function VerticalSurface() {
 								className="mx-auto mt-2 h-1 w-9 shrink-0 rounded-pill bg-white/25 sm:hidden"
 							/>
 
-							<div className="flex h-12 shrink-0 items-center gap-2 px-4">
-								<h2 className="flex-1 truncate font-sans text-[calc(14px*var(--ws-fs))] font-semibold glass-ink">
+							<div className="flex h-14 shrink-0 items-center gap-2 px-4">
+								<h2 className="flex-1 truncate font-sans text-[calc(15px*var(--ws-fs))] font-semibold glass-ink">
 									{chatFor.liveTitle || chatFor.username}
 								</h2>
 								<button
@@ -1476,9 +1489,9 @@ function VerticalSurface() {
 									aria-label={t("common.close")}
 									/* A tint, not another blur — nesting backdrop-filter
 									   inside a blurred panel blurs the panel's own fill. */
-									className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-pill bg-white/10 glass-ink transition-colors hover:bg-white/[0.18]"
+									className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-pill bg-white/10 ring-1 ring-inset ring-white/10 glass-ink transition-colors hover:bg-white/[0.18]"
 								>
-									<X size={14} weight="bold" />
+									<X size={18} />
 								</button>
 							</div>
 
@@ -1541,8 +1554,8 @@ function VerticalSurface() {
 								className="mx-auto mt-2 h-1 w-9 shrink-0 rounded-pill bg-white/25 sm:hidden"
 							/>
 
-							<div className="flex h-12 shrink-0 items-center gap-2 px-4">
-								<h2 className="flex-1 font-sans text-[calc(14px*var(--ws-fs))] font-semibold glass-ink">
+							<div className="flex h-14 shrink-0 items-center gap-2 px-4">
+								<h2 className="flex-1 font-sans text-[calc(15px*var(--ws-fs))] font-semibold glass-ink">
 									{t("vertical.comments")}
 									<Roll
 										value={fmt(commentsCount)}
@@ -1555,9 +1568,9 @@ function VerticalSurface() {
 									aria-label={t("common.close")}
 									/* A tint, not another blur — nesting backdrop-filter
 									   inside a blurred panel blurs the panel's own fill. */
-									className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-pill bg-white/10 glass-ink transition-colors hover:bg-white/[0.18]"
+									className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-pill bg-white/10 ring-1 ring-inset ring-white/10 glass-ink transition-colors hover:bg-white/[0.18]"
 								>
-									<X size={14} weight="bold" />
+									<X size={18} />
 								</button>
 							</div>
 
@@ -1567,8 +1580,8 @@ function VerticalSurface() {
 										<div key={i} className="flex gap-2.5">
 											<div className="h-8 w-8 shrink-0 animate-pulse rounded-pill bg-white/10" />
 											<div className="flex-1 space-y-2 py-0.5">
-												<div className="h-3 w-24 animate-pulse rounded bg-white/10" />
-												<div className="h-3 w-3/4 animate-pulse rounded bg-white/10" />
+												<div className="h-3 w-24 animate-pulse rounded-pill bg-white/10" />
+												<div className="h-3 w-3/4 animate-pulse rounded-pill bg-white/10" />
 											</div>
 										</div>
 									))
@@ -1606,21 +1619,21 @@ function VerticalSurface() {
 												{/* The comment sits in its own tinted bubble so a
 												    wall of replies has rhythm instead of running
 												    together as one block of text. */}
-												<div className="min-w-0 flex-1 rounded-xl rounded-tl-[4px] bg-white/[0.07] px-3 py-2">
+												<div className="min-w-0 flex-1 rounded-xl rounded-tl-sm bg-white/[0.07] px-3.5 py-2.5">
 													<span className="flex items-baseline gap-2">
 														<Link
 															href={`/profile/${c.username}`}
-															className="truncate font-sans text-[calc(12.5px*var(--ws-fs))] font-semibold glass-ink hover:underline"
+															className="truncate font-sans text-[calc(13px*var(--ws-fs))] font-semibold glass-ink hover:underline"
 														>
 															@{c.username}
 														</Link>
 														{c.timestamp && (
-															<span className="shrink-0 font-sans text-[calc(11px*var(--ws-fs))] glass-ink-faint">
+															<span className="shrink-0 font-sans text-[calc(12px*var(--ws-fs))] glass-ink-faint">
 																{c.timestamp}
 															</span>
 														)}
 													</span>
-													<p className="break-words font-sans text-[calc(13.5px*var(--ws-fs))] leading-snug glass-ink-dim">
+													<p className="break-words font-sans text-[calc(14px*var(--ws-fs))] leading-snug glass-ink-dim">
 														{c.content}
 													</p>
 												</div>
@@ -1643,7 +1656,7 @@ function VerticalSurface() {
 										}}
 										placeholder={t("vertical.addComment")}
 										maxLength={280}
-										className="h-11 w-full rounded-pill bg-white/[0.09] pl-4 pr-12 font-sans text-[calc(13.5px*var(--ws-fs))] glass-ink outline-none transition-colors placeholder:text-white/40 focus:bg-white/[0.14]"
+										className="h-10 md:h-12 w-full rounded-pill bg-white/[0.06] pl-3.5 md:pl-4 pr-12 font-sans text-[length:max(16px,calc(15px*var(--ws-fs)))] md:text-[calc(15px*var(--ws-fs))] glass-ink outline-none ring-1 ring-inset ring-white/15 transition-[background-color,box-shadow] placeholder:text-white/45 focus:bg-white/[0.1] focus:ring-white/35"
 									/>
 									<motion.button
 										type="button"
@@ -1651,9 +1664,9 @@ function VerticalSurface() {
 										onClick={() => void sendComment()}
 										disabled={!draft.trim() || sending}
 										aria-label={t("chat.send")}
-										className="absolute right-1.5 flex h-8 w-8 cursor-pointer items-center justify-center rounded-pill glass-cta transition-opacity disabled:cursor-not-allowed disabled:opacity-35"
+										className="absolute right-1.5 flex h-9 w-9 cursor-pointer items-center justify-center rounded-pill bg-brand text-brand-on transition-opacity disabled:cursor-not-allowed disabled:opacity-35"
 									>
-										<PaperPlaneTilt size={14} weight="fill" />
+										<PaperPlaneTilt size={16} weight="fill" />
 									</motion.button>
 								</div>
 							</div>

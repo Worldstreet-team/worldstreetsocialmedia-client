@@ -1,5 +1,6 @@
 "use client";
 
+import { PhoneBar } from "@/components/layout/MobileHeader";
 import { useBackWithFallback } from "@/lib/nav";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -19,6 +20,7 @@ import { userAtom } from "@/store/user.atom";
 import { useT } from "@/i18n/client";
 import { SafeAvatar } from "@/components/ui/SafeAvatar";
 import { reveal, swap, thumbSpring } from "@/lib/motion-presets";
+import { LABEL } from "./studio-ui";
 
 const GROUPS = [
 	{
@@ -48,9 +50,10 @@ const GROUPS = [
  * The Creator Studio shell — flat professional dark (owner review
  * 2026-08-26: no gradients, no ambient decoration, no borders).
  *
- * The rail sits directly on the page ink with nothing drawn around it:
- * grouped items under uppercase eyebrows, the active item as the one filled
- * pill on screen (brand fill, dark text), identity card at the bottom.
+ * The rail carries its own fill (the sunken step) with nothing drawn around
+ * it: grouped items under sentence-case labels, the active row on the raised
+ * wash like the app sidebar (WorldStreet DS, 2026-12-02), identity card at
+ * the bottom.
  * Separation everywhere comes from fill contrast and spacing, never lines.
  */
 export function StudioShell({ children }: { children: React.ReactNode }) {
@@ -69,6 +72,16 @@ export function StudioShell({ children }: { children: React.ReactNode }) {
 
 	const allItems = GROUPS.flatMap((g) => g.items);
 	const current = allItems.find((i) => isActive(i.href)) ?? allItems[0];
+	// A post's stats page (/studio/posts/<id>) is one level below Posts.
+	const isDetail = /^\/studio\/posts\/[^/]+/.test(pathname);
+	const backHref = isDetail ? "/studio/posts" : "/";
+	const sectionTitle = (
+		<AnimatePresence mode="wait" initial={false}>
+			<motion.span key={current.key} {...swap} className="block truncate">
+				{t(current.key)}
+			</motion.span>
+		</AnimatePresence>
+	);
 
 	return (
 		// ws-chrome maps the studio's ink classes onto the theme tokens, so the
@@ -82,24 +95,24 @@ export function StudioShell({ children }: { children: React.ReactNode }) {
 				    against the rail and not against a page that may have scrolled. */}
 				<motion.aside
 					layoutRoot
-					className="sticky top-0 hidden h-dvh w-[248px] shrink-0 flex-col bg-page px-3 pb-4 pt-5 md:flex"
+					className="sticky top-0 hidden h-dvh w-[264px] shrink-0 flex-col bg-sunken px-4 pb-4 pt-5 md:flex"
 				>
 					<Link
 						href="/"
 						onClick={(e) => { e.preventDefault(); goBack("/"); }}
-						className="flex h-9 w-fit items-center gap-2 rounded-pill pl-3 pr-4 text-muted transition-colors hover:bg-primary/[0.06] hover:text-primary"
+						className="flex h-10 w-fit items-center gap-2 rounded-pill border border-hairline pl-3 pr-4 text-muted transition-colors hover:bg-primary/5 hover:text-primary"
 					>
-						<ArrowLeft size={14} />
-						<span className="font-sans text-[calc(12.5px*var(--ws-fs))] font-medium">
+						<ArrowLeft size={16} />
+						<span className="font-sans text-[calc(13.5px*var(--ws-fs))] font-medium">
 							{t("studio.backShort")}
 						</span>
 					</Link>
 
 					<div className="mt-6 flex items-center gap-3 px-3">
-						<span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-pill bg-brand text-brand-on">
-							<Faders size={17} weight="bold" />
+						<span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-pill bg-primary/5 text-gold">
+							<Faders size={20} />
 						</span>
-						<span className="font-display text-[calc(17px*var(--ws-fs))] font-semibold tracking-tight">
+						<span className="font-display text-[calc(20px*var(--ws-fs))] font-semibold">
 							{t("studio.title")}
 						</span>
 					</div>
@@ -107,7 +120,7 @@ export function StudioShell({ children }: { children: React.ReactNode }) {
 					<nav className="no-scrollbar mt-7 flex-1 overflow-y-auto">
 						{GROUPS.map((group) => (
 							<div key={group.labelKey} className="mb-5">
-								<p className="glass-eyebrow select-none px-3 pb-2 font-sans">
+								<p className={clsx(LABEL, "select-none px-3 pb-2")}>
 									{t(group.labelKey)}
 								</p>
 								<div className="flex flex-col gap-0.5">
@@ -121,10 +134,10 @@ export function StudioShell({ children }: { children: React.ReactNode }) {
 												key={href}
 												href={href}
 												className={clsx(
-													"relative flex h-11 items-center gap-3 rounded-pill px-4 font-sans text-[calc(14.5px*var(--ws-fs))] transition-colors",
+													"relative flex h-11 items-center gap-3 rounded-xl px-3 font-sans text-[calc(15px*var(--ws-fs))] text-primary transition-colors",
 													active
-														? "font-semibold text-brand-on"
-														: "font-medium text-muted hover:bg-primary/[0.05] hover:text-primary",
+														? "font-medium"
+														: "font-normal hover:bg-primary/5",
 												)}
 											>
 												{/* The one filled pill on screen: a page singleton,
@@ -133,11 +146,11 @@ export function StudioShell({ children }: { children: React.ReactNode }) {
 													<motion.span
 														layoutId="studio-rail-thumb"
 														transition={thumbSpring}
-														className="absolute inset-0 rounded-pill bg-brand"
+														className="absolute inset-0 rounded-xl bg-primary/10"
 													/>
 												)}
 												<Icon
-													size={19}
+													size={20}
 													weight={active ? "fill" : "regular"}
 													className="relative shrink-0"
 												/>
@@ -145,10 +158,10 @@ export function StudioShell({ children }: { children: React.ReactNode }) {
 												{badgeKey && (
 													<span
 														className={clsx(
-															"relative ml-auto shrink-0 rounded-pill px-1.5 py-0.5 font-sans text-[calc(9.5px*var(--ws-fs))] font-bold uppercase tracking-[0.06em]",
+															"relative ml-auto shrink-0 rounded-pill px-2 py-0.5 font-sans text-[calc(10.5px*var(--ws-fs))] font-semibold uppercase tracking-[0.04em]",
 															active
-																? "bg-brand-on/15 text-brand-on"
-																: "bg-primary/[0.08] glass-ink-faint",
+																? "bg-primary/10 glass-ink-dim"
+																: "bg-primary/5 glass-ink-dim",
 														)}
 													>
 														{t(badgeKey)}
@@ -164,21 +177,21 @@ export function StudioShell({ children }: { children: React.ReactNode }) {
 
 					{/* identity */}
 					{mounted && user && (
-					<motion.div {...reveal()} className="rounded-[20px] bg-primary/[0.04] p-3">
+					<motion.div {...reveal()} className="rounded-2xl bg-surface p-3">
 						<div className="flex items-center gap-2.5">
 							{/* No guard: SafeAvatar owns the missing-picture case, and
 							    hiding the circle left the name floating alone. */}
-							<span className="relative h-9 w-9 shrink-0 overflow-hidden rounded-pill bg-raised">
+							<span className="relative h-10 w-10 shrink-0 overflow-hidden rounded-pill bg-raised">
 								<SafeAvatar src={user.avatar} className="object-cover" eager />
 							</span>
 							<span className="min-w-0 flex-1">
-								<span className="block truncate font-sans text-[calc(13px*var(--ws-fs))] font-semibold glass-ink">
+								<span className="block truncate font-sans text-[calc(14px*var(--ws-fs))] font-medium glass-ink">
 									{[user?.firstName, user?.lastName]
 										.filter(Boolean)
 										.join(" ") ||
 										(user?.username ? `@${user.username}` : "")}
 								</span>
-								<span className="mt-0.5 inline-flex rounded-pill bg-brand/[0.12] px-1.5 py-px font-sans text-[calc(10px*var(--ws-fs))] font-bold uppercase tracking-[0.08em] text-brand">
+								<span className="mt-1 inline-flex rounded-pill bg-primary/5 px-2 py-px font-sans text-[calc(10.5px*var(--ws-fs))] font-semibold uppercase tracking-[0.04em] text-gold">
 									{t("studio.creatorBadge")}
 								</span>
 							</span>
@@ -192,44 +205,33 @@ export function StudioShell({ children }: { children: React.ReactNode }) {
 					{/* Mobile bar: back + title + section chips. */}
 					<motion.header
 						layoutRoot
-						className="sticky top-0 z-sticky bg-page/75 px-3 pb-2 pt-3 backdrop-blur-xl backdrop-saturate-150 md:hidden"
+						data-ws-float=""
+						className="sticky top-0 z-sticky border-b border-hairline bg-page px-4 pb-3 pt-safe md:hidden"
 					>
-						<div className="flex items-center gap-2">
-							<Link
-								href="/"
-						onClick={(e) => { e.preventDefault(); goBack("/"); }}
-								aria-label={t("studio.back")}
-								className="flex h-10 w-10 items-center justify-center rounded-pill bg-primary/[0.06] text-primary"
-							>
-								<ArrowLeft size={15} weight="bold" />
-							</Link>
-							<h1 className="min-w-0 flex-1 font-display text-[calc(16px*var(--ws-fs))] font-semibold">
-								<AnimatePresence mode="wait" initial={false}>
-									<motion.span
-										key={current.key}
-										{...swap}
-										className="block truncate"
-									>
-										{t(current.key)}
-									</motion.span>
-								</AnimatePresence>
-							</h1>
-						</div>
+						{/* X's phone header (owner 2026-12-06, X exactly): the
+						    Studio is not a tab, so X's back arrow (one level up
+						    from a post's stats, else to the feed) and the
+						    section's name centred, 53px. */}
+						<PhoneBar
+							className="-mx-4"
+							back={backHref}
+							title={sectionTitle}
+						/>
 						{/* layoutScroll: the row scrolls sideways, and the sliding fill
 						    has to account for that offset. */}
 						<motion.div
 							layoutScroll
-							className="mt-2.5 flex items-center gap-1.5 overflow-x-auto [scrollbar-width:none]"
+							className="flex items-center gap-2 overflow-x-auto [scrollbar-width:none]"
 						>
 							{allItems.map(({ href, key, Icon }) => (
 								<Link
 									key={href}
 									href={href}
 									className={clsx(
-										"relative flex h-8 shrink-0 items-center gap-1.5 rounded-pill px-3 font-sans text-[calc(12px*var(--ws-fs))] font-semibold transition-colors",
+										"relative flex h-9 shrink-0 items-center gap-1.5 rounded-pill px-3.5 font-sans text-[calc(13.5px*var(--ws-fs))] font-medium transition-colors",
 										isActive(href)
 											? "text-brand-on"
-											: "bg-primary/[0.06] glass-ink-dim",
+											: "bg-primary/5 glass-ink-dim",
 									)}
 								>
 									{isActive(href) && (
@@ -240,7 +242,7 @@ export function StudioShell({ children }: { children: React.ReactNode }) {
 										/>
 									)}
 									<Icon
-										size={13}
+										size={15}
 										weight={isActive(href) ? "fill" : "regular"}
 										className="relative shrink-0"
 									/>
@@ -250,7 +252,27 @@ export function StudioShell({ children }: { children: React.ReactNode }) {
 						</motion.div>
 					</motion.header>
 
-					<main className="flex-1 px-4 pb-10 pt-3 md:px-10 md:pt-8">
+					{/* Desktop (owner 2026-12-06, X's desktop header): a solid
+					    53px sticky bar with the section's name centred; the
+					    back arrow only on a post's stats (the rail carries the
+					    way back to the feed). Pages no longer repeat the name. */}
+					<header className="sticky top-0 z-sticky hidden h-[53px] shrink-0 items-center bg-page px-4 md:flex md:px-10">
+						{isDetail && (
+							<Link
+								href="/studio/posts"
+								aria-label={t("studio.back")}
+								title={t("studio.back")}
+								className="-ml-2 flex size-9 items-center justify-center rounded-pill text-primary transition-colors hover:bg-primary/10"
+							>
+								<ArrowLeft size={20} weight="bold" />
+							</Link>
+						)}
+						<h1 className="pointer-events-none absolute left-1/2 top-1/2 max-w-[calc(100%-176px)] -translate-x-1/2 -translate-y-1/2 truncate font-display text-[calc(17px*var(--ws-fs))] font-bold text-primary">
+							{sectionTitle}
+						</h1>
+					</header>
+
+					<main className="flex-1 px-4 pb-10 pt-4 md:px-10 md:pt-3">
 						<div className="mx-auto w-full max-w-[1200px] animate-rise">
 							{children}
 						</div>

@@ -30,6 +30,13 @@ import { LiveChatPanel } from "@/components/live/LiveChatPanel";
 import { useAtomValue } from "jotai";
 import { DUR, EASE, press, reveal, swap } from "@/lib/motion-presets";
 import { userAtom } from "@/store/user.atom";
+import { navCollapsedAtom } from "@/components/MobileBottomNav";
+import {
+	fabShownAtom,
+	navShownAtom,
+	phoneDock,
+	roomPillShownAtom,
+} from "@/lib/phone-dock";
 import type { Room } from "livekit-client";
 
 /**
@@ -55,20 +62,31 @@ export function LiveDock() {
 	const [connecting, setConnecting] = useState(true);
 	const [publishError, setPublishError] = useState<string | null>(null);
 	const [ending, setEnding] = useState(false);
-	// Offset from bottom-right, nudged up in an effect (never in the initial
-	// state — a `typeof window` branch there renders a different inline style
-	// on server and client, which is a hydration mismatch).
+	// Offset from bottom-right. Never branched on `window` in the initial
+	// state (a different inline style on server and client is a hydration
+	// mismatch); the phone case is resolved after mount.
 	const [pos, setPos] = useState({ x: 24, y: 24 });
-	const nudgedRef = useRef(false);
+	const [phone, setPhone] = useState(false);
 	useEffect(() => {
-		// Below md the fixed bottom tab bar owns the last ~80px of the
-		// viewport, so the dock clears it instead of sitting on top of it.
-		if (nudgedRef.current) return;
-		nudgedRef.current = true;
-		if (window.matchMedia("(max-width: 767px)").matches) {
-			setPos((p) => (p.y === 24 ? { ...p, y: 96 } : p));
-		}
+		const mq = window.matchMedia("(max-width: 767px)");
+		const sync = () => setPhone(mq.matches);
+		sync();
+		mq.addEventListener("change", sync);
+		return () => mq.removeEventListener("change", sync);
 	}, []);
+	// On a phone, until it is dragged, the dock parks 12px above the whole
+	// bottom stack (owner 2026-12-05: nothing overlaps): the tab bar or its
+	// folded circle, the minimised voice room and the + (lib/phone-dock),
+	// following them as the bar folds and opens.
+	const [dragged, setDragged] = useState(false);
+	const dockStack = phoneDock({
+		navShown: useAtomValue(navShownAtom),
+		folded: useAtomValue(navCollapsedAtom),
+		fab: useAtomValue(fabShownAtom),
+		room: useAtomValue(roomPillShownAtom),
+	});
+	const parked = phone && !dragged;
+	const parkedY = Math.max(dockStack.stackTop, 12) + 12;
 	const roomRef = useRef<Room | null>(null);
 	const videoRef = useRef<HTMLVideoElement>(null);
 	// Reclaim: a page reload wipes client state, but the stream stays live on
@@ -234,11 +252,19 @@ export function LiveDock() {
 
 	// ── drag (from the header handle) ─────────────────────────────────────
 	const onDragStart = (e: React.PointerEvent) => {
+		// Picking it up from its parked place on a phone: the drag starts
+		// from where it is drawn, and from then on it stays where it is put.
+		const baseX = parked ? 16 : pos.x;
+		const baseY = parked ? parkedY : pos.y;
+		if (parked) {
+			setPos({ x: baseX, y: baseY });
+			setDragged(true);
+		}
 		dragRef.current = {
 			startX: e.clientX,
 			startY: e.clientY,
-			baseX: pos.x,
-			baseY: pos.y,
+			baseX,
+			baseY,
 		};
 		(e.target as HTMLElement).setPointerCapture(e.pointerId);
 	};
@@ -321,30 +347,39 @@ export function LiveDock() {
 				animate={{ opacity: 1, y: 0, scale: 1 }}
 				exit={{ opacity: 0, y: 16, scale: 0.96 }}
 				transition={{ duration: DUR.base, ease: EASE }}
+				// Menus keep clear of it on a phone (lib/dropdown-place).
+				data-ws-dock={phone ? "" : undefined}
+				// And on a desktop, as a floating piece (lib/dropdown-place).
+				data-ws-float={phone ? undefined : ""}
 				className={clsx(
-					"fixed z-toast glass-panel backdrop-blur-2xl backdrop-saturate-150 overflow-hidden select-none",
+					"fixed z-toast rounded-2xl bg-surface ring-1 ring-hairline shadow-sheet overflow-hidden select-none",
 					expanded ? "w-[720px] max-w-[94vw]" : "w-[264px]",
+					parked && "transition-[bottom] duration-[var(--ws-motion-base,240ms)] ease-[var(--ws-ease)]",
 				)}
-				style={{ right: pos.x, bottom: pos.y }}
+				style={
+					parked
+						? { right: 16, bottom: `calc(${parkedY}px + var(--ws-safe-bottom))` }
+						: { right: pos.x, bottom: pos.y }
+				}
 			>
 				{/* drag handle header */}
 				<div
 					onPointerDown={onDragStart}
 					onPointerMove={onDragMove}
 					onPointerUp={onDragEnd}
-					className="flex items-center gap-2 px-3 h-9 cursor-grab active:cursor-grabbing touch-none bg-black/45 backdrop-blur-xl backdrop-saturate-150"
+					className="flex items-center gap-2 px-3 h-11 cursor-grab active:cursor-grabbing touch-none border-b border-hairline"
 				>
-					<span className="flex items-center gap-1.5 rounded-pill bg-danger px-2 h-5 text-[calc(10px*var(--ws-fs))] font-bold tracking-wide text-white font-sans">
+					<span className="flex items-center gap-1.5 rounded-sm bg-danger px-1.5 h-[22px] text-[calc(11px*var(--ws-fs))] font-semibold text-white font-sans">
 						<span className="relative flex h-1.5 w-1.5">
 							<span className="absolute inline-flex h-full w-full rounded-pill bg-white opacity-70 animate-ping" />
 							<span className="relative inline-flex h-1.5 w-1.5 rounded-pill bg-white" />
 						</span>
 						LIVE
 					</span>
-					<span className="glass-ink-dim font-sans text-[calc(11.5px*var(--ws-fs))] tabular-nums">
+					<span className="text-muted font-sans text-[calc(13px*var(--ws-fs))] tabular-nums">
 						{clockLabel}
 					</span>
-					<span className="glass-ink-dim font-sans text-[calc(11.5px*var(--ws-fs))] tabular-nums">
+					<span className="text-muted font-sans text-[calc(13px*var(--ws-fs))] tabular-nums">
 						·{" "}
 						{/* The audience moving is other people's doing: it rolls. */}
 						<AnimatePresence mode="wait" initial={false}>
@@ -363,12 +398,12 @@ export function LiveDock() {
 						type="button"
 						onClick={() => setExpanded((v) => !v)}
 						aria-label={expanded ? t("dock.collapse") : t("dock.expand")}
-						className="ml-auto flex h-7 w-7 items-center justify-center rounded-pill glass-chip cursor-pointer"
+						className="ml-auto flex h-8 w-8 items-center justify-center rounded-pill bg-primary/5 ring-1 ring-inset ring-hairline text-primary transition-colors hover:bg-primary/10 cursor-pointer"
 					>
 						{expanded ? (
-							<ArrowsInSimple size={13} weight="bold" />
+							<ArrowsInSimple size={15} />
 						) : (
-							<ArrowsOutSimple size={13} weight="bold" />
+							<ArrowsOutSimple size={15} />
 						)}
 					</motion.button>
 				</div>
@@ -433,33 +468,33 @@ export function LiveDock() {
 				{/* expanded details */}
 				{expanded && (
 					<motion.div {...reveal()} className="px-3.5 pt-3 pb-1">
-						<p className="glass-ink font-sans text-[calc(13.5px*var(--ws-fs))] font-semibold truncate">
+						<p className="text-primary font-sans text-[calc(15px*var(--ws-fs))] font-semibold truncate">
 							{session.title}
 						</p>
-						<p className="glass-ink-faint font-sans text-[calc(11.5px*var(--ws-fs))] truncate">
+						<p className="text-muted font-sans text-[calc(13px*var(--ws-fs))] truncate">
 							{session.category}
 						</p>
 					</motion.div>
 				)}
 
 				{/* controls */}
-				<div className="flex items-center gap-1.5 p-2.5 bg-black/55 backdrop-blur-xl backdrop-saturate-150">
+				<div className="flex items-center gap-2 p-2.5">
 					<motion.button
 						{...press}
 						type="button"
 						onClick={toggleMic}
 						aria-label={t("dock.mic")}
 						className={clsx(
-							"flex h-9 w-9 items-center justify-center rounded-pill cursor-pointer transition-colors",
+							"flex h-10 w-10 items-center justify-center rounded-pill cursor-pointer transition-colors",
 							micOn
-								? "bg-white/[0.09] hover:bg-white/[0.18] glass-ink"
+								? "bg-primary/5 ring-1 ring-inset ring-hairline text-primary hover:bg-primary/10"
 								: "bg-danger text-white",
 						)}
 					>
 						{micOn ? (
-							<Microphone size={15} />
+							<Microphone size={17} />
 						) : (
-							<MicrophoneSlash size={15} weight="fill" />
+							<MicrophoneSlash size={17} weight="fill" />
 						)}
 					</motion.button>
 					{session.source === "camera" && (
@@ -469,16 +504,16 @@ export function LiveDock() {
 							onClick={toggleCam}
 							aria-label={t("dock.cam")}
 							className={clsx(
-								"flex h-9 w-9 items-center justify-center rounded-pill cursor-pointer transition-colors",
+								"flex h-10 w-10 items-center justify-center rounded-pill cursor-pointer transition-colors",
 								camOn
-									? "bg-white/[0.09] hover:bg-white/[0.18] glass-ink"
+									? "bg-primary/5 ring-1 ring-inset ring-hairline text-primary hover:bg-primary/10"
 									: "bg-danger text-white",
 							)}
 						>
 							{camOn ? (
-								<VideoCamera size={15} />
+								<VideoCamera size={17} />
 							) : (
-								<VideoCameraSlash size={15} weight="fill" />
+								<VideoCameraSlash size={17} weight="fill" />
 							)}
 						</motion.button>
 					)}
@@ -487,16 +522,16 @@ export function LiveDock() {
 						target="_blank"
 						rel="noopener noreferrer"
 						aria-label={t("golive.obs.open")}
-						className="flex h-9 w-9 items-center justify-center rounded-pill bg-white/[0.09] hover:bg-white/[0.18] glass-ink transition-colors"
+						className="flex h-10 w-10 items-center justify-center rounded-pill bg-primary/5 ring-1 ring-inset ring-hairline text-primary hover:bg-primary/10 transition-colors"
 					>
-						<ArrowSquareOut size={15} />
+						<ArrowSquareOut size={17} />
 					</a>
 					<motion.button
 						{...press}
 						type="button"
 						onClick={endStream}
 						disabled={ending}
-						className="ml-auto flex items-center gap-1.5 h-9 px-4 rounded-pill bg-danger text-white font-sans text-[calc(12.5px*var(--ws-fs))] font-semibold hover:brightness-110 transition-[filter] cursor-pointer disabled:opacity-50 shadow-[0_4px_14px_-4px_rgb(239_68_68/0.8)]"
+						className="ml-auto flex items-center gap-1.5 h-10 px-4 rounded-pill bg-danger text-white font-sans text-[calc(14px*var(--ws-fs))] font-semibold hover:brightness-110 transition-[filter] cursor-pointer disabled:opacity-50"
 					>
 						<StopCircle size={15} weight="fill" />
 						{ending ? t("golive.starting") : t("dock.end")}
@@ -508,13 +543,12 @@ export function LiveDock() {
 					<LiveChatPanel
 						streamId={session.streamId}
 						room={liveRoom}
-						glass
 						me={
 							me?.username
 								? { username: me.username, avatar: me.avatar ?? "" }
 								: null
 						}
-						className="hidden sm:flex glass-well rounded-[13px] overflow-hidden max-h-[430px]"
+						className="hidden sm:flex sm:border-l sm:border-hairline overflow-hidden max-h-[430px]"
 					/>
 				)}
 				</div>

@@ -12,11 +12,13 @@ import { haptic } from "@/lib/haptics";
 import {
 	useState,
 	useEffect,
+	useLayoutEffect,
 	useRef,
 	useSyncExternalStore,
 } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { press, swap } from "@/lib/motion-presets";
+import { FRESH_GROW, press, swap } from "@/lib/motion-presets";
+import { motionReduced } from "@/lib/motion";
 import { useAtom, useAtomValue, useSetAtom, useStore } from "jotai";
 import { feedAtom } from "@/store/feed.atom";
 import { type FeedTab, feedTabAtom } from "@/store/ui.atom";
@@ -32,14 +34,13 @@ import {
 	PostProps,
 } from "@/components/feed/PostCard";
 import { PostComposer } from "@/components/feed/PostComposer";
-import { SpaceLiveBar } from "@/components/voice/SpaceLiveBar";
 import axios from "axios";
 import { useAuth } from "@clerk/nextjs";
 import { BACKEND_URL } from "@/const";
 import { LOCALE_COOKIE } from "@/i18n/config";
 // 03-icons: `plus`, `user-plus` and `arrow-up` are all in the standardized set.
 import { ArrowUp, Plus, UserPlus } from "@/components/ui/icons";
-import { useToast } from "@/components/ui/Toast/ToastContext";
+import { usePulse, useToast } from "@/components/ui/Toast/ToastContext";
 import { PostSkeleton } from "@/components/feed/PostSkeleton";
 import { ImpressionSensor } from "@/components/feed/ImpressionSensor";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -103,6 +104,9 @@ const MAX_PENDING_FETCH = 20;
  * twitch: a reader mid-sentence is not interrupted by someone else typing.
  */
 const PILL_DELAY_MS = 120_000;
+
+/** The Pulse key for the "N new posts" note. */
+const NEW_POSTS_PULSE = "feed:new-posts";
 /** Ceiling on the preload map — a tab left open must not grow without bound. */
 const MAX_PRELOADED = 30;
 
@@ -134,6 +138,65 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL || BACKEND_URL;
 
 /** The reader's locale, straight from the cookie the middleware maintains —
  *  the gateway pre-translates the page when it knows the language. */
+/**
+ * A post that arrives during the session grows into place (owner
+ * 2026-12-03, prototype port, PROTOTYPE-NOTES 3.8): height from 0 with a
+ * 10px rise, 460ms, `order` steps it 70ms behind the one above. One-shot
+ * WAAPI on this wrapper at mount, so nothing re-renders per frame and no
+ * layout prop rides the list (the feed is a plain map, not virtualised, but
+ * the rule holds anyway). The height animation ends with `fill: backwards`,
+ * so the wrapper returns to auto height: an image landing later still
+ * grows the card. Reduced motion (either trigger): no grow, the post is
+ * simply there.
+ */
+function FreshGrow({
+	order,
+	onGrown,
+	children,
+}: {
+	/** Stagger slot; undefined = an ordinary row, no grow. */
+	order?: number;
+	onGrown?: () => void;
+	children: React.ReactNode;
+}) {
+	const ref = useRef<HTMLDivElement>(null);
+	// Mount only: a row that is already on screen never grows again.
+	// biome-ignore lint/correctness/useExhaustiveDependencies: one-shot at mount
+	useLayoutEffect(() => {
+		const el = ref.current;
+		if (order === undefined || !el) return;
+		onGrown?.();
+		if (motionReduced() || typeof el.animate !== "function") return;
+		const h = el.offsetHeight;
+		el.style.overflow = "hidden";
+		const anim = el.animate(
+			[
+				{
+					height: "0px",
+					opacity: 0,
+					transform: `translateY(-${FRESH_GROW.rise}px) scale(${FRESH_GROW.scale})`,
+				},
+				{ height: `${h}px`, opacity: 1, transform: "none" },
+			],
+			{
+				duration: FRESH_GROW.duration,
+				delay: order * FRESH_GROW.stagger,
+				easing: FRESH_GROW.easing,
+				fill: "backwards",
+			},
+		);
+		const done = () => {
+			el.style.overflow = "";
+		};
+		anim.onfinish = done;
+		return () => {
+			anim.cancel();
+			done();
+		};
+	}, []);
+	return <div ref={ref}>{children}</div>;
+}
+
 function localeParam(): string {
 	const m = document.cookie.match(
 		new RegExp(`(?:^|; )${LOCALE_COOKIE}=([^;]+)`),
@@ -236,6 +299,49 @@ export default function Feed({
 	 * quietly delete the very posts the click just delivered.
 	 */
 	const prependedRef = useRef<PostProps[]>([]);
+	/**
+	 * Posts that arrived during this session (your own, or the "N new posts"
+	 * reveal), by id, with their stagger slot. They grow in and wear the
+	 * fresh wash; the entry drops once the wash has faded. `grownRef` keeps a
+	 * remount (a tab switch inside the window) from growing them twice.
+	 * Initial load and pagination never land here.
+	 */
+	const [freshPosts, setFreshPosts] = useState<Map<string, number>>(
+		() => new Map(),
+	);
+	const grownRef = useRef<Set<string>>(new Set());
+	const freshTimersRef = useRef<Set<ReturnType<typeof setTimeout>>>(
+		new Set(),
+	);
+	useEffect(() => {
+		const timers = freshTimersRef.current;
+		return () => {
+			for (const timer of timers) clearTimeout(timer);
+			timers.clear();
+		};
+	}, []);
+	const markFresh = (ids: string[]) => {
+		if (ids.length === 0) return;
+		setFreshPosts((prev) => {
+			const next = new Map(prev);
+			ids.forEach((id, i) => next.set(id, i));
+			return next;
+		});
+		const timer = setTimeout(
+			() => {
+				freshTimersRef.current.delete(timer);
+				setFreshPosts((prev) => {
+					const next = new Map(prev);
+					for (const id of ids) next.delete(id);
+					return next;
+				});
+			},
+			FRESH_GROW.duration +
+				FRESH_GROW.stagger * (ids.length - 1) +
+				FRESH_GROW.wash,
+		);
+		freshTimersRef.current.add(timer);
+	};
 	const me = useAtomValue(userAtom);
 	const { getToken } = useAuth();
 	const read = useGatewayRead();
@@ -702,6 +808,87 @@ export default function Feed({
 		faces.push({ key, avatar: resolved[i] ?? "" });
 	}
 
+	/*
+	 * The "N new posts" note rides the Pulse (owner 2026-12-03, prototype
+	 * port): the one pill at the top of the column, shared with every toast
+	 * and the notification island, so a receipt and this note morph into
+	 * each other instead of stacking. Same contents as the old sticky pill
+	 * (who posted, the count rolling, the spinner while it loads), same tap.
+	 * It is a "state": it stays while posts wait and steps aside for a
+	 * one-off receipt, then comes back.
+	 */
+	const { show: showPulse, clear: clearPulse } = usePulse();
+	const pendingCount = pending.length;
+	// biome-ignore lint/correctness/useExhaustiveDependencies: faces derive from pendingAvatars + pending
+	useEffect(() => {
+		if (pendingCount === 0) {
+			clearPulse(NEW_POSTS_PULSE);
+			return;
+		}
+		const label = `${pendingCount} ${
+			pendingCount === 1 ? t("feed.newPosts.one") : t("feed.newPosts")
+		}`;
+		showPulse(
+			{
+				key: NEW_POSTS_PULSE,
+				text: refreshing ? t("feed.newPosts.loading") : label,
+				onPress: () => showNewPostsRef.current(),
+				busy: refreshing,
+				// Prototype `pulseNewPosts` (owner 2026-12-03, Round 2): the
+				// faces stacked first, the bold count, the up arrow last.
+				lead:
+					refreshing || faces.length > 0 ? (
+						<span className="flex items-center pl-1">
+							{refreshing ? (
+								<span
+									aria-hidden
+									className="ml-2 h-[14px] w-[14px] rounded-pill border-2 border-hairline border-t-gold animate-spin"
+								/>
+							) : (
+								<>
+									{faces.slice(0, MAX_FACES).map((face) => (
+										<span
+											key={face.key}
+											className="relative -ml-2 h-7 w-7 shrink-0 overflow-hidden rounded-pill bg-raised ring-2 ring-surface first:ml-0"
+										>
+											<SafeAvatar src={face.avatar} />
+										</span>
+									))}
+									{/* min-w, not a fixed w, so "+12" cannot spill out of
+									    its circle. */}
+									{faces.length > MAX_FACES && (
+										<span className="relative -ml-2 flex h-7 min-w-7 shrink-0 items-center justify-center rounded-pill bg-raised px-1.5 text-[calc(11px*var(--ws-fs))] font-semibold tabular-nums text-primary ring-2 ring-surface">
+											+{faces.length - MAX_FACES}
+										</span>
+									)}
+								</>
+							)}
+						</span>
+					) : undefined,
+				// Other people posting rolls the number; nothing pops.
+				content: refreshing ? (
+					t("feed.newPosts.loading")
+				) : (
+					<span className="flex items-center gap-2">
+						<span className="font-semibold tabular-nums">
+							<span className="relative inline-flex">
+								<AnimatePresence mode="popLayout" initial={false}>
+									<motion.span key={pendingCount} {...swap} className="inline-block">
+										{pendingCount}
+									</motion.span>
+								</AnimatePresence>
+							</span>{" "}
+							{pendingCount === 1 ? t("feed.newPosts.one") : t("feed.newPosts")}
+						</span>
+						<ArrowUp className="h-[15px] w-[15px] shrink-0 text-primary" />
+					</span>
+				),
+			},
+			"state",
+		);
+	}, [pendingCount, pendingAvatars, refreshing, t, showPulse, clearPulse]);
+	useEffect(() => () => clearPulse(NEW_POSTS_PULSE), [clearPulse]);
+
 	const fetchFeed = async (
 		reset = false,
 		opts?: { silent?: boolean; retried?: boolean },
@@ -829,6 +1016,10 @@ export default function Feed({
 	/** Put posts on top, and remember them so a reset cannot drop them. */
 	const prependPosts = (fresh: PostProps[]) => {
 		if (fresh.length === 0) return;
+		// Only what is new to the list grows in; a post already on screen
+		// stays where it is.
+		const onScreen = new Set(feedState.posts.map((p) => p.id));
+		markFresh(fresh.filter((p) => !onScreen.has(p.id)).map((p) => p.id));
 		prependedRef.current = mergeById([
 			...fresh,
 			...prependedRef.current,
@@ -931,6 +1122,7 @@ export default function Feed({
 					...prev.posts.filter((p) => p.id !== mappedPost.id),
 				],
 			}));
+			markFresh([mappedPost.id]);
 
 			// The feed prepends the new post, but the profile keeps its own
 			// cached tab lists. Without this, posting and then opening your
@@ -950,6 +1142,16 @@ export default function Feed({
 			await fetchFeed(true, { silent: true });
 			setIsPosting(false);
 		}
+	};
+
+	// "Posted · Undo" (owner 2026-12-03, prototype port): the composer
+	// deletes the post through the same delete action as the post menu;
+	// the timeline just lets go of the row it prepended.
+	const handlePostUndone = (id: string) => {
+		setFeedState((prev) => ({
+			...prev,
+			posts: prev.posts.filter((p) => p.id !== id),
+		}));
 	};
 
 	fetchFeedRef.current = fetchFeed as never;
@@ -999,91 +1201,13 @@ export default function Feed({
 				/>
 			</div>
 			{/* New posts announce themselves; the reader decides when to jump.
-			    The stack says WHO posted before the click — a name you follow is
-			    worth interrupting a read for, a count on its own isn't. */}
-			{/* Sticky under the column header rather than `fixed` at a guessed
-			    offset: fixed positioning knows nothing about the stories rail
-			    or the tab bar above it, so the pill landed ON TOP of the rail.
-			    h-0 keeps it out of the flow so nothing below shifts down. */}
-			<div className="sticky top-14 z-sticky flex h-0 justify-center">
-			<AnimatePresence>
-				{pending.length > 0 && (
-					<motion.button
-						type="button"
-						initial={{ opacity: 0, y: -8 }}
-						animate={{ opacity: 1, y: 0 }}
-						exit={{ opacity: 0, transition: { duration: 0.12 } }}
-						transition={{ duration: 0.2, ease: [0.2, 0, 0, 1] }}
-						onClick={showNewPosts}
-						disabled={refreshing}
-						aria-busy={refreshing}
-						className="mt-2 flex items-center gap-2 h-10 pl-2.5 pr-4 rounded-pill bg-brand text-brand-on shadow-nav font-sans text-[calc(13px*var(--ws-fs))] font-semibold hover:bg-brand-active transition-colors cursor-pointer disabled:cursor-default"
-					>
-						{refreshing ? (
-							<span
-								aria-hidden
-								className="w-[14px] h-[14px] rounded-pill border-2 border-brand-on/30 border-t-brand-on animate-spin"
-							/>
-						) : (
-							<ArrowUp className="w-[14px] h-[14px]" />
-						)}
+			    The note is drawn by the Pulse now (see the effect beside
+			    `faces`), not a sticky pill under the tabs. */}
 
-						{faces.length > 0 && (
-							<span className="flex items-center">
-								{faces.slice(0, MAX_FACES).map((face) => (
-									<span
-										key={face.key}
-										className="relative w-6 h-6 shrink-0 overflow-hidden rounded-pill bg-raised ring-2 ring-page -ml-2 first:ml-0"
-									>
-										<SafeAvatar src={face.avatar} />
-									</span>
-								))}
-								{/* min-w, not a fixed w, so "+12" cannot spill out of
-								    its circle. */}
-								{faces.length > MAX_FACES && (
-									<span className="relative flex h-6 min-w-6 shrink-0 items-center justify-center rounded-pill bg-raised px-1.5 text-primary text-[calc(11px*var(--ws-fs))] font-semibold tabular-nums ring-2 ring-page -ml-2">
-										+{faces.length - MAX_FACES}
-									</span>
-								)}
-							</span>
-						)}
-
-						{/* Other people posting rolls the number; nothing pops. Not on
-						    the pill's own entrance, which is already the event. */}
-						<span className="tabular-nums">
-							{refreshing ? (
-								t("feed.newPosts.loading")
-							) : (
-								<>
-									<span className="relative inline-flex">
-										<AnimatePresence mode="popLayout" initial={false}>
-											<motion.span
-												key={pending.length}
-												{...swap}
-												className="inline-block"
-											>
-												{pending.length}
-											</motion.span>
-										</AnimatePresence>
-									</span>{" "}
-									{pending.length === 1
-										? t("feed.newPosts.one")
-										: t("feed.newPosts")}
-								</>
-							)}
-						</span>
-					</motion.button>
-				)}
-			</AnimatePresence>
-			</div>
-
-
-			{/* Live audio rooms surface where everyone actually is — the top
-			    of the timeline (X's Spacebar position). Renders nothing when
-			    nothing is live. */}
-			<div className="animate-rise" style={{ animationDelay: "40ms" }}>
-				<SpaceLiveBar />
-			</div>
+			{/* No live strip above the composer any more (owner 2026-12-03,
+			    prototype port, Round 2): a live room announces itself as a
+			    Pulse pop-up instead (`LivePulse`, root layout), which taps
+			    open into a card with Join. SpaceLiveBar.tsx is kept. */}
 
 			{/* A normal feed row, not a card (owner ruling 2026-08-26): the
 			    card-depth gradient + inset margins made the composer the
@@ -1096,13 +1220,14 @@ export default function Feed({
 				<PostComposer
 					onPostStart={handlePostStart}
 					onPostSuccess={handlePostSuccess}
+					onPostUndone={handlePostUndone}
 				/>
 			</div>
 
 			{/* Keyed by tab so switching timelines replays the rise (no stagger).
 			    The swipe hint translates this container, so the drag moves the
 			    timeline itself, not the composer above it. */}
-			<div key={tab} ref={swipeApi.bindContentRef} className={slideClass}>
+			<div key={tab} ref={swipeApi.bindContentRef} className={`pt-1 ${slideClass}`}>
 				{isPosting && <PostSkeleton />}
 				{visiblePosts.map((post, index) => (
 					<ImpressionSensor
@@ -1122,17 +1247,33 @@ export default function Feed({
 							cursorDepth: Math.floor(index / 10),
 							promoted: post.promoted,
 						}}
-						// A hairline between posts (owner 2026-09-28, comparing X:
-						// "these lines help your eye see things properly"). Rows,
-						// not cards: no fill, no radius, one rule under each.
-						className="animate-rise border-b border-hairline last:border-b-0"
+						// Cards now (WorldStreet DS redesign, 2026-12-02): each
+						// post is its own rounded block and PostCard pads the
+						// 8px between them, so no rule under each row.
+						// A post that arrived this session grows in instead of
+						// rising, and never picks the rise up later (adding the
+						// class after the wash would replay it).
+						className={
+							freshPosts.has(post.id) || grownRef.current.has(post.id)
+								? undefined
+								: "animate-rise"
+						}
 						style={{
 							animationDelay: introPlayedRef.current
 								? "0ms"
 								: `${Math.min(160 + index * 60, 520)}ms`,
 						}}
 					>
-						<PostCard post={post} />
+						<FreshGrow
+							order={
+								freshPosts.has(post.id) && !grownRef.current.has(post.id)
+									? freshPosts.get(post.id)
+									: undefined
+							}
+							onGrown={() => grownRef.current.add(post.id)}
+						>
+							<PostCard post={post} fresh={freshPosts.has(post.id)} />
+						</FreshGrow>
 					</ImpressionSensor>
 				))}
 
@@ -1170,7 +1311,7 @@ export default function Feed({
 				{feedState.hasMore && !loading && tab === "foryou" && feedState.posts.length > 0 && (
 					<div ref={loadMoreRef} className="flex justify-center py-8">
 						{isFetchingMore ? (
-							<span className="h-9 flex items-center gap-2 font-sans text-[calc(13px*var(--ws-fs))] text-muted">
+							<span className="h-10 flex items-center gap-2 font-sans text-[calc(14px*var(--ws-fs))] text-muted">
 								<span className="w-4 h-4 rounded-full border-2 border-raised border-t-brand animate-spin" />
 								{t("feed.loading")}
 							</span>
@@ -1179,7 +1320,7 @@ export default function Feed({
 								{...press}
 								type="button"
 								onClick={loadMore}
-								className="h-9 px-4 rounded-pill border border-hairline bg-surface hover:bg-raised font-sans text-[calc(13px*var(--ws-fs))] font-medium text-primary transition-colors cursor-pointer"
+								className="h-10 px-5 rounded-pill border border-hairline bg-primary/5 hover:bg-primary/10 font-sans text-[calc(14px*var(--ws-fs))] font-medium text-primary transition-colors cursor-pointer"
 							>
 								{t("feed.loadmore")}
 							</motion.button>

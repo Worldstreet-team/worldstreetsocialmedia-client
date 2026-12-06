@@ -101,7 +101,7 @@ export default function CalendarField({ value, onChange }: CalendarFieldProps) {
       {/* Theme ink and fills: this sits inside sheets that turn white in
           light mode, where the fixed-white creator glass it used to wear
           made every numeral vanish. Same well as the GlassSelect below. */}
-      <div className="rounded-xl bg-sunken p-3 text-primary">
+      <div className="rounded-xl border border-[var(--cx-field-border)] bg-[var(--cx-field)] p-3.5 text-primary">
         <div className="flex items-center justify-between">
           {/* The glyph target is 28px; the ::before carries the press area
               out to 40 without moving the header. */}
@@ -111,11 +111,11 @@ export default function CalendarField({ value, onChange }: CalendarFieldProps) {
             onClick={() => goMonth(-1)}
             aria-label="Previous month"
             {...press}
-            className="relative flex h-7 w-7 items-center justify-center rounded-pill transition-colors before:absolute before:-inset-1.5 before:content-[''] hover:bg-primary/10 disabled:opacity-25 disabled:hover:bg-transparent cursor-pointer disabled:cursor-default"
+            className="relative flex h-8 w-8 items-center justify-center rounded-pill transition-colors before:absolute before:-inset-1 before:content-[''] hover:bg-primary/10 disabled:opacity-25 disabled:hover:bg-transparent cursor-pointer disabled:cursor-default"
           >
-            <CaretLeft size={12} weight="bold" />
+            <CaretLeft size={16} />
           </motion.button>
-          <span className="relative inline-flex font-sans text-[calc(12.5px*var(--ws-fs))] font-semibold text-primary">
+          <span className="relative inline-flex font-sans text-[calc(15px*var(--ws-fs))] font-medium text-primary">
             <AnimatePresence mode="popLayout" initial={false}>
               <motion.span
                 key={monthLabel}
@@ -131,20 +131,19 @@ export default function CalendarField({ value, onChange }: CalendarFieldProps) {
             onClick={() => goMonth(1)}
             aria-label="Next month"
             {...press}
-            className="relative flex h-7 w-7 items-center justify-center rounded-pill transition-colors before:absolute before:-inset-1.5 before:content-[''] hover:bg-primary/10 cursor-pointer"
+            className="relative flex h-8 w-8 items-center justify-center rounded-pill transition-colors before:absolute before:-inset-1 before:content-[''] hover:bg-primary/10 cursor-pointer"
           >
-            <CaretRight size={12} weight="bold" />
+            <CaretRight size={16} />
           </motion.button>
         </div>
 
-        {/* 9.5px is under the floor for text-subtle, so the initials take
-            muted. */}
+        {/* Muted, not subtle: the initials are content. */}
         <div className="mt-2 grid grid-cols-7">
           {WEEKDAYS.map((d, i) => (
             <span
               // biome-ignore lint/suspicious/noArrayIndexKey: weekday initials repeat by design.
               key={`${d}-${i}`}
-              className="text-center font-sans text-[calc(9.5px*var(--ws-fs))] font-bold uppercase tracking-[0.08em] text-muted"
+              className="text-center font-sans text-[calc(12px*var(--ws-fs))] font-medium uppercase text-muted"
             >
               {d}
             </span>
@@ -181,12 +180,12 @@ export default function CalendarField({ value, onChange }: CalendarFieldProps) {
                     aria-label={d.toDateString()}
                     aria-pressed={isSelected}
                     className={clsx(
-                      "relative mx-auto flex h-8 w-8 items-center justify-center rounded-pill font-sans text-[calc(12.5px*var(--ws-fs))] tabular-nums transition-colors",
+                      "relative mx-auto flex h-9 w-9 items-center justify-center rounded-pill font-sans text-[calc(14px*var(--ws-fs))] tabular-nums transition-colors",
                       past && "opacity-25 cursor-default",
                       !past &&
                         !isSelected &&
                         "hover:bg-primary/10 cursor-pointer",
-                      isSelected ? "font-bold text-page" : "text-primary",
+                      isSelected ? "font-semibold text-brand-on" : "text-primary",
                       isToday && !isSelected && "ring-1 ring-gold/60",
                     )}
                   >
@@ -196,7 +195,7 @@ export default function CalendarField({ value, onChange }: CalendarFieldProps) {
                         // No exit: the disc is not in a presence of its own.
                         initial={picked === iso(d) ? pop.initial : false}
                         animate={pop.animate}
-                        className="absolute inset-0 rounded-pill bg-primary"
+                        className="absolute inset-0 rounded-pill bg-brand"
                       />
                     )}
                     <span className="relative">{d.getDate()}</span>

@@ -36,8 +36,8 @@ export interface ManagerActions {
  * The host's (and co-hosts') controls for one person, in the overlay
  * grammar's anchored variant: a bottom sheet on a phone, a floating card
  * on a desktop, no dim behind it there (a popover is not a modal). It sits
- * outside the room's fixed-dark subtree on purpose, so it follows the
- * person's theme like every other popover in the app.
+ * outside the room's `.ws-room` subtree on purpose, so it takes the app's
+ * own tokens like every other popover in the app.
  *
  * Mount inside AnimatePresence; closing is the caller's.
  */

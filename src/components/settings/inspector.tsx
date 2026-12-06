@@ -14,6 +14,7 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { Switch } from "@/components/ui/Switch";
+import { naturalHeight, placeFixed, useDropFollow } from "@/lib/dropdown-place";
 import {
 	DUR,
 	EASE,
@@ -31,12 +32,15 @@ import {
  * The settings grammar (owner 2026-10-07, replacing the frosted blocks of
  * 2026-09-20).
  *
- * A group is flat: a small uppercase heading, its caption, then the rows
- * ruled with hairlines. No block, no icon; the page title and the rail
- * already say where you are, and a block around every group made the page
- * read as a stack of cards. A row keeps the inspector shape: name, what it
- * does, the control at the right edge; on a phone the explanation drops
- * under the name.
+ * A group (WorldStreet DS redesign, 2026-12-02, after the Figma's
+ * "Notification settings" screen): a sentence-case label and its caption
+ * above one card, 20px corners, a hairline edge, the rows inside it ruled
+ * with hairlines. No icon. The card's own edge stands in for the first
+ * row's top rule and the last row's bottom rule: the inner column sits 1px
+ * outside the card's clip on both ends, so those two rules are cut off
+ * whichever wrapper the rows arrive in. A row keeps the inspector shape:
+ * name, what it does, the control at the right edge; on a phone the
+ * explanation drops under the name.
  *
  * A choice is `Select`, a designed dropdown, or on a desktop a `Segmented`
  * control when there are three or fewer short options (`segmented="auto"`).
@@ -66,22 +70,34 @@ export function SettingGroup({
 			data-group={id}
 			className="-mx-3 scroll-mt-[128px] rounded-2xl px-3 pb-1 pt-3 transition-shadow lg:scroll-mt-[88px]"
 		>
-			<div className="pb-2.5">
+			{/* Sized as the prototype's `.sgrp` (owner 2026-12-03, round 3): a
+			    12px bold muted heading, a radius 22 group with 18px sides, and
+			    rows 14px tall-padded with a 15px semibold name over a 13.5px
+			    muted line. md and up; phones keep the Figma sizes (mobile
+			    first, owner 2026-12-04). */}
+			<div className="px-1 pb-2.5 md:pb-2">
 				<h3
 					className={clsx(
-						"font-sans text-[calc(12px*var(--ws-fs))] font-semibold uppercase tracking-[0.1em]",
-						tone === "danger" ? "text-danger" : "text-subtle",
+						"font-sans text-[calc(13px*var(--ws-fs))] font-semibold md:text-[calc(12px*var(--ws-fs))] md:font-bold",
+						tone === "danger" ? "text-danger" : "text-primary/85 md:text-muted",
 					)}
 				>
 					{title}
 				</h3>
 				{caption && (
-					<p className="mt-1 max-w-[62ch] font-sans text-[calc(13.5px*var(--ws-fs))] leading-snug text-muted">
+					<p className="mt-1 max-w-[62ch] font-sans text-[calc(13px*var(--ws-fs))] leading-snug text-muted md:mt-0.5 md:text-[calc(13.5px*var(--ws-fs))]">
 						{caption}
 					</p>
 				)}
 			</div>
-			<div className="flex flex-col [&>*:last-child]:border-b-0">{children}</div>
+			<div
+				className={clsx(
+					"overflow-hidden rounded-2xl border bg-[var(--cx-surface)] px-4 md:rounded-[22px] md:px-[18px] md:py-1",
+					tone === "danger" ? "border-danger/25" : "border-hairline",
+				)}
+			>
+				<div className="-my-px flex flex-col md:my-0 md:[&>*:first-child]:border-t-0 [&>*:last-child]:border-b-0">{children}</div>
+			</div>
 		</section>
 	);
 }
@@ -102,7 +118,7 @@ function ScopeTag({ tag }: { tag: RowTag }) {
 					? "Stays on this device. It does not follow your account."
 					: "Works both ways: off hides other people's from you too."
 			}
-			className="inline-flex h-5 shrink-0 items-center gap-1 rounded-pill bg-primary/5 px-1.5 font-sans text-[calc(11px*var(--ws-fs))] font-medium text-subtle"
+			className="inline-flex h-[22px] shrink-0 items-center gap-1 rounded-pill border border-hairline px-2 font-sans text-[calc(11.5px*var(--ws-fs))] font-medium text-muted"
 		>
 			<Glyph size={11} weight="bold" aria-hidden />
 			{tag === "device" ? "This device" : "Both ways"}
@@ -123,12 +139,18 @@ export function SettingRow({
 	hint,
 	tag,
 	disabled,
+	stack,
 	children,
 }: {
 	label: React.ReactNode;
 	hint?: React.ReactNode;
 	tag?: RowTag;
 	disabled?: boolean;
+	/** Below `lg` the control takes its own full-width line under the name
+	 *  (mobile round 2026-12-05): a wide control such as the eleven colour
+	 *  dots wrapped into a ragged, right-aligned second line in the narrow
+	 *  right column. A desktop keeps the two-column row. */
+	stack?: boolean;
 	children?: React.ReactNode;
 }) {
 	const [open, setOpen] = useState(false);
@@ -136,7 +158,7 @@ export function SettingRow({
 	return (
 		<div
 			className={clsx(
-				"grid min-h-[56px] grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 border-b border-hairline py-2 first:border-t",
+				"grid min-h-[56px] grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 border-b border-hairline py-2.5 first:border-t md:gap-x-3.5 md:py-3.5",
 				disabled && "opacity-60",
 			)}
 		>
@@ -146,21 +168,34 @@ export function SettingRow({
 					onClick={() => setOpen((v) => !v)}
 					aria-expanded={open}
 					aria-controls={hintId}
-					className="flex min-h-[40px] cursor-pointer items-center gap-1.5 text-left font-sans text-[calc(14px*var(--ws-fs))] font-medium text-primary lg:pointer-events-none lg:min-h-0 lg:cursor-default"
+					className="flex min-h-[40px] cursor-pointer items-center gap-1.5 text-left font-sans text-[calc(15px*var(--ws-fs))] font-medium text-primary md:font-semibold lg:pointer-events-none lg:min-h-0 lg:cursor-default"
 				>
-					{label}
-					{tag && <ScopeTag tag={tag} />}
-					<ChevronDown
-						aria-hidden
-						className={clsx(
-							"h-3.5 w-3.5 shrink-0 text-subtle transition-transform lg:hidden",
-							open && "rotate-180",
+					{/* One inline run (mobile round 2026-12-05): as flex items, a
+					    name that wrapped to two lines left its caret stranded at
+					    the far edge of the block; inline, the caret (and the
+					    scope tag) follow the last word. */}
+					<span className="min-w-0">
+						{label}
+						{tag && (
+							<>
+								{" "}
+								<span className="ml-0.5 inline-block align-middle">
+									<ScopeTag tag={tag} />
+								</span>
+							</>
 						)}
-						strokeWidth={2.25}
-					/>
+						<ChevronDown
+							aria-hidden
+							className={clsx(
+								"ml-1.5 inline-block h-3.5 w-3.5 align-middle text-subtle transition-transform lg:hidden",
+								open && "rotate-180",
+							)}
+							strokeWidth={2.25}
+						/>
+					</span>
 				</button>
 			) : (
-				<span className="flex items-center gap-1.5 font-sans text-[calc(14px*var(--ws-fs))] font-medium text-primary">
+				<span className="flex items-center gap-1.5 font-sans text-[calc(15px*var(--ws-fs))] font-medium text-primary md:font-semibold">
 					{label}
 					{tag && <ScopeTag tag={tag} />}
 				</span>
@@ -169,14 +204,21 @@ export function SettingRow({
 				<span
 					id={hintId}
 					className={clsx(
-						"col-start-1 row-start-2 max-w-[60ch] pb-1 font-sans text-[calc(12.5px*var(--ws-fs))] leading-snug text-muted lg:block lg:pb-0",
+						"col-start-1 row-start-2 max-w-[60ch] pb-1 pt-0.5 font-sans text-[calc(13px*var(--ws-fs))] leading-snug text-muted md:text-[calc(13.5px*var(--ws-fs))] lg:block lg:pb-0",
 						!open && "hidden",
 					)}
 				>
 					{hint}
 				</span>
 			)}
-			<span className="col-start-2 row-span-2 row-start-1 flex items-center justify-end">
+			<span
+				className={clsx(
+					"flex items-center",
+					stack
+						? "col-span-2 row-start-3 justify-start pb-1 pt-1.5 lg:col-span-1 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:justify-end lg:p-0"
+						: "col-start-2 row-span-2 row-start-1 justify-end",
+				)}
+			>
 				{children}
 			</span>
 		</div>
@@ -206,7 +248,8 @@ export function PickerSheet<V extends string | number>({
 	title: string;
 	value: V;
 	options: readonly (readonly [V, string])[];
-	onPick: (v: V) => void;
+	/** The click comes along so a theme pick can grow its reveal from it. */
+	onPick: (v: V, e?: React.MouseEvent) => void;
 	onClose: () => void;
 }) {
 	useEffect(() => {
@@ -248,10 +291,10 @@ export function PickerSheet<V extends string | number>({
 						onDragEnd={(_, info) => {
 							if (info.offset.y > 90 || info.velocity.y > 600) onClose();
 						}}
-						className="relative max-h-[78dvh] w-full overflow-y-auto rounded-t-[22px] bg-raised px-2 pb-[calc(12px+var(--ws-safe-bottom,0px))] pt-2 shadow-sheet"
+						className="relative max-h-[78dvh] w-full overflow-y-auto rounded-t-2xl bg-surface px-2 pb-[calc(12px+var(--ws-safe-bottom,0px))] pt-2 shadow-sheet"
 					>
-						<span aria-hidden className="mx-auto mb-2 block h-1 w-9 rounded-pill bg-primary/15" />
-						<h3 className="px-3 pb-2 pt-1 font-display text-[calc(16px*var(--ws-fs))] font-semibold text-primary">
+						<span aria-hidden className="mx-auto mb-2 block h-1 w-9 rounded-pill bg-primary/20" />
+						<h3 className="px-3 pb-3 pt-1 font-display text-[calc(17px*var(--ws-fs))] font-semibold text-primary md:text-[calc(18px*var(--ws-fs))]">
 							{title}
 						</h3>
 						<motion.div variants={staggerParentFast} initial="hidden" animate="show">
@@ -264,19 +307,23 @@ export function PickerSheet<V extends string | number>({
 										role="option"
 										aria-selected={active}
 										variants={staggerItem}
-										onClick={() => {
-											onPick(v);
+										onClick={(e) => {
+											onPick(v, e);
 											onClose();
 										}}
 										className={clsx(
-											"flex min-h-[48px] w-full cursor-pointer items-center gap-3 rounded-xl px-3 text-left font-sans text-[calc(15px*var(--ws-fs))] transition-colors",
+											"flex min-h-[52px] w-full cursor-pointer items-center gap-3 rounded-lg px-3 text-left font-sans text-[calc(15px*var(--ws-fs))] transition-colors md:text-[calc(16px*var(--ws-fs))]",
 											active
-												? "bg-primary/10 font-semibold text-primary"
-												: "font-medium text-muted",
+												? "bg-primary/10 font-medium text-primary"
+												: "font-normal text-primary/85 active:bg-primary/5",
 										)}
 									>
 										<span className="min-w-0 flex-1 truncate">{l}</span>
-										{active && <Check className="h-4 w-4 shrink-0 text-gold" strokeWidth={3} />}
+										{active && (
+											<span className="flex size-6 shrink-0 items-center justify-center rounded-pill bg-brand text-brand-on">
+												<Check className="h-3.5 w-3.5" strokeWidth={3} />
+											</span>
+										)}
 									</motion.button>
 								);
 							})}
@@ -305,7 +352,8 @@ export function Select<V extends string | number>({
 	label: string;
 	value: V;
 	options: readonly (readonly [V, string])[];
-	onPick: (v: V) => void;
+	/** The click comes along so a theme pick can grow its reveal from it. */
+	onPick: (v: V, e?: React.MouseEvent) => void;
 	disabled?: boolean;
 }) {
 	const [open, setOpen] = useState(false);
@@ -327,6 +375,10 @@ export function Select<V extends string | number>({
 	useLayoutEffect(() => {
 		if (open) place();
 	}, [open, place]);
+	const [menuH, setMenuH] = useState(0);
+	useLayoutEffect(() => {
+		if (open && rect && menuRef.current) setMenuH(naturalHeight(menuRef.current, 0));
+	}, [open, rect]);
 
 	const close = useCallback((refocus: boolean) => {
 		setOpen(false);
@@ -340,20 +392,23 @@ export function Select<V extends string | number>({
 			if (!triggerRef.current?.contains(t) && !menuRef.current?.contains(t))
 				close(false);
 		};
-		// The page behind scrolls away from a fixed menu, so a scroll closes
-		// it; a scroll INSIDE the menu is the list itself and is left alone.
-		const onScroll = (e: Event) => {
-			if (!menuRef.current?.contains(e.target as Node)) close(false);
-		};
 		document.addEventListener("pointerdown", onDown, true);
-		window.addEventListener("resize", place);
-		window.addEventListener("scroll", onScroll, true);
 		return () => {
 			document.removeEventListener("pointerdown", onDown, true);
-			window.removeEventListener("resize", place);
-			window.removeEventListener("scroll", onScroll, true);
 		};
 	}, [open, asSheet, place, close]);
+	// The menu follows its trigger through a scroll (owner 2026-12-05; it
+	// used to close on any scroll): the side is sticky and flips only when
+	// it stops fitting, and the trigger scrolled out of view closes it. A
+	// scroll INSIDE the menu is the list itself and is left alone.
+	useDropFollow(open && !asSheet, {
+		trigger: () => triggerRef.current,
+		panel: menuRef,
+		onMove: place,
+		onGone: () => close(false),
+	});
+	const sideRef = useRef<"below" | "above" | null>(null);
+	if (!open) sideRef.current = null;
 
 	// Focus lands on the chosen option, so arrows start from where you are.
 	useEffect(() => {
@@ -391,8 +446,20 @@ export function Select<V extends string | number>({
 
 	const MENU_MAX = 320;
 	const MENU_W = Math.max(rect?.width ?? 0, 220);
-	const need = Math.min(MENU_MAX, options.length * 44 + 12);
-	const flip = rect ? window.innerHeight - rect.bottom < need + 12 : false;
+	// Below the trigger when the list fits there or has more room there than
+	// above; above otherwise (owner 2026-12-05, lib/dropdown-place). The
+	// estimate is replaced by the list's real height before the first paint.
+	const need = Math.min(MENU_MAX, menuH || options.length * 44 + 12);
+	const where = rect
+		? placeFixed(rect, MENU_W, need, {
+				gap: 6,
+				align: "end",
+				minHeight: 120,
+				current: sideRef.current,
+			})
+		: null;
+	if (where) sideRef.current = where.side;
+	const flip = where?.side === "above";
 	const menuMotion = menuStagger(flip ? "bottom-right" : "top-right", 0.018);
 
 	return (
@@ -416,8 +483,10 @@ export function Select<V extends string | number>({
 				aria-controls={open ? listId : undefined}
 				aria-label={`${label}: ${options[index]?.[1] ?? ""}`}
 				className={clsx(
-					"flex h-10 max-w-[52vw] cursor-pointer items-center gap-2 rounded-pill pl-4 pr-3 font-sans text-[calc(13px*var(--ws-fs))] font-semibold text-primary transition-colors disabled:cursor-default lg:max-w-[260px]",
-					open ? "bg-primary/10" : "bg-primary/5 hover:bg-primary/10",
+					"flex h-10 max-w-[52vw] cursor-pointer items-center gap-2 rounded-pill border pl-4 pr-3 font-sans text-[calc(13.5px*var(--ws-fs))] font-medium text-primary transition-[background-color,border-color,box-shadow] disabled:cursor-default lg:max-w-[260px]",
+					open
+						? "border-[var(--cx-focus-border)] bg-[var(--cx-field-hover)] shadow-[var(--cx-focus-halo)]"
+						: "border-[var(--cx-field-border)] bg-[var(--cx-field)] hover:bg-[var(--cx-field-hover)]",
 				)}
 			>
 				{/* The value rolls when it changes. The inner span truncates for
@@ -468,14 +537,14 @@ export function Select<V extends string | number>({
 									position: "fixed",
 									// Right edges meet: the control sits at the row's
 									// right edge, so the menu grows leftward from it.
-									left: Math.max(12, rect.right - MENU_W),
+									// Clamped inside the screen edge both ways.
+									left: where?.style.left ?? Math.max(12, rect.right - MENU_W),
 									width: MENU_W,
-									...(flip
-										? { bottom: window.innerHeight - rect.top + 6 }
-										: { top: rect.bottom + 6 }),
-									maxHeight: MENU_MAX,
+									top: where?.style.top ?? "auto",
+									bottom: where?.style.bottom ?? "auto",
+									maxHeight: Math.min(MENU_MAX, where?.style.maxHeight ?? MENU_MAX),
 								}}
-								className="z-toast overflow-y-auto rounded-2xl p-1.5 shadow-nav glass-frost backdrop-blur-2xl [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+								className="z-toast overflow-y-auto rounded-xl bg-surface p-1.5 shadow-pop [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
 							>
 								{options.map(([v, l], i) => {
 									const active = i === index;
@@ -486,15 +555,15 @@ export function Select<V extends string | number>({
 											role="option"
 											aria-selected={active}
 											variants={i < 8 ? staggerItem : undefined}
-											onClick={() => {
-												onPick(v);
+											onClick={(e) => {
+												onPick(v, e);
 												close(true);
 											}}
 											className={clsx(
-												"flex min-h-[40px] w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 text-left font-sans text-[calc(13.5px*var(--ws-fs))] outline-none transition-colors focus-visible:bg-primary/10",
+												"flex min-h-[40px] w-full cursor-pointer items-center gap-2.5 rounded-[10px] px-3 text-left font-sans text-[calc(14px*var(--ws-fs))] outline-none transition-colors focus-visible:bg-primary/10",
 												active
-													? "bg-primary/10 font-semibold text-primary"
-													: "font-medium text-muted hover:bg-primary/5 hover:text-primary",
+													? "bg-primary/10 font-medium text-primary"
+													: "font-normal text-primary/85 hover:bg-primary/5 hover:text-primary",
 											)}
 										>
 											<span className="min-w-0 flex-1 truncate">{l}</span>
@@ -534,7 +603,8 @@ export function Segmented<V extends string | number>({
 	label: string;
 	value: V;
 	options: readonly (readonly [V, string])[];
-	onPick: (v: V) => void;
+	/** The click comes along so a theme pick can grow its reveal from it. */
+	onPick: (v: V, e?: React.MouseEvent) => void;
 	disabled?: boolean;
 }) {
 	const thumbId = useId();
@@ -552,7 +622,7 @@ export function Segmented<V extends string | number>({
 		<div
 			role="radiogroup"
 			aria-label={label}
-			className="flex h-10 items-center gap-0.5 rounded-pill bg-primary/5 p-[3px]"
+			className="flex h-10 items-center gap-0.5 rounded-pill border border-hairline bg-[var(--cx-surface)] p-[3px]"
 		>
 			{options.map(([v, l], i) => {
 				const on = i === index;
@@ -567,7 +637,7 @@ export function Segmented<V extends string | number>({
 						aria-checked={on}
 						tabIndex={on ? 0 : -1}
 						disabled={disabled}
-						onClick={() => onPick(v)}
+						onClick={(e) => onPick(v, e)}
 						onKeyDown={(e) => {
 							if (e.key === "ArrowRight" || e.key === "ArrowDown") {
 								e.preventDefault();
@@ -578,8 +648,8 @@ export function Segmented<V extends string | number>({
 							}
 						}}
 						className={clsx(
-							"relative h-full cursor-pointer whitespace-nowrap rounded-pill px-3.5 font-sans text-[calc(13px*var(--ws-fs))] transition-colors disabled:cursor-default",
-							on ? "font-semibold text-primary" : "font-medium text-muted hover:text-primary",
+							"relative h-full cursor-pointer whitespace-nowrap rounded-pill px-3.5 font-sans text-[calc(13.5px*var(--ws-fs))] font-medium transition-colors disabled:cursor-default",
+							on ? "text-primary" : "text-muted hover:text-primary",
 						)}
 					>
 						{on && (
@@ -587,7 +657,7 @@ export function Segmented<V extends string | number>({
 								aria-hidden
 								layoutId={`segmented-${thumbId}`}
 								transition={thumbSpring}
-								className="absolute inset-0 rounded-pill bg-primary/10"
+								className="absolute inset-0 rounded-pill bg-[var(--cx-surface-3)]"
 							/>
 						)}
 						<span className="relative">{l}</span>
@@ -619,7 +689,8 @@ export function SelectRow<V extends string | number>({
 	tag?: RowTag;
 	value: V;
 	options: readonly (readonly [V, string])[];
-	onPick: (v: V) => void;
+	/** The click comes along so a theme pick can grow its reveal from it. */
+	onPick: (v: V, e?: React.MouseEvent) => void;
 	disabled?: boolean;
 	segmented?: boolean | "auto";
 }) {
@@ -695,7 +766,7 @@ export function ValueRow({
 }) {
 	return (
 		<SettingRow label={label} hint={hint}>
-			<span className="max-w-[52vw] truncate font-sans text-[calc(13px*var(--ws-fs))] tabular-nums text-muted lg:max-w-[320px]">
+			<span className="max-w-[52vw] truncate font-sans text-[calc(14px*var(--ws-fs))] tabular-nums text-muted lg:max-w-[320px]">
 				{value}
 			</span>
 		</SettingRow>
@@ -704,4 +775,4 @@ export function ValueRow({
 
 /** The small bordered button a row ends in: Change, Download, Manage. */
 export const rowButton =
-	"h-10 shrink-0 cursor-pointer rounded-pill bg-primary/5 px-4 font-sans text-[calc(13px*var(--ws-fs))] font-semibold text-primary transition-colors hover:bg-primary/10 disabled:cursor-default disabled:opacity-50";
+	"h-10 shrink-0 cursor-pointer rounded-pill border border-hairline bg-primary/5 px-4 font-sans text-[calc(13.5px*var(--ws-fs))] font-medium text-primary transition-colors hover:bg-primary/10 active:translate-y-px disabled:cursor-default disabled:opacity-50";

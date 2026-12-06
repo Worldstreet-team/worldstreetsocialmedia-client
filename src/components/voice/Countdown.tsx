@@ -56,7 +56,7 @@ export default function Countdown({
           <motion.span
             key="live"
             {...swap}
-            className="inline-block font-mono text-[calc(15px*var(--ws-fs))] font-bold tracking-[0.08em] text-gold"
+            className="inline-block font-mono text-[calc(15px*var(--ws-fs))] font-semibold tracking-[0.08em] text-gold"
           >
             STARTING…
           </motion.span>
@@ -65,21 +65,21 @@ export default function Countdown({
             {cells.map((cell, i) => (
               <span key={cell.label} className="flex items-start gap-1.5">
                 {i > 0 && (
-                  <span className="pt-0.5 font-mono text-[calc(22px*var(--ws-fs))] font-bold leading-none text-[#fafaf9]/35">
+                  <span className="pt-0.5 font-mono text-[calc(22px*var(--ws-fs))] font-semibold leading-none text-[#fafaf9]/35">
                     :
                   </span>
                 )}
                 <span className="flex flex-col items-center">
                   {/* The digits roll inside the cell: clipped, so the plate
                       itself never moves. */}
-                  <span className="relative overflow-hidden rounded-lg bg-[#0c0a09]/55 px-2 py-1 font-mono text-[calc(24px*var(--ws-fs))] font-bold leading-none tracking-tight text-[#fafaf9] tabular-nums">
+                  <span className="relative overflow-hidden rounded-lg bg-[#0c0a09]/55 px-2 py-1 font-mono text-[calc(24px*var(--ws-fs))] font-semibold leading-none tracking-tight text-[#fafaf9] tabular-nums">
                     <AnimatePresence mode="popLayout" initial={false}>
                       <motion.span key={cell.v} {...swap} className="inline-block">
                         {String(cell.v).padStart(2, "0")}
                       </motion.span>
                     </AnimatePresence>
                   </span>
-                  <span className="mt-1 font-sans text-[calc(8.5px*var(--ws-fs))] font-bold uppercase tracking-[0.14em] text-[#fafaf9]/55">
+                  <span className="mt-1 font-sans text-[calc(9px*var(--ws-fs))] font-medium uppercase tracking-[0.12em] text-[#fafaf9]/55">
                     {cell.label}
                   </span>
                 </span>

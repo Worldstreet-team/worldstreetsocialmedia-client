@@ -1,7 +1,7 @@
 "use client";
 
+import { HeaderIconButton, PhoneBar } from "@/components/layout/MobileHeader";
 import { UserBadges } from "@/components/ui/UserBadges";
-import { useBackWithFallback } from "@/lib/nav";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -150,6 +150,7 @@ import {
 	Bell as PhBell,
 	BellSlash as PhBellSlash,
 	CaretDown as PhCaretDown,
+	Check as PhCheck,
 	Flag as PhFlag,
 	Hourglass as PhHourglass,
 	MagnifyingGlass as PhMagnifyingGlass,
@@ -163,7 +164,7 @@ import {
 } from "@phosphor-icons/react";
 import { MenuDivider, MenuItem, Popover, useAnchoredMenu } from "@/components/messages/ThreadHeaderMenus";
 import { RailFace } from "@/components/messages/RailFace";
-import { SidebarSimple as PhSidebarSimple } from "@phosphor-icons/react";
+import { FunnelSimple as PhFunnelSimple, SidebarSimple as PhSidebarSimple } from "@phosphor-icons/react";
 import ReportSheet from "@/components/safety/ReportSheet";
 import ConfirmModal from "@/components/ui/ConfirmModal";
 import { HaloChip, HaloChips } from "@/components/ui/Halo";
@@ -455,7 +456,6 @@ export const MessageBox = ({
 	const { getToken } = useAuth();
 	const { isConnected } = useRealtime();
 	const router = useRouter();
-	const goBack = useBackWithFallback();
 
 	const [myProfileId, setMyProfileId] = useState<string | null>(null);
 	const conversationsRef = useRef<Conversation[]>([]);
@@ -924,6 +924,17 @@ export const MessageBox = ({
 	const scopeOpen =
 		searchFocused || searchQuery.trim().length > 0 || kindFilter !== "all";
 	const [fabOpen, setFabOpen] = useState(false);
+	// The phone bar's "All ▾" menu (owner 2026-12-05).
+	const [scopeMenuOpen, setScopeMenuOpen] = useState(false);
+	// The phone compose menu folds away on Escape like every other menu.
+	useEffect(() => {
+		if (!fabOpen) return;
+		const onKey = (e: KeyboardEvent) => {
+			if (e.key === "Escape") setFabOpen(false);
+		};
+		window.addEventListener("keydown", onKey);
+		return () => window.removeEventListener("keydown", onKey);
+	}, [fabOpen]);
 	const [msgSettingsOpen, setMsgSettingsOpen] = useState(false);
 	/** The thread is resting on its newest message (drives the phone switcher). */
 	const [threadAtBottom, setThreadAtBottom] = useState(true);
@@ -3176,6 +3187,15 @@ export const MessageBox = ({
 					railMode ? "md:w-[84px]" : "md:w-[372px]",
 				)}
 			>
+			{/* A chat is open (mobile round 2026-12-05). The bottom nav hides on
+			    /messages/<id> by pathname, but the shallow pushState that opens
+			    a chat can be written back to /messages by a server action in
+			    flight (see PostLayer's note), and the bar then sat over the
+			    composer. This rule hides it whatever the address bar says,
+			    and only while a chat is open (the bar is md:hidden anyway). */}
+			{(activeConversation || vividOpen) && (
+				<style>{"@media (max-width: 767px){[data-ws-dock]{display:none!important}}"}</style>
+			)}
 			{/* Sidebar. On a phone it stays mounted UNDER the thread pane;
 			    open/close is static (owner 2026-09-06) — no parallax slide. */}
 			<div
@@ -3194,7 +3214,11 @@ export const MessageBox = ({
 				{/* On a phone the fixed bottom nav covers the column's last 64px plus
 				    the home indicator, so the button clears it; on a desktop there
 				    is no nav to clear. */}
-				<div className="pointer-events-none absolute right-4 z-20 flex flex-col items-end gap-2 bottom-[calc(var(--ws-nav-clearance)+12px)] md:bottom-6 md:right-6">
+				{/* Phones (owner 2026-12-05, mobile round): the stack sat over
+				    the list's time and unread column, so on a phone it moves
+				    into the title row (compose + Vivid beside the gear) and the
+				    options unfold under it. Desktop keeps the FAB. */}
+				<div className="pointer-events-none absolute right-4 z-20 hidden flex-col items-end gap-2 bottom-[calc(var(--ws-nav-clearance)+12px)] md:flex md:bottom-6 md:right-6">
 					{/* animate-rise is switched off once the intro has played, so
 					    these used to appear with no motion and had no exit. They
 					    unfold from the FAB's corner and leave as one piece. */}
@@ -3282,77 +3306,132 @@ export const MessageBox = ({
 					className={clsx(
 						// One flat column (owner 2026-10-16, the final-picks inbox):
 						// no card grounds, the page itself is the surface.
-						"shrink-0 px-4 pb-2 pt-4",
+						"relative shrink-0 px-4 pb-2 md:pt-1",
 					)}
 				>
-					<div className="mb-3 flex items-center gap-2">
-						{/* Phones only. On desktop the inbox sits inside the app
-						    shell with the rail right there; on a phone it fills
-						    the screen, and without this the only way out was the
-						    browser's own back gesture. */}
-						<button
-							type="button"
-							onClick={() => goBack("/")}
-							aria-label={t("common.back")}
-							className="-ml-2 flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-pill text-muted transition-colors hover:bg-primary/5 hover:text-primary md:hidden"
-						>
-							<ArrowLeft className="h-5 w-5" />
-						</button>
-						<h1 className="font-display text-[calc(20px*var(--ws-fs))] font-semibold leading-6 tracking-[-0.01em] text-primary">
+					{/* Phones (owner 2026-12-06, X Chat exactly): your picture
+					    (the app drawer, which is also the way out), "Messages"
+					    centred with a small unread count, then settings and
+					    New message as bare glyphs. The list's scope ("All ▾")
+					    moved into the search field below. Vivid stays in the
+					    New message menu. */}
+					<PhoneBar
+						// The inbox column carries 8px of its own padding (p-2),
+						// so the bar reaches past both it and this block's px-4.
+						className="-mx-6 -mt-2"
+						title={
+							<span className="inline-flex items-center gap-1.5">
+								{t("nav.messages")}
+								<UnreadCount n={totalUnread} />
+							</span>
+						}
+						right={
+							<>
+								<HeaderIconButton onClick={() => setMsgSettingsOpen(true)} label="Message settings">
+									<RiSettings3Line size={20} />
+								</HeaderIconButton>
+								<HeaderIconButton
+									onClick={() => setFabOpen((v) => !v)}
+									aria-expanded={fabOpen}
+									aria-haspopup="menu"
+									label={t("messages.newChat")}
+								>
+									{fabOpen ? <RiCloseLine size={21} /> : <RiChatNewLine size={20} />}
+								</HeaderIconButton>
+							</>
+						}
+					/>
+					{/* Desktop (owner 2026-12-06, X's chat column): a 53px row,
+					    the title at the left of the narrow inbox column (a
+					    centred title fights the 372px column and the rail
+					    fold), bare glyphs on the right. */}
+					<div className="mb-1 hidden h-[53px] items-center gap-2 md:flex">
+						<h1 className="font-display text-[calc(20px*var(--ws-fs))] font-bold leading-7 tracking-[-0.01em] text-primary">
 							{t("nav.messages")}
 						</h1>
-						{/* Same grammar as ui/Badge: a count that ARRIVES pops, and the
-						    digits roll, because other people's messages move them. */}
-						<AnimatePresence initial={false}>
-							{totalUnread > 0 && (
-								<motion.span
-									key="unread"
-									{...pop}
-									className="flex h-5 min-w-5 items-center justify-center overflow-hidden rounded-pill bg-brand px-1.5 font-sans text-[calc(11px*var(--ws-fs))] font-bold tabular-nums text-brand-on"
-								>
-									<span className="relative inline-flex">
-										<AnimatePresence mode="popLayout" initial={false}>
-											<motion.span
-												key={totalUnread}
-												{...swap}
-												className="inline-block"
-											>
-												{totalUnread}
-											</motion.span>
-										</AnimatePresence>
-									</span>
-								</motion.span>
-							)}
-						</AnimatePresence>
+						<UnreadCount n={totalUnread} />
 						{/* Message settings, where the messages are (owner
-						    2026-09-22). Hard right of the title, a 40px target. */}
-						<motion.button
-							type="button"
-							{...press}
+						    2026-09-22). */}
+						<HeaderIconButton
 							onClick={() => setMsgSettingsOpen(true)}
-							aria-label="Message settings"
-							className="-mr-2 ml-auto flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-pill text-muted transition-colors hover:bg-primary/5 hover:text-primary"
+							label="Message settings"
+							className="ml-auto hover:bg-primary/10"
 						>
-							<RiSettings3Line size={19} />
-						</motion.button>
+							<RiSettings3Line size={20} />
+						</HeaderIconButton>
 						{/* Pinned open beside a chat: fold back into the rail. */}
 						{activeConversation && (
-							<motion.button
-								type="button"
-								{...press}
+							<HeaderIconButton
 								onClick={() => setInboxPinned(false)}
-								aria-label="Collapse to faces"
-								title="Collapse to faces"
-								className="-mr-2 hidden h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-pill text-muted transition-colors hover:bg-primary/5 hover:text-primary md:flex"
+								label="Collapse to faces"
+								className="hover:bg-primary/10"
 							>
-								<PhSidebarSimple size={19} />
-							</motion.button>
+								<PhSidebarSimple size={20} />
+							</HeaderIconButton>
 						)}
 					</div>
-					<div className="relative">
+					<AnimatePresence>
+						{fabOpen && (
+							<>
+								<button
+									key="fab-scrim"
+									type="button"
+									aria-label={t("common.close")}
+									onClick={() => setFabOpen(false)}
+									className="fixed inset-0 z-20 cursor-default md:hidden"
+								/>
+								<motion.div
+									key="fab-options-phone"
+									{...menuStagger("top-right")}
+									className="absolute right-4 top-[54px] z-30 flex min-w-[200px] flex-col rounded-2xl bg-surface p-1.5 shadow-pop ring-1 ring-inset ring-hairline md:hidden"
+								>
+									<motion.button
+										variants={staggerItem}
+										type="button"
+										onClick={() => {
+											setFabOpen(false);
+											openVivid();
+										}}
+										className="flex h-11 w-full cursor-pointer items-center gap-3 rounded-[10px] px-3 text-left font-sans text-[calc(14px*var(--ws-fs))] font-medium text-primary transition-colors hover:bg-primary/5"
+									>
+										<VividOrb size={18} speed={0.7} />
+										{t("messages.askVivid")}
+									</motion.button>
+									<motion.button
+										variants={staggerItem}
+										type="button"
+										onClick={() => {
+											setFabOpen(false);
+											setShowNewConversationModal(true);
+										}}
+										className="flex h-11 w-full cursor-pointer items-center gap-3 rounded-[10px] px-3 text-left font-sans text-[calc(14px*var(--ws-fs))] font-medium text-primary transition-colors hover:bg-primary/5"
+									>
+										<RiChatNewLine size={18} />
+										{t("messages.newChat")}
+									</motion.button>
+									<motion.button
+										variants={staggerItem}
+										type="button"
+										onClick={() => {
+											setFabOpen(false);
+											setShowGroupCreate(true);
+										}}
+										className="flex h-11 w-full cursor-pointer items-center gap-3 rounded-[10px] px-3 text-left font-sans text-[calc(14px*var(--ws-fs))] font-medium text-primary transition-colors hover:bg-primary/5"
+									>
+										<RiGroupLine size={18} />
+										{t("messages.newGroup")}
+									</motion.button>
+								</motion.div>
+							</>
+						)}
+					</AnimatePresence>
+					{/* Raised (and only while the scope menu is open, so the
+					    field never sits over the masthead's own menus): the
+					    faces row after it paints later and covered the menu. */}
+					<div className={clsx("relative", scopeMenuOpen && "z-30")}>
               <RiSearchLine
                 size={16}
-                className="absolute left-3 top-1/2 -translate-y-1/2 text-subtle"
+                className="pointer-events-none absolute left-3.5 top-1/2 size-[18px] -translate-y-1/2 text-muted md:left-4 md:size-4"
               />
 						<input
 							type="text"
@@ -3365,8 +3444,72 @@ export const MessageBox = ({
 							// text-base below sm stops iOS zooming the pane on focus.
 							// Same faint white wash as the control pills and the
 							// active chat chip — one fill across the header.
-							className="h-10 w-full rounded-pill bg-primary/5 pl-10 pr-4 text-base text-primary outline-none transition-colors placeholder:text-subtle focus:bg-primary/10 sm:text-[calc(14px*var(--ws-fs))]"
+							// DS search field: the field wash and its hairline, the
+							// gold focus border and halo.
+							// 40px on a phone (owner 2026-12-05: phone fields were too big).
+							className="h-10 md:h-11 w-full rounded-pill border border-[color:var(--cx-field-border)] bg-[var(--cx-field)] pl-10 pr-11 md:pl-11 md:pr-4 text-base text-primary outline-none transition-[border-color,box-shadow,background-color] placeholder:text-muted hover:bg-[var(--cx-field-hover)] focus:border-[color:var(--cx-focus-border)] focus:[box-shadow:var(--cx-focus-halo)] sm:text-[calc(14px*var(--ws-fs))]"
 						/>
+						{/* Phones: the list's scope (All / People / Groups /
+						    Unread), the same `kindFilter` the chips drive, as a
+						    bare glyph at the end of the field instead of a pill in
+						    the header (owner 2026-12-06, X Chat). A dot marks a
+						    scope other than All. */}
+						<div className="absolute right-1 top-1/2 -translate-y-1/2 md:hidden">
+							<button
+								type="button"
+								onClick={() => setScopeMenuOpen((v) => !v)}
+								aria-haspopup="menu"
+								aria-expanded={scopeMenuOpen}
+								aria-label={`${t("header.chatFilter")}: ${t(`messages.${kindFilter}`)}`}
+								title={t("header.chatFilter")}
+								className="relative flex size-8 cursor-pointer items-center justify-center rounded-pill text-muted transition-colors active:bg-primary/10"
+							>
+								<PhFunnelSimple size={18} />
+								{kindFilter !== "all" && (
+									<span aria-hidden className="absolute right-1 top-1 size-2 rounded-pill bg-brand" />
+								)}
+							</button>
+							<AnimatePresence>
+								{scopeMenuOpen && (
+									<>
+										<button
+											key="scope-scrim"
+											type="button"
+											aria-label={t("common.close")}
+											onClick={() => setScopeMenuOpen(false)}
+											className="fixed inset-0 z-20 cursor-default"
+										/>
+										<motion.div
+											key="scope-menu"
+											role="menu"
+											{...menuStagger("top-right")}
+											className="absolute right-0 top-[calc(100%+6px)] z-30 flex min-w-[168px] flex-col rounded-2xl bg-surface p-1.5 shadow-pop ring-1 ring-inset ring-hairline"
+										>
+											{(["all", "people", "groups", "unread"] as const).map((key) => (
+												<motion.button
+													key={key}
+													variants={staggerItem}
+													type="button"
+													role="menuitemradio"
+													aria-checked={kindFilter === key}
+													onClick={() => {
+														setKindFilter(key);
+														setScopeMenuOpen(false);
+													}}
+													className={clsx(
+														"flex h-10 w-full cursor-pointer items-center justify-between gap-3 rounded-[10px] px-3 text-left font-sans text-[calc(14px*var(--ws-fs))] text-primary transition-colors hover:bg-primary/5",
+														kindFilter === key ? "font-semibold" : "font-medium",
+													)}
+												>
+													{t(`messages.${key}`)}
+													{kindFilter === key && <PhCheck size={16} weight="bold" className="text-gold" />}
+												</motion.button>
+											))}
+										</motion.div>
+									</>
+								)}
+							</AnimatePresence>
+						</div>
 					</div>
 					{/* The scope of the list, offered at the one moment a person
 					    is narrowing something and folded away the rest of the
@@ -3397,8 +3540,10 @@ export const MessageBox = ({
 												onClick={() => setKindFilter(key)}
 												aria-pressed={on}
 												className={clsx(
-													"relative flex h-8 shrink-0 cursor-pointer items-center rounded-pill px-3 font-sans text-[calc(12.5px*var(--ws-fs))] font-semibold transition-colors",
-													on ? "text-primary" : "text-muted hover:text-primary",
+													// Figma Inbox Filter Chip: hairline pills, the
+													// chosen one a solid ink fill with page ink.
+													"relative flex h-9 shrink-0 cursor-pointer items-center rounded-pill px-3.5 font-sans text-[calc(13px*var(--ws-fs))] font-medium ring-1 ring-inset transition-colors",
+													on ? "text-page ring-transparent" : "bg-primary/5 text-primary/85 ring-hairline hover:bg-primary/10 hover:text-primary",
 												)}
 											>
 												{on && (
@@ -3407,7 +3552,7 @@ export const MessageBox = ({
 														layoutId="inbox-scope-thumb"
 														layoutDependency={kindFilter}
 														transition={thumbSpring}
-														className="absolute inset-0 rounded-pill bg-primary/10"
+														className="absolute inset-0 rounded-pill bg-primary"
 													/>
 												)}
 												<span className="relative">{label}</span>
@@ -3423,7 +3568,7 @@ export const MessageBox = ({
 					    Hidden while searching or on a shelf, where it would only
 					    repeat the list. */}
 					{inboxTab === "primary" && !scopeOpen && inboxConversations.length >= 3 && (
-						<div className="-mx-1 mt-3 flex gap-3 overflow-x-auto px-1 pb-0.5 [scrollbar-width:none] md:hidden [&::-webkit-scrollbar]:hidden">
+						<div className="-mx-1 mt-2.5 flex justify-between gap-1 overflow-x-auto px-1 py-0.5 [scrollbar-width:none] md:hidden [&::-webkit-scrollbar]:hidden">
 							{inboxConversations.slice(0, 6).map((c) => {
 								const id = conversationIdentity(c as never);
 								const hot = c.unreadCount > 0;
@@ -3432,7 +3577,7 @@ export const MessageBox = ({
 										key={c._id}
 										type="button"
 										onClick={() => openFromRail(c)}
-										className="flex w-[52px] shrink-0 cursor-pointer flex-col items-center gap-1"
+										className="flex w-12 shrink-0 cursor-pointer flex-col items-center gap-1"
 									>
 										<span
 											className={clsx(
@@ -3524,10 +3669,10 @@ export const MessageBox = ({
 										type="button"
 										{...press}
 										onClick={() => setInboxTab("requests")}
-										className="flex h-10 min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-pill bg-primary/[0.06] pl-3.5 pr-2 text-left transition-colors hover:bg-primary/[0.1]"
+										className="flex h-10 min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-pill bg-primary/5 pl-3.5 pr-2 text-left ring-1 ring-inset ring-hairline transition-colors hover:bg-primary/10"
 									>
 										<Tray size={16} className="shrink-0 text-primary" />
-										<span className="min-w-0 flex-1 truncate font-sans text-[calc(13.5px*var(--ws-fs))] font-semibold text-primary">
+										<span className="min-w-0 flex-1 truncate font-sans text-[calc(13.5px*var(--ws-fs))] font-medium text-primary">
 											{t("messages.requests")}
 										</span>
 										{requestConversations.length + askingTotal > 0 ? (
@@ -3542,10 +3687,10 @@ export const MessageBox = ({
 										type="button"
 										{...press}
 										onClick={() => setInboxTab("archived")}
-										className="flex h-10 min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-pill bg-primary/[0.06] pl-3.5 pr-3.5 text-left transition-colors hover:bg-primary/[0.1]"
+										className="flex h-10 min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-pill bg-primary/5 pl-3.5 pr-3.5 text-left ring-1 ring-inset ring-hairline transition-colors hover:bg-primary/10"
 									>
 										<Archive size={16} className="shrink-0 text-primary" />
-										<span className="min-w-0 flex-1 truncate font-sans text-[calc(13.5px*var(--ws-fs))] font-semibold text-primary">
+										<span className="min-w-0 flex-1 truncate font-sans text-[calc(13.5px*var(--ws-fs))] font-medium text-primary">
 											{t("messages.archived")}
 										</span>
 										<span className="shrink-0 font-sans text-[calc(12px*var(--ws-fs))] tabular-nums text-subtle">
@@ -3714,7 +3859,7 @@ export const MessageBox = ({
 							}}
 							aria-label={`${requestConversations.length} message requests`}
 							title="Requests"
-							className="relative flex h-14 w-14 cursor-pointer items-center justify-center rounded-[18px] bg-primary/5 text-muted transition-colors hover:bg-primary/10 hover:text-primary"
+							className="relative flex h-14 w-14 cursor-pointer items-center justify-center rounded-xl bg-primary/5 text-muted transition-colors hover:bg-primary/10 hover:text-primary"
 						>
 							<Tray size={20} />
 							<span className="absolute right-1 top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-pill bg-brand px-1 font-sans text-[10.5px] font-bold text-brand-on">
@@ -3797,7 +3942,7 @@ export const MessageBox = ({
 									closeThreadShallow();
 								}}
 								aria-label="Back to conversations"
-								className="md:hidden h-11 w-11 shrink-0 flex items-center justify-center rounded-pill text-muted hover:text-primary hover:bg-primary/5 transition-colors"
+								className="md:hidden h-10 w-10 shrink-0 flex items-center justify-center rounded-pill bg-primary/5 ring-1 ring-inset ring-hairline text-primary hover:bg-primary/10 transition-colors"
 							>
 								<ArrowLeft className="w-5 h-5" />
 							</button>
@@ -3826,7 +3971,7 @@ export const MessageBox = ({
 										)}
 									</span>
 									<div className="min-w-0">
-										<h2 className="truncate font-semibold leading-tight text-[calc(17px*var(--ws-fs))]">
+										<h2 className="truncate font-semibold leading-tight text-[calc(16px*var(--ws-fs))]">
 											{headerIdentity.title}
 										</h2>
 										{/* Keyed by STATE, not by text: the line rolls when typing
@@ -3885,7 +4030,7 @@ export const MessageBox = ({
 									</AnimatePresence>
 								</span>
 								<div className="min-w-0">
-									<h2 className="flex items-center gap-1 font-semibold text-[calc(17px*var(--ws-fs))] truncate">
+									<h2 className="flex items-center gap-1 font-semibold leading-tight text-[calc(16px*var(--ws-fs))] truncate">
 										<span className="min-w-0 truncate">
 											{activeConversation.otherParticipant?.firstName}{" "}
 											{activeConversation.otherParticipant?.lastName}
@@ -3940,7 +4085,7 @@ export const MessageBox = ({
 											<motion.p
 												key="online"
 												{...swap}
-												className="truncate font-sans text-[calc(13px*var(--ws-fs))] leading-tight text-muted"
+												className="truncate font-sans text-[calc(13px*var(--ws-fs))] leading-tight text-success"
 											>
 												Online
 											</motion.p>
@@ -3976,7 +4121,7 @@ export const MessageBox = ({
 					{/* Title header actions (owner pick 2026-10-07): one labelled Call
 					    that opens Voice and Video, search, and an overflow menu. A
 					    phone keeps Call and the overflow, which opens the More sheet. */}
-					<div className="flex shrink-0 items-center gap-1">
+					<div className="flex shrink-0 items-center gap-1.5 md:gap-2">
 						{unreadElsewhere > 0 && !threadAtBottom && (
 							<button
 								type="button"
@@ -3997,15 +4142,16 @@ export const MessageBox = ({
 							// Ghost buttons split by hairlines, no fills or borders
 							// (owner 2026-10-16). The brand stays on the glyph.
 							className={clsx(
-								"flex h-10 cursor-pointer items-center gap-1.5 rounded-pill px-3 font-sans text-[calc(13.5px*var(--ws-fs))] font-semibold text-primary transition-colors hover:bg-primary/[0.07]",
-								callMenu.open && "bg-primary/[0.08]",
+								// WorldStreet Chat Icon Button language (Figma): a wash
+								// pill with a hairline ring; the brand stays on the glyph.
+								"flex h-10 cursor-pointer items-center gap-1.5 rounded-pill bg-primary/5 px-3.5 font-sans text-[calc(13.5px*var(--ws-fs))] font-medium text-primary ring-1 ring-inset ring-hairline transition-colors hover:bg-primary/10",
+								callMenu.open && "bg-primary/10",
 							)}
 						>
 							<Phone className="h-4 w-4 text-brand" strokeWidth={2.4} />
 							Call
 							<PhCaretDown size={12} weight="bold" className={clsx("text-subtle transition-transform", callMenu.open && "rotate-180")} />
 						</motion.button>
-						<span aria-hidden className="hidden h-5 w-px bg-primary/15 md:block" />
 						<span className="hidden md:inline-flex">
 						<GlassTip label="Search in chat">
 						<motion.button
@@ -4013,13 +4159,12 @@ export const MessageBox = ({
 							type="button"
 							onClick={() => setSearchOpen(true)}
 							aria-label="Search this chat"
-							className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-pill text-primary transition-colors hover:bg-primary/[0.07]"
+							className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-pill bg-primary/5 text-primary ring-1 ring-inset ring-hairline transition-colors hover:bg-primary/10"
 						>
-							<RiSearchLine size={18} />
+							<RiSearchLine size={19} />
 						</motion.button>
 						</GlassTip>
 						</span>
-						<span aria-hidden className="h-5 w-px bg-primary/15" />
 						<motion.button
 							ref={moreMenu.ref}
 							{...press}
@@ -4029,11 +4174,11 @@ export const MessageBox = ({
 							aria-haspopup="menu"
 							aria-expanded={moreMenu.open}
 							className={clsx(
-								"flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-pill text-primary transition-colors hover:bg-primary/[0.07]",
-								moreMenu.open && "bg-primary/[0.08]",
+								"flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-pill bg-primary/5 text-primary ring-1 ring-inset ring-hairline transition-colors hover:bg-primary/10",
+								moreMenu.open && "bg-primary/10",
 							)}
 						>
-							<RiMore2Fill size={18} />
+							<RiMore2Fill size={19} />
 						</motion.button>
 					</div>
 					</div>
@@ -4289,7 +4434,7 @@ export const MessageBox = ({
 					    be squeezed out, and it sits on the iOS home indicator. */}
 					<div
 						className={clsx(
-							"relative z-10 shrink-0 px-3 pb-safe pt-2 sm:px-4 md:mx-auto md:w-full md:max-w-[44rem]",
+							"relative z-10 shrink-0 px-3 pb-safe pt-2 sm:px-4 md:mx-auto md:w-full md:max-w-[60rem] lg:px-8",
 							// No band of page colour behind this any more: every bar in
 							// the zone carries the theme's own near-opaque chrome fill.
 							hasPicture && "pb-3",
@@ -4499,7 +4644,7 @@ export const MessageBox = ({
 												? `Caption for item ${attachments.findIndex((a) => a.id === selectedAtt.id) + 1} of ${attachments.length}`
 												: "Add a caption…"
 										}
-										className="mt-2 w-full rounded-[7px] bg-transparent px-1.5 py-1 font-sans text-[calc(13px*var(--ws-fs))] text-primary outline-none placeholder:text-subtle"
+										className="mt-2 w-full rounded-[7px] bg-transparent px-1.5 py-1 font-sans text-[length:max(16px,calc(13px*var(--ws-fs)))] md:text-[calc(13px*var(--ws-fs))] text-primary outline-none placeholder:text-subtle"
 									/>
 								)}
 							</motion.div>
@@ -5004,7 +5149,7 @@ export const MessageBox = ({
 								    and would snap on at the end. */}
 								<motion.div
 									{...fade}
-									className="absolute inset-0 bg-[#04060a]/45 backdrop-blur-[6px]"
+									className="absolute inset-0 bg-scrim/50 backdrop-blur-[6px]"
 								/>
 								{msgMenu.lift && (
 									// No entrance of its own. It sits exactly on the bubble
@@ -5078,7 +5223,7 @@ export const MessageBox = ({
 									<motion.div
 										role="menu"
 										{...actionMenu}
-										className="w-[230px] overflow-hidden rounded-[22px] bg-raised/75 [html[data-ws-theme=platform-light]_&]:bg-surface/90 shadow-pop backdrop-blur-2xl backdrop-saturate-150"
+										className="w-[230px] overflow-hidden rounded-2xl ring-1 ring-inset ring-hairline bg-raised/75 [html[data-ws-theme=platform-light]_&]:bg-surface/90 shadow-pop backdrop-blur-2xl backdrop-saturate-150"
 										onClick={(e) => e.stopPropagation()}
 									>
 										{/* The picker used to snap 320px open and shove the
@@ -5122,7 +5267,7 @@ export const MessageBox = ({
 													setReplyTarget(msgMenu.message);
 													setMsgMenu(null);
 												}}
-												className="flex h-11 w-full cursor-pointer items-center gap-3 rounded-pill px-3 text-left font-sans text-[calc(14px*var(--ws-fs))] font-medium text-primary transition-colors hover:bg-primary/[0.06]"
+												className="flex h-11 w-full cursor-pointer items-center gap-3 rounded-[10px] px-3 text-left font-sans text-[calc(14px*var(--ws-fs))] font-medium text-primary transition-colors hover:bg-primary/[0.06]"
 											>
 												<RiReplyLine size={16} />
 												Reply
@@ -5139,7 +5284,7 @@ export const MessageBox = ({
 														setMsgMenu(null);
 														toast.success("Copied");
 													}}
-													className="flex h-11 w-full cursor-pointer items-center gap-3 rounded-pill px-3 text-left font-sans text-[calc(14px*var(--ws-fs))] font-medium text-primary transition-colors hover:bg-primary/[0.06]"
+													className="flex h-11 w-full cursor-pointer items-center gap-3 rounded-[10px] px-3 text-left font-sans text-[calc(14px*var(--ws-fs))] font-medium text-primary transition-colors hover:bg-primary/[0.06]"
 												>
 													<RiFileCopyLine size={16} />
 													Copy text
@@ -5154,7 +5299,7 @@ export const MessageBox = ({
 												const pinned = (activeConversation?.pins ?? []).includes(msgMenu.message._id);
 												const temp = msgMenu.message._id.startsWith("temp-");
 												const item =
-													"flex w-full cursor-pointer items-center gap-2.5 px-3.5 py-2.5 text-left font-sans text-[calc(13px*var(--ws-fs))] font-medium text-primary transition-colors hover:bg-primary/[0.06]";
+													"flex w-full cursor-pointer items-center gap-2.5 rounded-[10px] px-3.5 py-2.5 text-left font-sans text-[calc(13px*var(--ws-fs))] font-medium text-primary transition-colors hover:bg-primary/[0.06]";
 												const dangerItem = item.replace("text-primary", "text-danger");
 												const editable =
 													mine &&
@@ -5456,5 +5601,30 @@ function SuggestedPeople({
 				</motion.div>
 			)}
 		</div>
+	);
+}
+
+/** The inbox's unread count beside the title. Same grammar as ui/Badge: a
+ *  count that ARRIVES pops and the digits roll, because other people's
+ *  messages move them. Small on purpose (owner 2026-12-06, X Chat). */
+function UnreadCount({ n }: { n: number }) {
+	return (
+		<AnimatePresence initial={false}>
+			{n > 0 && (
+				<motion.span
+					key="unread"
+					{...pop}
+					className="flex h-[18px] min-w-[18px] items-center justify-center overflow-hidden rounded-pill bg-brand px-1.5 font-sans text-[calc(11px*var(--ws-fs))] font-bold tabular-nums text-brand-on"
+				>
+					<span className="relative inline-flex">
+						<AnimatePresence mode="popLayout" initial={false}>
+							<motion.span key={n} {...swap} className="inline-block">
+								{n}
+							</motion.span>
+						</AnimatePresence>
+					</span>
+				</motion.span>
+			)}
+		</AnimatePresence>
 	);
 }

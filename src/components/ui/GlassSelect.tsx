@@ -12,6 +12,7 @@ import {
   useState,
 } from "react";
 import { createPortal } from "react-dom";
+import { naturalHeight, useDropFollow, useStickySide } from "@/lib/dropdown-place";
 import {
   menuStagger,
   staggerItem,
@@ -78,6 +79,10 @@ export default function GlassSelect({
   useLayoutEffect(() => {
     if (open) place();
   }, [open, place]);
+  const [menuH, setMenuH] = useState(0);
+  useLayoutEffect(() => {
+    if (open && rect && menuRef.current) setMenuH(naturalHeight(menuRef.current, 0));
+  }, [open, rect]);
 
   useEffect(() => {
     if (!open) return;
@@ -98,22 +103,27 @@ export default function GlassSelect({
     };
     document.addEventListener("pointerdown", onDown, true);
     document.addEventListener("keydown", onKey, true);
-    window.addEventListener("resize", place);
-    window.addEventListener("scroll", place, true);
     return () => {
       document.removeEventListener("pointerdown", onDown, true);
       document.removeEventListener("keydown", onKey, true);
-      window.removeEventListener("resize", place);
-      window.removeEventListener("scroll", place, true);
     };
   }, [open, place]);
+  // Follows the trigger through any scroll; the side is sticky (flips only
+  // when it stops fitting); the trigger scrolled away closes the list.
+  useDropFollow(open, {
+    trigger: () => triggerRef.current,
+    panel: menuRef,
+    onMove: place,
+    onGone: () => setOpen(false),
+  });
+  const pick = useStickySide(open);
 
-  // Flip above the trigger when the menu would run off the bottom.
+  // Above the trigger when the list does not fit below and there is more
+  // room above (owner 2026-12-05, lib/dropdown-place: the real height, the
+  // room on both sides, the phone tab bar kept clear).
   const MENU_MAX = 240;
-  const below = rect ? window.innerHeight - rect.bottom : 0;
-  const flip = rect
-    ? below < Math.min(MENU_MAX, options.length * 44 + 12)
-    : false;
+  const need = Math.min(MENU_MAX, menuH || options.length * 44 + 12);
+  const flip = rect ? pick(rect, need, 6, "below", { left: rect.left, right: rect.right }) === "above" : false;
   // Unfolds from the edge that touches the trigger.
   const menuMotion = menuStagger(flip ? "bottom" : "top", LIST_PACE);
 
@@ -126,9 +136,11 @@ export default function GlassSelect({
         aria-expanded={open}
         aria-controls={listId}
         aria-label={label}
-        className="flex w-full cursor-pointer items-center gap-2 rounded-xl bg-sunken px-3.5 py-3 text-left transition-colors"
+        /* The DS field: 48px, 16px corners, the field fill and its 1px
+           border, the gold focus border + halo on keyboard focus. */
+        className="flex h-12 w-full cursor-pointer items-center gap-2.5 rounded-xl border border-[var(--cx-field-border)] bg-[var(--cx-field)] px-4 text-left transition-[background-color,border-color,box-shadow] hover:bg-[var(--cx-field-hover)] focus-visible:border-[var(--cx-focus-border)] focus-visible:shadow-[var(--cx-focus-halo)] focus-visible:outline-none"
       >
-        {icon && <span className="shrink-0 opacity-75">{icon}</span>}
+        {icon && <span className="shrink-0 text-muted">{icon}</span>}
         {/* The value rolls when it changes. The inner span truncates for
             itself: an inline-block inside a truncating parent is replaced
             whole by the ellipsis. */}
@@ -138,8 +150,8 @@ export default function GlassSelect({
               key={current?.id ?? ""}
               {...swap}
               className={clsx(
-                "block truncate font-sans text-[calc(13px*var(--ws-fs))] font-medium",
-                current ? "text-primary" : "text-subtle",
+                "block truncate font-sans text-[calc(15px*var(--ws-fs))]",
+                current ? "text-primary" : "text-muted",
               )}
             >
               {current?.label ?? placeholder ?? ""}
@@ -147,10 +159,9 @@ export default function GlassSelect({
           </AnimatePresence>
         </span>
         <CaretDown
-          size={12}
-          weight="bold"
+          size={16}
           className={clsx(
-            "shrink-0 opacity-60 transition-transform",
+            "shrink-0 text-muted transition-transform",
             open && "rotate-180",
           )}
         />
@@ -184,7 +195,7 @@ export default function GlassSelect({
                 /* Theme-following now: this menu opens inside sheets that turn
                    white in light mode, where fixed-dark creator glass read as a
                    black slab with invisible ink. */
-                className="z-toast overflow-y-auto no-scrollbar rounded-xl glass-frost backdrop-blur-2xl backdrop-saturate-150 py-1.5"
+                className="z-toast overflow-y-auto no-scrollbar rounded-xl glass-frost backdrop-blur-2xl backdrop-saturate-150 p-1.5 shadow-pop ring-1 ring-hairline"
               >
                 {options.map((option, i) => {
                   const active = option.id === value;
@@ -200,18 +211,18 @@ export default function GlassSelect({
                         setOpen(false);
                       }}
                       className={clsx(
-                        "flex w-full items-center gap-2.5 px-3.5 py-2.5 text-left transition-colors cursor-pointer",
+                        "flex min-h-11 w-full items-center gap-2.5 rounded-[10px] px-3 py-2 text-left transition-colors cursor-pointer",
                         // Theme washes: the frost behind this follows the
                         // theme, so an off-white tint vanished on paper.
                         active ? "bg-primary/10" : "hover:bg-primary/5",
                       )}
                     >
                       <span className="min-w-0 flex-1">
-                        <span className="block truncate font-sans text-[calc(13px*var(--ws-fs))] font-medium text-primary">
+                        <span className="block truncate font-sans text-[calc(15px*var(--ws-fs))] font-medium text-primary">
                           {option.label}
                         </span>
                         {option.hint && (
-                          <span className="block truncate font-sans text-[calc(11px*var(--ws-fs))] text-muted">
+                          <span className="block truncate font-sans text-[calc(13px*var(--ws-fs))] text-muted">
                             {option.hint}
                           </span>
                         )}
@@ -221,7 +232,7 @@ export default function GlassSelect({
                           variants={staggerPop}
                           className="flex shrink-0 text-gold"
                         >
-                          <Check size={13} weight="bold" />
+                          <Check size={16} weight="bold" />
                         </motion.span>
                       )}
                     </motion.button>

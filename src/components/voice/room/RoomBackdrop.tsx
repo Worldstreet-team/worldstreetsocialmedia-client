@@ -8,27 +8,20 @@ import {
 } from "@/components/voice/SpaceCard";
 
 /**
- * The room is a stage over its own art, dark in both themes, the way the
- * creator surfaces are: it sits over a picture, and a light pane over a
- * picture blows it out.
+ * The room follows the theme (owner 2026-12-05). Its root carries
+ * `.ws-room` (styles/spaces.css): in the dark it pins the night stage's
+ * values, on paper it leaves the light theme's tokens alone. The house
+ * background swaps its night and day pictures with the theme through
+ * `--ws-space-house`, so `spaceBackground()` needs nothing from here.
  *
- * The house background swaps its night and day pictures with the theme
- * (`--ws-space-house` in styles/spaces.css). The room always wants the
- * night one, so the room's root re-points that property to it, and
- * `spaceBackground()` keeps working unchanged underneath. Same file the
- * `:root` default names; keep the two together.
- */
-export const ROOM_HOUSE_NIGHT =
-  'url("/images/spaces/house-dark.webp") center / cover no-repeat #0c0f16';
-
-/**
  * The art, blurred into colour and light, under a deep veil, so the stage
  * reads as one place and the ink on it holds on any photo. A CSS filter on
  * a painted layer, not a backdrop-filter: it is the ground, and the menus
  * that float over it keep the stack's one backdrop blur.
  *
- * A photo can be anything, so it gets the deepest veil; a legacy swatch is
- * already a dark mesh; the house picture is lit for the night and shows a
+ * The veil is the page colour (night ink-black, day paper), at a strength
+ * per kind of art (`--ws-room-veil-*`): a photo can be anything, so it
+ * gets the deepest; the house picture is lit for its mode and shows a
  * little more of itself.
  */
 export function RoomBackdrop({
@@ -40,7 +33,7 @@ export function RoomBackdrop({
   return (
     <div
       aria-hidden
-      className="pointer-events-none absolute inset-0 overflow-hidden bg-[#05070a]"
+      className="pointer-events-none absolute inset-0 overflow-hidden bg-page"
     >
       {/* Past the edges: a blur samples beyond its own box and would leave
           a soft dark rim otherwise. */}
@@ -52,14 +45,10 @@ export function RoomBackdrop({
         style={{ background: spaceBackground(row) }}
       />
       <div
-        className={clsx(
-          "absolute inset-0",
-          kind === "photo"
-            ? "bg-[#05070a]/86"
-            : kind === "swatch"
-              ? "bg-[#05070a]/80"
-              : "bg-[#05070a]/72",
-        )}
+        className="absolute inset-0"
+        style={{
+          background: `color-mix(in srgb, var(--ws-bg-page) var(--ws-room-veil-${kind}), transparent)`,
+        }}
       />
     </div>
   );

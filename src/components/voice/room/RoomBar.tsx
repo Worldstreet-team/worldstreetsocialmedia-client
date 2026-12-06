@@ -3,12 +3,12 @@
 import {
   ChatCircle,
   CircleNotch,
-  HandPalm,
   Microphone,
   MicrophoneSlash,
   SignOut,
   Smiley,
   StopCircle,
+  X,
 } from "@phosphor-icons/react";
 import clsx from "clsx";
 import { AnimatePresence, motion } from "framer-motion";
@@ -29,9 +29,15 @@ function LiveFor({ since }: { since: number }) {
 }
 
 /**
- * One control in the bar. On a phone it is a tile with the label under the
- * glyph, five across; from `sm` it is a pill with the label beside it.
- * Either way the target is at least 44px tall.
+ * One control in the bar. On a phone it is a 48px round key with the glyph
+ * only (owner 2026-12-05: "On mobile remove the texts, leave only the
+ * icons"); the name rides on aria-label and the title tooltip. From `sm` it
+ * is a pill with the label beside the glyph. `lead` is the mic control
+ * (Request mic, Requested, Mute, Unmute): it keeps the filled key on a
+ * phone, so the one thing a listener comes to the bar for still reads as
+ * the primary control (owner 2026-12-05: "I can't find where to request for
+ * mic"). `corner` is a small mark on the key's shoulder, phone only (the
+ * Requested state's cross; the pill spells it out from `sm`).
  */
 function BarButton({
   icon,
@@ -42,51 +48,79 @@ function BarButton({
   disabled,
   badge,
   haspopup,
+  lead,
+  ariaLabel,
+  corner,
 }: {
   icon: ReactNode;
   label: ReactNode;
+  lead?: boolean;
+  ariaLabel?: string;
   onClick: () => void;
-  tone?: "ghost" | "on" | "white" | "leave" | "end";
+  tone?: "ghost" | "on" | "white" | "requested" | "leave" | "end";
   /** Toggle state for a button whose label does not change with it. */
   pressed?: boolean;
   disabled?: boolean;
   badge?: number;
   haspopup?: boolean;
+  corner?: ReactNode;
 }) {
+  const name = ariaLabel ?? (typeof label === "string" ? label : undefined);
   return (
     <motion.button
       {...press}
       type="button"
       onClick={onClick}
       disabled={disabled}
+      aria-label={name}
+      title={name}
+      data-lead={lead ? "" : undefined}
       aria-pressed={haspopup ? undefined : pressed}
       aria-haspopup={haspopup ? "menu" : undefined}
       aria-expanded={haspopup ? pressed : undefined}
       className={clsx(
-        "relative flex min-w-0 flex-1 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl px-1 py-1.5 font-sans text-[calc(11.5px*var(--ws-fs))] font-semibold transition-colors sm:h-12 sm:flex-none sm:flex-row sm:gap-2 sm:rounded-pill sm:px-5 sm:py-0 sm:text-[calc(14.5px*var(--ws-fs))]",
+        "relative flex size-12 shrink-0 cursor-pointer items-center justify-center rounded-pill font-sans font-semibold transition-colors",
+        "sm:size-auto sm:h-12 sm:flex-none sm:gap-2 sm:px-5 sm:text-[calc(14.5px*var(--ws-fs))]",
         "disabled:cursor-not-allowed disabled:opacity-40",
-        tone === "ghost" && "text-primary hover:bg-primary/[0.08]",
+        tone === "ghost" &&
+          "bg-primary/[0.08] text-primary hover:bg-primary/[0.12] sm:bg-transparent sm:hover:bg-primary/[0.08]",
         tone === "on" && "bg-primary/[0.12] text-primary",
-        tone === "white" && "bg-[#eef2f6] text-[#05070a] hover:bg-white",
-        tone === "leave" && "bg-danger/20 text-[#ff8f8f] hover:bg-danger/30",
+        tone === "white" && "bg-primary text-page hover:bg-(--ws-room-key-hover)",
+        // Requested: the filled key goes hollow on a phone, so the state
+        // change reads at a glance; the pill keeps the pressed wash.
+        tone === "requested" &&
+          "text-primary ring-[1.5px] ring-inset ring-primary/60 sm:bg-primary/[0.12] sm:ring-0",
+        tone === "leave" && "bg-danger/20 text-(--ws-room-leave) hover:bg-danger/30",
         tone === "end" && "bg-danger text-white hover:bg-danger/90",
       )}
     >
-      <span className="relative flex size-6 items-center justify-center sm:size-5">
+      <span className="relative flex size-6 shrink-0 items-center justify-center sm:size-5">
         {icon}
         <AnimatePresence>
           {badge !== undefined && badge > 0 && (
             <motion.span
               key="badge"
               {...pop}
-              className="absolute -right-2.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-pill bg-[#eef2f6] px-1 font-sans text-[calc(9.5px*var(--ws-fs))] font-bold text-[#05070a] tabular-nums"
+              className="absolute -right-2.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-pill bg-primary px-1 font-sans text-[calc(9.5px*var(--ws-fs))] font-semibold text-page tabular-nums"
             >
               {badge > 9 ? "9+" : badge}
             </motion.span>
           )}
         </AnimatePresence>
       </span>
-      <span className="max-w-full truncate">{label}</span>
+      <AnimatePresence>
+        {corner && (
+          <motion.span
+            key="corner"
+            {...pop}
+            aria-hidden
+            className="absolute -right-0.5 -top-0.5 flex size-[18px] items-center justify-center rounded-pill bg-primary text-page shadow-card sm:hidden"
+          >
+            {corner}
+          </motion.span>
+        )}
+      </AnimatePresence>
+      <span className="hidden max-w-full truncate sm:inline">{label}</span>
     </motion.button>
   );
 }
@@ -95,9 +129,11 @@ function BarButton({
  * The bar along the foot of the room: you, what your mic is doing, and the
  * five things you can do. The left side says the truth about your audio
  * (on air with the time and your own level, muted, listening, reconnecting,
- * dropped with a Rejoin); the right side is Raise, React, Chat, Mute and
- * Leave, each shown only when it means something for you: the audience
- * asks for the mic, the stage has one.
+ * dropped with a Rejoin); the right side is the mic control first, then
+ * React, Chat and Leave. The mic control is whatever the mic means for you:
+ * the audience gets Request mic (the raise-hand request,
+ * `POST /spaces/:id/request-speak`, which tells the host), then Requested
+ * with a cross to take it back; the stage gets Mute / Unmute.
  */
 export function RoomBar({
   avatar,
@@ -198,18 +234,47 @@ export function RoomBar({
   } else {
     title = tf("voice.youreListening", "You're listening");
     sub = hand
-      ? tf("voice.handIsUp", "Your hand is up. The host can see it.")
+      ? tf("voice.micRequestedHint", "The host can see your request")
       : canRaise
-        ? tf("voice.raiseToSpeak", "Raise your hand to ask to speak")
+        ? tf("voice.requestMicHint", "Request the mic to ask to speak")
         : null;
   }
 
   const iconSize = 20;
 
+  // The stage's mic, led with in the bar like a listener's request.
+  const micButton = (
+          <BarButton
+            lead
+            icon={
+              // Keyed, no exit: the new glyph lands at once. A mic state
+              // must never wait on the old one leaving.
+              <motion.span
+                key={muted ? "off" : "on"}
+                initial={pop.initial}
+                animate={pop.animate}
+                className="flex"
+              >
+                {muted ? (
+                  <MicrophoneSlash size={iconSize} weight="bold" />
+                ) : (
+                  <Microphone size={iconSize} weight="fill" />
+                )}
+              </motion.span>
+            }
+            label={
+              muted ? tf("voice.unmute", "Unmute") : tf("voice.mute", "Mute")
+            }
+            onClick={() => void toggleMute()}
+            disabled={state !== "listening"}
+            tone={onAir ? "white" : "on"}
+          />
+  );
+
   return (
-    <div className="flex flex-col gap-2 rounded-[20px] bg-primary/[0.06] p-2.5 lg:flex-row lg:items-center lg:gap-4 lg:py-3 lg:pl-4 lg:pr-3">
+    <div className="flex flex-col gap-2 rounded-2xl bg-primary/[0.06] ring-1 ring-inset ring-hairline p-2.5 lg:flex-row lg:items-center lg:gap-4 lg:py-3 lg:pl-4 lg:pr-3">
       <div className="flex min-w-0 flex-1 items-center gap-3 px-1 lg:px-0">
-        <span className="relative size-10 shrink-0 overflow-hidden rounded-pill bg-[#1c2533]">
+        <span className="relative size-10 shrink-0 overflow-hidden rounded-pill bg-raised">
           <SafeAvatar src={avatar} eager sizes="40px" />
         </span>
         <div className="flex min-w-0 flex-col">
@@ -241,29 +306,45 @@ export function RoomBar({
             {...press}
             type="button"
             onClick={reconnect}
-            className="ml-auto flex h-10 shrink-0 cursor-pointer items-center rounded-pill bg-[#eef2f6] px-4 font-sans text-[calc(13px*var(--ws-fs))] font-semibold text-[#05070a]"
+            className="ml-auto flex h-10 shrink-0 cursor-pointer items-center rounded-pill bg-primary px-4 font-sans text-[calc(13px*var(--ws-fs))] font-semibold text-page"
           >
             {tf("voice.rejoin", "Rejoin")}
           </motion.button>
         )}
       </div>
 
-      <div className="relative flex items-stretch gap-1 sm:items-center sm:justify-end sm:gap-1.5">
+      {/* Phone: four equal round keys spread across the bar. */}
+      <div className="relative flex items-center justify-evenly sm:justify-end sm:gap-1.5">
         {canRaise && !canSpeak && (
           <BarButton
+            lead
             icon={
-              <HandPalm size={iconSize} weight={hand ? "fill" : "regular"} />
+              <Microphone size={iconSize} weight={hand ? "fill" : "regular"} />
             }
             label={
-              hand ? tf("voice.lower", "Lower") : tf("voice.raise", "Raise")
+              hand ? (
+                <span className="flex items-center gap-1.5">
+                  {tf("voice.micRequested", "Requested")}
+                  <X size={13} weight="bold" className="opacity-70" />
+                </span>
+              ) : (
+                tf("voice.requestMic", "Request mic")
+              )
+            }
+            ariaLabel={
+              hand
+                ? tf("voice.cancelMicRequest", "Cancel mic request")
+                : tf("voice.requestMic", "Request mic")
             }
             onClick={onRaise}
-            tone={hand ? "white" : "ghost"}
+            tone={hand ? "requested" : "white"}
+            corner={hand ? <X size={10} weight="bold" /> : undefined}
           />
         )}
+        {canSpeak && micButton}
         <div
           ref={reactRef}
-          className="relative flex min-w-0 flex-1 sm:flex-none"
+          className="relative flex shrink-0"
         >
           <BarButton
             icon={
@@ -279,7 +360,7 @@ export function RoomBar({
             open={reactOpen}
             onReact={onReact}
             label={tf("voice.react", "React")}
-            className="bottom-full left-0 mb-3 sm:left-1/2 sm:-ml-[118px]"
+            className="bottom-full left-1/2 mb-3 -ml-[118px]"
           />
         </div>
         <BarButton
@@ -295,32 +376,6 @@ export function RoomBar({
           tone={chatActive ? "on" : "ghost"}
           badge={chatActive ? 0 : unread}
         />
-        {canSpeak && (
-          <BarButton
-            icon={
-              // Keyed, no exit: the new glyph lands at once. A mic state
-              // must never wait on the old one leaving.
-              <motion.span
-                key={muted ? "off" : "on"}
-                initial={pop.initial}
-                animate={pop.animate}
-                className="flex"
-              >
-                {muted ? (
-                  <MicrophoneSlash size={iconSize} weight="bold" />
-                ) : (
-                  <Microphone size={iconSize} weight="fill" />
-                )}
-              </motion.span>
-            }
-            label={
-              muted ? tf("voice.unmute", "Unmute") : tf("voice.mute", "Mute")
-            }
-            onClick={() => void toggleMute()}
-            disabled={state !== "listening"}
-            tone={onAir ? "white" : "on"}
-          />
-        )}
         {isHost ? (
           <BarButton
             icon={<StopCircle size={iconSize} weight="fill" />}

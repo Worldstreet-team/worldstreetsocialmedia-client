@@ -653,7 +653,7 @@ export default function CreateSpaceSheet({
       <AnimatePresence initial={false}>
         {descOpen && (
           <motion.div key="desc" {...collapse} className="w-full max-w-[560px] overflow-hidden">
-            <div className="rounded-xl bg-primary/10 px-4 pb-2 pt-3 transition-shadow focus-within:ring-2 focus-within:ring-gold">
+            <div className="rounded-xl border border-[var(--cx-field-border)] bg-[var(--cx-field)] px-4 pb-2 pt-3 transition-[border-color,box-shadow] focus-within:border-[var(--cx-focus-border)] focus-within:shadow-[var(--cx-focus-halo)]">
               <textarea
                 ref={descRef}
                 value={description}
@@ -886,7 +886,7 @@ export default function CreateSpaceSheet({
                 type="button"
                 onClick={phase === "scheduled" ? onClose : requestClose}
                 aria-label={t("common.close")}
-                className="-mr-2 flex h-10 min-w-10 cursor-pointer items-center justify-center gap-1.5 rounded-pill px-2 font-sans text-[calc(13.5px*var(--ws-fs))] text-muted transition-colors hover:text-primary"
+                className="flex h-10 min-w-10 cursor-pointer items-center justify-center gap-1.5 rounded-pill bg-primary/5 px-2 font-sans text-[calc(13.5px*var(--ws-fs))] font-medium text-primary ring-1 ring-inset ring-hairline transition-colors hover:bg-primary/10 sm:px-4"
               >
                 <X size={16} weight="bold" className="sm:hidden" />
                 <span className="hidden sm:inline">
@@ -1010,7 +1010,7 @@ export default function CreateSpaceSheet({
               <button
                 type="button"
                 onClick={back}
-                className="-ml-2 flex h-11 cursor-pointer items-center gap-1.5 rounded-pill px-3 font-sans text-[calc(14px*var(--ws-fs))] font-medium text-muted transition-colors hover:text-primary"
+                className="flex h-11 cursor-pointer items-center gap-1.5 rounded-pill bg-primary/5 px-4 font-sans text-[calc(14px*var(--ws-fs))] font-medium text-primary ring-1 ring-inset ring-hairline transition-colors hover:bg-primary/10"
               >
                 <ArrowLeft size={14} weight="bold" />
                 {t("voice.back")}
@@ -1041,10 +1041,10 @@ export default function CreateSpaceSheet({
               onClick={next}
               disabled={disabled}
               className={clsx(
-                "flex h-11 shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-pill px-5 font-sans text-[calc(14px*var(--ws-fs))] font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-40",
+                "flex h-12 shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-pill px-6 font-sans text-[calc(15px*var(--ws-fs))] font-semibold transition-[background-color,box-shadow] active:translate-y-px disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none",
                 isGoLive
                   ? "bg-danger text-white hover:bg-danger/90"
-                  : "bg-brand text-brand-on hover:bg-brand-active",
+                  : "bg-brand text-brand-on hover:bg-brand-active hover:glow-cta",
               )}
             >
               {busy && finalStep ? (

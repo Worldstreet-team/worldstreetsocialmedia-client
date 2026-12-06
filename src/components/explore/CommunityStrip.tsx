@@ -42,7 +42,9 @@ export function CommunityStrip({
   delay: number;
 }) {
   const t = useT();
-  const open = communities.filter((c) => !c.joined).slice(0, 4);
+  // One row of two on a wide column (owner 2026-12-03, prototype port: a
+  // short first view per section); See all opens the directory.
+  const open = communities.filter((c) => !c.joined).slice(0, 2);
 
   // Rows only re-measure when the set of cards changes. Without this, a
   // strip loading above would send these gliding down the page after it.
@@ -58,7 +60,7 @@ export function CommunityStrip({
     >
       <div className="relative grid gap-3 sm:grid-cols-2">
         {loading
-          ? [0, 1].map((i) => <div key={i} className="card-depth skeleton h-28" />)
+          ? [0, 1].map((i) => <div key={i} className="skeleton h-[124px] rounded-2xl md:h-[132px] md:rounded-[22px]" />)
           : (
             // Cascade once when the list lands. A joined card fades out and
             // the rest glide up; the one that takes its place rises alone.
@@ -83,11 +85,15 @@ export function CommunityStrip({
                 // out of the parent's cascade.
                 exit={staggerItem.exit}
                 transition={{ layout: snappySpring }}
-                className="card-depth flex gap-3 p-4"
+                // A quiet card (owner 2026-12-03, round 2/3): page-adjacent
+                // fill, one hairline, radius 22, no corner-lit ws-card. md
+                // and up; phones keep the Figma ws-card (mobile first,
+                // owner 2026-12-04).
+                className="flex gap-3 p-4 max-md:ws-card md:rounded-[22px] md:border md:border-hairline md:bg-sunken"
               >
                 <Link
                   href={`/communities/${row.slug}`}
-                  className="relative h-11 w-11 shrink-0 overflow-hidden rounded-xl bg-raised"
+                  className="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-raised"
                 >
                   {row.avatar ? (
                     <SafeAvatar src={row.avatar} className="object-cover" />
@@ -101,16 +107,18 @@ export function CommunityStrip({
                 <div className="flex min-w-0 flex-1 flex-col gap-1">
                   <Link
                     href={`/communities/${row.slug}`}
-                    className="truncate font-sans text-[calc(15px*var(--ws-fs))] font-semibold text-primary hover:underline"
+                    // Two lines, not one (owner 2026-12-04, Explore audit):
+                    // two cards side by side left a name about 20 characters.
+                    className="line-clamp-2 break-words font-sans text-[calc(15px*var(--ws-fs))] font-semibold leading-snug text-primary hover:underline md:text-[calc(16px*var(--ws-fs))] md:font-bold"
                   >
                     {row.name}
                   </Link>
-                  <span className="font-sans text-[calc(11px*var(--ws-fs))] font-semibold uppercase tracking-wider text-subtle">
+                  <span className="font-sans text-[calc(13px*var(--ws-fs))] text-muted">
                     <span className="tabular-nums">{formatCompact(row.membersCount)}</span>{" "}
                     {t("community.members")}
                   </span>
                   {row.description && (
-                    <p className="line-clamp-2 font-sans text-[calc(13px*var(--ws-fs))] leading-snug text-muted">
+                    <p className="line-clamp-2 font-sans text-[calc(14px*var(--ws-fs))] leading-snug text-primary/85 md:text-[calc(14.5px*var(--ws-fs))] md:text-primary/80">
                       {row.description}
                     </p>
                   )}
@@ -118,7 +126,7 @@ export function CommunityStrip({
                     type="button"
                     onClick={() => onJoin(row)}
                     {...press}
-                    className="mt-1 h-8 cursor-pointer self-start rounded-pill bg-primary px-3.5 font-sans text-[calc(12px*var(--ws-fs))] font-semibold text-page transition-colors hover:bg-muted"
+                    className="mt-1.5 h-10 self-start md:h-[34px] cursor-pointer rounded-pill bg-primary px-4 font-sans text-[calc(14px*var(--ws-fs))] font-semibold text-page transition-colors hover:bg-primary/85 active:translate-y-px"
                   >
                     {t("community.join")}
                   </motion.button>

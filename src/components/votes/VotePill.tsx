@@ -1,7 +1,7 @@
 "use client";
 
 import clsx from "clsx";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useAnimationControls, useReducedMotionConfig } from "framer-motion";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -12,9 +12,10 @@ import {
 	useOverlayDismiss,
 } from "@/components/ui/Overlay";
 import { useToast } from "@/components/ui/Toast/ToastContext";
+import { useIsPhone } from "@/hooks/useIsPhone";
 import { VoteBox } from "@/components/votes/VoteBox";
 import { haptic } from "@/lib/haptics";
-import { press, swap } from "@/lib/motion-presets";
+import { ballotDrop, press, shake, swap } from "@/lib/motion-presets";
 import { formatCompact } from "@/lib/utils";
 import {
 	castVote,
@@ -48,6 +49,11 @@ export function VotePill({
 	// Voted from this card in this visit. The feed does not say whether the
 	// reader has voted for a post before, so the pill claims only what it saw.
 	const [votedHere, setVotedHere] = useState(false);
+	// The ballot drop on the pill (prototype port, owner 2026-12-03): the
+	// person's own vote lands in the pill when the sheet closes, where they
+	// can see it, not behind the scrim. 0 = never dropped.
+	const [drop, setDrop] = useState(0);
+	const dropPending = useRef(false);
 
 	useEffect(() => setCount(votes), [votes]);
 
@@ -66,19 +72,25 @@ export function VotePill({
 					e.preventDefault();
 					setOpen(true);
 				}}
-				// A 40px target around a 22px pill: the header row already
+				// A 40px target around a 28px pill: the header row already
 				// holds the 40px menu button, so the row does not grow.
 				className="group pointer-events-auto relative -my-2 flex h-10 shrink-0 cursor-pointer items-center"
 			>
 				<span
 					className={clsx(
-						"flex h-[22px] items-center gap-1 rounded-pill pl-1.5 pr-2 font-sans text-[calc(12.5px*var(--ws-fs))] font-semibold tabular-nums transition-colors",
+						"flex h-7 items-center gap-1 rounded-pill pl-2 pr-2.5 font-sans text-[calc(12px*var(--ws-fs))] font-medium tabular-nums transition-colors",
 						votedHere
 							? "bg-brand/10 text-gold"
 							: "bg-primary/5 text-muted group-hover:bg-primary/10 group-hover:text-primary",
 					)}
 				>
-					<VoteBox open={false} size={14} />
+					<motion.span
+						key={drop}
+						{...(drop > 0 ? ballotDrop : { initial: false })}
+						className="flex"
+					>
+						<VoteBox open={false} ballotKey={drop} size={14} />
+					</motion.span>
 					<span className="relative overflow-hidden">
 						<AnimatePresence mode="wait" initial={false}>
 							<motion.span key={label} {...swap} className="block whitespace-nowrap">
@@ -93,10 +105,17 @@ export function VotePill({
 					postId={postId}
 					count={count}
 					isMine={isMine}
-					onClose={() => setOpen(false)}
+					onClose={() => {
+						setOpen(false);
+						if (dropPending.current) {
+							dropPending.current = false;
+							setDrop((k) => k + 1);
+						}
+					}}
 					onVoted={(next) => {
 						setCount(next);
 						setVotedHere(true);
+						dropPending.current = true;
 					}}
 				/>
 			)}
@@ -129,6 +148,8 @@ function VoteSheet({
 }) {
 	const { toast } = useToast();
 	useOverlayDismiss(true, onClose);
+	// A phone keeps the dimmed sheet (mobile first, owner 2026-12-04).
+	const isPhone = useIsPhone();
 	const [cycle, setCycle] = useState<VoteCycleInfo | null>(null);
 	const [rank, setRank] = useState<number | null>(null);
 	const [busy, setBusy] = useState(false);
@@ -136,6 +157,10 @@ function VoteSheet({
 	const [ballotKey, setBallotKey] = useState(0);
 	const shutTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 	const now = Date.now();
+	// A refused vote (the free one already used, a failed charge) shakes the
+	// button once (prototype port, owner 2026-12-03); not under reduced motion.
+	const buttonMotion = useAnimationControls();
+	const reduceMotion = useReducedMotionConfig();
 
 	useEffect(() => {
 		let alive = true;
@@ -175,8 +200,9 @@ function VoteSheet({
 			}
 		} else {
 			toast(res.message ?? "That vote didn't count", { type: "error" });
+			if (!reduceMotion) void buttonMotion.start(shake);
 		}
-	}, [busy, isMine, postId, count, onVoted, toast]);
+	}, [busy, isMine, postId, count, onVoted, toast, reduceMotion, buttonMotion]);
 
 	const price = cycle ? `$${(cycle.priceMinor / 100).toFixed(2)}` : null;
 	const ends = cycle ? new Date(cycle.endsAt) : null;
@@ -187,10 +213,10 @@ function VoteSheet({
 		// own handlers (open the post, double-tap to like).
 		<div onClick={(e) => e.stopPropagation()} onPointerDown={(e) => e.stopPropagation()}>
 			<AnimatePresence>
-				<OverlayScrim key="s" onClose={onClose} />
-				<OverlayPanel key="p" variant="anchored" dragClose={onClose} label="The Weekly Vote">
+				<OverlayScrim key="s" onClose={onClose} dim={isPhone} />
+				<OverlayPanel key="p" variant="anchored" desktop="popover" dragClose={onClose} label="The Weekly Vote">
 					<OverlayHeader onClose={onClose}>
-						<h2 className="flex flex-1 items-center gap-2 truncate font-display text-[calc(16px*var(--ws-fs))] font-semibold text-primary">
+						<h2 className="flex flex-1 items-center gap-2 truncate font-display text-[calc(17px*var(--ws-fs))] font-semibold text-primary md:text-[calc(18px*var(--ws-fs))]">
 							<VoteBox open={boxOpen} ballotKey={ballotKey} size={20} className="text-gold" />
 							The Weekly Vote
 						</h2>
@@ -198,33 +224,33 @@ function VoteSheet({
 					<div className="flex flex-col gap-4 px-4 pb-5 pt-1">
 						<div className="flex gap-6">
 							<div className="flex flex-col gap-0.5">
-								<span className="relative overflow-hidden font-display text-[calc(20px*var(--ws-fs))] font-semibold tabular-nums text-primary">
+								<span className="relative overflow-hidden font-display text-[calc(22px*var(--ws-fs))] font-medium tabular-nums text-primary">
 									<AnimatePresence mode="wait" initial={false}>
 										<motion.span key={count} {...swap} className="block">
 											{formatCompact(count)}
 										</motion.span>
 									</AnimatePresence>
 								</span>
-								<span className="font-sans text-[calc(12.5px*var(--ws-fs))] text-muted">
+								<span className="font-sans text-[calc(13px*var(--ws-fs))] text-muted">
 									{count === 1 ? "vote" : "votes"}
 								</span>
 							</div>
 							{rank !== null && (
 								<div className="flex flex-col gap-0.5">
-									<span className="font-display text-[calc(20px*var(--ws-fs))] font-semibold tabular-nums text-primary">
+									<span className="font-display text-[calc(22px*var(--ws-fs))] font-medium tabular-nums text-primary">
 										#{rank}
 									</span>
-									<span className="font-sans text-[calc(12.5px*var(--ws-fs))] text-muted">
+									<span className="font-sans text-[calc(13px*var(--ws-fs))] text-muted">
 										this week
 									</span>
 								</div>
 							)}
 							{ends && (
 								<div className="flex min-w-0 flex-col gap-0.5">
-									<span className="font-display text-[calc(20px*var(--ws-fs))] font-semibold tabular-nums text-primary">
+									<span className="font-display text-[calc(22px*var(--ws-fs))] font-medium tabular-nums text-primary">
 										{closesIn(ends.getTime(), now)}
 									</span>
-									<span className="truncate font-sans text-[calc(12.5px*var(--ws-fs))] text-muted">
+									<span className="truncate font-sans text-[calc(13px*var(--ws-fs))] text-muted">
 										closes{" "}
 										{ends.toLocaleString(undefined, {
 											weekday: "long",
@@ -237,10 +263,11 @@ function VoteSheet({
 						</div>
 						<motion.button
 							{...press}
+							animate={buttonMotion}
 							type="button"
 							onClick={cast}
 							disabled={busy || isMine}
-							className="flex h-11 w-full cursor-pointer items-center justify-center rounded-pill bg-brand font-sans text-[calc(14px*var(--ws-fs))] font-semibold text-brand-on transition-opacity disabled:cursor-default disabled:opacity-50"
+							className="flex h-12 w-full cursor-pointer items-center justify-center rounded-pill bg-brand font-sans text-[calc(15px*var(--ws-fs))] font-semibold text-brand-on transition-[background-color,box-shadow,opacity] hover:bg-brand-active hover:glow-cta disabled:cursor-default disabled:opacity-50 disabled:hover:bg-brand disabled:hover:shadow-none"
 						>
 							{isMine ? "You can't vote for your own post" : "Vote for this post"}
 						</motion.button>
@@ -254,7 +281,7 @@ function VoteSheet({
 							<Link
 								href="/votes"
 								onClick={onClose}
-								className="font-semibold text-primary hover:underline"
+								className="font-medium text-primary hover:underline"
 							>
 								See the standings
 							</Link>

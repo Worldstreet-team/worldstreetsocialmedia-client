@@ -1,4 +1,5 @@
 import { PostSkeleton } from "@/components/feed/PostSkeleton";
+import { PostPhoneBar } from "./PostPageScreen";
 
 /**
  * Only for a post reached by its URL; a post opened from a card never
@@ -8,8 +9,11 @@ import { PostSkeleton } from "@/components/feed/PostSkeleton";
 export default function PostLoading() {
 	return (
 		<div className="absolute inset-0 flex flex-col bg-page">
-			<div className="h-[57px] shrink-0 border-b border-hairline" />
-			<div className="p-4">
+			{/* The phone bar is X's ← "Post" from the first frame; md and up
+			    keeps the room of the page's 53px header. */}
+			<PostPhoneBar />
+			<div className="hidden h-[53px] shrink-0 md:block" />
+			<div className="pt-1">
 				<PostSkeleton />
 			</div>
 		</div>

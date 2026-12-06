@@ -11,6 +11,7 @@ import {
 	useState,
 } from "react";
 import { createPortal } from "react-dom";
+import { naturalHeight, useDropFollow, useStickySide } from "@/lib/dropdown-place";
 import { DUR, EASE, EASE_IN, press } from "@/lib/motion-presets";
 
 /**
@@ -19,16 +20,16 @@ import { DUR, EASE, EASE_IN, press } from "@/lib/motion-presets";
  *
  * One glass panel on the surface step (owner 2026-10-12: "clean dark
  * blurs", white glass in the light theme), a hairline and the pop shadow,
- * a large radius. Inside: a row of round chips for the quick actions, then
+ * the DS panel radius (20, WorldStreet DS 2026-12). Inside: a row of round chips for the quick actions, then
  * pill rows for the rest, destructive rows last and red. Everything paints
  * from theme tokens, so it follows dark, light and the user's ground.
  */
 export const haloPanel =
-	"rounded-[28px] bg-raised/75 [html[data-ws-theme=platform-light]_&]:bg-surface/90 p-4 shadow-pop backdrop-blur-2xl backdrop-saturate-150";
+	"rounded-2xl bg-surface/90 p-4 shadow-pop ring-1 ring-hairline backdrop-blur-2xl backdrop-saturate-150";
 
 /** The same glass for panels that own their own padding and shape. */
 export const haloGlass =
-	"bg-raised/75 [html[data-ws-theme=platform-light]_&]:bg-surface/90 shadow-pop backdrop-blur-2xl backdrop-saturate-150";
+	"bg-surface/90 shadow-pop ring-1 ring-hairline backdrop-blur-2xl backdrop-saturate-150";
 
 /** A round action: 52px circle, label beneath. */
 export function HaloChip({
@@ -131,7 +132,9 @@ export function HaloRow({
 /**
  * A Halo panel fixed to a trigger. Portalled to the body so a transformed
  * or themed ancestor can neither trap nor recolour it. Opens below the
- * trigger by default; `side="top"` for triggers near the bottom edge.
+ * trigger by default; `side="top"` prefers above. Either way it flips to
+ * the other side when its measured height does not fit and the other side
+ * has more room, and clamps inside the screen edge (owner 2026-12-05).
  */
 export function HaloPopover({
 	anchor,
@@ -156,12 +159,19 @@ export function HaloPopover({
 }) {
 	const panel = useRef<HTMLDivElement>(null);
 	const [rect, setRect] = useState<DOMRect | null>(null);
+	const [height, setHeight] = useState(0);
 	const place = useCallback(() => {
 		if (anchor.current) setRect(anchor.current.getBoundingClientRect());
+		if (panel.current) setHeight(naturalHeight(panel.current, 0));
 	}, [anchor]);
 	useLayoutEffect(() => {
 		if (open) place();
 	}, [open, place]);
+	// The panel mounts one render after the rect lands: measure it then,
+	// before paint, so the side is chosen from its real height.
+	useLayoutEffect(() => {
+		if (open && rect && panel.current) setHeight(naturalHeight(panel.current, 0));
+	}, [open, rect]);
 	useEffect(() => {
 		if (!open) return;
 		const down = (e: PointerEvent) => {
@@ -174,23 +184,34 @@ export function HaloPopover({
 		};
 		document.addEventListener("pointerdown", down, true);
 		window.addEventListener("keydown", key);
-		window.addEventListener("resize", place);
 		return () => {
 			document.removeEventListener("pointerdown", down, true);
 			window.removeEventListener("keydown", key);
-			window.removeEventListener("resize", place);
 		};
 	}, [open, onClose, place, anchor]);
+	// Follows its trigger through any scroll; the side is sticky and flips
+	// only when it stops fitting; the trigger scrolled away closes it.
+	useDropFollow(open, { trigger: () => anchor.current, panel, onMove: place, onGone: onClose });
+	const pick = useStickySide(open);
 	if (typeof document === "undefined") return null;
 	const w = Math.min(width, window.innerWidth - 24);
 	const left = rect
 		? Math.max(12, Math.min(window.innerWidth - w - 12, align === "end" ? rect.right - w : rect.left))
 		: 0;
+	const placed =
+		rect && height
+			? pick(rect, height, offset, side === "top" ? "above" : "below", {
+					left: Math.max(12, left),
+					right: Math.max(12, left) + w,
+				}) === "above"
+				? "top"
+				: "bottom"
+			: side;
 	const vertical =
-		side === "top"
+		placed === "top"
 			? { bottom: rect ? window.innerHeight - rect.top + offset : 0 }
 			: { top: rect ? rect.bottom + offset : 0 };
-	const origin = `${side === "top" ? "bottom" : "top"} ${align === "end" ? "right" : "left"}`;
+	const origin = `${placed === "top" ? "bottom" : "top"} ${align === "end" ? "right" : "left"}`;
 	return createPortal(
 		<AnimatePresence>
 			{open && rect && (
@@ -199,7 +220,7 @@ export function HaloPopover({
 					ref={panel}
 					role="dialog"
 					aria-label={label}
-					initial={{ opacity: 0, scale: 0.94, y: side === "top" ? 6 : -6 }}
+					initial={{ opacity: 0, scale: 0.94, y: placed === "top" ? 6 : -6 }}
 					animate={{ opacity: 1, scale: 1, y: 0, transition: { duration: DUR.base, ease: EASE } }}
 					exit={{ opacity: 0, scale: 0.97, transition: { duration: DUR.fast, ease: EASE_IN } }}
 					style={{ position: "fixed", left, width: w, transformOrigin: origin, ...vertical }}

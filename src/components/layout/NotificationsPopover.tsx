@@ -7,6 +7,7 @@ import { createPortal } from "react-dom";
 import Link from "next/link";
 import { AnimatePresence } from "framer-motion";
 import { Bell } from "@phosphor-icons/react";
+import clsx from "clsx";
 import { useAtom, useAtomValue } from "jotai";
 
 import { Badge } from "@/components/ui/Badge";
@@ -51,9 +52,13 @@ const PREVIEW_COUNT = 6;
  */
 export function NotificationsPopover({
 	compact = false,
+	placement = "header",
 }: {
-	/** Mobile top bar: match the 44px cells beside it. */
+	/** Mobile top bar: match the 40px circles beside it. */
 	compact?: boolean;
+	/** `topbar`: the desktop Web Top Bar's bell; the card hangs under it
+	 *  instead of parking in the bottom-right corner. */
+	placement?: "header" | "topbar";
 } = {}) {
 	const t = useT();
 	const [open, setOpen] = useState(false);
@@ -130,16 +135,18 @@ export function NotificationsPopover({
 				aria-expanded={open}
 				aria-label={t("nav.notifications")}
 				data-notif-anchor
-				className={
-					compact
-						? "relative flex h-11 w-11 items-center justify-center rounded-pill text-muted transition-colors active:bg-raised"
-						: "relative flex h-12 w-12 items-center justify-center rounded-pill text-muted transition-colors active:bg-raised"
-				}
+				// The DS icon button: a 40px circle on a hairline ring, the
+				// glyph at 20px. Pressed and open take the selected wash.
+				className={clsx(
+					"relative flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-pill text-primary ring-1 ring-inset ring-hairline transition-colors hover:bg-primary/5 active:bg-primary/10",
+					open && "bg-primary/10",
+					compact && "bg-page/40",
+				)}
 			>
-				<Bell size={23} weight={open ? "fill" : "duotone"} />
+				<Bell size={20} weight={open ? "fill" : "regular"} />
 				{/* Always mounted: Badge owns its own presence, and gating it
 				    here meant the pill could neither pop in nor leave. */}
-				<span className="absolute right-1.5 top-1.5">
+				<span className="absolute -right-0.5 -top-0.5">
 					<Badge count={unread} />
 				</span>
 			</button>
@@ -163,15 +170,24 @@ export function NotificationsPopover({
 								key="notif-panel"
 								dragClose={close} variant="anchored"
 								label={t("nav.notifications")}
+								// Topbar: a measured inline spot. Sidebar: no style, so
+								// the panel places itself under the row that opened it
+								// (OverlayPanel `desktop="popover"`). Phones keep the
+								// bottom sheet.
+								style={
+									placement === "topbar" && window.innerWidth >= 640
+										? { top: 72, bottom: "auto", right: 24, transformOrigin: "top right" }
+										: undefined
+								}
 							>
 								<OverlayHeader onClose={close}>
-									<span className="flex-1 font-sans text-[calc(13px*var(--ws-fs))] font-semibold text-primary">
+									<span className="flex-1 font-sans text-[calc(15px*var(--ws-fs))] font-semibold text-primary md:text-[calc(16px*var(--ws-fs))]">
 										{t("nav.notifications")}
 									</span>
 									<Link
 										href="/notifications"
 										onClick={close}
-										className="font-sans text-[calc(12px*var(--ws-fs))] font-semibold text-gold hover:underline"
+										className="rounded-pill px-2.5 py-1 font-sans text-[calc(13px*var(--ws-fs))] font-medium text-muted transition-colors hover:bg-primary/5 hover:text-primary"
 									>
 										{t("rail.seeAll")}
 									</Link>

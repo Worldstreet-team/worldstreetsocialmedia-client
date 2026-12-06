@@ -59,8 +59,8 @@ export default function StudioPosts() {
 		<div>
 			<PageHead title={t("studio.nav.posts")} />
 
-			<div className="rounded-2xl bg-primary/[0.04] overflow-hidden">
-				<div className="hidden sm:grid grid-cols-[1fr_repeat(4,72px)_28px] gap-2 px-4 py-2.5 glass-eyebrow font-sans">
+			<div className="overflow-hidden rounded-2xl bg-surface">
+				<div className="hidden sm:grid grid-cols-[1fr_repeat(4,72px)_28px] gap-2 border-b border-hairline px-5 py-3 font-sans text-[calc(13px*var(--ws-fs))] font-medium glass-ink-dim">
 					<span>{t("studio.col.post")}</span>
 					<span className="text-right">{t("studio.impressions")}</span>
 					<span className="text-right">{t("post.like")}</span>
@@ -71,11 +71,11 @@ export default function StudioPosts() {
 				{loading ? (
 					<div className="p-4 space-y-3">
 						{[1, 2, 3].map((i) => (
-							<div key={i} className="h-10 rounded-lg bg-primary/[0.05] animate-pulse" />
+							<div key={i} className="skeleton h-10 rounded-lg" />
 						))}
 					</div>
 				) : rows.length === 0 ? (
-					<p className="px-4 py-10 text-center font-sans text-sm glass-ink-faint">
+					<p className="px-5 py-10 text-center font-sans text-[calc(14px*var(--ws-fs))] glass-ink-dim">
 						{t("studio.noPosts")}
 					</p>
 				) : (
@@ -92,27 +92,27 @@ export default function StudioPosts() {
 								key={row.id}
 								variants={i < 8 ? staggerItem : undefined}
 								onClick={() => setOpenId(row.id)}
-								className="grid w-full grid-cols-[1fr_28px] sm:grid-cols-[1fr_repeat(4,72px)_28px] items-center gap-2 px-4 py-3 hover:bg-primary/[0.06] transition-colors text-left cursor-pointer"
+								className="grid w-full grid-cols-[1fr_28px] sm:grid-cols-[1fr_repeat(4,72px)_28px] items-center gap-2 border-b border-hairline px-5 py-3.5 last:border-b-0 hover:bg-primary/5 transition-colors text-left cursor-pointer"
 							>
 								<span className="min-w-0">
-									<span className="block font-sans text-[calc(14px*var(--ws-fs))] glass-ink truncate">
+									<span className="block font-sans text-[calc(15px*var(--ws-fs))] glass-ink truncate">
  {row.content || (row.hasMedia ? t("studio.mediaPost") : "")}
 									</span>
-									<span className="block font-sans text-[calc(12px*var(--ws-fs))] glass-ink-faint tabular-nums">
+									<span className="mt-0.5 block font-sans text-[calc(13px*var(--ws-fs))] glass-ink-dim tabular-nums">
 										{formatTimeAgo(row.createdAt)}
 										{row.type === "live" ? ` · ${t("live.badge")}` : ""}
 									</span>
 								</span>
-								<span className="hidden sm:block text-right font-sans text-[calc(13px*var(--ws-fs))] glass-ink-dim tabular-nums">
+								<span className="hidden sm:block text-right font-sans text-[calc(14px*var(--ws-fs))] glass-ink-dim tabular-nums">
 									{fmt(row.stats.views ?? 0)}
 								</span>
-								<span className="hidden sm:block text-right font-sans text-[calc(13px*var(--ws-fs))] glass-ink-dim tabular-nums">
+								<span className="hidden sm:block text-right font-sans text-[calc(14px*var(--ws-fs))] glass-ink-dim tabular-nums">
 									{fmt(row.stats.likes)}
 								</span>
-								<span className="hidden sm:block text-right font-sans text-[calc(13px*var(--ws-fs))] glass-ink-dim tabular-nums">
+								<span className="hidden sm:block text-right font-sans text-[calc(14px*var(--ws-fs))] glass-ink-dim tabular-nums">
 									{fmt(row.stats.replies)}
 								</span>
-								<span className="hidden sm:block text-right font-sans text-[calc(13px*var(--ws-fs))] glass-ink-dim tabular-nums">
+								<span className="hidden sm:block text-right font-sans text-[calc(14px*var(--ws-fs))] glass-ink-dim tabular-nums">
 									{fmt(row.stats.reposts)}
 								</span>
 								<CaretRight size={14} className="glass-ink-faint justify-self-end" />
@@ -144,12 +144,11 @@ export default function StudioPosts() {
 								rows.find((r) => r.id === openId)?.content ||
 								t("studio.mediaPost")
 							}
-							/* The Studio is deliberately fixed-dark in both themes, and
-							   PostStats renders #171614 cards. A frost panel put those
-							   dark cards on a white sheet in light mode, so this one
-							   owns its ground. */
+							/* PostStats draws surface-step cards, so the panel is the
+							   Studio's own page ground (a frost panel would put them on
+							   a see-through sheet): an opaque plate, DS sheet shadow. */
 							ground="none"
-							className="border border-hairline bg-primary/[0.04] shadow-nav sm:w-[min(880px,94vw)]"
+							className="rounded-2xl bg-page shadow-sheet ring-1 ring-hairline sm:w-[min(880px,94vw)]"
 						>
 							<OverlayHeader
 								title={
@@ -172,7 +171,7 @@ export default function StudioPosts() {
 					type="button"
 					{...press}
 					onClick={() => load(cursor)}
-					className="mt-4 h-9 px-4 rounded-pill bg-primary/[0.06] glass-ink-dim hover:glass-ink hover:bg-primary/[0.1] font-sans text-[calc(13px*var(--ws-fs))] font-medium transition-colors cursor-pointer"
+					className="mt-4 h-10 px-5 rounded-pill border border-hairline glass-ink hover:bg-primary/5 font-sans text-[calc(14px*var(--ws-fs))] font-medium transition-colors cursor-pointer"
 				>
 					{t("rail.showMore")}
 				</motion.button>

@@ -50,7 +50,11 @@ export function Switch({
 				aria-hidden
 				className={clsx(
 					"relative block h-[26px] w-[46px] rounded-pill transition-colors",
-					checked ? "bg-brand" : "bg-chip",
+					// WorldStreet DS: gold track when on; off is the ink wash
+					// with a hairline rim, so it reads on page and surface alike.
+					checked
+						? "bg-brand"
+						: "bg-primary/10 ring-1 ring-inset ring-hairline group-hover:bg-primary/15",
 				)}
 			>
 				{/* Thumb. Translate, never scale — the house forbids scale on
@@ -64,7 +68,10 @@ export function Switch({
 					initial={false}
 					animate={{ x: checked ? 20 : 0 }}
 					transition={snappySpring}
-					className="absolute left-[3px] top-[3px] block h-5 w-5 rounded-pill bg-page shadow-nav"
+					className={clsx(
+						"absolute left-[3px] top-[3px] block h-5 w-5 rounded-pill shadow-[var(--cx-thumb-shadow)] transition-colors",
+						checked ? "bg-brand-on" : "bg-primary",
+					)}
 				/>
 			</span>
 		</button>

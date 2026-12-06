@@ -331,7 +331,7 @@ export function EqBars({ className }: { className?: string }) {
 export function LiveBadge() {
   const t = useT();
   return (
-    <span className="flex shrink-0 items-center gap-1 rounded-[4px] bg-danger px-1.5 py-px font-sans text-[calc(10px*var(--ws-fs))] font-bold tracking-wide text-[#fafaf9]">
+    <span className="flex shrink-0 items-center gap-1 rounded-[4px] bg-danger px-1.5 py-px font-sans text-[calc(10px*var(--ws-fs))] font-semibold uppercase tracking-[0.06em] text-[#fafaf9]">
       <span className="h-1 w-1 animate-pulse rounded-pill bg-[#fafaf9]" />
       {t("live.badge")}
     </span>
@@ -395,12 +395,20 @@ export function SpaceHostLine({ host }: { host: SpaceRow["host"] }) {
 
 /** The headphones and the room's headcount. Other people arriving is not
  *  the viewer's doing, so the number rolls rather than pops. */
-function ListenerCount({ count }: { count: number }) {
+function ListenerCount({
+  count,
+  withWord = false,
+}: {
+  count: number;
+  /** The lead card says "listening" out loud; the compact ones only to a
+   *  screen reader. */
+  withWord?: boolean;
+}) {
   const t = useT();
   const label = formatCompact(count);
   return (
-    <span className="flex items-center gap-1.5 font-sans text-[calc(13px*var(--ws-fs))] font-semibold text-primary tabular-nums">
-      <Headphones size={16} className="text-muted" />
+    <span className="flex items-center gap-1.5 font-sans text-[calc(13px*var(--ws-fs))] font-semibold text-primary tabular-nums md:text-[calc(13.5px*var(--ws-fs))]">
+      {!withWord && <Headphones size={16} className="text-muted" />}
       <span className="relative inline-flex overflow-hidden">
         <AnimatePresence mode="popLayout" initial={false}>
           <motion.span key={label} {...swap} className="inline-block">
@@ -408,64 +416,78 @@ function ListenerCount({ count }: { count: number }) {
           </motion.span>
         </AnimatePresence>
       </span>
-      <span className="sr-only">{t("voice.listeners")}</span>
+      <span
+        className={
+          withWord ? "font-normal text-muted" : "sr-only"
+        }
+      >
+        {t("voice.listeners")}
+      </span>
     </span>
   );
 }
 
-/** The stage as a row of faces with first names, then "+N more". */
-function StageFaces({
+/** What a face on the stage is up there as, in words. */
+function useRoleLabel() {
+  const t = useT();
+  return (role: SpaceStageMember["role"]) =>
+    role === "host"
+      ? t("voice.hostBadge")
+      : role === "cohost"
+        ? t("voice.cohostBadge")
+        : t("voice.roleSpeaker");
+}
+
+/**
+ * The lead room's stage: the prototype's `.spk-grid` (faces in a row of
+ * equal cells, the first name under each and the role under that), redrawn
+ * 2026-12-04 (owner: "make the Space Voice page a lot better"). Each face
+ * wears a faint brand halo, the host a stronger one, which is the
+ * prototype's resting speaker ring; who is talking this second is not in
+ * the listing, so no face pretends to be speaking.
+ */
+function StageGrid({
   faces,
   extra,
-  large,
 }: {
   faces: SpaceStageMember[];
   extra: number;
-  large: boolean;
 }) {
   const t = useT();
-  const face = large ? "h-12 w-12" : "h-10 w-10";
-  const cell = large ? "w-14" : "w-12";
+  const roleOf = useRoleLabel();
   return (
     <ul
       aria-label={t("voice.onStageLabel")}
-      className="flex min-w-0 flex-wrap gap-x-1.5 gap-y-2"
+      className="grid grid-cols-5 gap-x-1.5 gap-y-3 md:gap-x-2"
     >
       {faces.map((person) => (
         <li
           key={String(person.id)}
-          className={clsx("flex flex-col items-center gap-1", cell)}
+          className="flex min-w-0 flex-col items-center gap-1"
         >
           <span
             className={clsx(
-              "relative block overflow-hidden rounded-pill bg-raised",
-              face,
+              "relative mb-1 block h-12 w-12 overflow-hidden rounded-pill bg-raised ring-[3px] md:h-[60px] md:w-[60px]",
+              person.role === "host" ? "ring-brand/40" : "ring-brand/15",
             )}
           >
-            <SafeAvatar src={person.avatar} sizes={large ? "48px" : "40px"} />
+            <SafeAvatar src={person.avatar} sizes="60px" />
           </span>
-          <span
-            className={clsx(
-              "w-full truncate text-center font-sans text-[calc(11.5px*var(--ws-fs))]",
-              person.role === "host" ? "font-semibold text-primary" : "text-muted",
-            )}
-          >
+          <span className="w-full truncate text-center font-sans text-[calc(13px*var(--ws-fs))] font-semibold text-primary md:text-[calc(13.5px*var(--ws-fs))]">
             {firstNameOf(person)}
+          </span>
+          <span className="-mt-0.5 w-full truncate text-center font-sans text-[calc(12px*var(--ws-fs))] text-muted">
+            {roleOf(person.role)}
           </span>
         </li>
       ))}
       {extra > 0 && (
-        <li className={clsx("flex flex-col items-center gap-1", cell)}>
-          <span
-            className={clsx(
-              "flex items-center justify-center rounded-pill bg-primary/[0.08] font-sans text-[calc(12px*var(--ws-fs))] font-semibold text-muted tabular-nums",
-              face,
-            )}
-          >
+        <li className="flex min-w-0 flex-col items-center gap-1">
+          <span className="mb-1 flex h-12 w-12 items-center justify-center rounded-pill bg-primary/[0.08] font-sans text-[calc(13px*var(--ws-fs))] font-semibold text-muted tabular-nums ring-[3px] ring-transparent md:h-[60px] md:w-[60px]">
             +{formatCompact(extra)}
           </span>
-          <span className="w-full truncate text-center font-sans text-[calc(11.5px*var(--ws-fs))] text-muted">
-            more
+          <span className="w-full truncate text-center font-sans text-[calc(13px*var(--ws-fs))] text-muted">
+            {t("voice.stageMore")}
           </span>
         </li>
       )}
@@ -473,13 +495,103 @@ function StageFaces({
   );
 }
 
+/** The stage folded into an overlapping stack, for the smaller Now cards
+ *  (prototype port, owner 2026-12-03): the same faces and "+N", no names
+ *  (the room itself lists them). The names show on the lead card. */
+function StageStack({
+  faces,
+  extra,
+}: {
+  faces: SpaceStageMember[];
+  extra: number;
+}) {
+  const t = useT();
+  if (faces.length === 0) return null;
+  return (
+    <ul
+      aria-label={t("voice.onStageLabel")}
+      className="flex shrink-0 items-center -space-x-2"
+    >
+      {faces.map((person) => (
+        <li
+          key={String(person.id)}
+          title={firstNameOf(person)}
+          className="relative block h-7 w-7 overflow-hidden rounded-pill bg-raised ring-2 ring-surface"
+        >
+          <SafeAvatar src={person.avatar} sizes="28px" />
+          <span className="sr-only">{firstNameOf(person)}</span>
+        </li>
+      ))}
+      {extra > 0 && (
+        <li className="relative flex h-7 min-w-7 items-center justify-center rounded-pill bg-raised px-1.5 font-sans text-[calc(11px*var(--ws-fs))] font-semibold text-muted tabular-nums ring-2 ring-surface">
+          +{formatCompact(extra)}
+        </li>
+      )}
+    </ul>
+  );
+}
+
+/** LIVE, time on air, the topic and the first community, on one line. */
+function LiveMeta({ row }: { row: SpaceRow }) {
+  const category = spaceCategoryLabel(row);
+  const communities = spaceCommunities(row);
+  return (
+    <div className="flex min-w-0 items-center gap-1.5 font-sans text-[calc(12.5px*var(--ws-fs))] text-muted md:gap-2 md:text-[calc(13px*var(--ws-fs))] md:text-primary/80">
+      <LiveBadge />
+      <ElapsedTimer since={row.startedAt} className="font-semibold text-primary" />
+      {category && (
+        <>
+          <span aria-hidden className="text-subtle">
+            ·
+          </span>
+          <span className="shrink-0">{category}</span>
+        </>
+      )}
+      {communities.length > 0 && (
+        <>
+          <span aria-hidden className="text-subtle">
+            ·
+          </span>
+          <span className="min-w-0 truncate">
+            {communities[0].name}
+            {communities.length > 1 && ` +${communities.length - 1}`}
+          </span>
+        </>
+      )}
+    </div>
+  );
+}
+
+/** The Join pill's face (the card's overlay button does the work). */
+function JoinFace({ label, loud }: { label: string; loud: boolean }) {
+  return (
+    <span
+      aria-hidden
+      className={clsx(
+        "flex h-[34px] shrink-0 items-center rounded-pill px-4 font-sans text-[calc(14px*var(--ws-fs))] font-semibold transition-[background-color,box-shadow]",
+        loud
+          ? "bg-brand text-brand-on group-hover:bg-brand-active group-hover:glow-cta"
+          : "bg-primary/10 text-primary ring-1 ring-inset ring-hairline group-hover:bg-primary/15",
+      )}
+    >
+      {label}
+    </span>
+  );
+}
+
 /* ── the Now column ───────────────────────────────────────────────────── */
 
 /**
- * A live room in the Now column (Layout B, owner pick 2026-10-14): LIVE and
- * its time on air, the topic in words, the title, the host, the stage as
- * faces, the headcount and Join. The lead card (the busiest room) is larger
- * and shows more of its art.
+ * A live room in the Now column (Layout B, owner pick 2026-10-14).
+ *
+ * Redrawn 2026-12-04 (owner: "make the Space Voice page better, a lot
+ * better"). The lead card (`featured`, the busiest room) is the prototype's
+ * `.room`: radius 26, 18px in, the LIVE line, a 23px title, the host, the
+ * stage as a grid of faces with their roles, and a foot under a hairline
+ * with the room talking (eq), the headcount and the one brand Join. Every
+ * other room is a compact card: the LIVE line, the title, the host, and a
+ * foot with the stage folded into a face stack, the headcount and a neutral
+ * Join, so the brand keeps its meaning. Both sit on the room's art.
  *
  * The whole card opens the room through one overlay button, so a keyboard
  * stops once per room and the visible Join pill is the button's face.
@@ -494,9 +606,7 @@ export function NowSpaceCard({
   featured?: boolean;
 }) {
   const t = useT();
-  const category = spaceCategoryLabel(row);
-  const communities = spaceCommunities(row);
-  const { faces, extra } = spaceStage(row, featured ? 5 : 4);
+  const { faces, extra } = spaceStage(row, 4);
   const action = row.isHost
     ? t("voice.host")
     : row.joined
@@ -507,84 +617,63 @@ export function NowSpaceCard({
   const loud = featured && !row.isHost && !row.joined;
 
   return (
-    <article className="@container group relative rounded-xl">
+    <article
+      className={clsx(
+        "@container group lit relative h-full overflow-hidden",
+        featured ? "rounded-[22px] md:rounded-[26px]" : "rounded-[20px]",
+      )}
+    >
       <SpaceArt row={row} hero={featured} />
-      {/* Hover lightens one step, never scales. */}
+      {/* Hover lightens one step, never scales. The hairline rides this
+          layer, because an inset ring on the article is painted under the
+          art. */}
       <span
         aria-hidden
-        className="pointer-events-none absolute inset-0 rounded-[inherit] transition-colors group-hover:bg-primary/[0.04]"
+        className="pointer-events-none absolute inset-0 rounded-[inherit] ring-1 ring-inset ring-hairline transition-colors group-hover:bg-primary/5"
       />
-      <div
-        className={clsx(
-          "relative flex flex-col",
-          featured ? "gap-3 p-4 @md:p-5" : "gap-2.5 p-4",
-        )}
-      >
-        <div className="flex min-w-0 items-center gap-1.5 font-sans text-[calc(12px*var(--ws-fs))] text-muted">
-          <LiveBadge />
-          <ElapsedTimer
-            since={row.startedAt}
-            className="font-semibold text-primary"
-          />
-          {category && (
-            <>
-              <span aria-hidden className="text-subtle">
-                ·
-              </span>
-              <span className="shrink-0">{category}</span>
-            </>
+      {featured ? (
+        <div className="relative flex flex-col p-4 md:p-[18px]">
+          <LiveMeta row={row} />
+          <h3 className="mt-2.5 line-clamp-2 font-display text-[calc(18px*var(--ws-fs))] font-bold leading-snug tracking-[-0.01em] text-primary md:text-[calc(23px*var(--ws-fs))] md:leading-tight">
+            {row.title}
+          </h3>
+          {row.description && (
+            <p className="mt-1.5 line-clamp-2 font-sans text-[calc(14px*var(--ws-fs))] leading-normal text-muted">
+              {row.description}
+            </p>
           )}
-          {communities.length > 0 && (
-            <>
-              <span aria-hidden className="text-subtle">
-                ·
-              </span>
-              <span className="min-w-0 truncate">
-                {communities[0].name}
-                {communities.length > 1 && ` +${communities.length - 1}`}
-              </span>
-            </>
-          )}
-        </div>
-
-        <h3
-          className={clsx(
-            "line-clamp-2 font-display font-semibold leading-snug text-primary",
-            featured
-              ? "text-[calc(19px*var(--ws-fs))] @md:text-[calc(22px*var(--ws-fs))]"
-              : "text-[calc(16px*var(--ws-fs))]",
-          )}
-        >
-          {row.title}
-        </h3>
-        {featured && row.description && (
-          <p className="-mt-1 line-clamp-2 font-sans text-[calc(13px*var(--ws-fs))] leading-relaxed text-muted">
-            {row.description}
-          </p>
-        )}
-
-        <SpaceHostLine host={row.host} />
-
-        {/* Wraps instead of squeezing: on a narrow card the headcount and
-            Join drop under the faces rather than crushing them. */}
-        <div className="mt-1 flex flex-wrap items-end gap-x-4 gap-y-3">
-          <StageFaces faces={faces} extra={extra} large={featured} />
-          <div className="ml-auto flex items-center gap-3">
-            <ListenerCount count={spaceListenerCount(row)} />
-            <span
-              aria-hidden
-              className={clsx(
-                "flex h-10 items-center rounded-pill px-4 font-sans text-[calc(13px*var(--ws-fs))] font-semibold transition-colors",
-                loud
-                  ? "bg-brand text-brand-on group-hover:bg-brand-active"
-                  : "bg-primary/10 text-primary group-hover:bg-primary/15",
-              )}
-            >
-              {action}
+          <div className="mt-3">
+            <SpaceHostLine host={row.host} />
+          </div>
+          <div className="mt-[18px]">
+            <StageGrid faces={faces} extra={extra} />
+          </div>
+          <div className="mt-[18px] flex items-center gap-3 border-t border-hairline pt-3.5 md:mt-5">
+            <EqBars className="text-gold" />
+            <ListenerCount count={spaceListenerCount(row)} withWord />
+            <span className="ml-auto">
+              <JoinFace label={action} loud={loud} />
             </span>
           </div>
         </div>
-      </div>
+      ) : (
+        <div className="relative flex h-full flex-col p-4">
+          <LiveMeta row={row} />
+          <h3 className="mt-2 line-clamp-2 font-sans text-[calc(15px*var(--ws-fs))] font-semibold leading-snug text-primary md:text-[calc(16px*var(--ws-fs))]">
+            {row.title}
+          </h3>
+          <div className="mt-2.5">
+            <SpaceHostLine host={row.host} />
+          </div>
+          <div className="mt-auto flex items-center gap-3 pt-3.5">
+            <StageStack faces={faces} extra={extra} />
+            <ListenerCount count={spaceListenerCount(row)} />
+            <span className="ml-auto">
+              <JoinFace label={action} loud={false} />
+            </span>
+          </div>
+        </div>
+      )}
       <button
         type="button"
         onClick={() => onOpen(row)}
@@ -595,52 +684,67 @@ export function NowSpaceCard({
   );
 }
 
-/** A live card's shape while the directory loads: the same badge line,
- *  title, host row and stage, so the real card lands where this was. */
+/** A live card's shape while the directory loads: the same LIVE line,
+ *  title, host, stage and foot, so the real card lands where this was. */
 export function NowSpaceCardSkeleton({ featured = false }: { featured?: boolean }) {
+  if (featured) {
+    return (
+      <div
+        aria-hidden
+        className="flex flex-col rounded-[22px] bg-primary/5 p-4 ring-1 ring-inset ring-hairline md:rounded-[26px] md:p-[18px]"
+      >
+        <div className="flex items-center gap-2">
+          <span className="skeleton h-4 w-10 rounded-sm" />
+          <span className="skeleton h-3 w-28 rounded-pill" />
+        </div>
+        <span className="mt-3 skeleton h-6 w-4/5 rounded-md md:h-7" />
+        <span className="mt-2 skeleton h-3.5 w-3/5 rounded-md" />
+        <div className="mt-3 flex items-center gap-2">
+          <span className="skeleton h-5 w-5 rounded-pill" />
+          <span className="skeleton h-3 w-28 rounded-pill" />
+        </div>
+        <div className="mt-[18px] grid grid-cols-5 gap-x-1.5 md:gap-x-2">
+          {Array.from({ length: 4 }, (_, i) => (
+            <span
+              // biome-ignore lint/suspicious/noArrayIndexKey: placeholder faces
+              key={i}
+              className="flex flex-col items-center gap-1.5"
+            >
+              <span className="skeleton h-12 w-12 rounded-pill md:h-[60px] md:w-[60px]" />
+              <span className="skeleton h-2.5 w-10 rounded-pill" />
+              <span className="skeleton h-2 w-8 rounded-pill" />
+            </span>
+          ))}
+        </div>
+        <div className="mt-[18px] flex items-center gap-3 border-t border-hairline pt-3.5 md:mt-5">
+          <span className="skeleton h-3.5 w-24 rounded-pill" />
+          <span className="ml-auto skeleton h-[34px] w-[76px] rounded-pill" />
+        </div>
+      </div>
+    );
+  }
   return (
     <div
       aria-hidden
-      className={clsx(
-        "flex flex-col rounded-xl bg-primary/[0.04]",
-        featured ? "gap-3 p-5" : "gap-2.5 p-4",
-      )}
+      className="flex flex-col rounded-[20px] bg-primary/5 p-4 ring-1 ring-inset ring-hairline"
     >
       <div className="flex items-center gap-2">
-        <span className="skeleton h-4 w-10 rounded-[4px]" />
+        <span className="skeleton h-4 w-10 rounded-sm" />
         <span className="skeleton h-3 w-24 rounded-pill" />
       </div>
-      <span
-        className={clsx(
-          "skeleton rounded-[7px]",
-          featured ? "h-6 w-4/5" : "h-5 w-3/4",
-        )}
-      />
-      {featured && <span className="skeleton h-6 w-1/2 rounded-[7px]" />}
-      <div className="flex items-center gap-2">
+      <span className="mt-2.5 skeleton h-5 w-3/4 rounded-md" />
+      <div className="mt-3 flex items-center gap-2">
         <span className="skeleton h-5 w-5 rounded-pill" />
-        <span className="skeleton h-3 w-28 rounded-pill" />
+        <span className="skeleton h-3 w-24 rounded-pill" />
       </div>
-      <div className="mt-1 flex items-end gap-1.5">
-        {Array.from({ length: featured ? 5 : 3 }, (_, i) => (
-          <span
-            // biome-ignore lint/suspicious/noArrayIndexKey: placeholder faces
-            key={i}
-            className={clsx(
-              "flex flex-col items-center gap-1",
-              featured ? "w-14" : "w-12",
-            )}
-          >
-            <span
-              className={clsx(
-                "skeleton rounded-pill",
-                featured ? "h-12 w-12" : "h-10 w-10",
-              )}
-            />
-            <span className="skeleton h-2.5 w-8 rounded-pill" />
-          </span>
-        ))}
-        <span className="ml-auto skeleton h-10 w-[76px] rounded-pill" />
+      <div className="mt-4 flex items-center gap-3">
+        <span className="flex -space-x-2">
+          {[0, 1, 2].map((i) => (
+            <span key={i} className="skeleton h-7 w-7 rounded-pill ring-2 ring-surface" />
+          ))}
+        </span>
+        <span className="skeleton h-3 w-10 rounded-pill" />
+        <span className="ml-auto skeleton h-[34px] w-[76px] rounded-pill" />
       </div>
     </div>
   );
@@ -682,14 +786,17 @@ export function UpcomingSpaceRow({
   const t = useT();
   const when = row.scheduledFor ? new Date(row.scheduledFor) : null;
   return (
-    <div className="flex items-center gap-3.5 rounded-[24px] bg-primary/[0.04] p-3.5 transition-colors hover:bg-primary/[0.07]">
-      <div className="flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-[16px] bg-primary/[0.07]">
+    <div className="lit flex items-center gap-3.5 rounded-2xl bg-primary/5 p-3.5 transition-colors md:px-4 md:py-[13px] hover:bg-primary/[0.08]">
+      {/* The prototype's `.ldate` (owner 2026-12-03, round 3): 52 by 56,
+          radius 14, a 10.5px month over a 20px day. md and up; phones keep
+          the Figma tile (mobile first, owner 2026-12-04). */}
+      <div className="flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-lg bg-primary/[0.08] ring-1 ring-inset ring-hairline md:w-[52px] md:rounded-[14px] md:bg-surface md:ring-0">
         {when ? (
           <>
-            <span className="font-sans text-[calc(9px*var(--ws-fs))] font-bold uppercase tracking-[0.1em] text-gold">
+            <span className="font-sans text-[calc(9px*var(--ws-fs))] font-semibold uppercase tracking-[0.08em] text-gold md:text-[calc(10.5px*var(--ws-fs))] md:font-bold">
               {when.toLocaleString([], { month: "short" })}
             </span>
-            <span className="font-display text-[calc(17px*var(--ws-fs))] font-semibold leading-none text-primary tabular-nums">
+            <span className="font-display text-[calc(17px*var(--ws-fs))] font-semibold leading-none text-primary tabular-nums md:text-[calc(20px*var(--ws-fs))] md:font-bold md:leading-[1.1]">
               {when.getDate()}
             </span>
           </>
@@ -697,11 +804,11 @@ export function UpcomingSpaceRow({
           <CalendarBlank size={18} className="text-muted" />
         )}
       </div>
-      <div className="flex min-w-0 flex-1 flex-col">
-        <span className="truncate font-sans text-[calc(14.5px*var(--ws-fs))] font-semibold text-primary">
+      <div className="flex min-w-0 flex-1 flex-col md:gap-[3px]">
+        <span className="truncate font-sans text-[calc(15px*var(--ws-fs))] font-semibold text-primary md:font-bold">
           {row.title}
         </span>
-        <span className="flex min-w-0 items-center gap-1 truncate font-sans text-[calc(12px*var(--ws-fs))] text-subtle">
+        <span className="flex min-w-0 items-center gap-1 truncate font-sans text-[calc(13px*var(--ws-fs))] text-muted md:text-primary/80">
           {hostName(row.host)}
           <UserBadges
             isVerified={row.host.isVerified}
@@ -735,7 +842,7 @@ export function UpcomingSpaceRow({
             {...press}
             type="button"
             onClick={() => onStart(row)}
-            className="shrink-0 rounded-pill bg-danger px-3.5 h-8 font-sans text-[calc(12px*var(--ws-fs))] font-semibold text-white hover:opacity-90 transition-opacity cursor-pointer"
+            className="shrink-0 rounded-pill bg-danger px-4 h-10 md:px-3.5 md:h-[34px] font-sans text-[calc(13px*var(--ws-fs))] font-semibold text-white hover:opacity-90 transition-opacity cursor-pointer"
           >
             {t("voice.start")}
           </motion.button>
@@ -747,9 +854,9 @@ export function UpcomingSpaceRow({
           disabled={row.joined}
           onClick={() => onRemind(row)}
           className={clsx(
-            "shrink-0 rounded-pill px-3.5 h-8 font-sans text-[calc(12px*var(--ws-fs))] font-semibold transition-colors",
+            "shrink-0 rounded-pill px-4 h-10 md:px-3.5 md:h-[34px] font-sans text-[calc(13px*var(--ws-fs))] font-semibold transition-colors",
             row.joined
-              ? "bg-raised text-muted cursor-default"
+              ? "bg-primary/5 text-muted ring-1 ring-inset ring-hairline cursor-default"
               : "bg-primary text-page hover:bg-muted cursor-pointer",
           )}
         >

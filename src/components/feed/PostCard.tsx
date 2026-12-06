@@ -20,6 +20,7 @@ import { UserBadges } from "@/components/ui/UserBadges";
 // Remix set for the Social post-action row + overflow menu (locked plan of
 // record 2026-09-02): matches the chat surfaces and the mobile app's reskin.
 import {
+	ArrowUpRight as PhArrowUpRight,
 	BookmarkSimple as PhBookmarkSimple,
 	ChatCircle as PhChatCircle,
 	Check as PhCheck,
@@ -32,6 +33,7 @@ import {
 	Image as PhImage,
 	Lock as PhLock,
 	Pulse as PhPulse,
+	Quotes as PhQuotes,
 	Repeat as PhRepeat,
 	Sparkle as PhSparkle,
 	Translate as PhTranslate,
@@ -53,15 +55,22 @@ import {
 import { useAtom, useAtomValue, useSetAtom } from "jotai";
 import { selectAtom } from "jotai/utils";
 import { TimeAgo } from "@/components/ui/TimeAgo";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotionConfig } from "framer-motion";
 import {
+    bookmarkDrop,
     collapse,
+    LIKE_BURST,
+    likeSquash,
     menuStagger,
-    pop,
     press,
+    repostSpin,
     staggerItem,
     swap,
+    tapSettle,
+    tapWash,
+    pop,
 } from "@/lib/motion-presets";
+import { RollingNumber } from "@/components/ui/RollingNumber";
 import { useRouter } from "next/navigation";
 import { userAtom } from "@/store/user.atom";
 import { bookmarksAtom } from "@/store/bookmarks.atom";
@@ -75,11 +84,12 @@ import {
     unbookmarkPostAction,
 } from "@/lib/post.actions";
 import ConfirmModal from "@/components/ui/ConfirmModal";
-import { useToast } from "@/components/ui/Toast/ToastContext";
+import { usePulse, useToast } from "@/components/ui/Toast/ToastContext";
 import ImageModal from "@/components/ui/ImageModal";
 import { FeedImage } from "@/components/ui/FeedImage";
 import { PostPoll } from "@/components/feed/PostPoll";
 import { ShareMenu, sharePost } from "@/components/feed/ShareMenu";
+import { inFlowSideClass, useInFlowSide } from "@/lib/dropdown-place";
 import { useAskVivid } from "@/components/vivid/ask-vivid";
 import {
     EmbeddedPost,
@@ -290,20 +300,62 @@ export interface PostProps {
 const formatCount = (n: number) => (!n ? "" : formatCompact(n));
 
 /**
- * A live count that rolls when it changes, the same grammar the like count
- * already had. Other people's actions tick a number; they never pop. Keyed by
- * the LABEL, so 1,204 to 1,205 behind the same "1.2K" does not move, and
- * initial={false} keeps a card's first paint still.
+ * A live count that rolls when it changes (the shared RollingNumber: old and
+ * new move together in one clipped cell, in the direction of the change).
+ * Other people's actions tick a number; they never pop. A card's first paint
+ * and a remount stay still.
  */
 function RollingCount({ value }: { value: number }) {
     const label = formatCount(value);
     return (
-        <span className="relative overflow-hidden text-[calc(13px*var(--ws-fs))] font-medium font-sans tabular-nums">
-            <AnimatePresence mode="wait" initial={false}>
-                <motion.span key={label} {...swap} className="inline-block">
-                    {label}
-                </motion.span>
-            </AnimatePresence>
+        // No number, no slot: an empty count would leave the pill's gap
+        // hanging after the glyph.
+        <span className={clsx("relative text-[calc(13px*var(--ws-fs))] font-medium font-sans tabular-nums md:text-[calc(14px*var(--ws-fs))]", !label && "hidden")}>
+            <RollingNumber value={value} format={formatCount} />
+        </span>
+    );
+}
+
+/** The views metric never empties: zero reads "0". */
+const formatViews = (n: number) => formatCount(n) || "0";
+
+/**
+ * The burst around the heart on the person's OWN like (owner 2026-12-03,
+ * prototype port, PROTOTYPE-NOTES 3.5): one ring and eight small dots in the
+ * danger ink, gone in about half a second. Keyed by the tap at the call
+ * site, so each like plays it once; never rendered under reduced motion.
+ */
+function LikeBurst() {
+    return (
+        <span
+            aria-hidden
+            className="pointer-events-none absolute left-1/2 top-1/2 size-0"
+        >
+            <motion.span
+                className="absolute -left-[11px] -top-[11px] size-[22px] rounded-pill border-danger"
+                initial={{ scale: 0.2, opacity: 1, borderWidth: 5 }}
+                animate={{ scale: 1.5, opacity: 0, borderWidth: 0 }}
+                transition={LIKE_BURST.ring}
+            />
+            {Array.from({ length: LIKE_BURST.dots }, (_, i) => {
+                const a = (i / LIKE_BURST.dots) * Math.PI * 2 + 0.3;
+                const r = LIKE_BURST.radius[i % 2];
+                return (
+                    <motion.span
+                        // biome-ignore lint/suspicious/noArrayIndexKey: a fixed ring of dots
+                        key={i}
+                        className="absolute -left-[2px] -top-[2px] size-1 rounded-pill bg-danger"
+                        initial={{ x: 0, y: 0, scale: 1, opacity: 1 }}
+                        animate={{
+                            x: Math.cos(a) * r,
+                            y: Math.sin(a) * r,
+                            scale: 0,
+                            opacity: 0.2,
+                        }}
+                        transition={LIKE_BURST.dot}
+                    />
+                );
+            })}
         </span>
     );
 }
@@ -328,9 +380,14 @@ export const PostCard = memo(
         replyingTo,
         variant = "post",
         onReply,
+        fresh,
     }: {
         post: PostProps;
         replyingTo?: string;
+        /** The post arrived during this session (your own new post, or the
+         *  "N new posts" reveal): the card holds a brand wash and fades it
+         *  (`ws-fresh`, owner 2026-12-03, prototype port). */
+        fresh?: boolean;
         /** "reply": the compact row under a post (owner pick A + C,
          *  2026-09-28): a 36px avatar, name and time only, 15px text, and a
          *  smaller action row without bookmark, views or the vote. */
@@ -355,6 +412,7 @@ export const PostCard = memo(
                     repostedBy={{ name: post.author.name, username: post.author.username }}
                     variant={variant}
                     onReply={onReply}
+                    fresh={fresh}
                 />
             );
         }
@@ -364,6 +422,7 @@ export const PostCard = memo(
                 replyingTo={replyingTo}
                 variant={variant}
                 onReply={onReply}
+                fresh={fresh}
             />
         );
     },
@@ -377,9 +436,11 @@ const PostCardBody = memo(
         repostedBy,
         variant = "post",
         onReply,
+        fresh,
     }: {
         post: PostProps;
         variant?: CardVariant;
+        fresh?: boolean;
         onReply?: (post: PostProps) => void;
         /** Handle this card answers — renders the "Replying to @x" cue that
          *  turns a card sitting under a post into a visible reply to it. */
@@ -414,6 +475,14 @@ const PostCardBody = memo(
     // Bumped only by the viewer's own repost, so the glyph pops for their tap
     // and stays still when the shared store flips it on a remount.
     const [repostPulse, setRepostPulse] = useState(0);
+    // The viewer's own like and save taps (owner 2026-12-03, prototype
+    // port): `n` keys the one-shot motion, `on` says which way it went. A
+    // count of 0 is a mount (or a remount), which stays still; a like or
+    // save arriving from another device or the shared store never bumps it.
+    const [likeTap, setLikeTap] = useState({ n: 0, on: false });
+    const [bookmarkTap, setBookmarkTap] = useState({ n: 0, on: false });
+    const [repostOn, setRepostOn] = useState(false);
+    const reducedMotion = useReducedMotionConfig();
     const [isLiked, setIsLiked] = useState(post.isLiked);
     const [likeCount, setLikeCount] = useState(post.stats.likes);
 
@@ -516,6 +585,7 @@ const PostCardBody = memo(
      *  forwarded to it, so there is one opening path. */
     const openLinkRef = useRef<HTMLAnchorElement>(null);
     const { toast } = useToast();
+    const { show: showPulse } = usePulse();
 
     // The author is in a live Space Voice room right now: their avatar gets
     // the live ring, and tapping it drops into the room (X's purple-ring
@@ -528,6 +598,19 @@ const PostCardBody = memo(
     // Menu State
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const menuRef = useRef<HTMLDivElement>(null);
+    // Both menus open below their button when the panel fits and above it
+    // when it does not (owner 2026-12-05: "dropdowns need to be dynamic
+    // based on the space left"). Measured before paint from the real panel.
+    const morePanelRef = useRef<HTMLDivElement>(null);
+    const repostPanelRef = useRef<HTMLDivElement>(null);
+    // While open they follow the scroll: flip when the side they are on
+    // stops fitting, close when the button scrolls out of view.
+    const moreDrop = useInFlowSide(isMenuOpen, morePanelRef, {
+        onGone: () => setIsMenuOpen(false),
+    });
+    const repostDrop = useInFlowSide(repostMenuOpen, repostPanelRef, {
+        onGone: () => setRepostMenuOpen(false),
+    });
 
     // Delete State
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
@@ -546,6 +629,9 @@ const PostCardBody = memo(
     // Share feedback: the paper plane briefly swaps to a success Check after copying.
     const [linkCopied, setLinkCopied] = useState(false);
     const [shareOpen, setShareOpen] = useState(false);
+    // Which button the socials menu hangs from: the row's share button
+    // (md up), or the more button on a phone, where Share lives in the menu.
+    const [shareAt, setShareAt] = useState<"row" | "more">("row");
     const copiedTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     useEffect(
         () => () => {
@@ -632,6 +718,7 @@ const PostCardBody = memo(
 
         const newIsLiked = !isLiked;
         if (newIsLiked) haptic(8);
+        setLikeTap((t) => ({ n: t.n + 1, on: newIsLiked }));
         // Optimistic, and written THROUGH to the shared store. Without that,
         // a like that had already arrived from someone else would keep winning
         // and the viewer's own tap would look like it did nothing.
@@ -721,6 +808,7 @@ const PostCardBody = memo(
         }
 
         const newIsBookmarked = !isBookmarked;
+        setBookmarkTap((t) => ({ n: t.n + 1, on: newIsBookmarked }));
         setIsBookmarked(newIsBookmarked);
         applyMyEngagement(post.id, { bookmarked: newIsBookmarked });
 
@@ -740,7 +828,23 @@ const PostCardBody = memo(
                 ]);
 
                 await bookmarkPostAction(post.id);
-                toast("Post added to bookmarks", { type: "success" });
+                // Prototype "Saved to Bookmarks · View" (owner 2026-12-03,
+                // prototype port, Round 2).
+                showPulse({
+                    key: `bookmark:${post.id}`,
+                    text: t("pulse.savedToBookmarks"),
+                    lead: (
+                        <span className="flex pl-2.5">
+                            <PhBookmarkSimple size={17} weight="fill" className="text-gold" />
+                        </span>
+                    ),
+                    actions: [
+                        { label: t("pulse.view"), onClick: () => router.push("/bookmarks") },
+                    ],
+                    dismissible: true,
+                    hideClose: true,
+                    duration: 3500,
+                });
             } else {
                 setUser((prev: any) =>
                     prev
@@ -765,7 +869,54 @@ const PostCardBody = memo(
             applyMyEngagement(post.id, { bookmarked: !newIsBookmarked });
             toast("Failed to update bookmark", { type: "error" });
         }
-    }, [currentUser, isBookmarked, post, setUser, setBookmarks, toast]);
+    }, [currentUser, isBookmarked, post, setUser, setBookmarks, toast, showPulse, t, router]);
+
+    // The repost toggle, lifted out of the menu row unchanged so the
+    // Pulse's "Undo" can run it again (owner 2026-12-03, prototype port:
+    // "Reposted to your allies · Undo"; the gateway's repost is a toggle,
+    // so undo is the same call).
+    const toggleRepost = async () => {
+        const res = await repostPostAction(post.id);
+        if (res.success) {
+            setRepostOn(Boolean(res.reposted));
+            setRepostPulse((n) => n + 1);
+            setReposted(Boolean(res.reposted));
+            applyMyEngagement(post.id, {
+                reposted: Boolean(res.reposted),
+            });
+            setRepostDelta(res.reposted ? 1 : 0);
+            if (res.reposted) {
+                showPulse({
+                    key: `repost:${post.id}`,
+                    text: t("pulse.repostedToAllies"),
+                    lead: (
+                        <span className="flex pl-2.5">
+                            <PhCheck size={17} weight="bold" className="text-primary" />
+                        </span>
+                    ),
+                    actions: [
+                        { label: t("pulse.undo"), onClick: () => void toggleRepost() },
+                    ],
+                    dismissible: true,
+                    hideClose: true,
+                    duration: 3500,
+                });
+            } else {
+                showPulse({
+                    key: `repost:${post.id}:off`,
+                    text: t("post.unreposted"),
+                    lead: (
+                        <span className="flex pl-2.5">
+                            <PhRepeat size={17} className="text-primary" />
+                        </span>
+                    ),
+                    dismissible: true,
+                    hideClose: true,
+                    duration: 1600,
+                });
+            }
+        }
+    };
 
     const handleTranslate = useCallback(
         async (silent = false) => {
@@ -1012,6 +1163,41 @@ const PostCardBody = memo(
     );
     const showingTranslation = Boolean(translation) && !showOriginal;
 
+    // Phones get the OS share sheet — every app the person has beats any
+    // menu we could draw. Desktop gets the socials popover (owner
+    // 2026-09-03: "not just copy") even where navigator.share exists; the
+    // macOS sheet has no WhatsApp/X in it. `at` is the button the socials
+    // menu hangs from when it is drawn: the row's share button from md up,
+    // the more button on a phone (owner 2026-12-05).
+    const handleShare = (at: "row" | "more") => {
+        setShareAt(at);
+        const coarse = window.matchMedia("(pointer: coarse)").matches;
+        if (!coarse) {
+            setShareOpen((v) => !v);
+            return;
+        }
+        void sharePost({
+            url: `${window.location.origin}/post/${post.id}`,
+            text: post.content?.trim(),
+        }).then((outcome) => {
+            if (outcome === "unsupported") setShareOpen((v) => !v);
+        });
+    };
+    const shareMenu = (
+        <ShareMenu
+            key="share-menu"
+            url={`${typeof window !== "undefined" ? window.location.origin : ""}/post/${post.id}`}
+            text={post.content?.trim()}
+            onClose={() => setShareOpen(false)}
+            onCopy={() => {
+                handleMenuAction("copy_link");
+                setLinkCopied(true);
+                if (copiedTimerRef.current) clearTimeout(copiedTimerRef.current);
+                copiedTimerRef.current = setTimeout(() => setLinkCopied(false), 1500);
+            }}
+        />
+    );
+
     /* Aspect ratios, not a fixed 290px height. At a 620px column 290px is
        roughly 2:1; at 320px it squashed every tile into a letterbox and
        cropped faces out of the frame. Ratios keep the same proportions at
@@ -1030,13 +1216,19 @@ const PostCardBody = memo(
             key="card"
             exit={{ ...collapse.exit, overflow: "hidden" }}
         >
-        {/* px-4 is the spec's minimum edge gutter on small screens; the old px-3
-            put post text 12px from the viewport edge. */}
+        {/* The Figma post card (WorldStreet DS, 2026-12-02): a rounded 20
+            block on the sunken step, 8px apart. The gap is PADDING on this
+            wrapper, never a margin (the virtuoso rule), and it lives inside
+            the collapsing shell so a removed card still folds to zero. */}
+        <div className="px-3 py-1">
         <article
             ref={articleRef}
             className={clsx(
-                "relative block px-4 hover:bg-surface/40 transition-colors",
-                compact ? "py-2.5" : "py-3 sm:py-3.5",
+                "relative block rounded-2xl bg-sunken",
+                // The hover is an edge, not a lighter fill (ws-ds.css).
+                !post.isDetail && "ws-card-hover",
+                fresh && "ws-fresh",
+                compact ? "px-3.5 pt-3.5 pb-3" : "px-4 pt-5 pb-4",
             )}
             // The whole card opens the post (owner 2026-09-28: "the entire
             // box of the post except the image should open a post"). Parts
@@ -1231,86 +1423,87 @@ const PostCardBody = memo(
                 <Link
                     href={`/communities/${post.community.slug}`}
                     onClick={(e) => e.stopPropagation()}
-                    className="relative z-10 mb-1.5 ml-[54px] sm:ml-[58px] flex w-fit items-center gap-1.5 pointer-events-auto font-sans text-[calc(12.5px*var(--ws-fs))] font-semibold text-muted transition-colors hover:text-primary"
+                    className="relative z-10 mb-3 flex w-fit max-w-full items-center gap-2 pointer-events-auto font-sans text-[calc(13px*var(--ws-fs))] font-medium text-muted transition-colors hover:text-primary"
                 >
-                    <PhUsers size={13} className="text-gold" />
+                    <PhUsers size={14} className="shrink-0 text-gold" />
                     <span className="truncate">{post.community.name}</span>
                 </Link>
             )}
 
             <div
                 className={clsx(
-                    "flex relative pointer-events-none",
+                    "flex flex-col relative pointer-events-none",
                     isMenuOpen || repostMenuOpen || menuLifted ? "z-dropdown" : "z-10",
-                    compact ? "gap-3" : "gap-3 sm:gap-4",
                 )}
             >
-                <div className={clsx("relative shrink-0 self-start pointer-events-auto", compact ? "mt-0.5" : "mt-1")}>
-                    {repostedBy && (
-                        // The repost badge on the avatar's corner, ringed in the
-                        // page so it reads as a mark ON the face.
-                        <span
-                            aria-hidden
-                            className="absolute -bottom-1 -right-1 z-10 flex size-5 items-center justify-center rounded-pill bg-raised text-success ring-2 ring-page"
-                        >
-                            <PhRepeat size={12} weight="bold" />
-                        </span>
-                    )}
+                {repostedBy && (
                     <Link
-                        href={authorLiveSpace ? "/voice" : `/profile/${post.author.username}`}
-                        onClick={
-                            authorLiveSpace
-                                ? (e) => {
-                                      e.preventDefault();
-                                      e.stopPropagation();
-                                      setVoiceSession({
-                                          row: authorLiveSpace,
-                                          minimized: false,
-                                      });
-                                  }
-                                : undefined
-                        }
-                        aria-label={
-                            authorLiveSpace
-                                ? `${post.author.username}: live in a space`
-                                : undefined
-                        }
-                        title={authorLiveSpace ? authorLiveSpace.title : undefined}
-                        className={clsx(
-                            "relative block rounded-pill overflow-hidden transition-colors",
-                            compact ? "size-9" : "w-12 h-12 sm:w-[52px] sm:h-[52px]",
-                            authorLiveSpace
-                                ? "border-2 border-danger"
-                                : "border border-hairline hover:border-brand",
-                        )}
+                        href={`/profile/${repostedBy.username}`}
+                        onClick={(e) => e.stopPropagation()}
+                        className="relative z-10 mb-3 flex w-fit max-w-full items-center gap-1.5 pointer-events-auto font-sans text-[calc(13px*var(--ws-fs))] font-medium text-muted transition-colors hover:text-primary"
                     >
-                        <SafeAvatar src={post.author.avatar} className="object-cover" alt={post.author.username} />
+                        <PhRepeat size={14} className="shrink-0" />
+                        <span className="truncate">{repostedBy.name} reposted</span>
                     </Link>
-                </div>
-                <div className="flex-1 min-w-0">
-                    {repostedBy && (
+                )}
+                <div className={clsx("flex items-center", compact ? "gap-2.5 mb-2" : "gap-3 mb-3")}>
+                    <div className="relative shrink-0 pointer-events-auto">
+                        {repostedBy && (
+                            // The repost badge on the avatar's corner, ringed in the
+                            // card so it reads as a mark ON the face.
+                            <span
+                                aria-hidden
+                                className="absolute -bottom-1 -right-1 z-10 flex size-5 items-center justify-center rounded-pill bg-raised text-success ring-2 ring-sunken"
+                            >
+                                <PhRepeat size={12} weight="bold" />
+                            </span>
+                        )}
                         <Link
-                            href={`/profile/${repostedBy.username}`}
-                            onClick={(e) => e.stopPropagation()}
-                            className="relative z-10 mb-0.5 flex w-fit max-w-full items-center gap-1.5 pointer-events-auto font-sans text-[calc(13px*var(--ws-fs))] font-semibold text-muted transition-colors hover:text-primary"
+                            href={authorLiveSpace ? "/voice" : `/profile/${post.author.username}`}
+                            onClick={
+                                authorLiveSpace
+                                    ? (e) => {
+                                          e.preventDefault();
+                                          e.stopPropagation();
+                                          setVoiceSession({
+                                              row: authorLiveSpace,
+                                              minimized: false,
+                                          });
+                                      }
+                                    : undefined
+                            }
+                            aria-label={
+                                authorLiveSpace
+                                    ? `${post.author.username}: live in a space`
+                                    : undefined
+                            }
+                            title={authorLiveSpace ? authorLiveSpace.title : undefined}
+                            className={clsx(
+                                "relative block rounded-pill overflow-hidden transition-colors",
+                                compact ? "size-9" : "size-12",
+                                authorLiveSpace
+                                    ? "border-2 border-danger"
+                                    : "border border-hairline hover:border-brand",
+                            )}
                         >
-                            <PhRepeat size={14} className="shrink-0" />
-                            <span className="truncate">{repostedBy.name} reposted</span>
+                            <SafeAvatar src={post.author.avatar} className="object-cover" alt={post.author.username} />
                         </Link>
-                    )}
-                    <div className="flex items-center justify-between gap-1 mb-0.5">
-                        {/* min-w-0 lets the two truncating links actually shrink;
-                            without it the row grows past the card on narrow
-                            screens. The badge, dot and timestamp never shrink 
-                            the handle gives way first, then the display name. */}
-                        <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 overflow-hidden pointer-events-auto">
+                    </div>
+                    {/* Identity, the Figma post header: name and seal on
+                        the first line, handle and time under it, muted.
+                        min-w-0 lets the truncating links shrink; the time
+                        and the badges never do. */}
+                    <div className="min-w-0 flex-1 pointer-events-auto">
+                        <div className="flex min-w-0 items-center gap-1.5">
                             <Link
                                 href={`/profile/${post.author.username}`}
                                 className={clsx(
-                                    "font-semibold leading-5 text-primary truncate font-sans hover:underline decoration-gold underline-offset-4",
+                                    "font-semibold leading-tight text-primary truncate font-sans hover:underline decoration-gold underline-offset-4",
+                                    // Phones: the TYPE-SPEC "Phones" scale (owner
+                                    // 2026-12-04), 15px names; md+ unchanged.
                                     compact
                                         ? "text-[calc(15px*var(--ws-fs))]"
-                                        : "text-[calc(17px*var(--ws-fs))] sm:text-[calc(16px*var(--ws-fs))]",
+                                        : "text-[calc(15px*var(--ws-fs))] md:text-[calc(16px*var(--ws-fs))]",
                                 )}
                             >
                                 {post.author.name}
@@ -1331,32 +1524,39 @@ const PostCardBody = memo(
                                     size={16}
                                 />
                             </span>
+                        </div>
+                        <div
+                            className={clsx(
+                                "mt-0.5 flex min-w-0 items-center gap-1.5 text-muted font-sans",
+                                compact
+                                    ? "text-[calc(13px*var(--ws-fs))]"
+                                    : "text-[calc(14px*var(--ws-fs))] md:text-[calc(13.5px*var(--ws-fs))]",
+                            )}
+                        >
                             {!compact && (
                                 <>
                                     <Link
                                         href={`/profile/${post.author.username}`}
-                                        className="hidden xs:block text-subtle text-[calc(13.5px*var(--ws-fs))] truncate font-sans hover:text-muted"
+                                        className="min-w-0 truncate transition-colors hover:text-primary"
                                     >
                                         @{post.author.username}
                                     </Link>
-                                    <span className="hidden xs:inline text-subtle text-xs shrink-0">
-                                        •
+                                    <span aria-hidden className="shrink-0">
+                                        ·
                                     </span>
                                 </>
                             )}
-                            <span
-                                className={clsx(
-                                    "text-subtle font-sans whitespace-nowrap shrink-0",
-                                    compact
-                                        ? "text-[calc(13px*var(--ws-fs))]"
-                                        : "text-[calc(13.5px*var(--ws-fs))]",
-                                )}
-                            >
+                            <span className="whitespace-nowrap shrink-0 tabular-nums">
                                 <TimeAgo
                                     date={post.createdAt}
                                     fallback={post.timestamp}
                                 />
                             </span>
+                            {/* Views used to ride this meta line on a phone.
+                                Since 2026-12-05 (owner: "too compacted on
+                                mobile") they are the quiet first line of the
+                                more menu there, and end the action row from md
+                                up. */}
                             {/* The Weekly Vote rides beside the time (owner
                                 pick V2, 2026-09-28); a tap opens the sheet,
                                 never casts. Not on a reply row. */}
@@ -1368,7 +1568,7 @@ const PostCardBody = memo(
                                 />
                             )}
                             {post.promoted && (
-                                <span className="shrink-0 rounded-[4px] bg-raised px-1.5 py-px text-[calc(10px*var(--ws-fs))] font-semibold tracking-wide text-subtle font-sans">
+                                <span className="shrink-0 rounded-pill bg-primary/10 px-2 py-0.5 text-[calc(11px*var(--ws-fs))] font-medium text-muted font-sans">
                                     {t("promo.label")}
                                 </span>
                             )}
@@ -1380,7 +1580,7 @@ const PostCardBody = memo(
                                     <motion.span
                                         key="live-badge"
                                         {...pop}
-                                        className="shrink-0 flex items-center gap-1 rounded-[4px] bg-danger px-1.5 py-px text-[calc(10px*var(--ws-fs))] font-bold tracking-wide text-white font-sans"
+                                        className="shrink-0 flex items-center gap-1 rounded-pill bg-danger px-2 py-0.5 text-[calc(11px*var(--ws-fs))] font-semibold text-white font-sans"
                                     >
                                         <span className="w-1.5 h-1.5 rounded-pill bg-white animate-pulse" />
                                         {t("live.badge")}
@@ -1388,255 +1588,13 @@ const PostCardBody = memo(
                                 )}
                             </AnimatePresence>
                         </div>
-
-                        <div
-                            className="relative pointer-events-auto shrink-0"
-                            ref={menuRef}
-                        >
-                            <motion.button
-                                {...press}
-                                type="button"
-                                onClick={(e) => {
-                                    e.stopPropagation();
-                                    setMenuLifted(true);
-                                    setIsMenuOpen(!isMenuOpen);
-                                }}
-                                className={clsx(
-                                    "flex h-10 w-10 items-center justify-center text-subtle hover:text-gold transition-colors rounded-pill hover:bg-brand/10 cursor-pointer",
-                                    isMenuOpen &&
-                                        "text-gold bg-brand/10",
-                                )}
-                            >
-                                <PhDotsThree size={20} />
-                            </motion.button>
-
-                            <AnimatePresence onExitComplete={() => setMenuLifted(false)}>
-                                {isMenuOpen && (
-                                    <motion.div
-                                        // Unfolds from the corner under the
-                                        // dots, rows cascading behind it.
-                                        // Clickable throughout.
-                                        {...menuStagger("top-right")}
-                                        className="absolute right-0 top-8 w-[220px] bg-surface rounded-lg border border-hairline shadow-nav z-dropdown overflow-hidden py-1.5"
-                                        onClick={(e) => e.stopPropagation()}
-                                    >
-                                        <motion.button
-                                            variants={staggerItem}
-                                            type="button"
-                                            onClick={(e) => {
-                                                e.stopPropagation();
-                                                setIsMenuOpen(false);
-                                                askVivid({
-                                                    id: post.id,
-                                                    author: post.author.username,
-                                                    authorName: post.author.name,
-                                                    avatar: post.author.avatar,
-                                                    text: post.content ?? "",
-                                                    image: post.images?.[0] ?? null,
-                                                });
-                                            }}
-                                            className="w-full text-left px-3.5 py-2.5 hover:bg-raised flex items-center gap-2.5 text-sm font-medium text-primary transition-colors font-sans"
-                                        >
-                                            <PhSparkle size={16} />
-                                            Ask Vivid
-                                        </motion.button>
-                                        {isOwnPost ? (
-                                            <>
-                                                <motion.button
-                                                    variants={staggerItem}
-                                                    type="button"
-                                                    onClick={(e) => {
-                                                        e.stopPropagation();
-                                                        handleMenuAction(
-                                                            "copy_link",
-                                                        );
-                                                    }}
-                                                    className="w-full text-left px-3.5 py-2.5 hover:bg-raised flex items-center gap-2.5 text-sm font-medium text-primary transition-colors font-sans"
-                                                >
-                                                    <Copy className="w-4 h-4" />
-                                                    Copy link
-                                                </motion.button>
-                                                <motion.button
-                                                    variants={staggerItem}
-                                                    type="button"
-                                                    onClick={(e) => {
-                                                        e.stopPropagation();
-                                                        setIsMenuOpen(false);
-                                                        setAutoTranslate(
-                                                            (v) => !v,
-                                                        );
-                                                    }}
-                                                    className="w-full text-left px-3.5 py-2.5 hover:bg-raised flex items-center gap-2.5 text-sm font-medium text-primary transition-colors font-sans"
-                                                >
-                                                    <PhTranslate size={16} />
-                                                    {autoTranslate
-                                                        ? t("post.autoTranslateOff")
-                                                        : t("post.autoTranslateOn")}
-                                                </motion.button>
-                                                <motion.button
-                                                    variants={staggerItem}
-                                                    type="button"
-                                                    onClick={(e) => {
-                                                        e.stopPropagation();
-                                                        handleMenuAction("pin");
-                                                    }}
-                                                    className="w-full text-left px-3.5 py-2.5 hover:bg-raised flex items-center gap-2.5 text-sm font-medium text-primary transition-colors font-sans"
-                                                >
-                                                    <Pin className="w-4 h-4" />
-                                                    Pin to profile
-                                                </motion.button>
-                                                <motion.button
-                                                    variants={staggerItem}
-                                                    type="button"
-                                                    onClick={(e) => {
-                                                        e.stopPropagation();
-                                                        handleMenuAction(
-                                                            "activity",
-                                                        );
-                                                    }}
-                                                    className="w-full text-left px-3.5 py-2.5 hover:bg-raised flex items-center gap-2.5 text-sm font-medium text-primary transition-colors font-sans"
-                                                >
-                                                    <BarChart3 className="w-4 h-4" />
-                                                    View activity
-                                                </motion.button>
-                                                <div className="my-1 border-t border-hairline" />
-                                                <motion.button
-                                                    variants={staggerItem}
-                                                    type="button"
-                                                    onClick={(e) => {
-                                                        e.stopPropagation();
-                                                        handleMenuAction(
-                                                            "delete",
-                                                        );
-                                                    }}
-                                                    className="w-full text-left px-3.5 py-2.5 hover:bg-raised text-danger flex items-center gap-2.5 text-sm font-medium transition-colors font-sans"
-                                                >
-                                                    <Trash2 className="w-4 h-4" />
-                                                    Delete post
-                                                </motion.button>
-                                                {/* Everyone may promote their own post
-                                                    (owner ruling 2026-09-03) — the wallet
-                                                    charge is the gate, not a membership
-                                                    tier. */}
-                                                <motion.button
-                                                    variants={staggerItem}
-                                                    type="button"
-                                                    onClick={(e) => {
-                                                        e.stopPropagation();
-                                                        setIsMenuOpen(false);
-                                                        // Money asks first. The old one-tap
-                                                        // flow silently created the campaign
-                                                        // (and, once billing landed, would
-                                                        // have silently charged $10).
-                                                        setIsPromoteOpen(true);
-                                                    }}
-                                                    className="w-full text-left px-3.5 py-2.5 hover:bg-raised flex items-center gap-2.5 text-sm font-medium text-primary transition-colors font-sans"
-                                                >
-                                                    <Megaphone className="w-4 h-4" />
-                                                    {t("promo.menu")}
-                                                </motion.button>
-                                            </>
-                                        ) : (
-                                            <>
-                                                <motion.button
-                                                    variants={staggerItem}
-                                                    type="button"
-                                                    onClick={(e) => {
-                                                        e.stopPropagation();
-                                                        handleMenuAction(
-                                                            "not_interested",
-                                                        );
-                                                    }}
-                                                    className="w-full text-left px-3.5 py-2.5 hover:bg-raised flex items-center gap-2.5 text-sm font-medium text-primary transition-colors font-sans"
-                                                >
-                                                    <Ban className="w-4 h-4" />
-                                                    Not interested
-                                                </motion.button>
-                                                <motion.button
-                                                    variants={staggerItem}
-                                                    type="button"
-                                                    onClick={(e) => {
-                                                        e.stopPropagation();
-                                                        handleMenuAction(
-                                                            "copy_link",
-                                                        );
-                                                    }}
-                                                    className="w-full text-left px-3.5 py-2.5 hover:bg-raised flex items-center gap-2.5 text-sm font-medium text-primary transition-colors font-sans"
-                                                >
-                                                    <Copy className="w-4 h-4" />
-                                                    Copy link
-                                                </motion.button>
-                                                <motion.button
-                                                    variants={staggerItem}
-                                                    type="button"
-                                                    onClick={(e) => {
-                                                        e.stopPropagation();
-                                                        setIsMenuOpen(false);
-                                                        setAutoTranslate(
-                                                            (v) => !v,
-                                                        );
-                                                    }}
-                                                    className="w-full text-left px-3.5 py-2.5 hover:bg-raised flex items-center gap-2.5 text-sm font-medium text-primary transition-colors font-sans"
-                                                >
-                                                    <PhTranslate size={16} />
-                                                    {autoTranslate
-                                                        ? t("post.autoTranslateOff")
-                                                        : t("post.autoTranslateOn")}
-                                                </motion.button>
-                                                <div className="my-1 border-t border-hairline" />
-                                                <motion.button
-                                                    variants={staggerItem}
-                                                    type="button"
-                                                    onClick={(e) => {
-                                                        e.stopPropagation();
-                                                        void handleMuteAuthor();
-                                                    }}
-                                                    className="w-full text-left px-3.5 py-2.5 hover:bg-raised flex items-center gap-2.5 text-sm font-medium text-primary transition-colors font-sans"
-                                                >
-                                                    <VolumeX className="w-4 h-4" />
-                                                    Mute @
-                                                    {post.author.username}
-                                                </motion.button>
-                                                <motion.button
-                                                    variants={staggerItem}
-                                                    type="button"
-                                                    onClick={(e) => {
-                                                        e.stopPropagation();
-                                                        handleMenuAction(
-                                                            "block",
-                                                        );
-                                                    }}
-                                                    className="w-full text-left px-3.5 py-2.5 hover:bg-raised flex items-center gap-2.5 text-sm font-medium text-primary transition-colors font-sans"
-                                                >
-                                                    <Ban className="w-4 h-4" />
-                                                    Block @
-                                                    {post.author.username}
-                                                </motion.button>
-                                                <motion.button
-                                                    variants={staggerItem}
-                                                    type="button"
-                                                    onClick={(e) => {
-                                                        e.stopPropagation();
-                                                        handleMenuAction(
-                                                            "report",
-                                                        );
-                                                    }}
-                                                    className="w-full text-left px-3.5 py-2.5 hover:bg-raised flex items-center gap-2.5 text-sm font-medium text-primary transition-colors font-sans"
-                                                >
-                                                    <Flag className="w-4 h-4" />
-                                                    Report post
-                                                </motion.button>
-                                            </>
-                                        )}
-                                    </motion.div>
-                                )}
-                            </AnimatePresence>
-                        </div>
                     </div>
+                </div>
+                <div className="min-w-0">
                     {/* Post Content */}
                     {/* UI/Body: Public Sans Regular 15 post text size per 02-typography. */}
                     {post.repostOf && !post.content && (
-                        <span className="flex items-center gap-1.5 text-subtle text-[calc(12px*var(--ws-fs))] font-sans mb-1">
+                        <span className="flex items-center gap-1.5 text-muted text-[calc(13px*var(--ws-fs))] font-sans mb-1">
                             <PhRepeat size={12} />
                             {t("post.reposted")}
                         </span>
@@ -1661,22 +1619,25 @@ const PostCardBody = memo(
                                 <Link
                                     href={`/live?tab=live&s=${post.live.streamId}`}
                                     onClick={(e) => e.stopPropagation()}
-                                    className="relative z-10 pointer-events-auto mb-2 flex items-center gap-3 rounded-lg border border-hairline bg-raised/40 hover:bg-raised px-3.5 py-3 transition-colors"
+                                    className="relative z-10 pointer-events-auto mb-3 flex items-center gap-3 rounded-xl bg-surface hover:bg-raised p-3 transition-colors"
                                 >
                                     <span
                                         className={
                                             isLiveNow
-                                                ? "flex h-9 w-9 items-center justify-center rounded-pill bg-danger/15 text-danger shrink-0"
-                                                : "flex h-9 w-9 items-center justify-center rounded-pill bg-raised text-muted shrink-0"
+                                                ? "flex size-12 items-center justify-center rounded-lg bg-danger/15 text-danger shrink-0"
+                                                : "flex size-12 items-center justify-center rounded-lg bg-raised text-muted shrink-0"
                                         }
                                     >
                                         <Radio className="w-4.5 h-4.5" />
                                     </span>
                                     <span className="min-w-0">
-                                        <span className="block text-sm font-semibold text-primary font-sans truncate">
+                                        <span className="block text-[calc(15px*var(--ws-fs))] font-semibold text-primary font-sans truncate">
                                             {post.live.title || post.content}
                                         </span>
-                                        <span className="block text-[calc(13px*var(--ws-fs))] text-muted font-sans">
+                                        <span className="mt-0.5 flex items-center gap-1.5 text-[calc(13px*var(--ws-fs))] text-muted font-sans">
+                                            {isLiveNow && (
+                                                <span aria-hidden className="size-1.5 shrink-0 rounded-pill bg-danger" />
+                                            )}
                                             {isLiveNow
                                                 ? t("live.watch")
                                                 : `${t("live.replay")}${post.live.viewerPeak ? ` · ${post.live.viewerPeak} ${t("live.viewers")}` : ""}`}
@@ -1723,7 +1684,7 @@ const PostCardBody = memo(
                                     e.stopPropagation();
                                     setPreviewAsBuyer((v) => !v);
                                 }}
-                                className="relative z-10 pointer-events-auto flex h-7 items-center overflow-hidden rounded-pill bg-raised px-2 font-sans text-[calc(11px*var(--ws-fs))] font-medium text-muted transition-colors hover:text-primary cursor-pointer"
+                                className="relative z-10 pointer-events-auto flex h-7 items-center overflow-hidden rounded-pill bg-primary/5 px-2.5 font-sans text-[calc(12px*var(--ws-fs))] font-medium text-muted transition-colors hover:bg-primary/10 hover:text-primary cursor-pointer"
                             >
                                 {/* Glyph and label change hands as one
                                     piece; the button itself stays put so
@@ -1769,8 +1730,15 @@ const PostCardBody = memo(
                         className={clsx(
                             "text-primary whitespace-pre-wrap [overflow-wrap:anywhere] font-normal font-sans tracking-tight pointer-events-none",
                             compact
-                                ? "mb-1 leading-[1.5] text-[calc(15px*var(--ws-fs))]"
-                                : "mb-1.5 leading-[1.55] text-[calc(18px*var(--ws-fs))] sm:text-[calc(16.5px*var(--ws-fs))]",
+                                ? "mb-1 leading-[1.4] text-[calc(15px*var(--ws-fs))] md:leading-[1.5]"
+                                : // Phones: 15px / 1.4 in a list, 17px on the
+                                  // post's own page (TYPE-SPEC "Phones").
+                                  clsx(
+                                      "mb-2 leading-[1.4] md:leading-[1.55] md:text-[calc(16.5px*var(--ws-fs))]",
+                                      post.isDetail
+                                          ? "text-[calc(17px*var(--ws-fs))]"
+                                          : "text-[calc(15px*var(--ws-fs))]",
+                                  ),
                         )}
                     >
                         {showingTranslation
@@ -1804,7 +1772,7 @@ const PostCardBody = memo(
                                             e.stopPropagation();
                                             setShowOriginal((v) => !v);
                                         }}
-                                        className="flex items-center gap-1.5 text-[calc(12.5px*var(--ws-fs))] font-sans text-subtle hover:text-gold transition-colors cursor-pointer"
+                                        className="flex items-center gap-1.5 text-[calc(13px*var(--ws-fs))] font-sans text-muted hover:text-gold transition-colors cursor-pointer"
                                     >
                                         <PhTranslate size={13} />
                                         {/* Only the reader's own toggle rolls
@@ -1837,7 +1805,7 @@ const PostCardBody = memo(
                                         </AnimatePresence>
                                     </button>
                                 ) : translating ? (
-                                    <span className="flex items-center gap-1.5 text-[calc(12.5px*var(--ws-fs))] font-sans text-subtle">
+                                    <span className="flex items-center gap-1.5 text-[calc(13px*var(--ws-fs))] font-sans text-muted">
                                         <PhCircleNotch
                                             size={13}
                                             className="animate-spin"
@@ -1851,7 +1819,7 @@ const PostCardBody = memo(
                                             e.stopPropagation();
                                             setTranslateOpen(true);
                                         }}
-                                        className="flex items-center gap-1.5 text-[calc(12.5px*var(--ws-fs))] font-sans text-subtle hover:text-gold transition-colors cursor-pointer"
+                                        className="flex items-center gap-1.5 text-[calc(13px*var(--ws-fs))] font-sans text-muted hover:text-gold transition-colors cursor-pointer"
                                     >
                                         <PhTranslate size={13} />
                                         {t("post.translate")}
@@ -1874,13 +1842,14 @@ const PostCardBody = memo(
                                 }
                                 openPost(post.repostOf.id);
                             }}
-                            className="relative z-10 pointer-events-auto mt-2 mb-1.5 block overflow-hidden rounded-xl bg-raised transition-colors hover:bg-raised/80"
+                            className="relative z-10 pointer-events-auto mt-3 mb-1 block overflow-hidden rounded-xl bg-page transition-colors hover:bg-primary/5"
                         >
-                            <span className="flex items-center gap-2 px-3 pt-3 min-w-0">
-                                <span className="relative w-5 h-5 rounded-pill overflow-hidden shrink-0 bg-raised">
+                            <span className="flex items-center gap-2.5 px-4 pt-4 min-w-0">
+                                <PhQuotes aria-hidden weight="fill" size={18} className="shrink-0 text-muted" />
+                                <span className="relative size-8 rounded-pill overflow-hidden shrink-0 bg-raised">
                                     <SafeAvatar src={post.repostOf.avatar} className="object-cover" />
                                 </span>
-                                <span className="text-[calc(13px*var(--ws-fs))] font-semibold text-primary font-sans truncate">
+                                <span className="text-[calc(14px*var(--ws-fs))] font-semibold text-primary font-sans truncate">
                                     {post.repostOf.authorName}
                                 </span>
                                 {/* The tick travels with the repost — a
@@ -1892,12 +1861,12 @@ const PostCardBody = memo(
                                     badges={post.repostOf.badges}
                                     size={13}
                                 />
-                                <span className="text-[calc(12px*var(--ws-fs))] text-subtle font-sans truncate shrink-0">
+                                <span className="text-[calc(13px*var(--ws-fs))] text-muted font-sans truncate shrink-0">
                                     @{post.repostOf.username} · {post.repostOf.timestamp}
                                 </span>
                             </span>
                             {post.repostOf.content && (
-                                <span className="block px-3 pt-1 pb-3 text-[calc(15px*var(--ws-fs))] text-primary font-sans line-clamp-4 whitespace-pre-wrap">
+                                <span className="block px-4 pt-2.5 pb-4 text-[calc(15px*var(--ws-fs))] leading-[1.4] md:text-[calc(16px*var(--ws-fs))] md:leading-[1.5] text-primary font-sans line-clamp-4 whitespace-pre-wrap">
                                     {post.repostOf.content}
                                 </span>
                             )}
@@ -1920,21 +1889,41 @@ const PostCardBody = memo(
                                     className="block max-h-[420px] w-full bg-page object-cover"
                                 />
                             ) : !post.repostOf.content ? (
-                                <span className="block h-3" />
+                                <span className="block h-4" />
                             ) : null}
                         </Link>
                     )}
 
-                    {/* Link Preview */}
+                    {/* Link Preview: the Figma Link Card. One target, raised
+                        one step, borderless: the head (link glyph, title,
+                        site, the gold arrow), a short description, then the
+                        page image. */}
                     {post.linkPreview && !post.images?.length && !embeddedPostId && (
                         <a
                             href={post.linkPreview.url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="block mt-2 mb-3 rounded-xl border border-hairline overflow-hidden bg-surface/50 hover:bg-surface transition-colors pointer-events-auto group"
+                            className="relative z-10 mt-3 mb-1 flex flex-col gap-2 rounded-xl bg-surface p-4 transition-colors hover:bg-raised pointer-events-auto group"
                         >
+                            <div className="flex items-start gap-2.5">
+                                <Link2 aria-hidden className="mt-0.5 h-[18px] w-[18px] shrink-0 text-gold" />
+                                <h3 className="min-w-0 flex-1 text-[calc(15px*var(--ws-fs))] font-semibold leading-snug text-primary line-clamp-2 font-sans">
+                                    {post.linkPreview.title}
+                                </h3>
+                                <span className="mt-px max-w-[40%] shrink-0 truncate text-[calc(13px*var(--ws-fs))] text-muted font-sans">
+                                    {post.linkPreview.domain}
+                                </span>
+                                <span aria-hidden className="flex size-5 shrink-0 items-center justify-center rounded-pill bg-brand text-brand-on">
+                                    <PhArrowUpRight size={12} weight="bold" />
+                                </span>
+                            </div>
+                            {post.linkPreview.description && (
+                                <p className="text-[calc(14px*var(--ws-fs))] leading-[1.55] text-primary/85 line-clamp-2 font-sans">
+                                    {post.linkPreview.description}
+                                </p>
+                            )}
                             {post.linkPreview.image && (
-                                <div className="aspect-video relative w-full bg-surface border-b border-hairline/50">
+                                <div className="relative mt-1 aspect-[1.91/1] w-full overflow-hidden rounded-lg bg-raised">
                                     <img
                                         src={post.linkPreview.image}
                                         alt={post.linkPreview.title}
@@ -1946,18 +1935,6 @@ const PostCardBody = memo(
                                     />
                                 </div>
                             )}
-                            <div className="p-3">
-                                <h3 className="text-sm font-bold text-primary line-clamp-1 font-sans mb-0.5 group-hover:text-gold transition-colors">
-                                    {post.linkPreview.title}
-                                </h3>
-                                <p className="text-[calc(13px*var(--ws-fs))] text-muted line-clamp-2 font-sans mb-1">
-                                    {post.linkPreview.description}
-                                </p>
-                                <div className="flex items-center gap-1 text-[calc(11px*var(--ws-fs))] text-muted font-sans">
-                                    <Link2 className="w-3 h-3" />
-                                    <span>{post.linkPreview.domain}</span>
-                                </div>
-                            </div>
                         </a>
                     )}
                     {/* A lone video keeps the full-width player; a video that
@@ -1974,7 +1951,7 @@ const PostCardBody = memo(
                             // Left, on the text's own edge (owner 2026-09-28):
                             // a centred portrait clip floated between the
                             // columns and read as a box that did not belong.
-                            className="relative z-10 pointer-events-auto mt-1 mb-1.5 flex justify-start"
+                            className="relative z-10 pointer-events-auto mb-1 flex justify-start"
                             onClick={(e) => e.stopPropagation()}
                         >
                             {/* eslint-disable-next-line jsx-a11y/media-has-caption */}
@@ -2032,11 +2009,11 @@ const PostCardBody = memo(
                         // back in. The multi-image grid and the video block
                         // already did; this one didn't, so single-image posts
                         // silently could not be tapped to zoom.
-                        <div className="relative mb-3 w-fit max-w-full pointer-events-auto">
+                        <div className="relative mb-1 w-fit max-w-full pointer-events-auto">
                             <FeedImage
                                 src={post.images[0]}
                                 alt="Post attachment"
-                                className="relative z-10 w-fit max-w-full rounded-xl border border-hairline"
+                                className="relative z-10 w-fit max-w-full rounded-lg border border-hairline"
                                 // object-contain, not cover: the box is already
                                 // sized by the image itself, so cover only ever
                                 // risked shaving an edge off a tall photo.
@@ -2076,7 +2053,7 @@ const PostCardBody = memo(
                         (post.images.length > 1 ||
                             (post.videos && post.videos.length > 0)) && (
                         <div
-                            className="relative z-10 mb-3 flex gap-1.5 overflow-x-auto scrollbar-none snap-x rounded-xl pointer-events-auto cursor-grab active:cursor-grabbing select-none"
+                            className="relative z-10 mb-1 flex gap-1.5 overflow-x-auto scrollbar-none snap-x rounded-lg pointer-events-auto cursor-grab active:cursor-grabbing select-none"
                             onClick={(e) => e.stopPropagation()}
                             onPointerDown={(e) => {
                                 if (e.pointerType !== "mouse") return;
@@ -2112,7 +2089,7 @@ const PostCardBody = memo(
                                     key={`${image}-${index}`}
                                     src={image}
                                     alt={`Post attachment ${index + 1}`}
-                                    className="h-[280px] shrink-0 snap-start rounded-xl border border-hairline sm:h-[340px]"
+                                    className="h-[280px] shrink-0 snap-start rounded-lg border border-hairline sm:h-[340px]"
                                     imgClassName="h-full w-auto max-w-[75vw] sm:max-w-[420px] object-cover cursor-zoom-in hover:opacity-95"
                                     onClick={(e) => {
                                         e.stopPropagation();
@@ -2175,151 +2152,21 @@ const PostCardBody = memo(
                             openPost(post.id);
                         }}
                         className={clsx(
-                            "flex cursor-pointer items-center text-muted pointer-events-auto",
+                            "flex cursor-pointer items-center justify-between gap-2 text-primary/85 pointer-events-auto",
                             compact
                                 ? // One size down for a reply row: 16px glyphs in
-                                  // 32px circles beside 12.5px counts, all four
-                                  // actions together at the left.
-                                  "mt-0.5 -mb-1.5 justify-start gap-4 [&_.size-9]:size-8 [&_svg]:size-[calc(16px*var(--ws-fs))] [&_.tabular-nums]:text-[calc(12.5px*var(--ws-fs))]"
-                                : "mt-1.5 -mb-1.5 justify-between",
+                                  // 32px pills beside 12.5px counts.
+                                  "mt-2.5 [&_.h-9]:h-8 [&_.size-9]:size-8 [&_svg]:size-[calc(16px*var(--ws-fs))] [&_.tabular-nums]:text-[calc(12.5px*var(--ws-fs))]"
+                                : "mt-3",
                         )}>
-                        {/* Option B (owner pick): the four actions cluster left with
-                            FIXED gaps — nothing stretches, so the rhythm holds at any
-                            card width — and share + impressions ride the right edge
-                            together as the "do something with this / how it did" pair. */}
-                        <div className={clsx("flex min-w-0 items-center -ml-2", compact ? "gap-4" : "gap-1.5 sm:gap-7")}>
-                        <div className="relative">
-                            <button
-                                type="button"
-                                aria-label={t("post.repost")}
-                                onClick={(e) => {
-                                    e.stopPropagation();
-                                    setMenuLifted(true);
-                                    setRepostMenuOpen((v) => !v);
-                                }}
-                                className={clsx(
-                                    "flex items-center gap-0.5 sm:gap-1 transition-colors group cursor-pointer",
-                                    reposted ? "text-success" : "hover:text-success",
-                                )}
-                            >
-                                <span className="flex size-9 shrink-0 items-center justify-center rounded-pill group-hover:bg-success/10 transition group-active:scale-[0.98]">
-                                    {/* The glyph lands when the viewer's own
-                                        repost comes back. Pulse 0 is a mount,
-                                        and a mount is still. */}
-                                    <motion.span
-                                        key={repostPulse}
-                                        initial={repostPulse ? pop.initial : false}
-                                        animate={pop.animate}
-                                        className="flex"
-                                    >
-                                        {reposted ? (
-                                            <PhRepeat weight="bold" size={19} className="size-[calc(19px*var(--ws-fs))]" />
-                                        ) : (
-                                            <PhRepeat size={19} className="size-[calc(19px*var(--ws-fs))]" />
-                                        )}
-                                    </motion.span>
-                                </span>
-                                <RollingCount
-                                    value={(shownReposts ?? 0) + repostDelta}
-                                />
-                            </button>
-                            {/* animate-rise is switched off once the intro has
-                                played, so this used to snap open and had no
-                                way out at all. */}
-                            <AnimatePresence onExitComplete={() => setMenuLifted(false)}>
-                            {repostMenuOpen && (
-                                <motion.div
-                                    key="repost-menu"
-                                    {...menuStagger("bottom-left")}
-                                    className="absolute bottom-11 left-0 z-dropdown card-depth rounded-xl overflow-hidden py-1 w-40"
-                                    onClick={(e) => e.stopPropagation()}
-                                >
-                                    <motion.button
-                                        variants={staggerItem}
-                                        type="button"
-                                        onClick={async () => {
-                                            setRepostMenuOpen(false);
-                                            const res = await repostPostAction(
-                                                post.id,
-                                            );
-                                            if (res.success) {
-                                                setRepostPulse((n) => n + 1);
-                                                setReposted(
-                                                    Boolean(res.reposted),
-                                                );
-                                                applyMyEngagement(post.id, {
-                                                    reposted: Boolean(
-                                                        res.reposted,
-                                                    ),
-                                                });
-                                                setRepostDelta(
-                                                    res.reposted ? 1 : 0,
-                                                );
-                                                toast(
-                                                    res.reposted
-                                                        ? t("post.reposted")
-                                                        : t("post.unreposted"),
-                                                    { type: "success" },
-                                                );
-                                            }
-                                        }}
-                                        className="w-full text-left px-3.5 py-2.5 hover:bg-raised flex items-center gap-2.5 text-sm font-medium text-primary transition-colors font-sans cursor-pointer"
-                                    >
-                                        <PhRepeat size={16} />
-                                        {t("post.repost")}
-                                    </motion.button>
-                                    <motion.button
-                                        variants={staggerItem}
-                                        type="button"
-                                        onClick={() => {
-                                            setRepostMenuOpen(false);
-                                            setQuoteOpen(true);
-                                        }}
-                                        className="w-full text-left px-3.5 py-2.5 hover:bg-raised flex items-center gap-2.5 text-sm font-medium text-primary transition-colors font-sans cursor-pointer"
-                                    >
-                                        <PhChatCircle size={16} />
-                                        {t("post.quote")}
-                                    </motion.button>
-                                </motion.div>
-                            )}
-                            </AnimatePresence>
-                        </div>
-                        {onReply ? (
-                            <button
-                                type="button"
-                                onClick={(e) => {
-                                    e.stopPropagation();
-                                    onReply(post);
-                                }}
-                                aria-label={`Reply to ${post.author.name}`}
-                                className="flex items-center gap-0.5 sm:gap-1 hover:text-primary transition-colors group cursor-pointer"
-                            >
-                            <span className="flex size-9 shrink-0 items-center justify-center rounded-pill group-hover:bg-primary/10 transition group-active:scale-[0.98]">
-                                <PhChatCircle size={19} className="size-[calc(19px*var(--ws-fs))]" />
-                            </span>
-                            <RollingCount value={shownReplies} />
-                            </button>
-                        ) : (
-                        <Link
-                            // #comments: the post page scrolls to the reply
-                            // box instead of the post top (owner 2026-09-03 —
-                            // tapping the comment icon landed you at the post).
-                            href={`/post/${post.id}#comments`}
-                            onClick={(e) => {
-                                e.preventDefault();
-                                e.stopPropagation();
-                                seedPostCache({ postId: post.id, post });
-                                openPost(post.id, "#comments");
-                            }}
-                            aria-label="Reply"
-                            className="flex items-center gap-0.5 sm:gap-1 hover:text-primary transition-colors group cursor-pointer"
-                        >
-                            <span className="flex size-9 shrink-0 items-center justify-center rounded-pill group-hover:bg-primary/10 transition group-active:scale-[0.98]">
-                                <PhChatCircle size={19} className="size-[calc(19px*var(--ws-fs))]" />
-                            </span>
-                            <RollingCount value={shownReplies} />
-                        </Link>
-                        )}
+                        {/* The Figma action row: like, reply and repost as wash
+                            pills with their counts at the left, FIXED gaps so the
+                            rhythm holds at any card width; save, share, the views
+                            metric (sm up) and the round more button at the right. */}
+                        {/* Phones keep like, reply and repost with room
+                            between them (owner 2026-12-05); save, share and
+                            the views move into the more menu below md. */}
+                        <div className="flex min-w-0 items-center gap-2.5 md:gap-2">
                         <button
                             type="button"
                             aria-label={isLiked ? "Unlike" : "Like"}
@@ -2329,37 +2176,46 @@ const PostCardBody = memo(
                                 handleLike();
                             }}
                             className={clsx(
-                                "flex items-center gap-0.5 sm:gap-1 transition-colors group cursor-pointer",
-                                isLiked ? "text-danger" : "hover:text-danger",
+                                // No overflow-hidden: the burst reaches a little
+                                // past the pill. The wash is rounded itself.
+                                "relative flex h-9 min-w-9 shrink-0 items-center justify-center gap-1.5 rounded-pill bg-primary/5 px-3 transition-colors cursor-pointer active:translate-y-px",
+                                isLiked ? "bg-danger/10 text-danger" : "hover:bg-primary/10 hover:text-danger",
                             )}
                         >
-                            <span className="relative flex size-9 shrink-0 items-center justify-center rounded-pill group-hover:bg-danger/10 transition group-active:scale-[0.98]">
-                                {/* One-shot danger wash on like opacity-only,
-                                    fades out over motion-slow and stays gone. */}
-                                <AnimatePresence>
-                                    {isLiked && (
-                                        <motion.span
-                                            key="like-wash"
-                                            className="absolute inset-0 rounded-pill bg-danger/20"
-                                            initial={{ opacity: 0.7 }}
-                                            animate={{ opacity: 0 }}
-                                            exit={{ opacity: 0 }}
-                                            transition={{
-                                                duration: 0.32,
-                                                ease: [0.2, 0, 0, 1],
-                                            }}
-                                        />
-                                    )}
-                                </AnimatePresence>
-                                {/* Micro-settle on like: scale stays inside the
-                                    spec's 0.98–1 budget; the fill+color swap is
-                                    the real feedback. */}
+                            {/* One-shot danger wash on the viewer's own like,
+                                opacity only, fading out and staying gone. */}
+                            {likeTap.on && likeTap.n > 0 && (
                                 <motion.span
-                                    animate={{ scale: isLiked ? [0.98, 1] : 1 }}
-                                    transition={{
-                                        duration: 0.2,
-                                        ease: [0.2, 0, 0, 1],
-                                    }}
+                                    key={`like-wash-${likeTap.n}`}
+                                    aria-hidden
+                                    className="pointer-events-none absolute inset-0 rounded-pill bg-danger/20"
+                                    {...tapWash}
+                                />
+                            )}
+                            <span className="relative flex shrink-0 items-center justify-center">
+                                {likeTap.on && likeTap.n > 0 && !reducedMotion && (
+                                    <LikeBurst key={`like-burst-${likeTap.n}`} />
+                                )}
+                                {/* The viewer's own like squashes 0.55, overshoots
+                                    1.3 and lands, with the burst; an unlike only
+                                    settles (owner 2026-12-03, prototype port:
+                                    this replaces the old 0.98-1 budget for the
+                                    person's own tap). A like arriving from
+                                    elsewhere changes the fill and nothing else. */}
+                                <motion.span
+                                    key={likeTap.n}
+                                    initial={
+                                        likeTap.n > 0
+                                            ? likeTap.on && !reducedMotion
+                                                ? likeSquash.initial
+                                                : tapSettle.initial
+                                            : false
+                                    }
+                                    animate={
+                                        likeTap.on && !reducedMotion
+                                            ? likeSquash.animate
+                                            : tapSettle.animate
+                                    }
                                     className="flex"
                                 >
                                     {isLiked ? (
@@ -2384,32 +2240,147 @@ const PostCardBody = memo(
                                     if (e.key === "Enter" && (shownLikes ?? 0) > 0)
                                         setLikersOpen(true);
                                 }}
-                                className="relative cursor-pointer overflow-hidden text-[calc(13px*var(--ws-fs))] font-medium font-sans tabular-nums hover:underline"
+                                className={clsx("relative cursor-pointer text-[calc(13px*var(--ws-fs))] font-medium font-sans tabular-nums hover:underline md:text-[calc(14px*var(--ws-fs))]", !formatCount(shownLikes) && "hidden")}
                             >
-                                <AnimatePresence mode="wait" initial={false}>
-                                    {/* Count rolls 8px in the direction of change. */}
-                                    <motion.span
-                                        key={shownLikes}
-                                        initial={{ opacity: 0, y: isLiked ? 8 : -8 }}
-                                        animate={{ opacity: 1, y: 0 }}
-                                        exit={{
-                                            opacity: 0,
-                                            transition: { duration: 0.12 },
-                                        }}
-                                        transition={{
-                                            duration: 0.2,
-                                            ease: [0.2, 0, 0, 1],
-                                        }}
-                                        className="inline-block"
-                                    >
-                                        {formatCount(shownLikes)}
-                                    </motion.span>
-                                </AnimatePresence>
+                                {/* Rolls in the direction of change. */}
+                                <RollingNumber value={shownLikes} format={formatCount} />
                             </span>
                         </button>
+                        {onReply ? (
+                            <button
+                                type="button"
+                                onClick={(e) => {
+                                    e.stopPropagation();
+                                    onReply(post);
+                                }}
+                                aria-label={`Reply to ${post.author.name}`}
+                                className="relative flex h-9 min-w-9 shrink-0 items-center justify-center gap-1.5 overflow-hidden rounded-pill bg-primary/5 px-3 transition-colors cursor-pointer active:translate-y-px hover:bg-primary/10 hover:text-primary"
+                            >
+                            <span className="flex shrink-0 items-center justify-center">
+                                <PhChatCircle size={19} className="size-[calc(19px*var(--ws-fs))]" />
+                            </span>
+                            <RollingCount value={shownReplies} />
+                            </button>
+                        ) : (
+                        <Link
+                            // #comments: the post page scrolls to the reply
+                            // box instead of the post top (owner 2026-09-03 —
+                            // tapping the comment icon landed you at the post).
+                            href={`/post/${post.id}#comments`}
+                            onClick={(e) => {
+                                e.preventDefault();
+                                e.stopPropagation();
+                                seedPostCache({ postId: post.id, post });
+                                openPost(post.id, "#comments");
+                            }}
+                            aria-label="Reply"
+                            className="relative flex h-9 min-w-9 shrink-0 items-center justify-center gap-1.5 overflow-hidden rounded-pill bg-primary/5 px-3 transition-colors cursor-pointer active:translate-y-px hover:bg-primary/10 hover:text-primary"
+                        >
+                            <span className="flex shrink-0 items-center justify-center">
+                                <PhChatCircle size={19} className="size-[calc(19px*var(--ws-fs))]" />
+                            </span>
+                            <RollingCount value={shownReplies} />
+                        </Link>
+                        )}
+                        <div className="relative">
+                            <button
+                                type="button"
+                                aria-label={t("post.repost")}
+                                onClick={(e) => {
+                                    e.stopPropagation();
+                                    setMenuLifted(true);
+                                    setRepostMenuOpen((v) => !v);
+                                }}
+                                className={clsx(
+                                    "relative flex h-9 min-w-9 shrink-0 items-center justify-center gap-1.5 overflow-hidden rounded-pill bg-primary/5 px-3 transition-colors cursor-pointer active:translate-y-px",
+                                    reposted ? "bg-success/10 text-success" : "hover:bg-primary/10 hover:text-success",
+                                )}
+                            >
+                                <span className="flex shrink-0 items-center justify-center">
+                                    {/* The viewer's own repost turns the arrows
+                                        half a revolution (owner 2026-12-03,
+                                        prototype port); undoing it only
+                                        settles. Pulse 0 is a mount, and a
+                                        mount is still. */}
+                                    <motion.span
+                                        key={repostPulse}
+                                        initial={
+                                            repostPulse
+                                                ? repostOn && !reducedMotion
+                                                    ? repostSpin.initial
+                                                    : tapSettle.initial
+                                                : false
+                                        }
+                                        animate={
+                                            repostOn && !reducedMotion
+                                                ? repostSpin.animate
+                                                : tapSettle.animate
+                                        }
+                                        className="flex"
+                                    >
+                                        {reposted ? (
+                                            <PhRepeat weight="bold" size={19} className="size-[calc(19px*var(--ws-fs))]" />
+                                        ) : (
+                                            <PhRepeat size={19} className="size-[calc(19px*var(--ws-fs))]" />
+                                        )}
+                                    </motion.span>
+                                </span>
+                                <RollingCount
+                                    value={(shownReposts ?? 0) + repostDelta}
+                                />
+                            </button>
+                            {/* animate-rise is switched off once the intro has
+                                played, so this used to snap open and had no
+                                way out at all. */}
+                            <AnimatePresence onExitComplete={() => setMenuLifted(false)}>
+                            {repostMenuOpen && (
+                                <motion.div
+                                    key="repost-menu"
+                                    ref={repostPanelRef}
+                                    {...menuStagger(repostDrop.side === "below" ? "top-left" : "bottom-left")}
+                                    style={{
+                                        ...menuStagger(repostDrop.side === "below" ? "top-left" : "bottom-left").style,
+                                        translate: repostDrop.shift ? `${repostDrop.shift}px 0` : undefined,
+                                        maxHeight: repostDrop.maxHeight,
+                                        overflowY: repostDrop.maxHeight ? "auto" : undefined,
+                                    }}
+                                    className={clsx(
+                                        "absolute left-0 z-dropdown bg-surface border border-hairline shadow-pop rounded-xl overflow-hidden p-1.5 w-44",
+                                        inFlowSideClass(repostDrop.side),
+                                    )}
+                                    onClick={(e) => e.stopPropagation()}
+                                >
+                                    <motion.button
+                                        variants={staggerItem}
+                                        type="button"
+                                        onClick={() => {
+                                            setRepostMenuOpen(false);
+                                            void toggleRepost();
+                                        }}
+                                        className="w-full text-left px-3 h-10 rounded-[10px] hover:bg-primary/5 flex items-center gap-3 text-[calc(15px*var(--ws-fs))] font-medium text-primary transition-colors font-sans cursor-pointer"
+                                    >
+                                        <PhRepeat size={18} />
+                                        {t("post.repost")}
+                                    </motion.button>
+                                    <motion.button
+                                        variants={staggerItem}
+                                        type="button"
+                                        onClick={() => {
+                                            setRepostMenuOpen(false);
+                                            setQuoteOpen(true);
+                                        }}
+                                        className="w-full text-left px-3 h-10 rounded-[10px] hover:bg-primary/5 flex items-center gap-3 text-[calc(15px*var(--ws-fs))] font-medium text-primary transition-colors font-sans cursor-pointer"
+                                    >
+                                        <PhChatCircle size={18} />
+                                        {t("post.quote")}
+                                    </motion.button>
+                                </motion.div>
+                            )}
+                            </AnimatePresence>
+                        </div>
                         </div>
 
-                        <div className="flex items-center gap-0.5 sm:gap-2">
+                        <div className="flex shrink-0 items-center gap-1.5">
                         {!compact && (
                         <button
                             type="button"
@@ -2420,32 +2391,36 @@ const PostCardBody = memo(
                                 handleBookmark();
                             }}
                             className={clsx(
-                                "flex items-center transition-colors group cursor-pointer",
-                                isBookmarked ? "text-gold" : "hover:text-gold",
+                                "relative hidden h-9 md:flex min-w-9 shrink-0 items-center justify-center gap-1 overflow-hidden rounded-pill px-2 transition-colors cursor-pointer hover:bg-primary/5 active:translate-y-px",
+                                isBookmarked ? "text-gold" : "text-muted hover:text-gold",
                             )}
                         >
-                            <span className="relative flex size-9 shrink-0 items-center justify-center rounded-pill group-hover:bg-gold/10 transition group-active:scale-[0.98]">
-                                <AnimatePresence>
-                                    {isBookmarked && (
-                                        <motion.span
-                                            key="bookmark-wash"
-                                            className="absolute inset-0 rounded-pill bg-gold/20"
-                                            initial={{ opacity: 0.7 }}
-                                            animate={{ opacity: 0 }}
-                                            exit={{ opacity: 0 }}
-                                            transition={{
-                                                duration: 0.32,
-                                                ease: [0.2, 0, 0, 1],
-                                            }}
-                                        />
-                                    )}
-                                </AnimatePresence>
+                            <span className="flex shrink-0 items-center justify-center">
+                                {bookmarkTap.on && bookmarkTap.n > 0 && (
+                                    <motion.span
+                                        key={`bookmark-wash-${bookmarkTap.n}`}
+                                        aria-hidden
+                                        className="pointer-events-none absolute inset-0 rounded-pill bg-gold/20"
+                                        {...tapWash}
+                                    />
+                                )}
+                                {/* The viewer's own save drops the bookmark in
+                                    from 6px up (owner 2026-12-03, prototype
+                                    port); un-saving only settles. */}
                                 <motion.span
-                                    animate={{ scale: isBookmarked ? [0.98, 1] : 1 }}
-                                    transition={{
-                                        duration: 0.2,
-                                        ease: [0.2, 0, 0, 1],
-                                    }}
+                                    key={bookmarkTap.n}
+                                    initial={
+                                        bookmarkTap.n > 0
+                                            ? bookmarkTap.on && !reducedMotion
+                                                ? bookmarkDrop.initial
+                                                : tapSettle.initial
+                                            : false
+                                    }
+                                    animate={
+                                        bookmarkTap.on && !reducedMotion
+                                            ? bookmarkDrop.animate
+                                            : tapSettle.animate
+                                    }
                                     className="flex"
                                 >
                                     {isBookmarked ? (
@@ -2457,47 +2432,31 @@ const PostCardBody = memo(
                             </span>
                             {(post.stats.bookmarks ?? 0) > 0 && (
                                 <span className="text-[calc(13px*var(--ws-fs))] font-medium font-sans tabular-nums">
-                                    {formatCount(post.stats.bookmarks ?? 0)}
+                                    <RollingNumber
+                                        value={post.stats.bookmarks ?? 0}
+                                        format={formatCount}
+                                    />
                                 </span>
                             )}
                         </button>
                         )}
-                        <div className="relative">
+                        <div className="relative hidden md:block">
                         <button
                             type="button"
                             aria-label="Share post"
-                            aria-expanded={shareOpen}
+                            aria-expanded={shareOpen && shareAt === "row"}
                             onClick={(e) => {
                                 e.stopPropagation();
-                                // Phones get the OS share sheet — every app
-                                // the person has beats any menu we could
-                                // draw. Desktop gets the socials popover
-                                // (owner 2026-09-03: "not just copy") even
-                                // where navigator.share exists; the macOS
-                                // sheet has no WhatsApp/X in it.
-                                const coarse = window.matchMedia(
-                                    "(pointer: coarse)",
-                                ).matches;
-                                if (!coarse) {
-                                    setShareOpen((v) => !v);
-                                    return;
-                                }
-                                void sharePost({
-                                    url: `${window.location.origin}/post/${post.id}`,
-                                    text: post.content?.trim(),
-                                }).then((outcome) => {
-                                    if (outcome === "unsupported")
-                                        setShareOpen((v) => !v);
-                                });
+                                handleShare("row");
                             }}
                             className={clsx(
-                                "flex items-center transition-colors group cursor-pointer",
+                                "flex size-9 shrink-0 items-center justify-center rounded-pill transition-colors cursor-pointer hover:bg-primary/5 active:translate-y-px",
                                 linkCopied
                                     ? "text-success"
-                                    : "hover:text-primary",
+                                    : "text-muted hover:text-primary",
                             )}
                         >
-                            <span className="flex size-9 shrink-0 items-center justify-center rounded-pill group-hover:bg-primary/10 transition group-active:scale-[0.98]">
+                            <span className="flex shrink-0 items-center justify-center">
                                 <AnimatePresence mode="wait" initial={false}>
                                     {linkCopied ? (
                                         <motion.span
@@ -2542,24 +2501,7 @@ const PostCardBody = memo(
                         {/* ShareMenu carries an exit; it only plays from
                             inside a presence. */}
                         <AnimatePresence>
-                        {shareOpen && (
-                            <ShareMenu
-                                key="share-menu"
-                                url={`${typeof window !== "undefined" ? window.location.origin : ""}/post/${post.id}`}
-                                text={post.content?.trim()}
-                                onClose={() => setShareOpen(false)}
-                                onCopy={() => {
-                                    handleMenuAction("copy_link");
-                                    setLinkCopied(true);
-                                    if (copiedTimerRef.current)
-                                        clearTimeout(copiedTimerRef.current);
-                                    copiedTimerRef.current = setTimeout(
-                                        () => setLinkCopied(false),
-                                        1500,
-                                    );
-                                }}
-                            />
-                        )}
+                        {shareOpen && shareAt === "row" && shareMenu}
                         </AnimatePresence>
                         </div>
 
@@ -2576,17 +2518,344 @@ const PostCardBody = memo(
                             // glyph and digits. The room came from the buttons
                             // narrowing to 36px below sm (they keep the full
                             // 40px height, and 40px at every width from sm up).
-                            className="flex shrink-0 cursor-default select-none items-center gap-1 pr-0.5 text-subtle sm:gap-1.5"
+                            // Below md the views are the more menu's first
+                            // line instead (owner 2026-12-05).
+                            className="hidden shrink-0 cursor-default select-none items-center gap-1.5 px-1.5 text-muted md:flex"
                             title={t("post.views")}
                             aria-label={t("post.views")}
                         >
-                            <PhPulse size={19} className="sm:hidden" />
-                            <PhPulse size={20} className="hidden sm:block" />
+                            <PhPulse size={19} className="size-[calc(19px*var(--ws-fs))]" />
                             <span className="text-[calc(13px*var(--ws-fs))] font-medium font-sans tabular-nums">
-                                {formatCount(post.stats.views ?? 0) || "0"}
+                                <RollingNumber value={post.stats.views ?? 0} format={formatViews} />
                             </span>
                         </div>
                         )}
+                        <div
+                            className="relative pointer-events-auto shrink-0"
+                            ref={menuRef}
+                        >
+                            <motion.button
+                                {...press}
+                                type="button"
+                                aria-label={t("post.more")}
+                                aria-haspopup="menu"
+                                aria-expanded={isMenuOpen}
+                                onClick={(e) => {
+                                    e.stopPropagation();
+                                    setMenuLifted(true);
+                                    setIsMenuOpen(!isMenuOpen);
+                                }}
+                                className={clsx(
+                                    "flex size-9 shrink-0 items-center justify-center rounded-pill transition-colors cursor-pointer",
+                                    isMenuOpen
+                                        ? "bg-primary/10 text-primary"
+                                        : "bg-primary/5 text-primary/85 hover:bg-primary/10 hover:text-primary",
+                                )}
+                            >
+                                <PhDotsThree size={20} className="size-[calc(20px*var(--ws-fs))]" />
+                            </motion.button>
+
+                            <AnimatePresence onExitComplete={() => setMenuLifted(false)}>
+                                {isMenuOpen && (
+                                    <motion.div
+                                        // Unfolds from the dots' corner, under
+                                        // them when it fits and over them when
+                                        // the card sits low on the screen
+                                        // (owner 2026-12-05), rows cascading
+                                        // behind it. Clickable throughout.
+                                        ref={morePanelRef}
+                                        {...menuStagger(moreDrop.side === "below" ? "top-right" : "bottom-right")}
+                                        style={{
+                                            ...menuStagger(moreDrop.side === "below" ? "top-right" : "bottom-right").style,
+                                            translate: moreDrop.shift ? `${moreDrop.shift}px 0` : undefined,
+                                        maxHeight: moreDrop.maxHeight,
+                                        overflowY: moreDrop.maxHeight ? "auto" : undefined,
+                                        }}
+                                        className={clsx(
+                                            "absolute right-0 w-[232px] bg-surface rounded-xl border border-hairline shadow-pop z-dropdown overflow-hidden p-1.5",
+                                            inFlowSideClass(moreDrop.side),
+                                        )}
+                                        onClick={(e) => e.stopPropagation()}
+                                    >
+                                        {/* Phones (below md): the views, Save and
+                                            Share live here instead of the action
+                                            row, which keeps only like, reply,
+                                            repost and this button (owner
+                                            2026-12-05: "too compacted on
+                                            mobile"). Same actions, same
+                                            feedback: Save runs handleBookmark
+                                            and its "Saved to Bookmarks" pill. */}
+                                        {!compact && (
+                                            <motion.div
+                                                variants={staggerItem}
+                                                className="flex h-9 items-center gap-3 px-3 font-sans text-[calc(13px*var(--ws-fs))] text-muted tabular-nums md:hidden"
+                                            >
+                                                <PhPulse aria-hidden size={18} />
+                                                {t("post.viewsCount").replace(
+                                                    "{n}",
+                                                    formatViews(post.stats.views ?? 0),
+                                                )}
+                                            </motion.div>
+                                        )}
+                                        {!compact && (
+                                            <motion.button
+                                                variants={staggerItem}
+                                                type="button"
+                                                aria-pressed={isBookmarked}
+                                                onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    setIsMenuOpen(false);
+                                                    void handleBookmark();
+                                                }}
+                                                className="w-full text-left px-3 h-10 rounded-[10px] hover:bg-primary/5 flex items-center gap-3 text-[calc(15px*var(--ws-fs))] font-medium text-primary transition-colors font-sans cursor-pointer md:hidden"
+                                            >
+                                                <PhBookmarkSimple
+                                                    size={18}
+                                                    weight={isBookmarked ? "fill" : "regular"}
+                                                    className={isBookmarked ? "text-gold" : undefined}
+                                                />
+                                                <span>
+                                                    {isBookmarked ? t("post.saved") : t("post.save")}
+                                                    {(post.stats.bookmarks ?? 0) > 0 && (
+                                                        <span className="font-normal text-muted tabular-nums">
+                                                            {" · "}
+                                                            {formatCount(post.stats.bookmarks ?? 0)}
+                                                        </span>
+                                                    )}
+                                                </span>
+                                            </motion.button>
+                                        )}
+                                        <motion.button
+                                            variants={staggerItem}
+                                            type="button"
+                                            onClick={(e) => {
+                                                e.stopPropagation();
+                                                setIsMenuOpen(false);
+                                                handleShare("more");
+                                            }}
+                                            className="w-full text-left px-3 h-10 rounded-[10px] hover:bg-primary/5 flex items-center gap-3 text-[calc(15px*var(--ws-fs))] font-medium text-primary transition-colors font-sans cursor-pointer md:hidden"
+                                        >
+                                            <PhExport size={18} />
+                                            {t("post.share")}
+                                        </motion.button>
+                                        <div className="mx-2 my-1.5 border-t border-hairline md:hidden" />
+                                        <motion.button
+                                            variants={staggerItem}
+                                            type="button"
+                                            onClick={(e) => {
+                                                e.stopPropagation();
+                                                setIsMenuOpen(false);
+                                                askVivid({
+                                                    id: post.id,
+                                                    author: post.author.username,
+                                                    authorName: post.author.name,
+                                                    avatar: post.author.avatar,
+                                                    text: post.content ?? "",
+                                                    image: post.images?.[0] ?? null,
+                                                });
+                                            }}
+                                            className="w-full text-left px-3 h-10 rounded-[10px] hover:bg-primary/5 flex items-center gap-3 text-[calc(15px*var(--ws-fs))] font-medium text-primary transition-colors font-sans cursor-pointer"
+                                        >
+                                            <PhSparkle size={18} />
+                                            Ask Vivid
+                                        </motion.button>
+                                        {isOwnPost ? (
+                                            <>
+                                                <motion.button
+                                                    variants={staggerItem}
+                                                    type="button"
+                                                    onClick={(e) => {
+                                                        e.stopPropagation();
+                                                        handleMenuAction(
+                                                            "copy_link",
+                                                        );
+                                                    }}
+                                                    className="w-full text-left px-3 h-10 rounded-[10px] hover:bg-primary/5 flex items-center gap-3 text-[calc(15px*var(--ws-fs))] font-medium text-primary transition-colors font-sans cursor-pointer"
+                                                >
+                                                    <Copy className="w-[18px] h-[18px]" />
+                                                    Copy link
+                                                </motion.button>
+                                                <motion.button
+                                                    variants={staggerItem}
+                                                    type="button"
+                                                    onClick={(e) => {
+                                                        e.stopPropagation();
+                                                        setIsMenuOpen(false);
+                                                        setAutoTranslate(
+                                                            (v) => !v,
+                                                        );
+                                                    }}
+                                                    className="w-full text-left px-3 h-10 rounded-[10px] hover:bg-primary/5 flex items-center gap-3 text-[calc(15px*var(--ws-fs))] font-medium text-primary transition-colors font-sans cursor-pointer"
+                                                >
+                                                    <PhTranslate size={18} />
+                                                    {autoTranslate
+                                                        ? t("post.autoTranslateOff")
+                                                        : t("post.autoTranslateOn")}
+                                                </motion.button>
+                                                <motion.button
+                                                    variants={staggerItem}
+                                                    type="button"
+                                                    onClick={(e) => {
+                                                        e.stopPropagation();
+                                                        handleMenuAction("pin");
+                                                    }}
+                                                    className="w-full text-left px-3 h-10 rounded-[10px] hover:bg-primary/5 flex items-center gap-3 text-[calc(15px*var(--ws-fs))] font-medium text-primary transition-colors font-sans cursor-pointer"
+                                                >
+                                                    <Pin className="w-[18px] h-[18px]" />
+                                                    Pin to profile
+                                                </motion.button>
+                                                <motion.button
+                                                    variants={staggerItem}
+                                                    type="button"
+                                                    onClick={(e) => {
+                                                        e.stopPropagation();
+                                                        handleMenuAction(
+                                                            "activity",
+                                                        );
+                                                    }}
+                                                    className="w-full text-left px-3 h-10 rounded-[10px] hover:bg-primary/5 flex items-center gap-3 text-[calc(15px*var(--ws-fs))] font-medium text-primary transition-colors font-sans cursor-pointer"
+                                                >
+                                                    <BarChart3 className="w-[18px] h-[18px]" />
+                                                    View activity
+                                                </motion.button>
+                                                <div className="mx-2 my-1.5 border-t border-hairline" />
+                                                <motion.button
+                                                    variants={staggerItem}
+                                                    type="button"
+                                                    onClick={(e) => {
+                                                        e.stopPropagation();
+                                                        handleMenuAction(
+                                                            "delete",
+                                                        );
+                                                    }}
+                                                    className="w-full text-left px-3 h-10 rounded-[10px] hover:bg-danger/10 text-danger flex items-center gap-3 text-[calc(15px*var(--ws-fs))] font-medium transition-colors font-sans cursor-pointer"
+                                                >
+                                                    <Trash2 className="w-[18px] h-[18px]" />
+                                                    Delete post
+                                                </motion.button>
+                                                {/* Everyone may promote their own post
+                                                    (owner ruling 2026-09-03) — the wallet
+                                                    charge is the gate, not a membership
+                                                    tier. */}
+                                                <motion.button
+                                                    variants={staggerItem}
+                                                    type="button"
+                                                    onClick={(e) => {
+                                                        e.stopPropagation();
+                                                        setIsMenuOpen(false);
+                                                        // Money asks first. The old one-tap
+                                                        // flow silently created the campaign
+                                                        // (and, once billing landed, would
+                                                        // have silently charged $10).
+                                                        setIsPromoteOpen(true);
+                                                    }}
+                                                    className="w-full text-left px-3 h-10 rounded-[10px] hover:bg-primary/5 flex items-center gap-3 text-[calc(15px*var(--ws-fs))] font-medium text-primary transition-colors font-sans cursor-pointer"
+                                                >
+                                                    <Megaphone className="w-[18px] h-[18px]" />
+                                                    {t("promo.menu")}
+                                                </motion.button>
+                                            </>
+                                        ) : (
+                                            <>
+                                                <motion.button
+                                                    variants={staggerItem}
+                                                    type="button"
+                                                    onClick={(e) => {
+                                                        e.stopPropagation();
+                                                        handleMenuAction(
+                                                            "not_interested",
+                                                        );
+                                                    }}
+                                                    className="w-full text-left px-3 h-10 rounded-[10px] hover:bg-primary/5 flex items-center gap-3 text-[calc(15px*var(--ws-fs))] font-medium text-primary transition-colors font-sans cursor-pointer"
+                                                >
+                                                    <Ban className="w-[18px] h-[18px]" />
+                                                    Not interested
+                                                </motion.button>
+                                                <motion.button
+                                                    variants={staggerItem}
+                                                    type="button"
+                                                    onClick={(e) => {
+                                                        e.stopPropagation();
+                                                        handleMenuAction(
+                                                            "copy_link",
+                                                        );
+                                                    }}
+                                                    className="w-full text-left px-3 h-10 rounded-[10px] hover:bg-primary/5 flex items-center gap-3 text-[calc(15px*var(--ws-fs))] font-medium text-primary transition-colors font-sans cursor-pointer"
+                                                >
+                                                    <Copy className="w-[18px] h-[18px]" />
+                                                    Copy link
+                                                </motion.button>
+                                                <motion.button
+                                                    variants={staggerItem}
+                                                    type="button"
+                                                    onClick={(e) => {
+                                                        e.stopPropagation();
+                                                        setIsMenuOpen(false);
+                                                        setAutoTranslate(
+                                                            (v) => !v,
+                                                        );
+                                                    }}
+                                                    className="w-full text-left px-3 h-10 rounded-[10px] hover:bg-primary/5 flex items-center gap-3 text-[calc(15px*var(--ws-fs))] font-medium text-primary transition-colors font-sans cursor-pointer"
+                                                >
+                                                    <PhTranslate size={18} />
+                                                    {autoTranslate
+                                                        ? t("post.autoTranslateOff")
+                                                        : t("post.autoTranslateOn")}
+                                                </motion.button>
+                                                <div className="mx-2 my-1.5 border-t border-hairline" />
+                                                <motion.button
+                                                    variants={staggerItem}
+                                                    type="button"
+                                                    onClick={(e) => {
+                                                        e.stopPropagation();
+                                                        void handleMuteAuthor();
+                                                    }}
+                                                    className="w-full text-left px-3 h-10 rounded-[10px] hover:bg-primary/5 flex items-center gap-3 text-[calc(15px*var(--ws-fs))] font-medium text-primary transition-colors font-sans cursor-pointer"
+                                                >
+                                                    <VolumeX className="w-[18px] h-[18px]" />
+                                                    Mute @
+                                                    {post.author.username}
+                                                </motion.button>
+                                                <motion.button
+                                                    variants={staggerItem}
+                                                    type="button"
+                                                    onClick={(e) => {
+                                                        e.stopPropagation();
+                                                        handleMenuAction(
+                                                            "block",
+                                                        );
+                                                    }}
+                                                    className="w-full text-left px-3 h-10 rounded-[10px] hover:bg-primary/5 flex items-center gap-3 text-[calc(15px*var(--ws-fs))] font-medium text-primary transition-colors font-sans cursor-pointer"
+                                                >
+                                                    <Ban className="w-[18px] h-[18px]" />
+                                                    Block @
+                                                    {post.author.username}
+                                                </motion.button>
+                                                <motion.button
+                                                    variants={staggerItem}
+                                                    type="button"
+                                                    onClick={(e) => {
+                                                        e.stopPropagation();
+                                                        handleMenuAction(
+                                                            "report",
+                                                        );
+                                                    }}
+                                                    className="w-full text-left px-3 h-10 rounded-[10px] hover:bg-primary/5 flex items-center gap-3 text-[calc(15px*var(--ws-fs))] font-medium text-primary transition-colors font-sans cursor-pointer"
+                                                >
+                                                    <Flag className="w-[18px] h-[18px]" />
+                                                    Report post
+                                                </motion.button>
+                                            </>
+                                        )}
+                                    </motion.div>
+                                )}
+                            </AnimatePresence>
+                            {/* The socials menu, when Share was picked from
+                                the more menu (a phone without a share sheet). */}
+                            <AnimatePresence>
+                                {shareOpen && shareAt === "more" && shareMenu}
+                            </AnimatePresence>
+                        </div>
                         </div>
                     </div>
                 </div>
@@ -2627,6 +2896,7 @@ const PostCardBody = memo(
                 )}
             </AnimatePresence>
         </article>
+        </div>
         </motion.div>
         )}
         </AnimatePresence>
@@ -2670,10 +2940,10 @@ function SaleStorefront({
         : null;
 
     return (
-        <div className="relative z-10 mb-2 overflow-hidden rounded-xl border border-hairline pointer-events-auto">
-            <div className="px-4 pt-3.5">
+        <div className="relative z-10 mb-2 overflow-hidden rounded-xl bg-surface pointer-events-auto">
+            <div className="px-4 pt-4">
                 {sale.title && (
-                    <p className="font-sans text-[calc(15.5px*var(--ws-fs))] font-semibold leading-snug text-primary">
+                    <p className="font-sans text-[calc(15px*var(--ws-fs))] font-semibold leading-snug text-primary md:text-[calc(15.5px*var(--ws-fs))]">
                         {sale.title}
                     </p>
                 )}
@@ -2695,18 +2965,18 @@ function SaleStorefront({
             {mixed ? (
                 <div className="flex gap-1.5 px-4 pt-2.5">
                     {imageCount > 0 && (
-                        <span className="flex items-center gap-1 rounded-pill bg-raised px-2.5 py-1 font-sans text-[calc(11px*var(--ws-fs))] text-muted">
+                        <span className="flex items-center gap-1 rounded-pill bg-primary/5 px-2.5 py-1 font-sans text-[calc(12px*var(--ws-fs))] text-muted">
                             <PhImage size={12} /> {imageCount}{" "}
                             {imageCount === 1 ? "image" : "images"}
                         </span>
                     )}
                     {media.hasVideo && (
-                        <span className="flex items-center gap-1 rounded-pill bg-raised px-2.5 py-1 font-sans text-[calc(11px*var(--ws-fs))] text-muted">
+                        <span className="flex items-center gap-1 rounded-pill bg-primary/5 px-2.5 py-1 font-sans text-[calc(12px*var(--ws-fs))] text-muted">
                             <PhVideoCamera size={12} /> {vidClock ?? "video"}
                         </span>
                     )}
                     {hasAudio && (
-                        <span className="flex items-center gap-1 rounded-pill bg-raised px-2.5 py-1 font-sans text-[calc(11px*var(--ws-fs))] text-muted">
+                        <span className="flex items-center gap-1 rounded-pill bg-primary/5 px-2.5 py-1 font-sans text-[calc(12px*var(--ws-fs))] text-muted">
                             <PhWaveform size={12} />{" "}
                             {Math.floor(((media.audio?.durationSec ?? media.audioDurationSec) ?? 0) / 60)}:
                             {String(((media.audio?.durationSec ?? media.audioDurationSec) ?? 0) % 60).padStart(2, "0")}{" "}
@@ -2715,7 +2985,7 @@ function SaleStorefront({
                     )}
                 </div>
             ) : hasVisual ? (
-                <div className="relative mt-2.5 h-44 w-full overflow-hidden">
+                <div className="relative mt-3 h-44 w-full overflow-hidden">
                     {media.previewThumb ? (
                         // The 24px thumb stretched: real colours, detail that
                         // never existed at this size. NOT a blurred original.
@@ -2774,7 +3044,7 @@ function SaleStorefront({
                 </div>
             ) : hasAudio ? (
                 <div className="px-4 pt-2.5">
-                    <span className="flex w-fit items-center gap-1 rounded-pill bg-raised px-2.5 py-1 font-sans text-[calc(11px*var(--ws-fs))] text-muted">
+                    <span className="flex w-fit items-center gap-1 rounded-pill bg-primary/5 px-2.5 py-1 font-sans text-[calc(12px*var(--ws-fs))] text-muted">
                         <PhWaveform size={12} />{" "}
                         {Math.floor((media.audioDurationSec ?? 0) / 60)}:
                         {String((media.audioDurationSec ?? 0) % 60).padStart(2, "0")}{" "}
@@ -2783,8 +3053,8 @@ function SaleStorefront({
                 </div>
             ) : null}
 
-            <div className="mt-3 flex items-center justify-between gap-3 border-t border-hairline px-4 py-2.5">
-                <span className="flex items-center gap-1.5 font-sans text-[calc(11.5px*var(--ws-fs))] text-subtle tabular-nums">
+            <div className="mt-3 flex items-center justify-between gap-3 border-t border-hairline px-4 py-3">
+                <span className="flex items-center gap-1.5 font-sans text-[calc(13px*var(--ws-fs))] text-muted tabular-nums">
                     <PhLock weight="fill" size={13} className="text-credit" />
                     {(sale.salesCount ?? 0) > 0
                         ? `${(sale.salesCount ?? 0).toLocaleString()} unlocked`
@@ -2802,7 +3072,7 @@ function SaleStorefront({
                     // Money CTA in money green; text-page flips with the theme
                     // (near-black on the bright dark-mode green, white-ish on
                     // the deep light-mode green) so it reads on both.
-                    className="h-9 cursor-pointer overflow-hidden rounded-pill bg-credit px-4 font-sans text-[calc(12.5px*var(--ws-fs))] font-semibold text-page transition-colors hover:opacity-90 disabled:opacity-60"
+                    className="h-10 cursor-pointer overflow-hidden rounded-pill bg-credit px-5 font-sans text-[calc(14px*var(--ws-fs))] font-semibold text-page transition-colors hover:opacity-90 disabled:opacity-60"
                 >
                     {/* The label hands over once the wallet is being asked:
                         proof the tap was heard before the network answers. */}

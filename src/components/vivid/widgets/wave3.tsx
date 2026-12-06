@@ -164,7 +164,7 @@ export function ProfileCardWidget({ data, title, live }: Props<R>) {
 		<Frame title={title || "Profile"} icon={<Users />} live={live} flush>
 			{isHttp(banner) && (
 				// biome-ignore lint/performance/noImgElement: the member's own banner from the gateway
-				<img src={banner} alt="" className="mx-2 mb-1 block h-[88px] w-[calc(100%-16px)] rounded-[13px] object-cover" />
+				<img src={banner} alt="" className="mx-2 mb-1 block h-[88px] w-[calc(100%-16px)] rounded-lg object-cover" />
 			)}
 			<div className="px-4 pt-2 pb-4 sm:px-5 sm:pb-5">
 				<button type="button" onClick={() => open.profile(w.handle)} className="flex w-full min-w-0 cursor-pointer items-center gap-3.5 text-left">
@@ -250,7 +250,7 @@ export function PostEmbedWidget({ data, title, live }: Props<R>) {
 				onKeyDown={(e) => {
 					if (e.key === "Enter") go();
 				}}
-				className="-m-2 flex cursor-pointer flex-col gap-3 rounded-[13px] p-2 transition-colors hover:bg-[var(--vivid-well)]"
+				className="-m-2 flex cursor-pointer flex-col gap-3 rounded-lg p-2 transition-colors hover:bg-[var(--vivid-well)]"
 			>
 				<div className="flex items-center gap-3">
 					<Face src={author.avatar} name={author.name} size={40} />
@@ -284,7 +284,7 @@ export function PostEmbedWidget({ data, title, live }: Props<R>) {
 					str(data.text) && <p className={clsx(T.body, "whitespace-pre-wrap break-words")}>{renderRichText(str(data.text))}</p>
 				)}
 				{!locked && images.length > 0 && (
-					<div className={clsx("grid gap-1 overflow-hidden rounded-[13px]", images.length > 1 && "grid-cols-2")}>
+					<div className={clsx("grid gap-1 overflow-hidden rounded-lg", images.length > 1 && "grid-cols-2")}>
 						{images.map((src, i) => (
 							// biome-ignore lint/performance/noImgElement: post media from the gateway's signed URLs
 							<img
@@ -315,7 +315,7 @@ export function PostEmbedWidget({ data, title, live }: Props<R>) {
 							const top = v !== null && v === lead && lead > 0;
 							return (
 								// biome-ignore lint/suspicious/noArrayIndexKey: options in order
-								<li key={i} className="relative flex h-10 items-center overflow-hidden rounded-[10px] bg-[var(--vivid-well)] px-3">
+								<li key={i} className="relative flex h-10 items-center overflow-hidden rounded-md bg-[var(--vivid-well)] px-3">
 									<span
 										className={clsx("absolute inset-y-0 left-0", top ? "bg-[var(--vivid-brand-wash)]" : "bg-[var(--vivid-well-press)]")}
 										style={{ width: `${pct}%` }}
@@ -361,7 +361,7 @@ export function TrendingWidget({ data, title, live }: Props<R>) {
 						<button
 							type="button"
 							onClick={() => open.explore(str(t.label))}
-							className="flex min-h-[52px] w-full cursor-pointer items-center gap-3 rounded-[13px] px-2 py-2 text-left transition-colors hover:bg-[var(--vivid-well)] sm:px-3"
+							className="flex min-h-[52px] w-full cursor-pointer items-center gap-3 rounded-lg px-2 py-2 text-left transition-colors hover:bg-[var(--vivid-well)] sm:px-3"
 						>
 							<span className={clsx(T.label, "w-5 shrink-0 text-right font-semibold tabular-nums")}>{i + 1}</span>
 							<span className="flex min-w-0 flex-1 flex-col">
@@ -398,7 +398,7 @@ export function LiveNowWidget({ data, title, live }: Props<R>) {
 							// biome-ignore lint/suspicious/noArrayIndexKey: streams in order
 							<li key={i} className="w-[232px]">
 								<button type="button" onClick={() => open.stream(str(st.streamId))} className="group flex w-full cursor-pointer flex-col gap-2 text-left">
-									<span className="relative flex aspect-video w-full items-center justify-center overflow-hidden rounded-[13px] bg-sunken">
+									<span className="relative flex aspect-video w-full items-center justify-center overflow-hidden rounded-lg bg-sunken">
 										{isHttp(thumb) ? (
 											// biome-ignore lint/performance/noImgElement: a stream thumbnail from Xstream
 											<img src={thumb} alt="" className="absolute inset-0 size-full object-cover transition-[filter] group-hover:brightness-110" />
@@ -458,7 +458,7 @@ export function SpaceCardWidget({ data, title, live }: Props<R>) {
 	const bg = spaceBackground(isHttp(cover) ? { coverImage: cover } : { cover: cover || undefined } as never);
 	return (
 		<Frame title={title || "Space"} icon={<Microphone />} live={live}>
-			<div className="relative h-[112px] overflow-hidden rounded-[13px]" style={{ background: bg }}>
+			<div className="relative h-[112px] overflow-hidden rounded-lg" style={{ background: bg }}>
 				<span className="absolute top-2.5 left-2.5">
 					{isLive ? <LivePill /> : <span className="inline-flex h-6 items-center rounded-pill bg-page/85 px-2 font-sans text-[11.5px] font-semibold text-primary">Scheduled</span>}
 				</span>
@@ -579,7 +579,7 @@ export function ChatSummaryWidget({ data, title, live }: Props<R>) {
 								>
 									<span
 										className={clsx(
-											"flex size-5 shrink-0 items-center justify-center rounded-[7px] transition-colors",
+											"flex size-5 shrink-0 items-center justify-center rounded-sm transition-colors",
 											done.has(i) ? "bg-brand text-brand-on" : "ring-[1.5px] ring-primary/30 ring-inset",
 										)}
 									>
@@ -614,9 +614,9 @@ export function LinkSummaryWidget({ data, title, live }: Props<R>) {
 			<a href={url} target="_blank" rel="noopener noreferrer" className={clsx(well, "flex items-center gap-3 p-2.5 no-underline transition-colors hover:bg-[var(--vivid-well-press)]")}>
 				{isHttp(image) ? (
 					// biome-ignore lint/performance/noImgElement: the page's own preview image
-					<img src={image} alt="" className="size-16 shrink-0 rounded-[10px] bg-[var(--vivid-well-press)] object-cover" />
+					<img src={image} alt="" className="size-16 shrink-0 rounded-md bg-[var(--vivid-well-press)] object-cover" />
 				) : (
-					<span className="flex size-16 shrink-0 items-center justify-center rounded-[10px] bg-[var(--vivid-well-press)] text-muted">
+					<span className="flex size-16 shrink-0 items-center justify-center rounded-md bg-[var(--vivid-well-press)] text-muted">
 						<Globe className="size-6" />
 					</span>
 				)}
@@ -687,7 +687,7 @@ export function SourcesWidget({ data, title, live }: Props<R>) {
 									aria-expanded={on}
 									onClick={() => setSel((s) => (s === n ? null : n))}
 									className={clsx(
-										"flex h-[68px] w-[210px] cursor-pointer flex-col justify-center gap-1 rounded-[13px] px-3 text-left transition-colors",
+										"flex h-[68px] w-[210px] cursor-pointer flex-col justify-center gap-1 rounded-lg px-3 text-left transition-colors",
 										on ? "bg-[var(--vivid-brand-wash)] ring-[1.5px] ring-brand ring-inset" : "bg-[var(--vivid-well)] hover:bg-[var(--vivid-well-press)]",
 									)}
 								>
@@ -708,7 +708,7 @@ export function SourcesWidget({ data, title, live }: Props<R>) {
 			<AnimatePresence initial={false}>
 				{open && (
 					<motion.div key={num(open.n)} {...collapse} className="overflow-hidden">
-						<div className="mx-4 mb-4 flex flex-col gap-2 rounded-[13px] bg-[var(--vivid-well)] px-4 py-3.5 sm:mx-5 sm:mb-5">
+						<div className="mx-4 mb-4 flex flex-col gap-2 rounded-lg bg-[var(--vivid-well)] px-4 py-3.5 sm:mx-5 sm:mb-5">
 							<span className={clsx(T.label, "truncate")}>{str(open.url)}</span>
 							<span className={T.strong}>{str(open.title)}</span>
 							{str(open.snippet) && <p className={clsx(T.body, "text-muted")}>{str(open.snippet)}</p>}
@@ -978,8 +978,8 @@ export function TradePlanWidget({ data, title, live }: Props<R>) {
 		>
 			<div className="relative" style={{ height }} role="img" aria-label={`${long ? "Long" : "Short"} ${str(data.pair)}: entry ${price(entry)}, stop ${price(stop)}, targets ${targets.map((t) => price(t.price)).join(", ")}`}>
 				{/* Zones: the risk between entry and stop, the reward out to the furthest target. */}
-				<span className="absolute right-0 left-[132px] rounded-[7px] bg-[var(--vivid-debit-wash)]" style={{ top: Math.min(y(entry), y(stop)), height: Math.abs(y(entry) - y(stop)) }} />
-				<span className="absolute right-0 left-[132px] rounded-[7px] bg-[var(--vivid-credit-wash)]" style={{ top: Math.min(y(entry), y(far)), height: Math.abs(y(entry) - y(far)) }} />
+				<span className="absolute right-0 left-[132px] rounded-sm bg-[var(--vivid-debit-wash)]" style={{ top: Math.min(y(entry), y(stop)), height: Math.abs(y(entry) - y(stop)) }} />
+				<span className="absolute right-0 left-[132px] rounded-sm bg-[var(--vivid-credit-wash)]" style={{ top: Math.min(y(entry), y(far)), height: Math.abs(y(entry) - y(far)) }} />
 				{placed.map((l) => (
 					<div key={l.key}>
 						<span
@@ -1046,7 +1046,7 @@ function NumField({ label: name, value, onChange, suffix }: { label: string; val
 	return (
 		<label className="flex min-w-0 flex-col gap-1.5">
 			<span className={T.label}>{name}</span>
-			<span className="flex h-11 items-center rounded-[10px] bg-[var(--vivid-well)] px-3 focus-within:ring-[1.5px] focus-within:ring-brand focus-within:ring-inset">
+			<span className="flex h-11 items-center rounded-md bg-[var(--vivid-well)] px-3 focus-within:ring-[1.5px] focus-within:ring-brand focus-within:ring-inset">
 				<input
 					inputMode="decimal"
 					value={value}

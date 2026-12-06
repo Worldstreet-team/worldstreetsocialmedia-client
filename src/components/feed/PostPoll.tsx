@@ -91,7 +91,7 @@ export function PostPoll({
 
 	return (
 		<div
-			className="relative z-10 mt-3 flex flex-col gap-2 pointer-events-auto"
+			className="relative z-10 mt-1 mb-1 flex flex-col gap-2 pointer-events-auto"
 			onClick={(e) => e.stopPropagation()}
 		>
 			{poll.options.map((o, i) => {
@@ -112,7 +112,7 @@ export function PostPoll({
 							type="button"
 							disabled={busy}
 							onClick={() => void vote(i)}
-							className="flex h-10 w-full cursor-pointer items-center justify-center rounded-pill border border-gold/60 px-4 font-sans text-[calc(14px*var(--ws-fs))] font-semibold text-gold transition-colors hover:bg-gold/10"
+							className="flex h-11 w-full cursor-pointer items-center justify-center rounded-pill border border-hairline bg-primary/5 px-4 font-sans text-[calc(15px*var(--ws-fs))] font-medium text-primary transition-colors hover:bg-primary/10"
 						>
 							<span className="truncate">{o.text}</span>
 						</motion.button>
@@ -130,7 +130,7 @@ export function PostPoll({
 						disabled={busy || poll.ended}
 						onClick={() => void vote(i)}
 						className={clsx(
-							"relative h-10 w-full overflow-hidden rounded-[10px] text-left",
+							"relative h-11 w-full overflow-hidden rounded-lg bg-primary/5 text-left",
 							!poll.ended && "cursor-pointer",
 						)}
 					>
@@ -144,15 +144,15 @@ export function PostPoll({
 							animate={{ scaleX: 1 }}
 							transition={{ duration: DUR.slow, ease: EASE_OUT_EXPO }}
 							className={clsx(
-								"absolute inset-y-0 left-0 rounded-[10px] transition-[width]",
-								winning ? "bg-brand/25" : "bg-raised",
+								"absolute inset-y-0 left-0 rounded-lg transition-[width]",
+								winning ? "bg-brand/25" : "bg-primary/10",
 							)}
 							style={{ width: `${Math.max(pct, 3)}%`, originX: 0 }}
 						/>
-						<span className="relative z-10 flex h-full items-center justify-between gap-2 px-3.5">
+						<span className="relative z-10 flex h-full items-center justify-between gap-2 px-4">
 							<span
 								className={clsx(
-									"flex min-w-0 items-center gap-1.5 font-sans text-[calc(14px*var(--ws-fs))]",
+									"flex min-w-0 items-center gap-1.5 font-sans text-[calc(15px*var(--ws-fs))]",
 									winning
 										? "font-semibold text-primary"
 										: "text-primary",
@@ -183,7 +183,7 @@ export function PostPoll({
 					</motion.button>
 				);
 			})}
-			<span className="font-sans text-[calc(12.5px*var(--ws-fs))] text-subtle">
+			<span className="mt-0.5 font-sans text-[calc(13px*var(--ws-fs))] text-muted">
 				<span className="relative inline-flex tabular-nums">
 					<AnimatePresence mode="popLayout" initial={false}>
 						<motion.span
