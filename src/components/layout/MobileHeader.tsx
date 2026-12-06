@@ -69,7 +69,7 @@ export function PhoneBackButton({ fallback = "/" }: { fallback?: string }) {
 				else router.push(fallback);
 			}}
 			aria-label="Back"
-			className="-ml-1.5 flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-pill text-primary transition-colors active:bg-primary/10"
+			className="-ml-1.5 flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-pill text-primary transition-colors hover:bg-primary/10 active:bg-primary/10"
 		>
 			<ArrowLeft size={20} weight="bold" />
 		</button>

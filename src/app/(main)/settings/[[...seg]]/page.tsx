@@ -7,7 +7,8 @@ import { useAtom, useSetAtom } from "jotai";
 import { useTheme } from "next-themes";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, ChevronRight, Info } from "@/components/ui/icons";
+import { ArrowLeft } from "@phosphor-icons/react";
+import { Info } from "@/components/ui/icons";
 import clsx from "clsx";
 import { AnimatePresence, motion } from "framer-motion";
 import { AccessibilitySettings } from "@/components/settings/AccessibilitySettings";
@@ -310,61 +311,45 @@ export default function SettingsPage() {
 					valid ? "block" : "hidden lg:block",
 				)}
 			>
-				{/* Phones (owner 2026-12-05, X's header): the section's name sits
-				    in the global bar, so the bar below shrinks to the way back
-				    and the save receipt, and the h1 is md and up. */}
-				<MobileHeader title={valid ? t(activeDef.labelKey) : t("settings.title")} />
-				{/* A plain bar on the page colour (owner 2026-10-07): where you
-				    are on the left, the save receipt on the right. It stays
-				    put while the groups scroll under it. */}
+				{/* Phones (owner 2026-12-06, X exactly): the global bar is the
+				    only header. X's back arrow (to the hub from a section, home
+				    from the hub), the title centred, and the save receipt as a
+				    quiet glyph on the right. No second row under the bar. */}
+				<MobileHeader
+					title={valid ? t(activeDef.labelKey) : t("settings.title")}
+					back={valid ? "/settings" : "/"}
+					right={<SaveStatus compact />}
+				/>
+				{/* md and up: X's desktop header (2026-12-06). A solid 53px
+				    sticky bar, the title centred at 17px 700, a bare back
+				    arrow while the map is not beside it (under lg), the save
+				    receipt on the right. Never blurred (house rule). */}
 				<header
 					data-settings-header
-					className="sticky top-0 z-sticky border-b border-hairline bg-page px-2 md:px-4"
+					className="sticky top-0 z-sticky hidden border-b border-hairline bg-page px-4 md:block"
 				>
-					{/* The prototype's `.vhead` size (owner 2026-12-03, round 3):
-					    56px, 8px 16px, md and up. Phones keep the Figma 64px bar
-					    (mobile first, owner 2026-12-04). */}
-					<div className="flex h-11 items-center gap-1 md:h-auto md:min-h-[56px] md:gap-3.5 md:py-2">
+					<div className="relative flex h-[53px] items-center gap-3">
 						<Link
 							href="/settings"
 							aria-label="Back to settings"
-							className="flex size-9 md:h-10 md:w-10 shrink-0 items-center justify-center rounded-pill bg-primary/5 text-primary ring-1 ring-inset ring-hairline transition-colors hover:bg-primary/10 lg:hidden"
+							className="-ml-1.5 flex size-9 shrink-0 items-center justify-center rounded-pill text-primary transition-colors hover:bg-primary/10 lg:hidden"
 						>
-							<ArrowLeft className="h-5 w-5" />
+							<ArrowLeft size={20} weight="bold" />
 						</Link>
-						<nav
-							aria-label="Breadcrumb"
-							className="flex min-w-0 flex-1 items-center gap-1.5 pl-1 font-sans text-[calc(15px*var(--ws-fs))] lg:pl-0"
-						>
-							<Link
-								href="/settings"
-								className="hidden shrink-0 text-muted transition-colors hover:text-primary max-md:inline lg:inline"
-							>
-								{t("settings.title")}
-							</Link>
-							<ChevronRight
-								aria-hidden
-								className="hidden h-4 w-4 shrink-0 text-subtle lg:block"
-								strokeWidth={2.25}
-							/>
-							<span aria-current="page" className="truncate font-medium text-primary max-md:hidden">
-								{valid ? t(activeDef.labelKey) : "Overview"}
-							</span>
-						</nav>
-						<SaveStatus />
+						<h1 className="pointer-events-none absolute left-1/2 top-1/2 max-w-[calc(100%-320px)] -translate-x-1/2 -translate-y-1/2 truncate text-center font-display text-[calc(17px*var(--ws-fs))] font-bold leading-tight text-primary">
+							{valid ? t(activeDef.labelKey) : "Overview"}
+						</h1>
+						<SaveStatus className="ml-auto" />
 					</div>
 				</header>
 
 				<div
 					ref={detailRef}
-					className="flex w-full max-w-[880px] flex-col gap-7 px-4 pt-6 md:gap-4 md:pb-12 md:pt-3"
+					className="flex w-full max-w-[880px] flex-col gap-7 px-4 pt-3 md:gap-4 md:pb-12 md:pt-4"
 				>
 					{valid && (
 						<motion.div {...reveal(0)}>
-							<h1 className="hidden font-display text-[calc(17px*var(--ws-fs))] font-bold tracking-tight text-primary md:block md:text-[calc(20px*var(--ws-fs))] md:tracking-[-0.01em]">
-								{t(activeDef.labelKey)}
-							</h1>
-							<p className="max-w-[62ch] md:mt-2 font-sans text-[calc(13px*var(--ws-fs))] leading-relaxed text-muted md:mt-0.5 md:text-[calc(12.5px*var(--ws-fs))] md:leading-snug">
+							<p className="max-w-[62ch] font-sans text-[calc(13px*var(--ws-fs))] leading-relaxed text-muted md:mt-0.5 md:text-[calc(12.5px*var(--ws-fs))] md:leading-snug">
 								{activeDef.caption}
 							</p>
 						</motion.div>

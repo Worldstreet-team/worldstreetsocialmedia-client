@@ -45,6 +45,7 @@ export function PageHeader({
   phoneRight,
   phoneChildren = true,
   phoneBack,
+  titleAlign = "center",
   className,
 }: {
   title: ReactNode;
@@ -61,6 +62,8 @@ export function PageHeader({
   /** Fallback href: the phone bar shows X's back arrow instead of the
    *  avatar (every page that is not one of the five tabs). */
   phoneBack?: string;
+  /** Desktop title placement: X centres it; "start" sits beside ←. */
+  titleAlign?: "center" | "start";
   className?: string;
 }) {
   return (
@@ -79,23 +82,40 @@ export function PageHeader({
         className={clsx(
           "flex-col px-4 pb-3 pt-3",
           children && phoneChildren ? "flex" : "hidden md:flex",
-          "md:min-h-0 md:justify-start md:gap-2.5 md:border-b md:border-hairline md:pt-2",
+          "md:min-h-0 md:justify-start md:gap-2.5 md:pt-2",
+          !tabs && "md:border-b md:border-hairline",
           children ? "md:pb-3" : "md:pb-2",
         )}
       >
-        <div className="hidden items-center md:flex md:min-h-10 md:gap-3.5">
-          {leading}
-          <div className="min-w-0 flex-1">
-            <h1 className="font-display text-[calc(17px*var(--ws-fs))] font-bold leading-tight text-primary md:truncate md:font-sans md:text-[calc(20px*var(--ws-fs))] md:font-bold md:tracking-[-0.01em]">
+        {/* X's desktop bar (owner 2026-12-06, checked on x.com at 1300px):
+            53px, the title centred 17px 700 with an optional 13px muted
+            line, ← (`leading`) at the left, actions at the right. `titleAlign
+            ="start"` is X's profile: title beside the arrow. */}
+        <div
+          className={clsx(
+            "relative hidden items-center md:flex md:min-h-[37px] md:gap-3",
+            titleAlign === "center" && "md:justify-between",
+          )}
+        >
+          <div className={clsx("flex shrink-0 items-center", titleAlign === "center" && "min-w-9")}>{leading}</div>
+          <div
+            className={clsx(
+              "min-w-0",
+              titleAlign === "center"
+                ? "pointer-events-none absolute left-1/2 top-1/2 max-w-[calc(100%-200px)] -translate-x-1/2 -translate-y-1/2 text-center [&_a]:pointer-events-auto [&_button]:pointer-events-auto"
+                : "flex-1",
+            )}
+          >
+            <h1 className="truncate font-display text-[calc(17px*var(--ws-fs))] font-bold leading-tight text-primary">
               {title}
             </h1>
             {sub != null && sub !== "" && (
-              <span className="mt-0.5 block font-sans text-[calc(13px*var(--ws-fs))] text-muted md:mt-0 md:truncate md:text-[calc(12.5px*var(--ws-fs))]">
+              <span className="block truncate font-sans text-[calc(13px*var(--ws-fs))] leading-tight text-muted">
                 {sub}
               </span>
             )}
           </div>
-          {trailing}
+          <div className={clsx("flex shrink-0 items-center gap-1", titleAlign === "center" && "min-w-9 justify-end")}>{trailing}</div>
         </div>
         {children}
       </div>
@@ -181,22 +201,25 @@ export function SegTabs<K extends string>({
               if (!active) onChange(key);
             }}
             className={clsx(
-              "relative flex h-[50px] min-w-0 flex-1 items-center justify-center gap-1.5 px-1 font-sans text-[calc(14px*var(--ws-fs))] transition-colors md:text-[calc(15px*var(--ws-fs))]",
+              "relative flex h-[53px] min-w-0 flex-1 items-center justify-center gap-1.5 px-1 font-sans text-[calc(15px*var(--ws-fs))] transition-colors",
               active
-                ? "font-semibold text-primary"
+                ? "font-bold text-primary"
                 : "cursor-pointer font-medium text-muted hover:bg-primary/[0.02] hover:text-primary/80",
             )}
           >
-            <span className="truncate">{label}</span>
+            {/* X: the underline is as wide as the word, 4px, rounded. */}
+            <span className="relative flex h-full min-w-0 items-center">
+              <span className="truncate">{label}</span>
+              {active && (
+                <motion.span
+                  aria-hidden
+                  layoutId={thumbId}
+                  transition={thumbSpring}
+                  className="absolute -bottom-px inset-x-0 h-1 min-w-6 rounded-pill bg-brand"
+                />
+              )}
+            </span>
             <Badge tone="neutral" count={badge} ring={false} />
-            {active && (
-              <motion.span
-                aria-hidden
-                layoutId={thumbId}
-                transition={thumbSpring}
-                className="absolute -bottom-px left-[min(28px,calc(50%-12px))] right-[min(28px,calc(50%-12px))] h-[3px] rounded-[3px] bg-brand"
-              />
-            )}
           </button>
         );
       })}

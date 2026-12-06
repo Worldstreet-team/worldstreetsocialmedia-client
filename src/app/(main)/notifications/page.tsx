@@ -3,11 +3,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { followUserDirect, unfollowUserDirect } from "@/lib/upload-direct";
 import { AnimatePresence, motion } from "framer-motion";
-import { Check, Checks, GearSix } from "@phosphor-icons/react";
+import { Checks, GearSix } from "@phosphor-icons/react";
 import { HeaderIconButton, HeaderIconLink } from "@/components/layout/MobileHeader";
 import { useAtom, useSetAtom } from "jotai";
 import { StateArt, type StateScene } from "@/components/ui/state-art/StateArt";
-import { HEADER_CHIP, PageHeader, SegTabs } from "@/components/ui/PageHeader";
+import { PageHeader, SegTabs } from "@/components/ui/PageHeader";
 import { useToast } from "@/components/ui/Toast/ToastContext";
 import { useIsPhone } from "@/hooks/useIsPhone";
 import { markNotificationsReadAction } from "@/lib/notification.actions";
@@ -25,7 +25,7 @@ import {
 } from "@/store/ui.atom";
 import { useT } from "@/i18n/client";
 import { mainScroller } from "@/lib/utils";
-import { pop, press, swap } from "@/lib/motion-presets";
+import { pop, swap } from "@/lib/motion-presets";
 import { groupNotifications } from "@/components/notifications/notification-groups";
 import {
   NotificationRow,
@@ -271,7 +271,6 @@ export default function NotificationsPage() {
       {/* The prototype's .vhead + .seg (owner 2026-12-03, round 3). */}
       <PageHeader
         title={t("nav.notifications")}
-        sub={t("notif.eyebrow")}
         // X's phone header (owner 2026-12-05): the title in the bar, the
         // settings gear on the right; Mark all read rides beside it as a
         // glyph while there is anything unread.
@@ -287,22 +286,27 @@ export default function NotificationsPage() {
             </HeaderIconLink>
           </>
         }
+        // X's desktop bar (owner 2026-12-06): the same bare glyphs as the
+        // phone, Mark all read while there is anything unread, then the gear.
         trailing={
-          <AnimatePresence>
-            {totalUnread > 0 && (
-              <motion.button
-                key="mark-all-read"
-                {...pop}
-                {...press}
-                type="button"
-                onClick={markAllRead}
-                className={HEADER_CHIP}
-              >
-                <Check size={16} className="md:size-[15px]" />
-                {t("notif.markAllRead")}
-              </motion.button>
-            )}
-          </AnimatePresence>
+          <>
+            <AnimatePresence>
+              {totalUnread > 0 && (
+                <motion.span key="mark-all-read" {...pop} className="flex">
+                  <HeaderIconButton
+                    onClick={markAllRead}
+                    label={t("notif.markAllRead")}
+                    className="hover:bg-primary/5"
+                  >
+                    <Checks size={20} />
+                  </HeaderIconButton>
+                </motion.span>
+              )}
+            </AnimatePresence>
+            <HeaderIconLink href="/settings/notifications" label={t("header.notifSettings")}>
+              <GearSix size={20} />
+            </HeaderIconLink>
+          </>
         }
         tabs={
           <SegTabs
@@ -314,7 +318,8 @@ export default function NotificationsPage() {
             value={filter}
             onChange={setFilter}
             ariaLabel={t("nav.notifications")}
-            phone={{ className: "px-4 pb-2.5 pt-1" }}
+            // X's strip at every width: 53px, 15px words.
+            className="[&_[role=tab]]:h-[53px] [&_[role=tab]]:text-[calc(15px*var(--ws-fs))]"
           />
         }
       />

@@ -11,9 +11,11 @@
 export const ProfileSkeleton = () => {
 	return (
 		<div className="flex w-full flex-col">
-			{/* Sticky bar: back button, name and post count. */}
-			<div className="flex h-14 items-center gap-3 border-b border-hairline px-3 sm:px-4 md:h-auto md:min-h-14 md:gap-3.5 md:px-4 md:py-2">
-				<div className="h-10 w-10 shrink-0 skeleton rounded-pill md:-ml-1.5 md:h-[38px] md:w-[38px]" />
+			{/* Sticky bar: back, name and post count. md and up, like
+			    ProfileHeader's (X's 53px bar, a bare ←); a phone has them in
+			    the global bar. */}
+			<div className="hidden h-[53px] items-center gap-3 border-b border-hairline px-4 md:flex">
+				<div className="-ml-1.5 flex size-9 shrink-0 items-center justify-center"><div className="size-5 skeleton rounded-pill" /></div>
 				<div className="flex flex-col gap-1.5">
 					<div className="h-4 w-32 skeleton rounded-pill" />
 					<div className="h-3 w-16 skeleton rounded-pill" />

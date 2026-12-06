@@ -25,11 +25,11 @@ interface CommunityChip {
 }
 
 /**
- * The feed bar, at every width (owner 2026-12-04, back to HEAD's design after
- * round 3's two-row underline strip): For you / Aligned / Newest as pills,
- * the selected one on a brand pill that slides, then the communities you
- * have actually JOINED (name + avatar) and the + that goes to find more, all
- * in one sideways-scrolling row. Kept from round 3: the chips are seeded from
+ * The feed bar, at every width: X's tab strip (owner 2026-12-06, "match X
+ * exactly", replacing the 2026-12-04 brand pills): For you / Aligned /
+ * Newest as plain words with a sliding brand underline, then the
+ * communities you have actually JOINED and the + that goes to find more,
+ * all in one sideways-scrolling row. Kept from round 3: the chips are seeded from
  * the read cache and always re-fetched, and each chip animates on its own so
  * none is ever stuck invisible.
  */
@@ -87,12 +87,22 @@ export function FeedTabs() {
 		{ key: "newest" as const, label: t("feed.tab.newest") },
 	];
 
-	// Joined communities, each chip with its own initial/animate so it
-	// always lands visible: the old parent-variants wrapper (`contents`)
-	// could leave chips that arrived after mount stuck at opacity 0 (owner
-	// 2026-12-03, round 3: "must always render").
+	// X's strip (owner 2026-12-06: "match X exactly"): plain words, 15px,
+	// the selected one 700 primary with a 4px rounded brand underline as wide
+	// as its word that slides between them, the rest 500 muted. A tab fills
+	// its share of the row when few, and the row scrolls sideways when the
+	// joined communities make it longer (X's pinned lists).
+	const tabCls =
+		"relative flex h-full min-w-fit flex-1 shrink-0 cursor-pointer items-center justify-center whitespace-nowrap px-4 font-sans text-[calc(15px*var(--ws-fs))] transition-colors hover:bg-primary/[0.03]";
+	const labelCls = "relative flex h-full items-center";
 	const chipLink =
 		"flex h-9 shrink-0 items-center gap-2 whitespace-nowrap rounded-pill bg-primary/5 pl-1.5 pr-3.5 font-sans text-[calc(14px*var(--ws-fs))] md:text-[calc(15px*var(--ws-fs))] font-medium text-muted transition-colors hover:bg-primary/10 hover:text-primary";
+
+	// Joined communities, each its own word in the strip (links: they open
+	// the community), each with its own initial/animate so it always lands
+	// visible: the old parent-variants wrapper (`contents`) could leave chips
+	// that arrived after mount stuck at opacity 0 (owner 2026-12-03, round 3:
+	// "must always render").
 	const chips = myCommunities.map((c, i) => (
 		<motion.div
 			key={c.id}
@@ -101,8 +111,11 @@ export function FeedTabs() {
 				...staggerItem.show,
 				transition: { ...staggerItem.show.transition, delay: chipsEnter ? i * 0.035 : 0 },
 			}}
-			className="flex shrink-0"
+			className="flex shrink-0 items-center px-1"
 		>
+			{/* Kept as the owner had them (2026-12-06: "they should look as
+			    they looked before"): the community's round logo in a pill
+			    whose rounding matches it. */}
 			<Link href={`/communities/${c.slug}`} className={chipLink}>
 				<span className="relative flex size-6 shrink-0 items-center justify-center overflow-hidden rounded-pill bg-raised">
 					{c.avatar ? (
@@ -118,30 +131,23 @@ export function FeedTabs() {
 		</motion.div>
 	));
 	// Pin another feed: for now, find a community to join; joined ones
-	// appear beside the timelines.
+	// appear beside the timelines. X's bare + at the end of the strip.
 	const morePlus = (
 		<Link
 			href="/communities?tab=explore"
 			aria-label={t("nav.communities")}
-			className="flex size-10 items-center justify-center rounded-pill bg-primary/5 text-muted md:size-9 ring-1 ring-inset ring-hairline transition-colors hover:bg-primary/10 hover:text-primary"
+			className="flex size-10 items-center justify-center rounded-pill text-primary transition-colors hover:bg-primary/5 active:bg-primary/10"
 		>
-			<Plus size={18} />
+			<Plus size={20} />
 		</Link>
 	);
 
-	// Every width (owner 2026-12-04, overriding round 3's two-row strip):
-	// the Figma feed switcher. Plain words, the selected timeline on a brand pill with dark ink that
-	// slides between them, then the joined communities as neutral wash
-	// pills in the same scroll row, and a round + at the end.
-	const tabCls =
-		"relative flex h-9 shrink-0 items-center gap-2 rounded-pill px-4 font-sans text-[calc(14px*var(--ws-fs))] md:text-[calc(15px*var(--ws-fs))] whitespace-nowrap transition-colors";
-
 	return (
-		<div className="flex h-full w-full items-center">
+		<div className="flex h-full w-full items-stretch">
 			<div
 				role="tablist"
 				aria-label="Timeline"
-				className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto pl-3 pr-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+				className="flex h-full min-w-0 flex-1 items-stretch overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
 			>
 				{TABS.map((x) => {
 					const on = tab === x.key;
@@ -154,24 +160,26 @@ export function FeedTabs() {
 							onClick={() => setTab(x.key)}
 							className={clsx(
 								tabCls,
-								on ? "font-semibold text-brand-on" : "cursor-pointer font-medium text-muted hover:text-primary",
+								on ? "font-bold text-primary" : "font-medium text-muted hover:text-primary",
 							)}
 						>
-							{on && (
-								<motion.span
-									layoutId="feed-tab-pill"
-									transition={snappySpring}
-									aria-hidden
-									className="absolute inset-0 rounded-pill bg-brand"
-								/>
-							)}
-							<span className="relative">{x.label}</span>
+							<span className={labelCls}>
+								{x.label}
+								{on && (
+									<motion.span
+										layoutId="feed-tab-underline"
+										transition={snappySpring}
+										aria-hidden
+										className="absolute inset-x-0 bottom-0 h-1 rounded-pill bg-brand"
+									/>
+								)}
+							</span>
 						</button>
 					);
 				})}
 				{chips}
 			</div>
-			<div className="flex shrink-0 items-center pl-1 pr-3">{morePlus}</div>
+			<div className="flex shrink-0 items-center pl-1 pr-2">{morePlus}</div>
 		</div>
 	);
 }

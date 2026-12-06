@@ -769,6 +769,7 @@ function VoiceDirectory() {
           search stay. */}
       <MobileHeader
         title={t("nav.voice")}
+        back="/"
         right={
           <>
             <HeaderIconButton onClick={() => setSettingsOpen(true)} label={t("voice.settingsLabel")}>
@@ -777,9 +778,8 @@ function VoiceDirectory() {
             <HeaderIconButton
               onClick={() => setCreating(true)}
               label={t("voice.create")}
-              tone="brand"
             >
-              <Plus size={18} weight="bold" />
+              <Plus size={20} />
             </HeaderIconButton>
           </>
         }

@@ -20,7 +20,7 @@ import { PostCard, type PostProps } from "@/components/feed/PostCard";
 import { ImpressionSensor } from "@/components/feed/ImpressionSensor";
 import { PostSkeleton } from "@/components/feed/PostSkeleton";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { PageHeader, SegTabs } from "@/components/ui/PageHeader";
+import { SegTabs } from "@/components/ui/PageHeader";
 import { useToast } from "@/components/ui/Toast/ToastContext";
 import { useT } from "@/i18n/client";
 import { mapApiPost } from "@/lib/post-mapper";
@@ -334,69 +334,82 @@ export default function ExploreClient({
         }
       />
 
-      {/* The prototype's .vhead, column form (owner 2026-12-03, round 3):
-          title and its line, then the search inside the same sticky bar. */}
-      <PageHeader
-        title={t("nav.explore")}
-        sub={t("explore.eyebrow")}
-        phoneTitle={false}
-        phoneChildren={false}
-        tabs={
-          isSearching ? (
-            <SegTabs
-              items={[
-                { key: "top" as const, label: t("explore.tab.top") },
-                { key: "users" as const, label: t("explore.tab.users") },
-                { key: "posts" as const, label: t("explore.tab.posts") },
-              ]}
-              value={tab}
-              onChange={setTab}
-              ariaLabel={t("nav.explore")}
-              phone={{ className: "px-4 pb-2.5 pt-2.5" }}
-            />
-          ) : undefined
-        }
+      {/* X's Explore header (owner 2026-12-06, checked on x.com): on a
+          desktop a 53px bar of the search and the gear, no title; the
+          search tabs under it while a query is live. A phone has the
+          search and gear in the global bar, so only the tabs show here.
+          Solid ground, never blurred. */}
+      <header
+        className={clsx(
+          "sticky top-0 z-sticky bg-page",
+          !isSearching && "hidden md:block",
+        )}
       >
-        <div className="group relative hidden md:block">
-          <MagnifyingGlass
-            size={19}
-            className="pointer-events-none absolute left-4 top-1/2 md:left-3.5 md:size-[18px] -translate-y-1/2 text-muted transition-colors group-focus-within:text-primary"
-          />
-          {/* The prototype's .search: a 44px pill on the surface that
-              takes the brand border and halo on focus. */}
-          <input
-            ref={inputRef}
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder={t("explore.placeholder")}
-            // text-base on mobile or iOS Safari zooms the page on focus.
-            className="h-12 w-full rounded-pill border border-[var(--cx-field-border)] bg-[var(--cx-field)] pl-12 pr-12 font-sans text-base text-primary outline-none transition-[border-color,background-color,box-shadow] placeholder:text-subtle focus:border-[var(--cx-focus-border)] focus:shadow-[var(--cx-focus-halo)] sm:text-[calc(15px*var(--ws-fs))] md:h-11 md:border-transparent md:bg-surface md:pl-10 md:pr-11 md:placeholder:text-muted md:focus:border-brand md:focus:bg-page"
-          />
-          {/* The X answers a keystroke, so it cuts in (initial={false})
-              and only the leaving is animated. Centred with auto margins,
-              not a translate class: framer owns the transform here. */}
-          <AnimatePresence initial={false}>
-            {query && (
-              <motion.button
-                key="clear"
-                {...pop}
-                initial={false}
-                type="button"
-                onClick={() => {
-                  setQuery("");
-                  inputRef.current?.focus();
-                }}
-                aria-label={t("explore.clear")}
-                className="absolute inset-y-0 right-1 my-auto md:right-0.5 flex h-10 w-10 cursor-pointer items-center justify-center rounded-pill text-muted transition-colors hover:text-primary"
-              >
-                <span className="flex h-6 w-6 items-center justify-center rounded-pill bg-primary/10">
-                  <X size={12} weight="bold" />
-                </span>
-              </motion.button>
-            )}
-          </AnimatePresence>
+        <h1 className="sr-only">{t("nav.explore")}</h1>
+        <div
+          className={clsx(
+            "hidden h-[53px] items-center gap-2 px-4 md:flex",
+            !isSearching && "border-b border-hairline",
+          )}
+        >
+          <div className="group relative min-w-0 flex-1">
+            <MagnifyingGlass
+              size={19}
+              className="pointer-events-none absolute left-4 top-1/2 md:left-3.5 md:size-[18px] -translate-y-1/2 text-muted transition-colors group-focus-within:text-primary"
+            />
+            {/* X's search: a 42px pill on the surface that takes the
+                brand border and halo on focus. */}
+            <input
+              ref={inputRef}
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={t("explore.placeholder")}
+              // text-base on mobile or iOS Safari zooms the page on focus.
+              className="h-12 w-full rounded-pill border border-[var(--cx-field-border)] bg-[var(--cx-field)] pl-12 pr-12 font-sans text-base text-primary outline-none transition-[border-color,background-color,box-shadow] placeholder:text-subtle focus:border-[var(--cx-focus-border)] focus:shadow-[var(--cx-focus-halo)] sm:text-[calc(15px*var(--ws-fs))] md:h-[42px] md:border-transparent md:bg-surface md:pl-10 md:pr-11 md:placeholder:text-muted md:focus:border-brand md:focus:bg-page"
+            />
+            {/* The X answers a keystroke, so it cuts in (initial={false})
+                and only the leaving is animated. Centred with auto margins,
+                not a translate class: framer owns the transform here. */}
+            <AnimatePresence initial={false}>
+              {query && (
+                <motion.button
+                  key="clear"
+                  {...pop}
+                  initial={false}
+                  type="button"
+                  onClick={() => {
+                    setQuery("");
+                    inputRef.current?.focus();
+                  }}
+                  aria-label={t("explore.clear")}
+                  className="absolute inset-y-0 right-1 my-auto md:right-0.5 flex h-10 w-10 cursor-pointer items-center justify-center rounded-pill text-muted transition-colors hover:text-primary"
+                >
+                  <span className="flex h-6 w-6 items-center justify-center rounded-pill bg-primary/10">
+                    <X size={12} weight="bold" />
+                  </span>
+                </motion.button>
+              )}
+            </AnimatePresence>
+          </div>
+          <HeaderIconLink href="/settings/feed" label={t("header.feedSettings")}>
+            <GearSix size={20} />
+          </HeaderIconLink>
         </div>
-      </PageHeader>
+        {isSearching && (
+          <SegTabs
+            items={[
+              { key: "top" as const, label: t("explore.tab.top") },
+              { key: "users" as const, label: t("explore.tab.users") },
+              { key: "posts" as const, label: t("explore.tab.posts") },
+            ]}
+            value={tab}
+            onChange={setTab}
+            ariaLabel={t("nav.explore")}
+            // X's strip at every width: 53px, 15px words.
+            className="[&_[role=tab]]:h-[53px] [&_[role=tab]]:text-[calc(15px*var(--ws-fs))]"
+          />
+        )}
+      </header>
 
       {isSearching ? (
         <SearchResults

@@ -1,6 +1,6 @@
 "use client";
 
-import { PhoneAvatarButton } from "@/components/layout/MobileHeader";
+import { PhoneBar } from "@/components/layout/MobileHeader";
 import { useBackWithFallback } from "@/lib/nav";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -72,6 +72,16 @@ export function StudioShell({ children }: { children: React.ReactNode }) {
 
 	const allItems = GROUPS.flatMap((g) => g.items);
 	const current = allItems.find((i) => isActive(i.href)) ?? allItems[0];
+	// A post's stats page (/studio/posts/<id>) is one level below Posts.
+	const isDetail = /^\/studio\/posts\/[^/]+/.test(pathname);
+	const backHref = isDetail ? "/studio/posts" : "/";
+	const sectionTitle = (
+		<AnimatePresence mode="wait" initial={false}>
+			<motion.span key={current.key} {...swap} className="block truncate">
+				{t(current.key)}
+			</motion.span>
+		</AnimatePresence>
+	);
 
 	return (
 		// ws-chrome maps the studio's ink classes onto the theme tokens, so the
@@ -198,28 +208,20 @@ export function StudioShell({ children }: { children: React.ReactNode }) {
 						data-ws-float=""
 						className="sticky top-0 z-sticky border-b border-hairline bg-page px-4 pb-3 pt-safe md:hidden"
 					>
-						{/* X's phone header (owner 2026-12-05): your picture on the
-						    left (the app drawer, which is also the way back to the
-						    socials) and the section's name centred, 56px. */}
-						<div className="relative flex h-14 items-center gap-2">
-							<PhoneAvatarButton />
-							<h1 className="pointer-events-none absolute left-1/2 top-1/2 max-w-[calc(100%-120px)] -translate-x-1/2 -translate-y-1/2 font-display text-[calc(17px*var(--ws-fs))] font-bold">
-								<AnimatePresence mode="wait" initial={false}>
-									<motion.span
-										key={current.key}
-										{...swap}
-										className="block truncate"
-									>
-										{t(current.key)}
-									</motion.span>
-								</AnimatePresence>
-							</h1>
-						</div>
+						{/* X's phone header (owner 2026-12-06, X exactly): the
+						    Studio is not a tab, so X's back arrow (one level up
+						    from a post's stats, else to the feed) and the
+						    section's name centred, 53px. */}
+						<PhoneBar
+							className="-mx-4"
+							back={backHref}
+							title={sectionTitle}
+						/>
 						{/* layoutScroll: the row scrolls sideways, and the sliding fill
 						    has to account for that offset. */}
 						<motion.div
 							layoutScroll
-							className="mt-1 flex items-center gap-2 overflow-x-auto [scrollbar-width:none]"
+							className="flex items-center gap-2 overflow-x-auto [scrollbar-width:none]"
 						>
 							{allItems.map(({ href, key, Icon }) => (
 								<Link
@@ -250,7 +252,27 @@ export function StudioShell({ children }: { children: React.ReactNode }) {
 						</motion.div>
 					</motion.header>
 
-					<main className="flex-1 px-4 pb-10 pt-4 md:px-10 md:pt-8">
+					{/* Desktop (owner 2026-12-06, X's desktop header): a solid
+					    53px sticky bar with the section's name centred; the
+					    back arrow only on a post's stats (the rail carries the
+					    way back to the feed). Pages no longer repeat the name. */}
+					<header className="sticky top-0 z-sticky hidden h-[53px] shrink-0 items-center bg-page px-4 md:flex md:px-10">
+						{isDetail && (
+							<Link
+								href="/studio/posts"
+								aria-label={t("studio.back")}
+								title={t("studio.back")}
+								className="-ml-2 flex size-9 items-center justify-center rounded-pill text-primary transition-colors hover:bg-primary/10"
+							>
+								<ArrowLeft size={20} weight="bold" />
+							</Link>
+						)}
+						<h1 className="pointer-events-none absolute left-1/2 top-1/2 max-w-[calc(100%-176px)] -translate-x-1/2 -translate-y-1/2 truncate font-display text-[calc(17px*var(--ws-fs))] font-bold text-primary">
+							{sectionTitle}
+						</h1>
+					</header>
+
+					<main className="flex-1 px-4 pb-10 pt-4 md:px-10 md:pt-3">
 						<div className="mx-auto w-full max-w-[1200px] animate-rise">
 							{children}
 						</div>

@@ -95,7 +95,9 @@ export function ManageCommunity({
         aria-haspopup="dialog"
         aria-expanded={open}
         {...press}
-        className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-pill bg-primary/5 text-primary ring-1 ring-inset ring-hairline transition-colors hover:bg-primary/10"
+        // A bare header icon (X's ⋯, owner 2026-12-06): 36px target, 20px
+        // glyph, no ring; it sits on the community's bar.
+        className="flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-pill text-primary transition-colors hover:bg-primary/5 active:bg-primary/10"
       >
         <DotsThree size={20} weight="bold" />
       </motion.button>

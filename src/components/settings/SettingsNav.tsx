@@ -79,22 +79,25 @@ export function SettingsNav({
 		);
 
 	return (
-		<div className="flex min-h-full flex-col gap-4 px-3 pb-4 pt-3 md:pt-5 lg:px-4 lg:pt-7">
-			{/* Masthead: title and master search. On a phone it also says
-			    whose settings these are; a desktop has the Overview for that. */}
-			<div className="flex flex-col gap-4">
+		<div className="flex min-h-full flex-col gap-4 px-3 pb-4 pt-3 md:pt-0 lg:px-4">
+			{/* Masthead: title and master search. */}
+			<div className="flex flex-col gap-4 md:gap-3">
 				{/* Phones (owner 2026-12-05): "Settings" is in the global bar,
-				    and the bar's avatar already says whose; this row is md+. */}
-				<div className="hidden items-center gap-3 px-2 md:flex">
-					<div className="min-w-0 flex-1">
-						<h1 className="font-display text-[calc(17px*var(--ws-fs))] font-bold tracking-tight text-primary md:text-[calc(20px*var(--ws-fs))] md:tracking-[-0.01em]">
+				    and the bar's avatar already says whose; this row is md+.
+				    md and up it is X's desktop header (2026-12-06): a 53px row
+				    with the title centred at 17px 700 and, under lg where no
+				    Overview says whose these are, the name under it and the
+				    face on the right. */}
+				<div className="relative hidden h-[53px] items-center md:flex">
+					<div className="pointer-events-none absolute left-1/2 top-1/2 flex max-w-[calc(100%-112px)] -translate-x-1/2 -translate-y-1/2 flex-col items-center text-center">
+						<h1 className="font-display text-[calc(17px*var(--ws-fs))] font-bold leading-tight text-primary">
 							{t("settings.title")}
 						</h1>
-						<p className="truncate font-sans text-[calc(13px*var(--ws-fs))] text-muted md:text-[calc(12.5px*var(--ws-fs))] lg:hidden">
+						<p className="max-w-full truncate font-sans text-[calc(13px*var(--ws-fs))] leading-tight text-muted lg:hidden">
 							{name} · @{user?.username}
 						</p>
 					</div>
-					<span className="relative h-10 w-10 shrink-0 overflow-hidden rounded-pill bg-sunken ring-1 ring-hairline lg:hidden">
+					<span className="relative ml-auto h-8 w-8 shrink-0 overflow-hidden rounded-pill bg-sunken ring-1 ring-hairline lg:hidden">
 						<SafeAvatar src={user?.avatar} />
 					</span>
 				</div>

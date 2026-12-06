@@ -16,6 +16,7 @@ import {
 } from "@/components/feed/CommentComposer";
 import { PostSkeleton, ReplySkeleton } from "@/components/feed/PostSkeleton";
 import { ArrowLeft, Search } from "@/components/ui/icons";
+import { MobileHeader } from "@/components/layout/MobileHeader";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { mapApiPost } from "@/lib/post-mapper";
 import { takeRepliesJump } from "@/components/feed/PostLayer";
@@ -23,7 +24,6 @@ import { motionReduced } from "@/lib/motion";
 import { formatCompact, formatTimeAgo } from "@/lib/utils";
 import {
 	collapse,
-	press,
 	reveal,
 	staggerItem,
 	staggerParentFast,
@@ -37,16 +37,58 @@ import {
 	updateSinglePostCacheAtom,
 } from "@/store/postCache";
 
+/**
+ * X's post header (owner 2026-12-06, checked on x.com): ← | "Post" centred |
+ * nothing on the right. On a phone it is the GLOBAL bar (`MobileHeader`):
+ * its ← pops history, which is exactly what closes the PostLayer
+ * (`closePostLayer` is `history.back()`), so the layer needs no inline bar
+ * and there is never a second row under the phone bar. Also drawn by the
+ * route's loading.tsx so the bar is right from the first frame.
+ */
+export function PostPhoneBar() {
+	const t = useT();
+	return <MobileHeader back="/" title={t("post.title")} />;
+}
+
+/** md and up: X's 53px desktop bar, a bare ← and the title centred. Solid,
+ *  never blurred (house rule). A phone gets `PostPhoneBar` instead. */
+function PostBar({ phone, onBack }: { phone: boolean; onBack: () => void }) {
+	const t = useT();
+	return (
+		<>
+			{phone && <PostPhoneBar />}
+			<header className="relative hidden h-[53px] shrink-0 items-center bg-page px-4 md:flex">
+				<button
+					type="button"
+					aria-label={t("common.back")}
+					onClick={onBack}
+					className="-ml-1.5 flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-pill text-primary transition-colors hover:bg-primary/5 active:bg-primary/10"
+				>
+					<ArrowLeft className="size-5" strokeWidth={2.4} />
+				</button>
+				<h1 className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 font-display text-[calc(17px*var(--ws-fs))] font-bold leading-tight text-primary">
+					{t("post.title")}
+				</h1>
+			</header>
+		</>
+	);
+}
+
 export default function PostPageScreen({
 	postId,
 	onBack,
+	phoneBar = true,
 }: {
 	postId: string;
 	/** Set by PostLayer: back closes the layer (a history step). */
 	onBack?: () => void;
+	/** false: a layer copy that is under or leaving the open one; only the
+	 *  open post may claim the phone bar. */
+	phoneBar?: boolean;
 }) {
   const read = useGatewayRead();
 	const goBack = useBackWithFallback();
+	const back = () => (onBack ? onBack() : goBack("/"));
 	const t = useT();
 	const { toast } = useToast();
 
@@ -327,20 +369,7 @@ export default function PostPageScreen({
 	if (loading) {
 		return (
 			<div className="flex min-h-0 flex-1 flex-col">
-				<header className="shrink-0 bg-page px-3 py-2 flex items-center gap-3">
-					<motion.button
-						{...press}
-						className="rounded-pill size-10 shrink-0 bg-primary/5 ring-1 ring-inset ring-hairline hover:bg-primary/10 flex items-center justify-center transition-colors cursor-pointer text-primary"
-						type="button"
-						aria-label="Go back"
-						onClick={() => (onBack ? onBack() : goBack("/"))}
-					>
-						<ArrowLeft className="w-5 h-5" />
-					</motion.button>
-					<h1 className="font-display text-[calc(17px*var(--ws-fs))] font-bold leading-tight text-primary md:text-[calc(20px*var(--ws-fs))] md:font-semibold">
-						{t("post.title")}
-					</h1>
-				</header>
+				<PostBar phone={phoneBar} onBack={back} />
 				<div className="min-h-0 flex-1 overflow-y-auto pt-1">
 					<PostSkeleton />
 					<div className="pt-2">
@@ -355,11 +384,12 @@ export default function PostPageScreen({
 	if (!post) {
 		return (
 			<div className="flex min-h-0 flex-1 flex-col items-center justify-center">
+				{phoneBar && <PostPhoneBar />}
 				<EmptyState
 					icon={Search}
 					title="This post doesn't exist"
 					caption="It may have been deleted, or the link is wrong."
-					action={{ label: "Go back", onClick: () => (onBack ? onBack() : goBack("/")) }}
+					action={{ label: "Go back", onClick: back }}
 				/>
 			</div>
 		);
@@ -390,19 +420,7 @@ export default function PostPageScreen({
 		// 2026-09-29: "it hangs at the top"). The phone tab bar is hidden on
 		// a post, so only the home indicator is cleared.
 		<div className="flex min-h-0 flex-1 flex-col">
-			<header className="shrink-0 bg-page px-3 py-2 flex items-center gap-3">
-				<motion.button
-					{...press}
-					className="rounded-pill size-10 shrink-0 bg-primary/5 ring-1 ring-inset ring-hairline hover:bg-primary/10 flex items-center justify-center transition-colors cursor-pointer text-primary"
-					type="button"
-					onClick={() => (onBack ? onBack() : goBack("/"))}
-				>
-					<ArrowLeft className="w-5 h-5" />
-				</motion.button>
-				<h1 className="font-display text-[calc(17px*var(--ws-fs))] font-bold leading-tight text-primary md:text-[calc(20px*var(--ws-fs))] md:font-semibold">
-					{t("post.title")}
-				</h1>
-			</header>
+			<PostBar phone={phoneBar} onBack={back} />
 
 			<div
 				ref={threadRef}

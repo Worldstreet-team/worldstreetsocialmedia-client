@@ -606,18 +606,20 @@ export function VividWindow() {
 					</>
 				}
 			/>
-			<header className="sticky top-0 z-sticky hidden h-16 shrink-0 items-center gap-1 bg-page px-3 sm:px-4 md:flex">
-				<IconButton label="Your chats" onClick={() => setHistoryOpen(true)} className={HEADER_BTN}>
-					<I.IconHistory size={20} />
-				</IconButton>
-				<div className="flex items-center gap-2 pl-2">
-					<VividOrb size={22} speed={chat.busy ? 1.6 : 0.6} />
-					<h1 className="font-display text-[calc(18px*var(--ws-fs))] font-semibold tracking-[-0.01em] text-primary">Vivid</h1>
+			{/* Desktop (owner 2026-12-06, X's header): a solid 53px bar,
+			    Vivid centred, Your chats and New chat as bare glyphs on the
+			    right, the same order as the phone bar. */}
+			<header className="sticky top-0 z-sticky hidden h-[53px] shrink-0 items-center justify-end gap-1 bg-page px-3 sm:px-4 md:flex">
+				<div className="pointer-events-none absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 items-center gap-2">
+					<VividOrb size={20} speed={chat.busy ? 1.6 : 0.6} />
+					<h1 className="font-display text-[calc(17px*var(--ws-fs))] font-bold text-primary">Vivid</h1>
 				</div>
-				<span className="flex-1" />
-				<IconButton label="New chat" onClick={chat.newChat} disabled={empty} className={HEADER_BTN}>
+				<HeaderIconButton onClick={() => setHistoryOpen(true)} label="Your chats" className="hover:bg-primary/10">
+					<I.IconHistory size={20} />
+				</HeaderIconButton>
+				<HeaderIconButton onClick={chat.newChat} disabled={empty} label="New chat" className="hover:bg-primary/10">
 					<I.IconCompose size={20} />
-				</IconButton>
+				</HeaderIconButton>
 			</header>
 
 			{empty ? (

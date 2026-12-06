@@ -39,3 +39,17 @@ if(a.reduceTransparency)h.dataset.wsFlat="1";
 if(a.underlineLinks||(a.colorVision&&a.colorVision!=="off"))h.dataset.wsUnderline="1";
 var dv=(c.data||{}).saver;var nc=navigator.connection||{};
 if(dv==="on"||((dv==null||dv==="auto")&&(nc.saveData||/(^|-)2g$/.test(nc.effectiveType||""))))h.dataset.wsSaver="1";}catch(e){}`;
+
+/**
+ * next-themes 0.4.6's inline script ignores the `value` map for a data-*
+ * attribute: it stamps the raw theme name, `data-ws-theme="dark"` or
+ * `"light"`, and only React's effect writes the mapped `platform` /
+ * `platform-light` after hydration. Neither raw name matches a token block,
+ * so every reload painted the vendored token file's base (stone `#0C0A09`
+ * in dark, `#FFF` in light) until hydration, then jumped to the real
+ * ground (found 2026-12-06). This runs right after that script (it is the
+ * ThemeProvider's first child in layout.tsx) and applies the same map,
+ * so the first paint is already the final theme. Keep the map in step with
+ * the ThemeProvider `value` prop.
+ */
+export const PREPAINT_THEME = `try{var h=document.documentElement,v=h.getAttribute("data-ws-theme"),m={dark:"platform",light:"platform-light"};if(m[v])h.setAttribute("data-ws-theme",m[v])}catch(e){}`;

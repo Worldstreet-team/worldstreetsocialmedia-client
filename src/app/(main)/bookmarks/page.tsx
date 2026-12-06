@@ -12,6 +12,7 @@ import { bookmarksAtom, bookmarksLoadedAtom } from "@/store/bookmarks.atom";
 import { Bookmark } from "@/components/ui/icons";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { PhoneBackButton } from "@/components/layout/MobileHeader";
 import { useT } from "@/i18n/client";
 import { collapse } from "@/lib/motion-presets";
 
@@ -60,10 +61,13 @@ export default function BookmarksPage() {
 
 	return (
 		<div className="flex flex-col min-h-dvh pb-nav md:pb-20">
-			{/* The prototype's .vhead (owner 2026-12-03, round 3). */}
+			{/* X's Bookmarks (owner 2026-12-06): ← and the title centred, on
+			    a phone in the global bar, md and up in the page's 53px bar. */}
 			<PageHeader
 				title={t("nav.bookmarks")}
 				sub={user?.username ? `@${user.username}` : undefined}
+				leading={<PhoneBackButton fallback="/" />}
+				phoneBack="/"
 			/>
 
 			<div className="flex flex-col pt-2 md:pt-0">

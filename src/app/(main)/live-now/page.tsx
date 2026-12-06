@@ -1,6 +1,7 @@
 "use client";
 
 import { PageHeader } from "@/components/ui/PageHeader";
+import { PhoneBackButton } from "@/components/layout/MobileHeader";
 import { formatCompact } from "@/lib/utils";
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -52,7 +53,13 @@ export default function LiveNowPage() {
 		<div className="pb-nav md:pb-10">
 			{/* THE page title row (mobile audit 2026-12-05): the bespoke 22px
 			    header was the one page off the phone scale (17px). */}
-			<PageHeader title={t("liveNow.title")} />
+			{/* X's sub-page header (owner 2026-12-06): ← and the title
+			    centred, in the phone bar and in the desktop bar. */}
+			<PageHeader
+				title={t("liveNow.title")}
+				leading={<PhoneBackButton fallback="/" />}
+				phoneBack="/"
+			/>
 
 			{loading ? (
 				<div className="p-3 space-y-2">

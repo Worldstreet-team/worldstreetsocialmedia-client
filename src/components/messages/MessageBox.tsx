@@ -1,6 +1,6 @@
 "use client";
 
-import { PhoneAvatarButton } from "@/components/layout/MobileHeader";
+import { HeaderIconButton, PhoneBar } from "@/components/layout/MobileHeader";
 import { UserBadges } from "@/components/ui/UserBadges";
 import Image from "next/image";
 import Link from "next/link";
@@ -164,7 +164,7 @@ import {
 } from "@phosphor-icons/react";
 import { MenuDivider, MenuItem, Popover, useAnchoredMenu } from "@/components/messages/ThreadHeaderMenus";
 import { RailFace } from "@/components/messages/RailFace";
-import { SidebarSimple as PhSidebarSimple } from "@phosphor-icons/react";
+import { FunnelSimple as PhFunnelSimple, SidebarSimple as PhSidebarSimple } from "@phosphor-icons/react";
 import ReportSheet from "@/components/safety/ReportSheet";
 import ConfirmModal from "@/components/ui/ConfirmModal";
 import { HaloChip, HaloChips } from "@/components/ui/Halo";
@@ -3306,135 +3306,68 @@ export const MessageBox = ({
 					className={clsx(
 						// One flat column (owner 2026-10-16, the final-picks inbox):
 						// no card grounds, the page itself is the surface.
-						"relative shrink-0 px-4 pb-2 pt-1 md:pt-4",
+						"relative shrink-0 px-4 pb-2 md:pt-1",
 					)}
 				>
-					{/* Phones (owner 2026-12-05, X's Chat header): your picture
-					    (the app drawer, which is also the way out; the back
-					    circle it replaces was the only exit before), the title,
-					    then "All ▾", settings and New message on the right,
-					    one 56px row. Vivid moved into the New message menu. */}
-					<div className="mb-1 flex h-14 items-center gap-2 md:mb-3 md:h-auto">
-						<span className="mr-1 flex md:hidden">
-							<PhoneAvatarButton />
-						</span>
-						<h1 className="font-display text-[calc(17px*var(--ws-fs))] font-bold leading-7 tracking-[-0.01em] text-primary md:text-[calc(20px*var(--ws-fs))]">
+					{/* Phones (owner 2026-12-06, X Chat exactly): your picture
+					    (the app drawer, which is also the way out), "Messages"
+					    centred with a small unread count, then settings and
+					    New message as bare glyphs. The list's scope ("All ▾")
+					    moved into the search field below. Vivid stays in the
+					    New message menu. */}
+					<PhoneBar
+						// The inbox column carries 8px of its own padding (p-2),
+						// so the bar reaches past both it and this block's px-4.
+						className="-mx-6 -mt-2"
+						title={
+							<span className="inline-flex items-center gap-1.5">
+								{t("nav.messages")}
+								<UnreadCount n={totalUnread} />
+							</span>
+						}
+						right={
+							<>
+								<HeaderIconButton onClick={() => setMsgSettingsOpen(true)} label="Message settings">
+									<RiSettings3Line size={20} />
+								</HeaderIconButton>
+								<HeaderIconButton
+									onClick={() => setFabOpen((v) => !v)}
+									aria-expanded={fabOpen}
+									aria-haspopup="menu"
+									label={t("messages.newChat")}
+								>
+									{fabOpen ? <RiCloseLine size={21} /> : <RiChatNewLine size={20} />}
+								</HeaderIconButton>
+							</>
+						}
+					/>
+					{/* Desktop (owner 2026-12-06, X's chat column): a 53px row,
+					    the title at the left of the narrow inbox column (a
+					    centred title fights the 372px column and the rail
+					    fold), bare glyphs on the right. */}
+					<div className="mb-1 hidden h-[53px] items-center gap-2 md:flex">
+						<h1 className="font-display text-[calc(20px*var(--ws-fs))] font-bold leading-7 tracking-[-0.01em] text-primary">
 							{t("nav.messages")}
 						</h1>
-						{/* Same grammar as ui/Badge: a count that ARRIVES pops, and the
-						    digits roll, because other people's messages move them. */}
-						<AnimatePresence initial={false}>
-							{totalUnread > 0 && (
-								<motion.span
-									key="unread"
-									{...pop}
-									className="flex h-5 min-w-5 items-center justify-center overflow-hidden rounded-pill bg-brand px-1.5 font-sans text-[calc(11px*var(--ws-fs))] font-bold tabular-nums text-brand-on"
-								>
-									<span className="relative inline-flex">
-										<AnimatePresence mode="popLayout" initial={false}>
-											<motion.span
-												key={totalUnread}
-												{...swap}
-												className="inline-block"
-											>
-												{totalUnread}
-											</motion.span>
-										</AnimatePresence>
-									</span>
-								</motion.span>
-							)}
-						</AnimatePresence>
-						{/* Phones: the list's scope as X's "All ▾" pill, the same
-						    `kindFilter` the search's chips drive. */}
-						<div className="relative ml-auto md:hidden">
-							<button
-								type="button"
-								onClick={() => setScopeMenuOpen((v) => !v)}
-								aria-haspopup="menu"
-								aria-expanded={scopeMenuOpen}
-								aria-label={t("header.chatFilter")}
-								className="flex h-8 cursor-pointer items-center gap-1 rounded-pill border border-primary/25 pl-3 pr-2.5 font-sans text-[calc(14px*var(--ws-fs))] font-semibold text-primary transition-colors active:bg-primary/10"
-							>
-								{t(`messages.${kindFilter}`)}
-								<PhCaretDown size={14} weight="bold" />
-							</button>
-							<AnimatePresence>
-								{scopeMenuOpen && (
-									<>
-										<button
-											key="scope-scrim"
-											type="button"
-											aria-label={t("common.close")}
-											onClick={() => setScopeMenuOpen(false)}
-											className="fixed inset-0 z-20 cursor-default"
-										/>
-										<motion.div
-											key="scope-menu"
-											role="menu"
-											{...menuStagger("top-right")}
-											className="absolute right-0 top-[calc(100%+6px)] z-30 flex min-w-[168px] flex-col rounded-2xl bg-surface p-1.5 shadow-pop ring-1 ring-inset ring-hairline"
-										>
-											{(["all", "people", "groups", "unread"] as const).map((key) => (
-												<motion.button
-													key={key}
-													variants={staggerItem}
-													type="button"
-													role="menuitemradio"
-													aria-checked={kindFilter === key}
-													onClick={() => {
-														setKindFilter(key);
-														setScopeMenuOpen(false);
-													}}
-													className={clsx(
-														"flex h-10 w-full cursor-pointer items-center justify-between gap-3 rounded-[10px] px-3 text-left font-sans text-[calc(14px*var(--ws-fs))] text-primary transition-colors hover:bg-primary/5",
-														kindFilter === key ? "font-semibold" : "font-medium",
-													)}
-												>
-													{t(`messages.${key}`)}
-													{kindFilter === key && <PhCheck size={16} weight="bold" className="text-gold" />}
-												</motion.button>
-											))}
-										</motion.div>
-									</>
-								)}
-							</AnimatePresence>
-						</div>
+						<UnreadCount n={totalUnread} />
 						{/* Message settings, where the messages are (owner
-						    2026-09-22). Hard right of the title; a bare 36px glyph
-						    in the phone bar, the 40px ringed circle from md. */}
-						<motion.button
-							type="button"
-							{...press}
+						    2026-09-22). */}
+						<HeaderIconButton
 							onClick={() => setMsgSettingsOpen(true)}
-							aria-label="Message settings"
-							className="flex md:ml-auto size-9 md:size-10 shrink-0 cursor-pointer items-center justify-center rounded-pill text-primary transition-colors md:bg-primary/5 md:ring-1 md:ring-inset md:ring-hairline hover:bg-primary/10"
+							label="Message settings"
+							className="ml-auto hover:bg-primary/10"
 						>
-							<RiSettings3Line size={19} />
-						</motion.button>
-						{/* Phones: compose (and Vivid, in its menu) live here
-						    instead of the floating stack (see the FAB block above). */}
-						<motion.button
-							type="button"
-							{...press}
-							onClick={() => setFabOpen((v) => !v)}
-							aria-expanded={fabOpen}
-							aria-label={t("messages.newChat")}
-							className="flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-pill bg-brand text-brand-on transition-colors hover:bg-brand-active md:hidden"
-						>
-							{fabOpen ? <RiCloseLine size={18} /> : <RiChatNewLine size={17} />}
-						</motion.button>
+							<RiSettings3Line size={20} />
+						</HeaderIconButton>
 						{/* Pinned open beside a chat: fold back into the rail. */}
 						{activeConversation && (
-							<motion.button
-								type="button"
-								{...press}
+							<HeaderIconButton
 								onClick={() => setInboxPinned(false)}
-								aria-label="Collapse to faces"
-								title="Collapse to faces"
-								className="hidden h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-pill bg-primary/5 text-primary ring-1 ring-inset ring-hairline transition-colors hover:bg-primary/10 md:flex"
+								label="Collapse to faces"
+								className="hover:bg-primary/10"
 							>
-								<PhSidebarSimple size={19} />
-							</motion.button>
+								<PhSidebarSimple size={20} />
+							</HeaderIconButton>
 						)}
 					</div>
 					<AnimatePresence>
@@ -3511,8 +3444,69 @@ export const MessageBox = ({
 							// DS search field: the field wash and its hairline, the
 							// gold focus border and halo.
 							// 40px on a phone (owner 2026-12-05: phone fields were too big).
-							className="h-10 md:h-11 w-full rounded-pill border border-[color:var(--cx-field-border)] bg-[var(--cx-field)] pl-10 pr-3.5 md:pl-11 md:pr-4 text-base text-primary outline-none transition-[border-color,box-shadow,background-color] placeholder:text-muted hover:bg-[var(--cx-field-hover)] focus:border-[color:var(--cx-focus-border)] focus:[box-shadow:var(--cx-focus-halo)] sm:text-[calc(14px*var(--ws-fs))]"
+							className="h-10 md:h-11 w-full rounded-pill border border-[color:var(--cx-field-border)] bg-[var(--cx-field)] pl-10 pr-11 md:pl-11 md:pr-4 text-base text-primary outline-none transition-[border-color,box-shadow,background-color] placeholder:text-muted hover:bg-[var(--cx-field-hover)] focus:border-[color:var(--cx-focus-border)] focus:[box-shadow:var(--cx-focus-halo)] sm:text-[calc(14px*var(--ws-fs))]"
 						/>
+						{/* Phones: the list's scope (All / People / Groups /
+						    Unread), the same `kindFilter` the chips drive, as a
+						    bare glyph at the end of the field instead of a pill in
+						    the header (owner 2026-12-06, X Chat). A dot marks a
+						    scope other than All. */}
+						<div className="absolute right-1 top-1/2 -translate-y-1/2 md:hidden">
+							<button
+								type="button"
+								onClick={() => setScopeMenuOpen((v) => !v)}
+								aria-haspopup="menu"
+								aria-expanded={scopeMenuOpen}
+								aria-label={`${t("header.chatFilter")}: ${t(`messages.${kindFilter}`)}`}
+								title={t("header.chatFilter")}
+								className="relative flex size-8 cursor-pointer items-center justify-center rounded-pill text-muted transition-colors active:bg-primary/10"
+							>
+								<PhFunnelSimple size={18} />
+								{kindFilter !== "all" && (
+									<span aria-hidden className="absolute right-1 top-1 size-2 rounded-pill bg-brand" />
+								)}
+							</button>
+							<AnimatePresence>
+								{scopeMenuOpen && (
+									<>
+										<button
+											key="scope-scrim"
+											type="button"
+											aria-label={t("common.close")}
+											onClick={() => setScopeMenuOpen(false)}
+											className="fixed inset-0 z-20 cursor-default"
+										/>
+										<motion.div
+											key="scope-menu"
+											role="menu"
+											{...menuStagger("top-right")}
+											className="absolute right-0 top-[calc(100%+6px)] z-30 flex min-w-[168px] flex-col rounded-2xl bg-surface p-1.5 shadow-pop ring-1 ring-inset ring-hairline"
+										>
+											{(["all", "people", "groups", "unread"] as const).map((key) => (
+												<motion.button
+													key={key}
+													variants={staggerItem}
+													type="button"
+													role="menuitemradio"
+													aria-checked={kindFilter === key}
+													onClick={() => {
+														setKindFilter(key);
+														setScopeMenuOpen(false);
+													}}
+													className={clsx(
+														"flex h-10 w-full cursor-pointer items-center justify-between gap-3 rounded-[10px] px-3 text-left font-sans text-[calc(14px*var(--ws-fs))] text-primary transition-colors hover:bg-primary/5",
+														kindFilter === key ? "font-semibold" : "font-medium",
+													)}
+												>
+													{t(`messages.${key}`)}
+													{kindFilter === key && <PhCheck size={16} weight="bold" className="text-gold" />}
+												</motion.button>
+											))}
+										</motion.div>
+									</>
+								)}
+							</AnimatePresence>
+						</div>
 					</div>
 					{/* The scope of the list, offered at the one moment a person
 					    is narrowing something and folded away the rest of the
@@ -5604,5 +5598,30 @@ function SuggestedPeople({
 				</motion.div>
 			)}
 		</div>
+	);
+}
+
+/** The inbox's unread count beside the title. Same grammar as ui/Badge: a
+ *  count that ARRIVES pops and the digits roll, because other people's
+ *  messages move them. Small on purpose (owner 2026-12-06, X Chat). */
+function UnreadCount({ n }: { n: number }) {
+	return (
+		<AnimatePresence initial={false}>
+			{n > 0 && (
+				<motion.span
+					key="unread"
+					{...pop}
+					className="flex h-[18px] min-w-[18px] items-center justify-center overflow-hidden rounded-pill bg-brand px-1.5 font-sans text-[calc(11px*var(--ws-fs))] font-bold tabular-nums text-brand-on"
+				>
+					<span className="relative inline-flex">
+						<AnimatePresence mode="popLayout" initial={false}>
+							<motion.span key={n} {...swap} className="inline-block">
+								{n}
+							</motion.span>
+						</AnimatePresence>
+					</span>
+				</motion.span>
+			)}
+		</AnimatePresence>
 	);
 }

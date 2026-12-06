@@ -565,23 +565,25 @@ export default function BmPage() {
 					activeId && "hidden md:flex",
 				)}
 			>
-				{/* Phones (owner 2026-12-05, X's header): the shared phone bar,
-				    your picture (the drawer), "Business" centred and New
-				    booking as the brand + on the right. */}
+				{/* Phones (owner 2026-12-06, X exactly): Business is not a
+				    tab, so X's back arrow, "Business" centred and New booking
+				    as a bare + on the right. */}
 				<div className="shrink-0 pt-safe md:hidden">
 					<PhoneBar
+						back="/"
 						title={t("nav.bm")}
 						right={
-							<HeaderIconButton onClick={() => setComposerOpen(true)} label="New booking" tone="brand">
-								<Plus size={16} weight="bold" />
+							<HeaderIconButton onClick={() => setComposerOpen(true)} label="New booking">
+								<Plus size={20} />
 							</HeaderIconButton>
 						}
 					/>
 				</div>
-				{/* Page header (TYPE-SPEC vhead): 20px, md and up. */}
-				<header className="hidden min-h-16 shrink-0 items-center justify-between gap-3 px-4 pb-2 pt-[max(8px,var(--ws-safe-top))] md:flex md:px-5 md:pt-3">
+				{/* Page header, md and up: X's 53px row; the title stays at
+				    the left of the narrow 392px list column, like the inbox. */}
+				<header className="hidden h-[53px] shrink-0 items-center justify-between gap-3 px-4 md:mt-1 md:flex md:px-5">
 					<div className="min-w-0">
-						<h1 className="font-display text-[calc(17px*var(--ws-fs))] font-bold tracking-[-0.01em] text-primary md:text-[calc(20px*var(--ws-fs))]">
+						<h1 className="font-display text-[calc(20px*var(--ws-fs))] font-bold leading-tight tracking-[-0.01em] text-primary">
 							{t("nav.bm")}
 						</h1>
 						{loaded && threads.length > 0 && (
@@ -593,15 +595,15 @@ export default function BmPage() {
 							</p>
 						)}
 					</div>
-					<motion.button
-						{...press}
-						type="button"
+					{/* X's header actions are bare glyphs; the labelled gold
+					    New booking stays on the overview pane beside it. */}
+					<HeaderIconButton
 						onClick={() => setComposerOpen(true)}
-						className="flex h-10 items-center gap-1.5 rounded-pill bg-brand px-4 font-sans text-[calc(14px*var(--ws-fs))] font-semibold text-brand-on transition-[background-color,box-shadow] hover:bg-brand-active hover:glow-cta cursor-pointer"
+						label="New booking"
+						className="hover:bg-primary/10"
 					>
-						<Plus size={16} weight="bold" />
-						New booking
-					</motion.button>
+						<Plus size={20} />
+					</HeaderIconButton>
 				</header>
 
 				{/* Deals | Requests as one segmented switch with a solid active

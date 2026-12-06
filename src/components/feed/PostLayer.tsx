@@ -368,7 +368,7 @@ export function PostLayer() {
 							: "absolute inset-0 z-sticky flex flex-col bg-page"
 					}
 				>
-					<PostPageScreen key={key} postId={key} onBack={closePostLayer} />
+					<PostPageScreen key={key} postId={key} onBack={closePostLayer} phoneBar={!out} />
 				</div>
 			))}
 		</>

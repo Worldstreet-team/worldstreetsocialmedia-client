@@ -182,6 +182,19 @@ performance notes below still hold.
   Stories fold while a post is open at every width. The Pulse hides under
   the drawer and dialogs. The voice room's mic request is "Request mic"
   (icons only on phones). The Space like is a toggle (GET/POST/DELETE).
+- **Headers are X's, checked on x.com (owner 2026-12-06):** the bar is
+  53px at every width. Avatar on the left only on the five tab pages (Home,
+  Explore, Vivid, Notifications, Messages); every other page has a bare ←
+  (`<MobileHeader back="/fallback">`, `PageHeader phoneBack`/`leading`,
+  `PhoneBar back`) with the title centred 17px 700; Profile is ← + name and
+  "N posts" left-aligned (`titleAlign="start"`). Desktop `PageHeader` is the
+  same bar (title centred, ← left, bare icons right). Tabs are X's strip
+  (15px, active 700, 4px rounded underline as wide as the word), never
+  pills; joined communities on Home stay avatar pills. No duplicate row
+  under the bar on any page. The Messages and Business columns keep a left
+  title on desktop (narrow columns). next-themes 0.4.6 stamps the raw
+  "dark"/"light" before paint; `PREPAINT_THEME` (first child of
+  ThemeProvider) maps it, or reloads flash the token file's base colours.
 - **Mobile first (owner 2026-12-04):** phones follow the Greatness Figma; the
   desktop prototype sizes (TYPE-SPEC) apply from md up.
 

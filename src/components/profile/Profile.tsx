@@ -2,6 +2,7 @@
 
 import { MobileHeader } from "@/components/layout/MobileHeader";
 import { useBackWithFallback } from "@/lib/nav";
+import { formatCompact } from "@/lib/utils";
 import { useGatewayRead } from "@/hooks/useGateway";
 import { followUserDirect, unfollowUserDirect } from "@/lib/upload-direct";
 
@@ -501,7 +502,15 @@ export default function Profile({ username }: { username?: string }) {
 			});
 	}, [profileUser?.userId, router, toast]);
 
-	if (loadingProfile && !profileUser && !retrying) return <ProfileSkeleton />;
+	// The phone bar is X's sub-page bar from the first frame: ← (never your
+	// avatar, never Home's helmet) while the profile loads or fails.
+	if (loadingProfile && !profileUser && !retrying)
+		return (
+			<>
+				<MobileHeader back="/" />
+				<ProfileSkeleton />
+			</>
+		);
 
 	// One state view for "not there" and "couldn't reach it", with ONE art
 	// that stays mounted: Try again morphs the cloud into the magnifier, and
@@ -519,6 +528,7 @@ export default function Profile({ username }: { username?: string }) {
 			// The prototype's .empty type (round 3): 17.5px 700 over 15px muted,
 			// md and up; phones keep the Figma (mobile first, owner 2026-12-04).
 			<div className="flex min-h-[60dvh] animate-pop flex-col items-center justify-center gap-3 px-6 py-8 text-center md:gap-1 md:py-14">
+				<MobileHeader back="/" />
 				<StateArt scene={stateScene} className="mb-1 size-28 md:mb-2.5" />
 				<h2 aria-live="polite" className="font-display text-[calc(17px*var(--ws-fs))] font-bold text-primary md:font-sans md:text-[calc(17.5px*var(--ws-fs))]">
 					{retrying
@@ -668,9 +678,16 @@ export default function Profile({ username }: { username?: string }) {
 				/>
 			)}
 
-			{/* Phones (owner 2026-12-05, X's header): the person's name in the
-			    global bar, where Home's helmet and Subscribe would sit. */}
-			<MobileHeader title={fullName} />
+			{/* Phones (owner 2026-12-06, X's profile exactly): ONE bar, the
+			    global one. ← (not your avatar), the name over "N posts",
+			    left-aligned beside the arrow. ProfileHeader's own bar is md
+			    and up, so there is no second row under this one. */}
+			<MobileHeader
+				back="/"
+				title={fullName}
+				subtitle={`${formatCompact(profileUser.postsCount || 0)} ${t("profile.posts")}`}
+				titleAlign="start"
+			/>
 
 			{/* The actions ride the avatar's band (prototype port, owner
 			    2026-12-03), so ProfileAbout's `actions` slot is left empty. */}

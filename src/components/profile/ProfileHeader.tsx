@@ -97,19 +97,19 @@ export function ProfileHeader(props: ProfileHeaderProps) {
 
   return (
     <>
-      {/* The prototype's profile .vhead (owner 2026-12-03, round 3):
-          min 56px, 8px 16px, gap 14, a 38px back button, the name in 15px
-          700 over a 12.5px muted post count, hairline under. md and up;
-          phones keep the Figma bar and hero (mobile first, owner
-          2026-12-04). */}
-      <header className="sticky top-0 z-sticky flex h-14 items-center gap-3 border-b border-hairline bg-page px-3 sm:px-4 md:h-auto md:min-h-14 md:gap-3.5 md:px-4 md:py-2">
+      {/* X's profile bar (owner 2026-12-06, checked on x.com): a bare ←,
+          then the name 17px 700 over "N posts" 13px muted, left-aligned
+          beside the arrow, in a 53px solid bar with a hairline under it.
+          md and up only: a phone shows the same thing in the global phone
+          bar (`MobileHeader` in Profile.tsx), never a second row under it. */}
+      <header className="sticky top-0 z-sticky hidden h-[53px] items-center gap-3 border-b border-hairline bg-page px-4 md:flex">
         <button
           type="button"
           aria-label={t("common.back")}
           onClick={onBack}
-          className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-pill text-primary transition-colors hover:bg-primary/5 md:-ml-1.5 md:h-[38px] md:w-[38px] md:hover:bg-surface"
+          className="-ml-1.5 flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-pill text-primary transition-colors hover:bg-primary/5 active:bg-primary/10"
         >
-          <ArrowLeft className="h-5 w-5" />
+          <ArrowLeft className="size-5" strokeWidth={2.4} />
         </button>
         <div className="flex min-w-0 flex-col">
           {/* No badges here. This bar is ALWAYS on screen, and ProfileAbout
@@ -118,10 +118,10 @@ export function ProfileHeader(props: ProfileHeaderProps) {
               navigation (back, whose profile, how many posts); the marks
               belong with the identity block that carries the handle, bio and
               counts. */}
-          <h1 className="min-w-0 truncate font-sans text-[calc(15px*var(--ws-fs))] font-semibold leading-5 text-primary md:font-bold">
+          <h1 className="min-w-0 truncate font-display text-[calc(17px*var(--ws-fs))] font-bold leading-tight text-primary">
             {fullName}
           </h1>
-          <span className="font-sans text-[calc(12.5px*var(--ws-fs))] tabular-nums text-muted">
+          <span className="font-sans text-[calc(13px*var(--ws-fs))] leading-tight tabular-nums text-muted">
             {formatCompact(postsCount)} {t("profile.posts")}
           </span>
         </div>

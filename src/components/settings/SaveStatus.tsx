@@ -19,7 +19,16 @@ import { swap } from "@/lib/motion-presets";
  * It reports the preferences layer. Notification types and topics save
  * through the profile and report their own failures with a toast.
  */
-export function SaveStatus({ className }: { className?: string }) {
+export function SaveStatus({
+	className,
+	compact = false,
+}: {
+	className?: string;
+	/** The phone bar's right side (owner 2026-12-06, X's header): the glyph
+	 *  alone in a 36px target, its words read out but not shown, so the
+	 *  centred title keeps its room. A failed save still shows Retry. */
+	compact?: boolean;
+}) {
 	const { saveState, retrySave } = usePreferences();
 	const look = {
 		idle: { Glyph: CloudCheck, label: "All changes saved", tone: "text-subtle" },
@@ -35,21 +44,27 @@ export function SaveStatus({ className }: { className?: string }) {
 				<motion.span
 					key={saveState}
 					{...swap}
+					title={compact ? look.label : undefined}
 					className={clsx(
-						"flex h-8 items-center gap-1.5 rounded-pill px-3 font-sans text-[calc(13px*var(--ws-fs))] font-medium",
+						"flex items-center gap-1.5 rounded-pill font-sans text-[calc(13px*var(--ws-fs))] font-medium",
+						compact
+							? clsx("h-9 justify-center", saveState === "error" ? "px-2.5" : "w-9")
+							: "h-8 px-3",
 						look.tone,
 					)}
 				>
 					<Glyph
-						size={15}
+						size={compact ? 18 : 15}
 						weight={saveState === "saved" ? "bold" : "regular"}
 						aria-hidden
 						className={clsx(saveState === "saving" && "motion-safe:animate-spin")}
 					/>
-					{look.label}
+					<span className={compact ? "sr-only" : undefined}>{look.label}</span>
 					{saveState === "error" && (
 						<>
-							<span aria-hidden className="h-[3px] w-[3px] rounded-pill bg-current opacity-50" />
+							{!compact && (
+								<span aria-hidden className="h-[3px] w-[3px] rounded-pill bg-current opacity-50" />
+							)}
 							<button
 								type="button"
 								onClick={retrySave}

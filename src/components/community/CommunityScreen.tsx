@@ -10,7 +10,9 @@ import { useRouter } from "next/navigation";
 import clsx from "clsx";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowLeft, Check, ShareNetwork, UsersThree } from "@phosphor-icons/react";
-import { Tabs } from "@/components/ui/Tabs";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { MobileHeader } from "@/components/layout/MobileHeader";
+import { CommunityTabs } from "@/components/community/CommunityTabs";
 import { MessageSquarePlus, Search } from "@/components/ui/icons";
 
 import { PostCard, type PostProps } from "@/components/feed/PostCard";
@@ -227,6 +229,7 @@ export default function CommunityScreen({ slug }: { slug: string }) {
 	if (notFound) {
 		return (
 			<div className="flex min-h-[60dvh] flex-col items-center justify-center">
+				<MobileHeader back="/communities" />
 				<EmptyState
 					icon={Search}
 					title={t("community.notFound")}
@@ -240,35 +243,44 @@ export default function CommunityScreen({ slug }: { slug: string }) {
 		);
 	}
 
+	const name = community?.name ?? slug.replace(/-/g, " ");
+	// The owner's menu: a bare ⋯ on the bar's right, phone and desktop.
+	const manage = community?.isOwner ? (
+		<ManageCommunity
+			community={{
+				id: community.id,
+				slug: community.slug,
+				name: community.name,
+				description: community.description,
+				category: community.category,
+				avatar: community.avatar,
+			}}
+			onChanged={() => setRefetch((n) => n + 1)}
+		/>
+	) : undefined;
+
 	return (
 		<div className="flex min-h-dvh flex-col pb-nav md:pb-20">
-			{/* Frosted, no rule (owner 2026-10-16): the cover below leads. */}
-			<header className="sticky top-0 z-sticky flex h-16 items-center gap-3 border-b border-hairline bg-page px-3 sm:px-4 md:h-auto md:min-h-[56px] md:gap-3.5 md:py-2">
-				<button
-					type="button"
-					aria-label={t("common.back")}
-					onClick={() => goBack("/communities")}
-					className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-pill bg-primary/5 text-primary ring-1 ring-inset ring-hairline transition-colors hover:bg-primary/10"
-				>
-					<ArrowLeft size={20} />
-				</button>
-				<h1 className="min-w-0 flex-1 truncate font-sans text-[calc(17px*var(--ws-fs))] font-bold text-primary md:font-display md:text-[calc(20px*var(--ws-fs))] md:tracking-[-0.01em]">
-					{community?.name ?? slug.replace(/-/g, " ")}
-				</h1>
-				{community?.isOwner && (
-					<ManageCommunity
-						community={{
-							id: community.id,
-							slug: community.slug,
-							name: community.name,
-							description: community.description,
-							category: community.category,
-							avatar: community.avatar,
-						}}
-						onChanged={() => setRefetch((n) => n + 1)}
-					/>
-				)}
-			</header>
+			{/* X's community bar (owner 2026-12-06, "copy X exactly"): ← |
+			    the community's name centred | its actions as bare icons. A
+			    phone shows it in the global bar (never Home's helmet, never a
+			    second row); md and up it is PageHeader's 53px bar. */}
+			<PageHeader
+				title={name}
+				phoneBack="/communities"
+				phoneRight={manage}
+				leading={
+					<button
+						type="button"
+						aria-label={t("common.back")}
+						onClick={() => goBack("/communities")}
+						className="-ml-1.5 flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-pill text-primary transition-colors hover:bg-primary/5 active:bg-primary/10"
+					>
+						<ArrowLeft size={20} weight="bold" />
+					</button>
+				}
+				trailing={manage}
+			/>
 
 			{loading || !community ? (
 				<div className="p-4">
@@ -407,7 +419,7 @@ export default function CommunityScreen({ slug }: { slug: string }) {
 						</div>
 					</section>
 
-					<Tabs
+					<CommunityTabs
 						items={[
 							{ key: "posts" as const, label: t("community.posts") },
 							{ key: "members" as const, label: t("community.membersTab") },
@@ -415,8 +427,6 @@ export default function CommunityScreen({ slug }: { slug: string }) {
 						value={tab}
 						onChange={setTab}
 						ariaLabel={community.name}
-						variant="line"
-						className="border-b border-hairline"
 					/>
 
 					{tab === "members" ? (

@@ -10,7 +10,7 @@ import {
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import { PreferencesProvider } from "@/components/providers/PreferencesProvider";
-import { PREPAINT_PREFS } from "@/lib/preferences-prepaint";
+import { PREPAINT_PREFS, PREPAINT_THEME } from "@/lib/preferences-prepaint";
 import { ToastProvider } from "@/components/ui/Toast/ToastContext";
 import NextTopLoader from "nextjs-toploader";
 import JotaiHydrator from "./JotaiHydrator";
@@ -239,6 +239,13 @@ export default async function RootLayout({
                         enableSystem={false}
                         value={{ dark: "platform", light: "platform-light" }}
                     >
+                        {/* MUST be the provider's first child: next-themes
+                            renders its own inline script just before its
+                            children, and this one corrects what it stamped
+                            (see PREPAINT_THEME) before the first paint. */}
+                        <script
+                            dangerouslySetInnerHTML={{ __html: PREPAINT_THEME }}
+                        />
                         <LocaleProvider locale={locale}>
                         <JotaiHydrator user={parsedUser}>
                             <RealtimeProvider>

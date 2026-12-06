@@ -97,21 +97,23 @@ export function VotesScreen() {
 			    first, owner 2026-12-04). */}
 			{/* Phones (owner 2026-12-05, X's header): the title is in the
 			    global bar; this header (back, title, prize line) is md+. */}
-			<MobileHeader title="The Weekly Vote" />
-			<header className="sticky top-0 z-sticky hidden items-center gap-3 bg-page px-4 py-3 md:flex md:min-h-[56px] md:gap-3.5 md:border-b md:border-hairline md:py-2">
+			<MobileHeader title="The Weekly Vote" back="/" />
+			{/* md and up, X's desktop bar (owner 2026-12-06): 53px, a bare ←,
+			    the title centred at 17px 700 with the prize line under it. */}
+			<header className="sticky top-0 z-sticky hidden h-[53px] items-center border-b border-hairline bg-page px-4 md:flex">
 				<button
 					type="button"
 					onClick={() => goBack("/")}
 					aria-label="Back"
-					className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-pill border border-hairline text-primary transition-colors hover:bg-primary/5"
+					className="-ml-1.5 flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-pill text-primary transition-colors hover:bg-primary/10"
 				>
-					<ArrowLeft size={20} />
+					<ArrowLeft size={20} weight="bold" />
 				</button>
-				<div>
-					<h1 className="font-display text-[calc(17px*var(--ws-fs))] font-bold leading-tight text-primary md:text-[calc(20px*var(--ws-fs))] md:tracking-[-0.01em]">
+				<div className="pointer-events-none absolute left-1/2 top-1/2 flex max-w-[calc(100%-120px)] -translate-x-1/2 -translate-y-1/2 flex-col items-center text-center">
+					<h1 className="truncate font-display text-[calc(17px*var(--ws-fs))] font-bold leading-tight text-primary">
 						The Weekly Vote
 					</h1>
-					<p className="mt-0.5 font-sans text-[calc(13px*var(--ws-fs))] text-muted md:mt-0 md:text-[calc(12.5px*var(--ws-fs))]">
+					<p className="truncate font-sans text-[calc(13px*var(--ws-fs))] leading-tight text-muted">
 						Most-voted post wins · paid every Friday night
 					</p>
 				</div>

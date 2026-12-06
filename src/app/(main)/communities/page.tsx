@@ -1,6 +1,8 @@
 "use client";
 
-import { HeaderIconButton, MobileHeader } from "@/components/layout/MobileHeader";
+import { HeaderIconButton } from "@/components/layout/MobileHeader";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { CommunityTabs } from "@/components/community/CommunityTabs";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowRight, Compass as CompassIcon, House, MagnifyingGlass, Plus } from "@phosphor-icons/react";
@@ -13,7 +15,6 @@ import { PostCard, type PostProps } from "@/components/feed/PostCard";
 import { ImpressionSensor } from "@/components/feed/ImpressionSensor";
 import { PostSkeleton } from "@/components/feed/PostSkeleton";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { Tabs } from "@/components/ui/Tabs";
 import { useToast } from "@/components/ui/Toast/ToastContext";
 import CreateCommunitySheet from "@/components/community/CreateCommunitySheet";
 import {
@@ -268,46 +269,37 @@ export default function CommunitiesPage() {
 				)}
 			</AnimatePresence>
 
-			{/* Home's bar, exactly (owner 2026-10-16: "the home explore tab on
-			    communities should be like the home for the for you and
-			    following ... same clean style"): the tab row IS the header, a
-			    small + at the end. */}
-			{/* Phones (owner 2026-12-05, X's header): "Communities" in the
-			    global bar with create as its right action; the tab row
-			    below keeps the page's sections. */}
-			<MobileHeader
+			{/* X's Communities (owner 2026-12-06, "copy X exactly"): the bar
+			    is ← "Communities" centred with create as a bare icon on the
+			    right (a phone: the global bar; md and up: PageHeader's 53px
+			    bar, no ←, a top-level page there), and the Home / Explore
+			    strip directly under it, full width, with X's underline. */}
+			<PageHeader
 				title={t("nav.communities")}
-				right={
+				phoneBack="/"
+				phoneRight={
 					<HeaderIconButton onClick={() => setCreating(true)} label={t("community.create")}>
 						<Plus size={20} />
 					</HeaderIconButton>
 				}
-			/>
-			<header className="sticky top-0 z-sticky h-12 md:h-[50px] border-b border-hairline bg-page">
-				<h1 className="sr-only">{t("nav.communities")}</h1>
-				<div className="flex h-full items-stretch">
-					<Tabs
+				trailing={
+					<HeaderIconButton
+						onClick={() => setCreating(true)}
+						label={t("community.create")}
+						className="-mr-1.5 hover:bg-primary/5"
+					>
+						<Plus size={20} />
+					</HeaderIconButton>
+				}
+				tabs={
+					<CommunityTabs
 						items={TABS}
 						value={tab}
 						onChange={setTab}
 						ariaLabel={t("nav.communities")}
-						variant="line"
-						rootClassName="h-full min-w-0 flex-1"
-						className="h-full"
 					/>
-					<div className="hidden shrink-0 items-center px-3 md:flex">
-						<motion.button
-							type="button"
-							{...press}
-							onClick={() => setCreating(true)}
-							aria-label={t("community.create")}
-							className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-pill bg-primary/5 text-primary ring-1 ring-inset ring-hairline transition-colors hover:bg-primary/10"
-						>
-							<Plus size={20} />
-						</motion.button>
-					</div>
-				</div>
-			</header>
+				}
+			/>
 
 			{/* The new tab body rises in; the old one is cut. No exit on
 			    purpose: a tab switch, often from the keyboard, never waits for

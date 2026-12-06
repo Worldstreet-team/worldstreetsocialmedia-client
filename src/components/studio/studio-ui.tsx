@@ -268,11 +268,13 @@ export function CellEmpty({ children }: { children: React.ReactNode }) {
 }
 
 /**
- * Subpage header. The desktop shell has no top bar, so each section names
- * itself: display-face title, caption as the subline.
+ * Subpage intro. The shell's header bar names the section at every width
+ * since 2026-12-06 (X's headers, centred title), so the title is no longer
+ * drawn here (a second row saying the same word); `title` stays for the
+ * screen-reader-free API callers pass. Caption and action remain.
  */
 export function PageHead({
-	title,
+	title: _title,
 	caption,
 	action,
 }: {
@@ -280,14 +282,12 @@ export function PageHead({
 	caption?: string;
 	action?: React.ReactNode;
 }) {
+	if (!caption && !action) return null;
 	return (
 		<div className="mb-4 flex flex-wrap items-end justify-between gap-3">
 			<div className="min-w-0">
-				<h1 className="font-display text-[calc(22px*var(--ws-fs))] font-semibold glass-ink">
-					{title}
-				</h1>
 				{caption && (
-					<p className="mt-1 max-w-[68ch] font-sans text-[calc(14px*var(--ws-fs))] glass-ink-dim">
+					<p className="max-w-[68ch] font-sans text-[calc(14px*var(--ws-fs))] glass-ink-dim">
 						{caption}
 					</p>
 				)}
