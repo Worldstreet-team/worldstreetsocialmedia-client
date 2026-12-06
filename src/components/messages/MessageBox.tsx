@@ -3425,7 +3425,10 @@ export const MessageBox = ({
 							</>
 						)}
 					</AnimatePresence>
-					<div className="relative">
+					{/* Raised (and only while the scope menu is open, so the
+					    field never sits over the masthead's own menus): the
+					    faces row after it paints later and covered the menu. */}
+					<div className={clsx("relative", scopeMenuOpen && "z-30")}>
               <RiSearchLine
                 size={16}
                 className="pointer-events-none absolute left-3.5 top-1/2 size-[18px] -translate-y-1/2 text-muted md:left-4 md:size-4"

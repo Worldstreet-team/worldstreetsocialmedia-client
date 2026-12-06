@@ -30,7 +30,7 @@ export function LiveStrip({ delay }: { delay: number }) {
       <Rail>
         {!loaded
           ? [0, 1, 2].map((i) => (
-              <div key={i} className="flex w-[76px] shrink-0 flex-col items-center gap-1.5">
+              <div key={i} className="flex w-[76px] shrink-0 flex-col items-center gap-1.5 pt-1">
                 <div className="skeleton h-[72px] w-[72px] rounded-pill" />
                 <div className="skeleton h-3 w-12 rounded-sm" />
               </div>
@@ -49,7 +49,7 @@ export function LiveStrip({ delay }: { delay: number }) {
               <motion.div key={row.id} variants={staggerItem} className="shrink-0">
               <Link
                 href={`/live?tab=live&s=${row.id}`}
-                className="flex w-[76px] flex-col items-center gap-1.5"
+                className="flex w-[76px] flex-col items-center gap-1.5 pt-1"
                 title={row.title}
               >
                 <span className="relative block h-[72px] w-[72px] rounded-pill p-[3px] ring-2 ring-danger">

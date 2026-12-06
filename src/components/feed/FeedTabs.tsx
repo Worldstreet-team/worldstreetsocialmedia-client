@@ -131,14 +131,14 @@ export function FeedTabs() {
 		</motion.div>
 	));
 	// Pin another feed: for now, find a community to join; joined ones
-	// appear beside the timelines. X's bare + at the end of the strip.
+	// appear beside the timelines. The round + is the profile row's (owner 2026-12-06).
 	const morePlus = (
 		<Link
 			href="/communities?tab=explore"
 			aria-label={t("nav.communities")}
-			className="flex size-10 items-center justify-center rounded-pill text-primary transition-colors hover:bg-primary/5 active:bg-primary/10"
+			className="flex size-10 items-center justify-center rounded-pill bg-primary/5 text-muted md:size-9 ring-1 ring-inset ring-hairline transition-colors hover:bg-primary/10 hover:text-primary"
 		>
-			<Plus size={20} />
+			<Plus size={18} />
 		</Link>
 	);
 
