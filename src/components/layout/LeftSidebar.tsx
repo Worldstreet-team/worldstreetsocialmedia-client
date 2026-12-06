@@ -42,6 +42,7 @@ import {
 } from "@/components/layout/ProductSwitcher";
 import { useSidebarCollapsed } from "@/components/layout/sidebar-collapse";
 import { RailTips } from "@/components/layout/RailTips";
+import { PlatformSwitcher } from "@/ws/platform-switcher";
 import { useT } from "@/i18n/client";
 import { SafeAvatar } from "@/components/ui/SafeAvatar";
 
@@ -365,9 +366,15 @@ export function LeftSidebar({
 				/>
 			</div>
 
+			{/* The shared WorldStreet platform switcher (staging, vendored from
+			    the design system), folding with the rail. */}
+			<div className="mt-3 animate-rise" style={{ animationDelay: "30ms" }}>
+				<PlatformSwitcher current="social" collapsed={collapsed} />
+			</div>
+
 			<nav
 				aria-label={t("nav.main")}
-				className="mt-[18px] flex min-h-0 flex-1 flex-col overflow-y-auto overflow-x-hidden no-scrollbar"
+				className="mt-3 flex min-h-0 flex-1 flex-col overflow-y-auto overflow-x-hidden no-scrollbar"
 			>
 				{primary.map((item, i) => renderItem(item, i, 60))}
 

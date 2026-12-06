@@ -28,7 +28,6 @@ export interface SidebarItem {
 	link: string;
 	icon: React.FC<IconProps>;
 	isDropdown?: boolean;
-	dropdownItems?: { title: string; link: string }[];
 }
 
 const navIcon = (Icon: PhosphorIcon): React.FC<IconProps> => {
@@ -149,17 +148,6 @@ export const moreItem: SidebarItem = {
 	title: "Products",
 	link: "#", // Handled programmatically
 	icon: navIcon(SquaresFour),
-	isDropdown: true,
-	// Cross-app link set per the DS TopNav spec. "xtream" subdomain hosts
-	// Xstream; Wallet/Arcade follow the same subdomain convention.
-	dropdownItems: [
-		{ title: "Dashboard", link: "https://dashboard.worldstreetgold.com" },
-		{ title: "Academy", link: "https://academy.worldstreetgold.com" },
-		{ title: "Xstream", link: "https://xtream.worldstreetgold.com" },
-		{ title: "Shop", link: "https://shop.worldstreetgold.com" },
-		{ title: "Wallet", link: "https://wallet.worldstreetgold.com" },
-		{ title: "Arcade", link: "https://arcade.worldstreetgold.com" },
-	],
 };
 
 /** Flat list — kept for consumers that render one run (mobile drawer). */

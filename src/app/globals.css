@@ -4,6 +4,26 @@
 @import "../styles/ws-palettes.css";
 @import "../styles/ws-grounds.css";
 @import "../styles/chat-chrome.css";
+@import "../ws/platform-switcher.css";
+
+/* WorldSpace's brand is cyan, not gold: tint the platform switcher to match. */
+.ws-switch {
+  --ws-switch-accent: #22b8d6;
+}
+
+/* The vendored switcher knows dark only as `.dark` / [data-theme="dark"] or
+   the OS; WorldSpace's mode is html[data-ws-theme]. Drive its palette from
+   our tokens in both modes (html[...] outranks both of its selectors), so it
+   is never a light panel on the black theme, or dark on paper because the
+   OS is dark. The vendored file stays untouched. */
+html[data-ws-theme] .ws-switch {
+  --_bg: var(--ws-bg-surface);
+  --_wash: var(--ws-bg-surface);
+  --_surface: var(--ws-bg-raised);
+  --_fg: var(--ws-text-primary);
+  --_muted: var(--ws-text-muted);
+  --_line: var(--ws-border-hairline, rgb(127 127 127 / 0.16));
+}
 
 /* Map the WorldStreet design tokens onto Tailwind utilities.
    `inline` keeps the var() reference in the generated CSS, so changing
