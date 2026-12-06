@@ -20,3 +20,9 @@ export const mobileHeaderSlotsAtom = atom<{
 /** How many mounted pages claim the bar. At 0 the bar shows Home's default
  *  (the WorldSpace helmet centred, Subscribe on the right). */
 export const mobileHeaderClaimsAtom = atom(0);
+
+/** X's sub-page bar (owner 2026-12-06): a page that is not one of the five
+ *  tabs swaps the avatar for a back arrow. Holds the fallback href the arrow
+ *  goes to when there is no history to pop (a shared link, a fresh tab);
+ *  null = the avatar. Set through `<MobileHeader back="/" />`. */
+export const mobileHeaderBackAtom = atom<string | null>(null);

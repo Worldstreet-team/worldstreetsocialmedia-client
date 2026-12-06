@@ -338,15 +338,15 @@ html {
   padding-bottom: max(var(--ws-safe-bottom), 0.75rem);
 }
 
-/* Clear the fixed mobile top bar (56px + the status-bar safe area). Columns
+/* Clear the fixed mobile top bar (53px, X's height + the status-bar safe area). Columns
    under MobileNavigation pad with pt-topbar; their sticky headers pin at
    top-topbar. `md:` variants turn both off once the bar is gone. */
 @utility pt-topbar {
-  padding-top: calc(3.5rem + var(--ws-safe-top));
+  padding-top: calc(53px + var(--ws-safe-top));
 }
 
 @utility top-topbar {
-  top: calc(3.5rem + var(--ws-safe-top));
+  top: calc(53px + var(--ws-safe-top));
 }
 
 /* The feed is a dark, dense surface; keep scrollbars from punching a bright

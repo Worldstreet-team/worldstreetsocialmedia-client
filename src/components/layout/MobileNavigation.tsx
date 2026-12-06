@@ -44,9 +44,10 @@ import { SafeAvatar } from "@/components/ui/SafeAvatar";
 import {
 	mobileDrawerOpenAtom,
 	mobileHeaderClaimsAtom,
+	mobileHeaderBackAtom,
 	mobileHeaderSlotsAtom,
 } from "@/store/mobileHeader.atom";
-import { PhoneAvatarButton, SubscribeButton } from "@/components/layout/MobileHeader";
+import { PhoneLeft, SubscribeButton } from "@/components/layout/MobileHeader";
 
 /** The DS icon button: a 40px circle on a hairline ring. */
 const CIRCLE =
@@ -81,6 +82,7 @@ export function MobileNavigation({ bar = true }: { bar?: boolean } = {}) {
 	const pathname = useAppPathname();
 	const [isOpen, setIsOpen] = useAtom(mobileDrawerOpenAtom);
 	const claims = useAtomValue(mobileHeaderClaimsAtom);
+	const back = useAtomValue(mobileHeaderBackAtom);
 	const setSlots = useSetAtom(mobileHeaderSlotsAtom);
 	// The page-owned slots (see MobileHeader). Callback refs so a page that
 	// mounted first still finds them the moment the bar exists.
@@ -147,8 +149,8 @@ export function MobileNavigation({ bar = true }: { bar?: boolean } = {}) {
 				    Subscribe on the right, where The Space used to sit ("remove
 				    the Space live logo on the top-right, replace it with the
 				    Subscribe button"); The Space stays in the drawer. 56px. */}
-				<div className="relative flex h-14 items-center gap-3 px-4">
-					<PhoneAvatarButton />
+				<div className="relative flex h-[53px] items-center gap-3 px-4">
+					<PhoneLeft back={back} />
 					<div ref={centerRef} className="flex min-w-0 flex-1 items-center">
 						{claims === 0 && (
 							<Link

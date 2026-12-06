@@ -44,6 +44,7 @@ export function PageHeader({
   phoneTitle = true,
   phoneRight,
   phoneChildren = true,
+  phoneBack,
   className,
 }: {
   title: ReactNode;
@@ -57,11 +58,14 @@ export function PageHeader({
   phoneRight?: ReactNode;
   /** false: `children` are md and up (Explore's search moved to the bar). */
   phoneChildren?: boolean;
+  /** Fallback href: the phone bar shows X's back arrow instead of the
+   *  avatar (every page that is not one of the five tabs). */
+  phoneBack?: string;
   className?: string;
 }) {
   return (
     <>
-    {phoneTitle && <MobileHeader title={title} right={phoneRight} />}
+    {phoneTitle && <MobileHeader title={title} right={phoneRight} back={phoneBack} />}
     <header
       className={clsx(
         "border-b border-hairline bg-page md:border-b-0",

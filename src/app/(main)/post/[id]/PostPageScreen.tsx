@@ -19,6 +19,7 @@ import { ArrowLeft, Search } from "@/components/ui/icons";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { mapApiPost } from "@/lib/post-mapper";
 import { takeRepliesJump } from "@/components/feed/PostLayer";
+import { motionReduced } from "@/lib/motion";
 import { formatCompact, formatTimeAgo } from "@/lib/utils";
 import {
 	collapse,
@@ -165,9 +166,27 @@ export default function PostPageScreen({
 	// Past the fold nothing cascades on first paint: row 40 must not wait on
 	// the 39 before it. A reply that lands later rises wherever it lands.
 	const repliesPaintedRef = useRef(false);
+	// The rows the cascade played for. Any row mounted after them must run
+	// its own entrance: a late child only INHERITS "hidden" from the stagger
+	// parent, which has already played "show" and never plays it again, so
+	// every reply that landed after first paint (your own included) stayed
+	// at opacity 0, an empty gap where it should be (2026-12-06).
+	const firstRowsRef = useRef<Set<string> | null>(null);
 	useEffect(() => {
 		if (comments.length > 0) repliesPaintedRef.current = true;
-	}, [comments.length]);
+		if (comments.length > 0 && !firstRowsRef.current)
+			firstRowsRef.current = new Set(comments.map((c) => c.id));
+	}, [comments]);
+	// Your own replies, newest first, held at the top of the thread for as
+	// long as it is open. The gateway lists replies by likes, so a reply
+	// you just sent came back LAST, under every other one and out of sight:
+	// it was saved, but the thread looked unchanged and read as "my reply
+	// didn't record" (owner 2026-12-06). `sentFromRef` is the thread as it
+	// stood when Reply was pressed; the next read pins what is new since.
+	const pinnedRef = useRef<string[]>([]);
+	const sentFromRef = useRef<Set<string> | null>(null);
+	const threadRef = useRef<HTMLDivElement>(null);
+	const [jumpTo, setJumpTo] = useState<{ id: string } | null>(null);
 
 	// Update local state if cache updates (e.g. from background fetch elsewhere)
 	useEffect(() => {
@@ -187,7 +206,32 @@ export default function PostPageScreen({
 		try {
 			const commentsRes = await read(`/api/posts/${postId}/comments`);
 			if (commentsRes.success && Array.isArray(commentsRes.data)) {
-				setComments(commentsRes.data.map((c: any) => toPostProps(c)));
+				const rows: PostProps[] = commentsRes.data.map((c: any) =>
+					toPostProps(c),
+				);
+				const before = sentFromRef.current;
+				sentFromRef.current = null;
+				if (before) {
+					const fresh = rows
+						.filter((r) => !before.has(r.id))
+						.map((r) => r.id);
+					if (fresh.length > 0) {
+						pinnedRef.current = [
+							...fresh,
+							...pinnedRef.current.filter((id) => !fresh.includes(id)),
+						];
+						setJumpTo({ id: fresh[0] });
+					}
+				}
+				const pinned = pinnedRef.current;
+				setComments(
+					pinned.length === 0
+						? rows
+						: [
+								...pinned.flatMap((id) => rows.filter((r) => r.id === id)),
+								...rows.filter((r) => !pinned.includes(r.id)),
+							],
+				);
 			} else {
 				setCommentsFailed(true);
 			}
@@ -265,6 +309,21 @@ export default function PostPageScreen({
 		return () => window.clearTimeout(id);
 	}, [loading]);
 
+	// A reply you just sent is brought into view in the thread's own
+	// scroller (never the document: it can hold a second, hidden copy).
+	useEffect(() => {
+		if (!jumpTo) return;
+		const raf = window.requestAnimationFrame(() => {
+			threadRef.current
+				?.querySelector(`[data-reply-id="${CSS.escape(jumpTo.id)}"]`)
+				?.scrollIntoView({
+					block: "nearest",
+					behavior: motionReduced() ? "auto" : "smooth",
+				});
+		});
+		return () => window.cancelAnimationFrame(raf);
+	}, [jumpTo]);
+
 	if (loading) {
 		return (
 			<div className="flex min-h-0 flex-1 flex-col">
@@ -307,7 +366,9 @@ export default function PostPageScreen({
 	}
 
 	const handleCommentStart = (repliedTo: string) => {
-		if (repliedTo === postId) setIsAddingComment(true);
+		if (repliedTo !== postId) return;
+		setIsAddingComment(true);
+		sentFromRef.current = new Set(comments.map((c) => c.id));
 	};
 
 	const expectedReplies = post.stats.replies ?? 0;
@@ -343,7 +404,10 @@ export default function PostPageScreen({
 				</h1>
 			</header>
 
-			<div className="min-h-0 flex-1 overflow-y-auto overscroll-y-contain">
+			<div
+				ref={threadRef}
+				className="min-h-0 flex-1 overflow-y-auto overscroll-y-contain"
+			>
 			{/* Thread ancestry: the post being replied to sits above the focused
 			    one, joined by a vertical rule so the two read as one thread
 			    rather than two unrelated cards. Muted, because the reply is
@@ -436,9 +500,15 @@ export default function PostPageScreen({
 						{comments.map((comment, i) => (
 							<motion.div
 								key={comment.id}
+								data-reply-id={comment.id}
 								variants={staggerItem}
 								initial={
 									!repliesPaintedRef.current && i >= 9 ? false : undefined
+								}
+								animate={
+									firstRowsRef.current && !firstRowsRef.current.has(comment.id)
+										? "show"
+										: undefined
 								}
 								className="relative"
 							>
@@ -516,27 +586,57 @@ function ReplyThread({
 	// Clip only while the height moves: a row's menus hang outside it.
 	const [settled, setSettled] = useState(false);
 
-	const load = useCallback(async () => {
+	const load = useCallback(async (): Promise<PostProps[] | null> => {
 		setLoading(true);
 		setFailed(false);
 		const res = await read(`/api/posts/${reply.id}/comments`);
+		let mapped: PostProps[] | null = null;
 		if (res.success) {
 			const rows = Array.isArray(res.data) ? (res.data as any[]) : [];
-			setItems(rows.map((p) => mapApiPost(p)).reverse());
+			mapped = rows.map((p) => mapApiPost(p)).reverse();
+			setItems(mapped);
 		} else {
 			setFailed(true);
 		}
 		setLoading(false);
+		return mapped;
 	}, [read, reply.id]);
 
 	// A reply just posted to this one: open the fold with it in place. Keyed
 	// on the landing alone, so a new `load` identity can never re-fire it.
+	// The fold opens below the row you answered, often under the reply box,
+	// so the answer you just sent (the newest) is then brought into view:
+	// without that the thread looked unchanged (owner 2026-12-06).
 	const loadRef = useRef(load);
 	loadRef.current = load;
+	const answersRef = useRef<HTMLDivElement>(null);
+	const [jumpTo, setJumpTo] = useState<string | null>(null);
 	useEffect(() => {
 		if (!landed || landed.id !== reply.id) return;
-		void loadRef.current().then(() => setOpen(true));
+		void loadRef.current().then((rows) => {
+			setOpen(true);
+			const newest = rows?.reduce<PostProps | null>(
+				(a, b) =>
+					!a || String(b.createdAt ?? "") > String(a.createdAt ?? "") ? b : a,
+				null,
+			);
+			if (newest) setJumpTo(newest.id);
+		});
 	}, [landed, reply.id]);
+	// Measured once the fold has finished opening, never mid-animation.
+	useEffect(() => {
+		if (!jumpTo || !settled) return;
+		const raf = window.requestAnimationFrame(() => {
+			answersRef.current
+				?.querySelector(`[data-reply-id="${CSS.escape(jumpTo)}"]`)
+				?.scrollIntoView({
+					block: "nearest",
+					behavior: motionReduced() ? "auto" : "smooth",
+				});
+			setJumpTo(null);
+		});
+		return () => window.cancelAnimationFrame(raf);
+	}, [jumpTo, settled]);
 
 	const n = Math.max(reply.stats.replies ?? 0, items?.length ?? 0);
 
@@ -603,16 +703,17 @@ function ReplyThread({
 						className={clsx(!settled && "overflow-hidden")}
 						onAnimationComplete={() => setSettled(true)}
 					>
-						<div className={nested ? undefined : "pl-6"}>
+						<div ref={answersRef} className={nested ? undefined : "pl-6"}>
 							{items.map((c, i) => (
-								<ReplyThread
-									key={c.id}
-									reply={c}
-									position={i}
-									onReply={onReply}
-									landed={landed}
-									nested
-								/>
+								<div key={c.id} data-reply-id={c.id}>
+									<ReplyThread
+										reply={c}
+										position={i}
+										onReply={onReply}
+										landed={landed}
+										nested
+									/>
+								</div>
 							))}
 						</div>
 					</motion.div>
