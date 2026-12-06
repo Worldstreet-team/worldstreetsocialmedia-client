@@ -147,7 +147,7 @@ export function FeedTabs() {
 			<div
 				role="tablist"
 				aria-label="Timeline"
-				className="flex h-full min-w-0 flex-1 items-stretch overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+				className="flex h-full min-w-0 flex-1 items-stretch overflow-x-auto overscroll-x-contain pr-6 [mask-image:linear-gradient(to_right,#000_calc(100%-24px),transparent)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
 			>
 				{TABS.map((x) => {
 					const on = tab === x.key;
