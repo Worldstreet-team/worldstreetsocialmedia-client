@@ -10,6 +10,7 @@ import {
 	Moon,
 	DotsThree,
 	SignOut,
+	SquaresFour,
 	Sun,
 	UserCircle,
 } from "@phosphor-icons/react";
@@ -54,9 +55,11 @@ import { withThemeTransition } from "@/lib/theme-transition";
 import { mainScroller } from "@/lib/utils";
 import VerifiedIcon from "@/assets/icons/VerifiedIcon";
 import { composeOpenAtom, premiumOpenAtom } from "@/store/ui.atom";
-import { BrandRitual } from "@/components/layout/BrandRitual";
 import { LanguageMenu } from "@/components/ui/LanguageMenu";
-import { PlatformSwitcher } from "@/ws/platform-switcher";
+import {
+	PlatformSwitcher,
+	PlatformSwitcherPanel,
+} from "@/ws/nav/platform-switcher";
 import { useT } from "@/i18n/client";
 import { SafeAvatar } from "@/components/ui/SafeAvatar";
 
@@ -97,6 +100,7 @@ export function LeftSidebar() {
 	const { signOut } = useClerk();
 	const router = useRouter();
 	const [menuOpen, setMenuOpen] = useState(false);
+	const [switchOpen, setSwitchOpen] = useState(false);
 	const [langOpen, setLangOpen] = useState(false);
 
 	// Theme is only knowable client-side; render the toggle after mount so
@@ -229,17 +233,10 @@ export function LeftSidebar() {
 			layoutRoot
 			className="w-[264px] shrink-0 hidden md:flex flex-col sticky top-0 h-dvh overflow-y-auto no-scrollbar pl-4 pr-5 border-r border-hairline"
 		>
-			{/* Intro: logo leads, nav items cascade after it (animate-rise + delays). */}
-			<div className="py-7 px-2 animate-rise">
-				{/* Same brand ritual the mobile top bar plays — the rail is where
-				    the hub runs it, so the two apps now behave identically. */}
-				<Link href="/" className="flex items-center gap-2 group">
-					<BrandRitual size={42} wordSize={23} />
-				</Link>
-			</div>
-
-			<div className="px-2 pb-3 animate-rise" style={{ animationDelay: "30ms" }}>
-				<PlatformSwitcher current="social" />
+			{/* The rail's title is the platform switcher (the shared WsRail
+			    arrangement): the WorldSpace logo, name and "Switch platform". */}
+			<div className="pt-7 px-2 pb-3 animate-rise">
+				<PlatformSwitcher current="social" homeHref="/" variant="rail" />
 			</div>
 
 			<nav className="flex flex-col gap-0.5 flex-1 px-2">
@@ -397,6 +394,19 @@ export function LeftSidebar() {
 										className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-[calc(6px+var(--ws-safe-bottom))]"
 									>
 										<motion.div variants={staggerItem}>
+											<button
+												type="button"
+												onClick={() => {
+													closeMenu();
+													setSwitchOpen(true);
+												}}
+												className="w-full text-left px-3.5 py-2.5 hover:bg-primary/5 text-sm text-primary font-sans font-medium flex items-center gap-2.5 transition-colors cursor-pointer"
+											>
+												<SquaresFour size={16} />
+												Switch platform
+											</button>
+										</motion.div>
+										<motion.div variants={staggerItem}>
 											<Link
 												href={
 													user.username
@@ -461,6 +471,14 @@ export function LeftSidebar() {
 							)}
 						</AnimatePresence>
 					</ConfirmModalPortal>
+
+					<PlatformSwitcherPanel
+						open={switchOpen}
+						onOpenChange={setSwitchOpen}
+						anchor={triggerRef}
+						current="social"
+						homeHref="/"
+					/>
 
 					<button
 						type="button"

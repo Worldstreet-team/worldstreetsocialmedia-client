@@ -3,12 +3,7 @@
 @import "../styles/ws-palettes.css";
 @import "../styles/ws-grounds.css";
 @import "../styles/chat-chrome.css";
-@import "../ws/platform-switcher.css";
-
-/* WorldSpace's brand is cyan, not gold: tint the platform switcher to match. */
-.ws-switch {
-  --ws-switch-accent: #22b8d6;
-}
+@import "../ws/nav/nav.css";
 
 /* Map the WorldStreet design tokens onto Tailwind utilities.
    `inline` keeps the var() reference in the generated CSS, so changing

@@ -18,6 +18,7 @@ import {
 	CaretDown,
 	Moon,
 	SignOut,
+	SquaresFour,
 	Sun,
 	X,
 } from "@phosphor-icons/react";
@@ -30,7 +31,7 @@ import { withThemeTransition } from "@/lib/theme-transition";
 import { LanguageMenu } from "@/components/ui/LanguageMenu";
 import { useT } from "@/i18n/client";
 
-import { BrandRitual } from "@/components/layout/BrandRitual";
+import { PlatformSwitcher, PlatformSwitcherPanel } from "@/ws/nav/platform-switcher";
 import { ProductsWheel } from "@/components/layout/products/ProductsWheel";
 import { SidebarWallet } from "@/components/layout/SidebarWallet";
 import {
@@ -58,6 +59,9 @@ export function MobileNavigation() {
 	const [mounted, setMounted] = useState(false);
 	const pathname = useAppPathname();
 	const [isOpen, setIsOpen] = useState(false);
+	const [switchOpen, setSwitchOpen] = useState(false);
+	// The top bar is where the switcher panel hangs on a phone.
+	const headerRef = useRef<HTMLElement>(null);
 	const [langOpen, setLangOpen] = useState(false);
 	const [productsOpen, setProductsOpen] = useState(false);
 	// The Products row: where the wheel's blur spreads from.
@@ -92,7 +96,7 @@ export function MobileNavigation() {
 			    search, which had NO touch entry point at all, and Go Live. */}
 			{/* Frosted, no rule under it (owner 2026-10-16): the bar, the stories
 			    and the tabs read as one glass top, cleanly. */}
-			<header className="fixed top-0 left-0 right-0 pt-safe bg-page/75 backdrop-blur-xl backdrop-saturate-150 z-sticky md:hidden">
+			<header ref={headerRef} className="fixed top-0 left-0 right-0 pt-safe bg-page/75 backdrop-blur-xl backdrop-saturate-150 z-sticky md:hidden">
 				<div className="relative h-14 flex items-center justify-between px-2">
 					{/* 44x44 target, small glyph — the tappable box doesn't shrink
 					    to match the mark.
@@ -129,16 +133,12 @@ export function MobileNavigation() {
 						<span className="h-11 w-11" aria-hidden />
 					</div>
 
-					{/* The animated lockup, centred (owner 2026-09-03: back to the
-					    middle): absolute so it stays centred no matter how wide
-					    the action cluster grows. */}
-					<Link
-						href="/"
-						aria-label="WorldSpace home"
-						className="absolute left-1/2 -translate-x-1/2 flex h-12 items-center justify-center px-2 rounded-pill active:bg-primary/10 transition-colors"
-					>
-						<BrandRitual size={36} wordSize={18} />
-					</Link>
+					{/* The platform switcher's bar variant, centred: the WorldSpace
+					    logo and name, and the chevron opens the switcher. Absolute,
+					    so it stays centred however wide the action cluster grows. */}
+					<div className="absolute left-1/2 -translate-x-1/2 flex h-12 items-center">
+						<PlatformSwitcher current="social" homeHref="/" variant="bar" />
+					</div>
 
 					{/* Vivid + bell in identical 44px cells on one axis. Go Live
 					    left the bar (owner 2026-10-16): it lives in the + drawer
@@ -345,6 +345,17 @@ export function MobileNavigation() {
 						<div className="shrink-0 px-3 pt-2 pb-[calc(8px+var(--ws-safe-bottom))]">
 							<button
 								type="button"
+								onClick={() => {
+									closeDrawer();
+									setSwitchOpen(true);
+								}}
+								className="w-full flex items-center gap-3 px-4 py-3 rounded-pill text-muted hover:text-primary hover:bg-primary/5 transition-colors font-sans font-medium text-[calc(15px*var(--ws-fs))] cursor-pointer"
+							>
+								<SquaresFour size={20} />
+								Switch platform
+							</button>
+							<button
+								type="button"
 								onClick={() =>
 									withThemeTransition(() => setTheme(isLight ? "dark" : "light"))
 								}
@@ -378,6 +389,13 @@ export function MobileNavigation() {
 					</motion.aside>
 				)}
 			</AnimatePresence>
+			<PlatformSwitcherPanel
+				open={switchOpen}
+				onOpenChange={setSwitchOpen}
+				anchor={headerRef}
+				current="social"
+				homeHref="/"
+			/>
 		</>
 	);
 }
