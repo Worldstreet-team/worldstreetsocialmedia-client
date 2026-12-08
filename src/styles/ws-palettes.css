@@ -198,21 +198,22 @@ html[data-ws-palette="parchment"][data-ws-theme="platform-light"] {
    --ws-custom-* values are stamped inline on <html> by applyPrefsToDocument
    and by the pre-paint script (src/lib/palette-derive.ts derives them, on
    the same rules as every block above); these two blocks only map them
-   onto the six brand tokens per mode. The fallbacks are Tide, so a stamp
-   that arrives without its values paints the house colour, never nothing. */
+   onto the six brand tokens per mode. The fallbacks are the default (Tide =
+   the DS's WorldSpace brand), so a stamp that arrives without its values
+   paints the house colour, never nothing. */
 html[data-ws-palette="custom"][data-ws-theme="platform"] {
-	--ws-brand-primary: var(--ws-custom-d-primary, #22B8D6);
-	--ws-brand-on-primary: var(--ws-custom-d-on, #0C0A09);
-	--ws-brand-active: var(--ws-custom-d-active, #3FCFE8);
-	--ws-brand-dim: var(--ws-custom-d-dim, #1A93AB);
-	--ws-brand-gold-text: var(--ws-custom-d-text, #67DCF0);
-	--ws-glow-brand: var(--ws-custom-d-glow, rgba(34, 184, 214, 0.10));
+	--ws-brand-primary: var(--ws-custom-d-primary, var(--ws-brand-solid));
+	--ws-brand-on-primary: var(--ws-custom-d-on, var(--ws-brand-on-solid));
+	--ws-brand-active: var(--ws-custom-d-active, var(--ws-brand-solid-hover));
+	--ws-brand-dim: var(--ws-custom-d-dim, var(--ws-brand-border));
+	--ws-brand-gold-text: var(--ws-custom-d-text, var(--ws-brand-text));
+	--ws-glow-brand: var(--ws-custom-d-glow, color-mix(in srgb, var(--ws-brand-solid) 8%, transparent));
 }
 html[data-ws-palette="custom"][data-ws-theme="platform-light"] {
-	--ws-brand-primary: var(--ws-custom-l-primary, #22B8D6);
-	--ws-brand-on-primary: var(--ws-custom-l-on, #0C0A09);
-	--ws-brand-active: var(--ws-custom-l-active, #1A93AB);
-	--ws-brand-dim: var(--ws-custom-l-dim, #14778B);
-	--ws-brand-gold-text: var(--ws-custom-l-text, #0E6273);
-	--ws-glow-brand: var(--ws-custom-l-glow, rgba(26, 147, 171, 0.06));
+	--ws-brand-primary: var(--ws-custom-l-primary, var(--ws-brand-solid));
+	--ws-brand-on-primary: var(--ws-custom-l-on, var(--ws-brand-on-solid));
+	--ws-brand-active: var(--ws-custom-l-active, var(--ws-brand-solid-hover));
+	--ws-brand-dim: var(--ws-custom-l-dim, var(--ws-brand-border));
+	--ws-brand-gold-text: var(--ws-custom-l-text, var(--ws-brand-text));
+	--ws-glow-brand: var(--ws-custom-l-glow, color-mix(in srgb, var(--ws-brand-solid) 8%, transparent));
 }

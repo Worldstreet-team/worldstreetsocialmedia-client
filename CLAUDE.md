@@ -77,6 +77,10 @@ the instance the backend trusts. There is no offline/fixture mode in this repo.
 
 ## Design system
 
+> **Since 8 Dec 2026 WorldSpace is on Joshua Miller's WorldStreet design system** (`worldstreet/`), and
+> `src/styles/ws-tokens.css` is gone: read `AGENTS.md` first. The notes below describe the DS v2 setup it
+> replaced; the token names are the same, now bridged to the DS in `globals.css`.
+
 **Read `<workspace>/design-system/` first** — six markdown files that are the
 full spec, no Figma access needed: `01-foundations` (color/spacing/radius/
 elevation), `02-typography` (the 8-style ramp), `03-icons` (the 74-icon set +

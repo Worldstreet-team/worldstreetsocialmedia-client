@@ -7,14 +7,16 @@
     "build": "next build",
     "start": "next start",
     "lint": "biome check",
-    "format": "biome format --write",
-    "tokens:check": "node ../design-tokens/sync.mjs --check",
-    "tokens:sync": "node ../design-tokens/sync.mjs"
+    "format": "biome format --write"
   },
   "dependencies": {
     "@clerk/nextjs": "^6.37.4",
+    "@fontsource-variable/geist": "^5.3.1",
+    "@fontsource-variable/geist-mono": "^5.3.1",
+    "@fontsource-variable/manrope": "^5.3.2",
     "@phosphor-icons/react": "^2.1.10",
     "@remixicon/react": "^4.9.0",
+    "@worldstreet/icons": "https://raw.githubusercontent.com/Worldstreet-team/worldstreet-ds/main/public/icons/worldstreet-icons-1.0.0.tgz",
     "ably": "^2.17.1",
     "axios": "^1.13.5",
     "clsx": "^2.1.1",

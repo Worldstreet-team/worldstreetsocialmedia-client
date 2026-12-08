@@ -99,7 +99,7 @@ export function Popover({
 					animate={{ opacity: 1 }}
 					exit={{ opacity: 0 }}
 					transition={{ duration: 0.18 }}
-					className="fixed inset-0 z-toast bg-[#04060a]/40 backdrop-blur-[6px]"
+					className="fixed inset-0 z-toast bg-scrim backdrop-blur-[6px]"
 				/>
 			)}
 			{open && rect && (

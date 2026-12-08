@@ -43,40 +43,24 @@ import { BmCountSync } from "@/components/providers/BmCountSync";
 import { EngagementSync } from "@/components/providers/EngagementSync";
 
 import {
-    Instrument_Sans,
+    Geist,
     Instrument_Serif,
     JetBrains_Mono,
-    Poppins,
-    Public_Sans,
+    Manrope,
 } from "next/font/google";
 
-// Design system type pairing for platform apps: Poppins for display, Public
-// Sans for UI. These feed --ws-font-display / --ws-font-ui in ws-tokens.css.
-// Weights per design-system/02-typography.md:
-// Poppins 600/700/800 (Display/H2, H1, Display) · Public Sans 400/500/600/700.
-const publicSans = Public_Sans({
+// Joshua Miller's WorldStreet design system: Geist for the UI, Manrope for the display headings. The DS's
+// type tokens read --font-geist / --font-manrope, and globals.css points --ws-font-ui / --ws-font-display at
+// them. Self-hosted through next/font, on <html> (see the note there).
+const geist = Geist({
     subsets: ["latin"],
-    weight: ["400", "500", "600", "700"],
-    variable: "--font-public-sans",
-});
-
-// The app's reading face (owner 2026-09-22). It was named nowhere and
-// shipped nowhere: the UI token fell through to Public Sans, and on a phone
-// where that failed to apply people saw their handset's own font. Loaded
-// through next/font so the files are SELF-HOSTED with the build, which is
-// what makes it the same face on every device instead of "whatever the
-// phone has". A variable font, so one file covers 400 to 700.
-const instrumentSans = Instrument_Sans({
-    subsets: ["latin"],
-    weight: ["400", "500", "600", "700"],
-    variable: "--font-instrument-sans",
+    variable: "--font-geist",
     display: "swap",
 });
 
-const poppins = Poppins({
+const manrope = Manrope({
     subsets: ["latin"],
-    weight: ["600", "700", "800"],
-    variable: "--font-poppins",
+    variable: "--font-manrope",
 });
 
 // The editorial voice. It is a story face, but the feed's stories rail
@@ -215,11 +199,15 @@ export default async function RootLayout({
                 the whole app rendered in the device's own system font. That
                 is San Francisco on a Mac, which hid it, and whatever the
                 handset ships on a phone, which did not. */}
+            {/* data-platform="worldspace" gives Joshua Miller's DS its WorldSpace brand. The DS switches on
+                html.dark, which follows data-ws-theme: "dark" here for the server render (dark is the
+                default), the pre-paint script below for a stored choice, and theme-provider.tsx after. */}
             <html
                 lang={locale}
                 data-ws-theme="platform"
+                data-platform="worldspace"
                 suppressHydrationWarning
-                className={`${instrumentSans.variable} ${publicSans.variable} ${poppins.variable} ${instrumentSerif.variable} ${jetbrainsMono.variable}`}
+                className={`dark ${geist.variable} ${manrope.variable} ${instrumentSerif.variable} ${jetbrainsMono.variable}`}
             >
                 <body
                     className={`antialiased`}
@@ -233,7 +221,7 @@ export default async function RootLayout({
                         render settled (globals.css: html.ws-intro-done). */}
                     <script
                         dangerouslySetInnerHTML={{
-                            __html: PREPAINT_PREFS + `try{var k="ws-intro-played",h=document.documentElement;if(sessionStorage.getItem(k)){h.classList.add("ws-intro-done")}else{setTimeout(function(){try{sessionStorage.setItem(k,"1")}catch(e){}h.classList.add("ws-intro-done")},1600)}}catch(e){}`,
+                            __html: PREPAINT_PREFS + `try{document.documentElement.classList.toggle("dark",localStorage.getItem("theme")!=="light")}catch(e){}` + `try{var k="ws-intro-played",h=document.documentElement;if(sessionStorage.getItem(k)){h.classList.add("ws-intro-done")}else{setTimeout(function(){try{sessionStorage.setItem(k,"1")}catch(e){}h.classList.add("ws-intro-done")},1600)}}catch(e){}`,
                         }}
                     />
                     {/* Keyboard users jump the nav rails straight to the timeline. */}
@@ -243,7 +231,7 @@ export default async function RootLayout({
                     >
                         Skip to content
                     </a>
-                    {/* Route-progress bar in brand gold (default blue is
+                    {/* Route-progress bar in the brand colour (default blue is
                         off-palette). var() so a theme switch re-resolves it. */}
                 <NextTopLoader
                     color="var(--ws-brand-primary)"
@@ -253,8 +241,8 @@ export default async function RootLayout({
 
                     {/* Platform theme is dark-first; light is an explicit opt-in
                         via the sidebar toggle. next-themes drives data-ws-theme
-                        directly ("dark" -> platform, "light" -> the canonical
-                        platform-light block in ws-tokens.css). */}
+                        directly ("dark" -> platform, "light" -> platform-light);
+                        the DS's html.dark follows it (theme-provider.tsx). */}
                     <ThemeProvider
                         attribute="data-ws-theme"
                         defaultTheme="dark"

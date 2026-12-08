@@ -59,9 +59,10 @@ export const PALETTES: {
 	{
 		id: "tide",
 		label: "Tide",
-		blurb: "The house cyan.",
-		dark: { fill: "#22B8D6", on: "#0C0A09" },
-		light: { fill: "#22B8D6", on: "#0C0A09" },
+		// The default: Joshua Miller's DS WorldSpace brand (cobalt-500, white ink), no attribute on <html>.
+		blurb: "The house blue.",
+		dark: { fill: "#1E6BFF", on: "#FFFFFF" },
+		light: { fill: "#1E6BFF", on: "#FFFFFF" },
 	},
 	{
 		id: "cobalt",

@@ -5004,7 +5004,7 @@ export const MessageBox = ({
 								    and would snap on at the end. */}
 								<motion.div
 									{...fade}
-									className="absolute inset-0 bg-[#04060a]/45 backdrop-blur-[6px]"
+									className="absolute inset-0 bg-scrim backdrop-blur-[6px]"
 								/>
 								{msgMenu.lift && (
 									// No entrance of its own. It sits exactly on the bubble

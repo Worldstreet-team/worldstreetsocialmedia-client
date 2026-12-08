@@ -515,6 +515,19 @@ export function LeftSidebar() {
 					</button>
 				</div>
 			)}
+			{/* Joshua Miller's WorldStreet design system: its licence asks for a visible credit link. */}
+			<p className="px-4 pt-3 pb-4 font-sans text-[calc(12px*var(--ws-fs))] leading-snug text-muted">
+				Built with the{" "}
+				<a
+					href="https://worldstreet-ds.vercel.app"
+					target="_blank"
+					rel="noopener noreferrer"
+					className="underline underline-offset-2 hover:text-primary transition-colors"
+				>
+					WorldStreet design system
+				</a>{" "}
+				by Joshua Miller
+			</p>
 		</motion.header>
 	);
 }

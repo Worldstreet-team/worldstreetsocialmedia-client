@@ -1,5 +1,11 @@
 @import "tailwindcss";
-@import "../styles/ws-tokens.css";
+/* Joshua Miller's WorldStreet design system (adopted 8 Dec 2026): its tokens (--ws-bg-canvas, --ws-text-primary,
+   --ws-brand-solid …), fonts (Geist, Manrope), liquid glass and the WorldSpace brand (data-platform="worldspace"
+   on <html>, app/layout.tsx). worldstreet/ is synced from the @worldstreet registry
+   (`npx shadcn@latest add @worldstreet/foundation --overwrite`); never edit it here, never run its setup.mjs.
+   It replaces the vendored DS v2 file (src/styles/ws-tokens.css, removed): WorldSpace's own token names are now
+   defined in the "token bridge" block below, pointed at the DS's. */
+@import "../../worldstreet/styles/index.css";
 @import "../styles/ws-palettes.css";
 @import "../styles/ws-grounds.css";
 @import "../styles/chat-chrome.css";
@@ -16,21 +22,14 @@
      status    text-success text-danger
      border    border-hairline
 */
-/* next/font emits hashed family names (__Poppins_abc123), so the literal
-   "Poppins" / "Public Sans" in ws-tokens.css would never match a loaded font.
-   Point the token vars at the variables next/font actually generates.
-   Scoped to both platform modes so the shop/xstream font pairings stay intact.
-   (Light mode is the canonical `platform-light` block in ws-tokens.css —
-   next-themes swaps data-ws-theme via the ThemeProvider `value` map; the old
-   hand-rolled html.light palette is gone, do not reintroduce it.) */
+/* Type: Joshua Miller's DS faces. Geist for the UI (font-sans / font-ui), Manrope for the display headings
+   (font-display); the DS's family tokens read the next/font variables --font-geist / --font-manrope, which
+   sit on <html> (layout.tsx). Poppins, Public Sans and Instrument Sans are gone. The creator voices below
+   (Story Studio, the ticker mono) stay as they were. */
 [data-ws-theme="platform"],
 [data-ws-theme="platform-light"] {
-  --ws-font-display: var(--font-poppins), "Poppins", system-ui, sans-serif;
-  /* Instrument Sans first (owner 2026-09-22); Public Sans stays in the
-     stack as the loaded fallback, then the system face. */
-  --ws-font-ui:
-    var(--font-instrument-sans), "Instrument Sans", var(--font-public-sans),
-    "Public Sans", system-ui, sans-serif;
+  --ws-font-display: var(--ws-font-family-brand);
+  --ws-font-ui: var(--ws-font-family-ui);
   /* Creator-only voices — the Story Studio font picker reads these. App
        chrome never uses them. */
   --ws-font-editorial:
@@ -45,59 +44,82 @@
     monospace;
 }
 
-/* The ground is LAGOON (owner 2026-10-09, design system 01 on the canvas),
-   replacing the true-black ladder of 2026-09-15, which lives on as the
-   "Midnight" ground (src/styles/ws-grounds.css, src/data/grounds.ts).
-   Soft blue-slate steps, opaque on purpose: bg-surface paints every modal,
-   sheet and menu, and a translucent panel would show the page through it.
+/* ── The token bridge: WorldSpace's own token names, pointed at Joshua Miller's DS (8 Dec 2026) ──────────
+   Components keep their classes (bg-page, bg-surface, bg-raised, text-primary, text-muted, bg-brand, text-gold,
+   text-credit …): @theme inline below maps them to --ws-bg-page, --ws-text-primary … and THIS block gives those
+   names the DS's values. Rebrand = repoint here; components never change.
 
-   Subtle ink and the hairline are DERIVED from the ground, so every ground
-   gets them right with no values of its own, and so High contrast (which
-   overrides exactly these two, later in this file at the same specificity)
-   still wins. The hairline is deliberately faint: depth comes from the
-   surface steps and soft shadows, not outlines (owner 2026-10-09: "use
-   less of borders"). 62% subtle on the Lagoon page is about 4.6:1.
+   The DS's tokens are themed on <html>: light on :root, dark on html.dark (kept in step with data-ws-theme by
+   components/theme-provider.tsx and the pre-paint script), the brand from data-platform="worldspace". So one
+   :root block serves both modes.
 
-   The selector is html[...] on purpose: a bare [data-ws-theme="platform"]
-   block was folded away by the CSS optimiser because the token file
-   already carries that selector in a group, and the html prefix also
-   outranks it. */
-html[data-ws-theme="platform"] {
-  --ws-bg-page: #0b0f14;
-  --ws-bg-sunken: #080b0f;
-  --ws-bg-surface: #121821;
-  --ws-bg-raised: #1c2533;
-  --ws-bg-chip: #1c2533;
-  --ws-bg-track: #080b0f;
-  --ws-text-primary: #f3f7fb;
-  --ws-text-muted: #b4c0cf;
-  --ws-text-subtle: color-mix(in srgb, var(--ws-text-muted) 62%, var(--ws-bg-page));
-  --ws-border-hairline: color-mix(in srgb, var(--ws-text-primary) 7%, transparent);
-}
-html[data-ws-theme="platform-light"] {
-  --ws-bg-page: #f3f6f9;
-  --ws-bg-sunken: #eaf0f5;
-  --ws-bg-surface: #ffffff;
-  --ws-bg-raised: #eaf0f5;
-  --ws-bg-chip: #e6edf4;
-  --ws-bg-track: #eaf0f5;
-  --ws-text-primary: #0e1722;
-  --ws-text-muted: #4a5a6d;
-  --ws-text-subtle: color-mix(in srgb, var(--ws-text-muted) 80%, var(--ws-bg-page));
-  --ws-border-hairline: color-mix(in srgb, var(--ws-text-primary) 8%, transparent);
-}
+   Names the DS owns itself are NOT redefined here, and must never be: --ws-text-primary, --ws-text-muted,
+   --ws-focus-ring (WorldSpace's text-primary / text-muted / focus read them directly). --ws-z-toast is the one
+   deliberate override (WorldSpace's own z scale, below), and --ws-chart-1..6 keep WorldSpace's colour-blind-safe
+   ladder further down this file.
 
-/* Elevation and corners, Lagoon (owner 2026-10-09): diffuse shadows that
-   lift a surface without an outline, and softer corners across the
-   ladder (6 / 8 / 10 / 14, cards 24). Referenced from @theme inline. */
+   Everything that layers on top still wins, unchanged: the chosen ground (ws-grounds.css) and palette
+   (ws-palettes.css) at (0,2,1), High contrast and the colour-vision modes at (0,1,1), .ws-on-dark and the chat
+   chrome locally. Default palette ("Tide", no attribute) = the DS's WorldSpace brand; default ground = the
+   DS's canvas ladder (the old Lagoon slate literals are in git history). */
 :root {
+  /* Surfaces: bg-surface paints every modal, sheet and menu, so it stays opaque (the DS's elevated step). */
+  --ws-bg-page: var(--ws-bg-canvas);
+  --ws-bg-sunken: var(--ws-bg-subtle);
+  --ws-bg-surface: var(--ws-surface-elevated);
+  --ws-bg-raised: var(--ws-surface-hover);
+  --ws-bg-chip: var(--ws-surface-hover);
+  --ws-bg-track: var(--ws-bg-subtle);
+  --ws-border-hairline: var(--ws-border-subtle);
+  /* Tertiary ink: derived from the DS's muted ink and the page, so every ground gets it right. */
+  --ws-text-subtle: color-mix(in srgb, var(--ws-text-muted) 72%, var(--ws-bg-page));
+  /* Brand (the palettes re-point these six) */
+  --ws-brand-primary: var(--ws-brand-solid);
+  --ws-brand-on-primary: var(--ws-brand-on-solid);
+  --ws-brand-active: var(--ws-brand-solid-hover);
+  --ws-brand-dim: var(--ws-brand-border);
+  --ws-brand-gold-text: var(--ws-brand-text);
+  --ws-glow-brand: color-mix(in srgb, var(--ws-brand-solid) 8%, transparent);
+  --ws-accent-social: var(--ws-brand-solid);
+  --ws-overlay-scrim: var(--ws-scrim);
+  /* Status and money: the DS's, the same on every platform */
+  --ws-status-success: var(--ws-success-text);
+  --ws-status-warning: var(--ws-warning-text);
+  --ws-status-warning-chip: var(--ws-warning-bg-subtle);
+  --ws-status-danger: var(--ws-error-text);
+  --ws-money-credit: var(--ws-gain-text);
+  --ws-money-debit: var(--ws-loss-text);
+  --ws-money-convert: var(--ws-brand-text);
+  /* Motion: the DS's durations and standard curve */
+  --ws-motion-fast: var(--ws-duration-fast);
+  --ws-motion-base: var(--ws-duration-standard);
+  --ws-motion-slow: var(--ws-duration-slow);
+  --ws-ease: var(--ws-ease-standard);
+  /* Corners: WorldSpace's ladder (6 / 8 / 10 / 14, cards 24), as literals off --radius. Never write these as
+     var(--radius-sm …): @theme maps --radius-sm back to --ws-radius-sm, which would be a cycle. */
   --radius: 0.625rem;
+  --ws-radius-sm: calc(var(--radius) * 0.6);
+  --ws-radius-md: calc(var(--radius) * 0.8);
+  --ws-radius-lg: var(--radius);
+  --ws-radius-xl: calc(var(--radius) * 1.4);
+  --ws-radius-pill: 999px;
   --radius-2xl: 24px;
-  --ws-shadow-nav: 0 4px 14px rgb(0 0 0 / 0.4);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+  /* Elevation: floating chrome takes the DS's raised / overlay shadows; the sheet keeps its upward lift. */
+  --ws-shadow-nav: var(--ws-shadow-raised);
+  --ws-shadow-card: var(--ws-shadow-raised);
+  --ws-shadow-pop: var(--ws-shadow-overlay);
   --ws-shadow-sheet: 0 -8px 40px rgb(0 0 0 / 0.45);
-  /* A card resting on the page; a menu or popover floating over it. */
-  --ws-shadow-card: 0 4px 14px rgb(0 0 0 / 0.35);
-  --ws-shadow-pop: 0 12px 32px rgb(0 0 0 / 0.5), 0 2px 6px rgb(0 0 0 / 0.3);
+  /* WorldSpace's four z values (06-motion-accessibility). --ws-z-toast overrides the DS's 50 on purpose:
+     here a toast must sit over a modal (800). */
+  --ws-z-sticky: 100;
+  --ws-z-dropdown: 400;
+  --ws-z-modal: 800;
+  --ws-z-toast: 1200;
+  /* Layout */
+  --ws-container-max: 1280px;
+  --ws-feed-width: 620px;
 
   /* Mobile chrome geometry. MobileBottomNav is a 64px bar plus the iOS home
        indicator, and it's `fixed`, so it covers the tail of every scrolling
@@ -119,10 +141,7 @@ html[data-ws-theme="platform-light"] {
   );
 }
 [data-ws-theme="platform-light"] {
-  --ws-shadow-nav: 0 4px 14px rgb(26 43 66 / 0.08);
-  --ws-shadow-sheet: 0 -8px 40px rgb(26 43 66 / 0.14);
-  --ws-shadow-card: 0 4px 14px rgb(26 43 66 / 0.08);
-  --ws-shadow-pop: 0 12px 32px rgb(26 43 66 / 0.16), 0 2px 6px rgb(26 43 66 / 0.06);
+  --ws-shadow-sheet: 0 -8px 40px oklch(0.155 0.006 285.94 / 0.14);
 }
 
 /* One extra breakpoint below Tailwind's `sm`. Small-phone territory (320-399px)
@@ -197,6 +216,59 @@ html[data-ws-theme="platform-light"] {
   --shadow-sheet: var(--ws-shadow-sheet);
   --shadow-card: var(--ws-shadow-card);
   --shadow-pop: var(--ws-shadow-pop);
+}
+
+/* Joshua's DS replaces Tailwind's default type, weight, leading, tracking, shadow and ease scales with its own
+   (text-14, shadow-raised …). WorldSpace keeps its sizes: the defaults it uses come back here, after the DS.
+   Tailwind v4's own values. */
+@theme {
+  --text-xs: 0.75rem;
+  --text-xs--line-height: calc(1 / 0.75);
+  --text-sm: 0.875rem;
+  --text-sm--line-height: calc(1.25 / 0.875);
+  --text-base: 1rem;
+  --text-base--line-height: calc(1.5 / 1);
+  --text-lg: 1.125rem;
+  --text-lg--line-height: calc(1.75 / 1.125);
+  --text-xl: 1.25rem;
+  --text-xl--line-height: calc(1.75 / 1.25);
+  --text-2xl: 1.5rem;
+  --text-2xl--line-height: calc(2 / 1.5);
+  --text-3xl: 1.875rem;
+  --text-3xl--line-height: calc(2.25 / 1.875);
+  --text-4xl: 2.25rem;
+  --text-4xl--line-height: calc(2.5 / 2.25);
+  --text-5xl: 3rem;
+  --text-5xl--line-height: 1;
+  --text-6xl: 3.75rem;
+  --text-6xl--line-height: 1;
+  --text-7xl: 4.5rem;
+  --text-7xl--line-height: 1;
+  --font-weight-thin: 100;
+  --font-weight-extralight: 200;
+  --font-weight-bold: 700;
+  --font-weight-extrabold: 800;
+  --font-weight-black: 900;
+  --leading-tight: 1.25;
+  --leading-snug: 1.375;
+  --leading-normal: 1.5;
+  --leading-relaxed: 1.625;
+  --leading-loose: 2;
+  --tracking-tighter: -0.05em;
+  --tracking-tight: -0.025em;
+  --tracking-normal: 0em;
+  --tracking-wide: 0.025em;
+  --tracking-wider: 0.05em;
+  --tracking-widest: 0.1em;
+  --shadow-2xs: 0 1px rgb(0 0 0 / 0.05);
+  --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+  --shadow-2xl: 0 25px 50px -12px rgb(0 0 0 / 0.25);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --ease-out: cubic-bezier(0, 0, 0.2, 1);
 }
 
 /* WorldSpace house wallpaper: the default thread and the no-thread state.
@@ -820,16 +892,6 @@ html.ws-intro-done .animate-rise {
 }
 [data-ws-theme="platform-light"] .glass-nav {
   background: rgb(250 250 249 / 0.72);
-}
-
-/* No film grain in Social (owner ruling 2026-08-26). ws-tokens.css ships the
-   ecosystem's fixed full-viewport turbulence overlay on `body::before` at 2%
-   opacity — "part of the house atmosphere", and it is what reads as texture
-   over the page here. The token file is VENDORED (re-synced with cp), so the
-   kill lives in this file instead of being edited out of it; this rule has
-   the same specificity and comes later, so it wins and survives a re-sync. */
-[data-ws-theme="platform"] body::before {
-  content: none;
 }
 
 /* ── Adaptive glass ────────────────────────────────────────────────────────
