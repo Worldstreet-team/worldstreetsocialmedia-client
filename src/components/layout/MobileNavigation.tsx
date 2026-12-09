@@ -32,6 +32,7 @@ import { LanguageMenu } from "@/components/ui/LanguageMenu";
 import { useT } from "@/i18n/client";
 
 import { PlatformSwitcher, PlatformSwitcherPanel } from "@/ws/nav/platform-switcher";
+import { PlatformDots } from "@/components/layout/platform-dots";
 import { ProductsWheel } from "@/components/layout/products/ProductsWheel";
 import { SidebarWallet } from "@/components/layout/SidebarWallet";
 import {
@@ -39,7 +40,6 @@ import {
 	useOverlayDismiss,
 } from "@/components/ui/Overlay";
 import { NotificationsPopover } from "@/components/layout/NotificationsPopover";
-import { VividOrb } from "@/components/vivid/VividOrb";
 import { unreadMessagesCountAtom } from "@/store/messageCache";
 import {
 	badgeForNavKey,
@@ -140,17 +140,13 @@ export function MobileNavigation() {
 						<PlatformSwitcher current="social" homeHref="/" variant="bar" />
 					</div>
 
-					{/* Vivid + bell in identical 44px cells on one axis. Go Live
-					    left the bar (owner 2026-10-16): it lives in the + drawer
-					    now, and Vivid's turning orb takes its place. */}
+					{/* The nine dots (all WorldStreet platforms, on every platform)
+					    and the bell. Vivid's orb gave its cell to the dots
+					    (staging pass 2026-12-08): with three cells the cluster ran
+					    under the centred switcher at 390px. Vivid stays in the
+					    menu drawer. */}
 					<div className="flex items-center shrink-0">
-						<Link
-							href="/vivid"
-							aria-label="Vivid"
-							className="flex h-11 w-11 items-center justify-center rounded-pill active:bg-primary/10 transition-colors"
-						>
-							<VividOrb size={26} />
-						</Link>
+						<PlatformDots current="social" homeHref="/" />
 						{/* Notifications moved UP out of the bottom bar: it is
 						    something you check, not somewhere you navigate. */}
 						<NotificationsPopover compact />

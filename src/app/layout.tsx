@@ -127,13 +127,25 @@ const satelliteProps = (
           }
 ) as React.ComponentProps<typeof ClerkProvider>;
 
+const DESCRIPTION =
+    "On WorldSpace you share ideas, follow traders and creators, and talk markets across the WorldStreet ecosystem.";
+
+// Production host for every absolute URL (canonical, OG), never the staging one. The OG image is
+// app/opengraph-image.tsx; og:title and twitter tags fill in from each page's own title.
 export const metadata: Metadata = {
+    metadataBase: new URL("https://social.worldstreetgold.com"),
     title: {
         default: "WorldSpace",
         template: "%s · WorldSpace",
     },
-    description:
- "WorldSpace share ideas, follow traders and creators, and talk markets across the WorldStreet ecosystem.",
+    description: DESCRIPTION,
+    applicationName: "WorldSpace",
+    openGraph: {
+        type: "website",
+        siteName: "WorldSpace",
+        description: DESCRIPTION,
+    },
+    twitter: { card: "summary_large_image", description: DESCRIPTION },
     manifest: "/manifest.webmanifest",
     icons: {
         icon: [

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { headers } from "next/headers";
 import Feed, { type FeedSeed } from "@/components/feed/Feed";
@@ -66,6 +67,9 @@ async function StreamedFeed() {
 	}
 	return <Feed initialData={initialData} />;
 }
+
+// The home page is the canonical URL (the root layout carries the rest of the metadata).
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 /**
  * Home, now INSIDE the (main) group — the same shell instance as post

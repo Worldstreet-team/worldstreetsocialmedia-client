@@ -60,6 +60,7 @@ import {
 	PlatformSwitcher,
 	PlatformSwitcherPanel,
 } from "@/ws/nav/platform-switcher";
+import { PlatformDots } from "@/components/layout/platform-dots";
 import { useT } from "@/i18n/client";
 import { SafeAvatar } from "@/components/ui/SafeAvatar";
 
@@ -123,6 +124,7 @@ export function LeftSidebar() {
 	 * as a different control entirely.
 	 */
 	const triggerRef = useRef<HTMLButtonElement | null>(null);
+	const panelAnchor = useRef<HTMLSpanElement | null>(null);
 	const [anchor, setAnchor] = useState<{ left: number; bottom: number } | null>(
 		null,
 	);
@@ -233,6 +235,12 @@ export function LeftSidebar() {
 			layoutRoot
 			className="w-[264px] shrink-0 hidden md:flex flex-col sticky top-0 h-dvh overflow-y-auto no-scrollbar pl-4 pr-5 border-r border-hairline"
 		>
+			{/* Where the platform panel hangs when it opens from the rail's
+			    foot (the nine dots, the account menu's "Switch platform"). The
+			    kit always opens the panel BELOW its anchor, so a foot anchor put
+			    it off screen. Sticky, so it stays at the rail's top however far
+			    the rail is scrolled. */}
+			<span ref={panelAnchor} aria-hidden className="sticky top-0 block h-0 shrink-0" />
 			{/* The rail's title is the platform switcher (the shared WsRail
 			    arrangement): the WorldSpace logo, name and "Switch platform". */}
 			<div className="pt-7 px-2 pb-3 animate-rise">
@@ -475,18 +483,22 @@ export function LeftSidebar() {
 					<PlatformSwitcherPanel
 						open={switchOpen}
 						onOpenChange={setSwitchOpen}
-						anchor={triggerRef}
+						anchor={panelAnchor}
 						current="social"
 						homeHref="/"
 					/>
 
+					{/* The nine dots sit next to the account picture, as on every
+					    platform's top bar: WorldSpace has no top bar on a desktop,
+					    and the rail is the one chrome on every route. */}
+					<div className="flex items-center gap-1">
 					<button
 						type="button"
 						ref={triggerRef}
 						onClick={() => setMenuOpen((v) => !v)}
 						aria-haspopup="dialog"
 						aria-expanded={menuOpen}
-						className="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-primary/5 transition-colors text-left group cursor-pointer"
+						className="min-w-0 flex-1 flex items-center gap-3 p-2.5 rounded-xl hover:bg-primary/5 transition-colors text-left group cursor-pointer"
 					>
 						<div className="relative w-10 h-10 rounded-pill overflow-hidden border border-hairline shrink-0">
 							<SafeAvatar src={user.avatar} className="object-cover" alt={user.username || "User"} />
@@ -513,6 +525,8 @@ export function LeftSidebar() {
 							className="text-subtle group-hover:text-primary transition-colors shrink-0"
 						/>
 					</button>
+					<PlatformDots current="social" homeHref="/" anchor={panelAnchor} className="text-primary" />
+					</div>
 				</div>
 			)}
 			{/* Joshua Miller's WorldStreet design system: its licence asks for a visible credit link. */}

@@ -791,8 +791,10 @@ export const config = {
 		// Skip Next.js internals and all static files, unless found in search params
 		// .well-known is public by construction: Apple and Google fetch the
 		// app-link files anonymously, and a Clerk redirect there breaks
-		// universal links for the WorldSpace app.
-		"/((?!_next|\\.well-known|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest)).*)",
+		// universal links for the WorldSpace app. robots.txt, sitemap.xml and
+		// the Open Graph image are files for crawlers and link previews: no
+		// session, no redirect. Every page stays behind sign-in.
+		"/((?!_next|\\.well-known|robots\\.txt|sitemap\\.xml|opengraph-image|twitter-image|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest)).*)",
 		// Always run for API routes
 		"/(api|trpc)(.*)",
 	],
