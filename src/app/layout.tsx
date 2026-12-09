@@ -131,7 +131,7 @@ const DESCRIPTION =
     "On WorldSpace you share ideas, follow traders and creators, and talk markets across the WorldStreet ecosystem.";
 
 // Production host for every absolute URL (canonical, OG), never the staging one. The OG image is
-// app/opengraph-image.tsx; og:title and twitter tags fill in from each page's own title.
+// app/opengraph-image.png + twitter-image.png (static); og:title and twitter tags fill in from each page's own title.
 export const metadata: Metadata = {
     metadataBase: new URL("https://social.worldstreetgold.com"),
     title: {
