@@ -98,10 +98,6 @@ export const viewport: Viewport = {
     interactiveWidget: "resizes-content",
 };
 
-/** Local dev runs on a pk_test_ key; prod is the hub satellite. */
-const isLocalDev =
-    process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY?.startsWith("pk_test_");
-
 /**
  * The hub's own sign-in and sign-up pages, declared in CODE. Without them
  * the provider builds sign-in links to Clerk's hosted `*.accounts.dev`
@@ -116,7 +112,8 @@ const isLocalDev =
  * discriminated union that a conditional spread cannot narrow.
  */
 const satelliteProps = (
-    isLocalDev
+    // `next dev` only: staging runs a test Clerk key too, and needs the hub's pages (see proxy.ts).
+    process.env.NODE_ENV === "development"
         ? {}
         : {
               signInUrl: "https://www.worldstreetgold.com/login",

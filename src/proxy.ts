@@ -615,8 +615,10 @@ function userDataHeader(profile: unknown): string {
 	// Frontend API (clerk.worldstreetgold.com). As a plain app the handshake
 	// runs once, when there is no session here yet. signInUrl/signUpUrl keep
 	// signed-out people on the hub's own pages (the 2026-09-03 complaint was
-	// about Clerk's hosted portal, which these alone prevent).
-	isLocalDev
+	// about Clerk's hosted portal, which these alone prevent). Only `next dev`
+	// goes without: staging runs a test Clerk key too (so `isLocalDev` is true
+	// there) and was sending people to Clerk's portal instead of the hub.
+	process.env.NODE_ENV === "development"
 		? {}
 		: {
 				signInUrl: HUB_LOGIN_URL,
