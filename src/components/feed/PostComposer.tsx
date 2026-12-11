@@ -668,9 +668,10 @@ export const PostComposer = ({
 
 	// Mirror of the gateway's multer/controller caps (post.routes.ts /
 	// createPost). Checked here so an oversized pick fails in one frame with
-	// a clear message instead of after uploading 50MB to earn a 413.
+	// a clear message instead of after uploading 95MB to earn a 413.
 	const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
-	const MAX_VIDEO_BYTES = 50 * 1024 * 1024;
+	// The gateway's post route takes 95MB (post.routes.ts); keep them equal.
+	const MAX_VIDEO_BYTES = 95 * 1024 * 1024;
 
 	const handleImageSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
 		// Disable if link preview exists
@@ -695,7 +696,7 @@ export const PostComposer = ({
 			}
 			if (video) {
 				if (video.size > MAX_VIDEO_BYTES) {
-					toast("Videos are capped at 50MB", { type: "error" });
+					toast("Videos can be up to 95MB", { type: "error" });
 					if (fileInputRef.current) fileInputRef.current.value = "";
 					return;
 				}
