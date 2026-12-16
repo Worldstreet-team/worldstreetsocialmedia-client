@@ -135,8 +135,8 @@ const satelliteProps = (
     isLocalDev
         ? {}
         : {
-              signInUrl: "https://www.worldstreetgold.com/login",
-              signUpUrl: "https://www.worldstreetgold.com/register",
+              signInUrl: "https://worldstreetgold.com/login",
+              signUpUrl: "https://worldstreetgold.com/register",
               signInFallbackRedirectUrl: "https://social.worldstreetgold.com/",
               signUpFallbackRedirectUrl:
                   "https://social.worldstreetgold.com/onboarding",

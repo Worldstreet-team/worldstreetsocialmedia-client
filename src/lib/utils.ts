@@ -99,7 +99,7 @@ export const handleSignOut = async (
 		}
 
 		// 3. Redirect to external login
-		window.location.href = "https://www.worldstreetgold.com/login";
+		window.location.href = "https://worldstreetgold.com/login";
 	}
 };
 

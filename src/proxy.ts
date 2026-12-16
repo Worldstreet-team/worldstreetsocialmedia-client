@@ -46,9 +46,28 @@ const isProtectedRoute = createRouteMatcher(["/(.*)"]);
  */
 const isLocalDev =
 	process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY?.startsWith("pk_test_");
-const HUB_ORIGIN = "https://www.worldstreetgold.com";
+/**
+ * The hub lives on the bare domain. Since December 2026 www.worldstreetgold.com
+ * answers with a redirect to worldstreetgold.com, so a visitor the hub sends
+ * back here carries the bare origin as their referer. Checking only the www
+ * origin missed every one of them, the in-browser sign-in bridge never ran,
+ * and people bounced between the two sites until the hub gave up with
+ * "WorldSpace didn't pick up your sign-in" (Greg, 2026-12-15). Both origins
+ * still count as the hub: old links and cached pages use www.
+ */
+const HUB_ORIGIN = "https://worldstreetgold.com";
+const HUB_ORIGINS = new Set([HUB_ORIGIN, "https://www.worldstreetgold.com"]);
 const HUB_LOGIN_URL = `${HUB_ORIGIN}/login`;
-const HUB_REGISTER_URL = "https://www.worldstreetgold.com/register";
+const HUB_REGISTER_URL = `${HUB_ORIGIN}/register`;
+
+/** The origin of a referer or redirect URL, or "" when it does not parse. */
+function originOf(value: string, base?: string): string {
+	try {
+		return new URL(value, base).origin;
+	} catch {
+		return "";
+	}
+}
 
 /**
  * The address the visitor actually typed, for every redirect and link this
@@ -353,7 +372,7 @@ const withClerk = clerkMiddleware(async (auth, req) => {
 		// is a fresh handshake; if the hub's session is real it succeeds, and
 		// if it is dead the hub finally shows its form instead of bouncing.
 		const referer = req.headers.get("referer") ?? "";
-		const fromHub = referer.startsWith(`${HUB_ORIGIN}/`);
+		const fromHub = HUB_ORIGINS.has(originOf(referer));
 		if (
 			!userId &&
 			!isSpeculative(req) &&
@@ -720,7 +739,7 @@ function isSignInTrip(location: string): boolean {
 		const url = new URL(location, PUBLIC_ORIGIN);
 		return (
 			url.host === CLERK_FAPI_HOST ||
-			(url.origin === HUB_ORIGIN &&
+			(HUB_ORIGINS.has(url.origin) &&
 				(url.pathname === "/login" || url.pathname === "/register"))
 		);
 	} catch {
