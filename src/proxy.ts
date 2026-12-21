@@ -44,8 +44,9 @@ const isProtectedRoute = createRouteMatcher(["/(.*)"]);
  * signInUrl. The 2026-09-03 loop blamed on a hand-rolled redirect was the
  * satellite handshake loop described at the clerkMiddleware options.)
  */
-const isLocalDev =
-	process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY?.startsWith("pk_test_");
+// Only `next dev` is local. A pk_test_ key is also staging's (a dev Clerk instance), and treating that as local
+// dev switched off the bridge and made the "Continue" button point at localhost:3000 (staging, 21 Dec).
+const isLocalDev = process.env.NODE_ENV === "development";
 const HUB_ORIGIN = "https://www.worldstreetgold.com";
 const HUB_LOGIN_URL = `${HUB_ORIGIN}/login`;
 const HUB_REGISTER_URL = "https://www.worldstreetgold.com/register";
@@ -85,8 +86,14 @@ function publicUrl(req: NextRequest, path?: string): URL {
  * never a redirect, so it cannot loop. One automatic attempt per visit
  * (`__ws_retry`); after that, the link.
  */
-const CLERK_JS_URL =
-	"https://clerk.worldstreetgold.com/npm/@clerk/clerk-js@5/dist/clerk.browser.js";
+// The script must come from the instance the key belongs to (production's key decodes to clerk.worldstreetgold.com;
+// staging's dev key to its own *.accounts.dev host). The link-swap does not rewrite clerk. hosts, so derive it.
+const CLERK_JS_URL = (() => {
+	const pk = process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY ?? "";
+	const host = Buffer.from(pk.split("_")[2] ?? "", "base64").toString().replace(/\$$/, "");
+	const fapi = /^[a-z0-9.-]+\.[a-z]{2,}$/.test(host) ? `https://${host}` : "https://clerk.worldstreetgold.com";
+	return `${fapi}/npm/@clerk/clerk-js@5/dist/clerk.browser.js`;
+})();
 
 const escHtml = (v: string) =>
 	v.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
