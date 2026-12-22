@@ -111,6 +111,16 @@ self.addEventListener("fetch", (event) => {
 	if (request.headers.has("range")) return;
 
 	if (request.mode === "navigate") {
+		// Online, the browser loads the page itself. A page load re-sent from
+		// here reaches the server as `Sec-Fetch-Dest: empty`, not `document`,
+		// and Clerk only runs its session handshake for a document: a visitor
+		// already signed in on the hub was reported signed out, sent to the
+		// hub's login and bounced back (QA TC-SOC-001, 2026-12-22; also why a
+		// hard reload, which skips this worker, always "fixed" the loop).
+		// shortcut: onLine is true on a connected but dead network, so that
+		// case gets the browser's error page; upgrade to navigation preload
+		// if the offline page must cover it.
+		if (self.navigator.onLine) return;
 		event.respondWith(
 			fetch(request).catch(() => caches.match(OFFLINE_URL)),
 		);
