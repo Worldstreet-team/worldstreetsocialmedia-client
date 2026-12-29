@@ -57,17 +57,20 @@
 	gap: 4px;
 	padding: 16px;
 }
+/* Copy sizes are the prototype's `.bc` (owner 2026-12-03, prototype port,
+   round 3, TYPE-SPEC): eyebrow 11px 700, title 19px / 1.15, the button
+   32px high at 13px 600. */
 .eyebrow {
-	font-size: calc(10px * var(--ws-fs));
-	font-weight: 600;
-	letter-spacing: 0.16em;
+	font-size: calc(11px * var(--ws-fs));
+	font-weight: 700;
+	letter-spacing: 0.12em;
 	text-transform: uppercase;
 	color: rgb(255 255 255 / 0.62);
 }
 .title {
-	font-size: calc(15px * var(--ws-fs));
-	font-weight: 600;
-	line-height: 1.25;
+	font-size: calc(19px * var(--ws-fs));
+	font-weight: 700;
+	line-height: 1.15;
 	color: #fff;
 }
 .mask {
@@ -83,14 +86,14 @@
 .cta {
 	margin-top: 8px;
 	display: inline-flex;
-	height: 30px;
+	height: 32px;
 	width: fit-content;
 	align-items: center;
 	white-space: nowrap;
 	border-radius: 9999px;
 	background: #f5f5f5;
 	padding: 0 14px;
-	font-size: calc(12px * var(--ws-fs));
+	font-size: calc(13px * var(--ws-fs));
 	font-weight: 600;
 	color: #0a0a0a;
 }

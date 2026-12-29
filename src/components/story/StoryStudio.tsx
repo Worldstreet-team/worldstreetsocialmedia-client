@@ -153,7 +153,7 @@ function DockSection({
 }) {
   return (
     <section className="space-y-2.5">
-      <h3 className="glass-eyebrow font-sans">{label}</h3>
+      <h3 className="font-sans text-[calc(13px*var(--ws-fs))] font-semibold text-primary">{label}</h3>
       {children}
     </section>
   );
@@ -1062,7 +1062,7 @@ export default function StoryStudio({
       <span className="relative flex h-16 w-16 items-center justify-center rounded-pill glass-chip transition-colors">
         <Images size={26} weight="light" />
       </span>
-      <span className="relative font-display text-[calc(17px*var(--ws-fs))] font-semibold tracking-tight">
+      <span className="relative font-display text-[calc(17px*var(--ws-fs))] font-semibold">
         Add photos and videos
       </span>
       <span className="relative font-sans text-[calc(12px*var(--ws-fs))] glass-ink-faint">
@@ -1286,14 +1286,14 @@ export default function StoryStudio({
               : "Caption"
           }
         >
-          <div className="rounded-[18px] glass-input px-3.5 py-3">
+          <div className="rounded-xl glass-input px-3.5 py-3">
             <textarea
               value={caption}
               onChange={(e) => setCaption(e.target.value)}
               maxLength={CAPTION_MAX}
               rows={2}
               placeholder="Say something about it…"
-              className="w-full bg-transparent outline-none resize-none font-sans text-[calc(13px*var(--ws-fs))] leading-relaxed placeholder:text-subtle"
+              className="w-full bg-transparent outline-none resize-none font-sans text-[length:max(16px,calc(13px*var(--ws-fs)))] md:text-[calc(13px*var(--ws-fs))] leading-relaxed placeholder:text-subtle"
             />
             <div className="flex justify-end">
               <span
@@ -1315,7 +1315,7 @@ export default function StoryStudio({
             type="button"
             onClick={() => setAllowSave((v) => !v)}
             aria-pressed={allowSave}
-            className="mt-2 flex w-full cursor-pointer items-center gap-3 rounded-[18px] glass-input px-3.5 py-3 text-left transition-colors"
+            className="mt-2 flex w-full cursor-pointer items-center gap-3 rounded-xl glass-input px-3.5 py-3 text-left transition-colors"
           >
             <span
               className={clsx(
@@ -1374,7 +1374,7 @@ export default function StoryStudio({
             type="button"
             onClick={() => setWatermarkOn((v) => !v)}
             aria-pressed={watermarkOn}
-            className="mt-2 flex w-full cursor-pointer items-center gap-3 rounded-[18px] glass-input px-3.5 py-3 text-left transition-colors"
+            className="mt-2 flex w-full cursor-pointer items-center gap-3 rounded-xl glass-input px-3.5 py-3 text-left transition-colors"
           >
             <span
               className={clsx(
@@ -1412,7 +1412,7 @@ export default function StoryStudio({
                     setWatermarkText(e.target.value.slice(0, 40))
                   }
                   placeholder="Watermark text (default: your @handle)"
-                  className="mt-2 h-11 w-full rounded-pill glass-input px-4 font-sans text-[calc(12.5px*var(--ws-fs))] outline-none placeholder:glass-ink-faint"
+                  className="mt-2 h-10 md:h-11 w-full rounded-pill glass-input px-3.5 md:px-4 font-sans text-[length:max(16px,calc(12.5px*var(--ws-fs)))] md:text-[calc(12.5px*var(--ws-fs))] outline-none placeholder:glass-ink-faint"
                 />
               </motion.div>
             )}
@@ -1427,7 +1427,7 @@ export default function StoryStudio({
           <button
             type="button"
             onClick={() => inputRef.current?.click()}
-            className="flex w-full h-12 items-center justify-center gap-2 rounded-pill glass-cta shadow-nav font-sans font-semibold text-[calc(14px*var(--ws-fs))] transition-colors cursor-pointer active:brightness-95"
+            className="flex w-full h-12 items-center justify-center gap-2 rounded-pill glass-cta font-sans font-semibold text-[calc(15px*var(--ws-fs))] transition-[background-color,box-shadow] hover:glow-cta cursor-pointer active:brightness-95"
           >
             <Images size={16} weight="bold" />
             Choose media
@@ -1437,7 +1437,7 @@ export default function StoryStudio({
             type="button"
             onClick={handleShare}
             disabled={posting || !canShare}
-            className="flex w-full h-12 items-center justify-center gap-2 rounded-pill glass-cta shadow-nav font-sans font-semibold text-[calc(14px*var(--ws-fs))] transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer active:brightness-95"
+            className="flex w-full h-12 items-center justify-center gap-2 rounded-pill glass-cta font-sans font-semibold text-[calc(15px*var(--ws-fs))] transition-[background-color,box-shadow] hover:glow-cta disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer active:brightness-95"
           >
             <PaperPlaneTilt size={16} weight="bold" />
             <span className="tabular-nums">
@@ -1453,7 +1453,7 @@ export default function StoryStudio({
           <motion.p
             key={kind === "voice" && !take ? "record" : "summary"}
             {...swap}
-            className="text-center font-sans text-[calc(11px*var(--ws-fs))] glass-ink-faint"
+            className="text-center font-sans text-[calc(12px*var(--ws-fs))] glass-ink-dim"
           >
             {kind === "voice" && !take
               ? "Record a note to continue"
@@ -1515,10 +1515,10 @@ export default function StoryStudio({
             <X size={17} weight="bold" />
           </button>
           <div className="min-w-0">
-            <span className="glass-eyebrow font-sans block leading-none">
+            <span className="font-sans text-[calc(12px*var(--ws-fs))] text-muted block leading-none">
               Story
             </span>
-            <h2 className="font-display text-[calc(15px*var(--ws-fs))] sm:text-[calc(17px*var(--ws-fs))] font-semibold tracking-tight truncate mt-1 leading-none">
+            <h2 className="font-display text-[calc(15px*var(--ws-fs))] sm:text-[calc(17px*var(--ws-fs))] font-semibold truncate mt-1 leading-none">
               {TITLES[kind]}
             </h2>
           </div>
@@ -1551,7 +1551,7 @@ export default function StoryStudio({
             // Baseline-aligned to the stage rather than stretched: the dock
             // hugs its sections and its CTA lands on the stage's bottom edge,
             // so a two-section text story doesn't leave a void down the panel.
-            className="ws-chrome text-primary shrink-0 w-full max-h-[46vh] lg:max-h-full lg:w-[336px] lg:self-end bg-surface/75 backdrop-blur-2xl backdrop-saturate-150 border border-hairline shadow-pop rounded-[28px] p-4 sm:p-5 flex flex-col gap-5 overflow-y-auto [scrollbar-width:none]"
+            className="ws-chrome text-primary shrink-0 w-full max-h-[46vh] lg:max-h-full lg:w-[336px] lg:self-end bg-surface/75 backdrop-blur-2xl backdrop-saturate-150 border border-hairline shadow-pop rounded-2xl p-4 sm:p-5 flex flex-col gap-5 overflow-y-auto [scrollbar-width:none]"
           >
             {dock}
           </motion.aside>

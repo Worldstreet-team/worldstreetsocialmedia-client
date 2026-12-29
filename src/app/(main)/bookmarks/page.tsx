@@ -11,6 +11,8 @@ import { userAtom } from "@/store/user.atom";
 import { bookmarksAtom, bookmarksLoadedAtom } from "@/store/bookmarks.atom";
 import { Bookmark } from "@/components/ui/icons";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { PhoneBackButton } from "@/components/layout/MobileHeader";
 import { useT } from "@/i18n/client";
 import { collapse } from "@/lib/motion-presets";
 
@@ -59,18 +61,16 @@ export default function BookmarksPage() {
 
 	return (
 		<div className="flex flex-col min-h-dvh pb-nav md:pb-20">
-			<header className="sticky top-0 z-sticky bg-page border-b border-hairline">
-				<div className="px-4 py-3">
-					<h1 className="font-display text-lg font-semibold text-primary">
-						{t("nav.bookmarks")}
-					</h1>
-					<div className="text-muted text-[calc(13px*var(--ws-fs))] font-sans">
-						@{user?.username}
-					</div>
-				</div>
-			</header>
+			{/* X's Bookmarks (owner 2026-12-06): ← and the title centred, on
+			    a phone in the global bar, md and up in the page's 53px bar. */}
+			<PageHeader
+				title={t("nav.bookmarks")}
+				sub={user?.username ? `@${user.username}` : undefined}
+				leading={<PhoneBackButton fallback="/" />}
+				phoneBack="/"
+			/>
 
-			<div className="flex flex-col">
+			<div className="flex flex-col pt-2 md:pt-0">
 				{!isLoaded ? (
 					<div className="flex flex-col">
 						{[...Array(5)].map((_, i) => (
@@ -90,11 +90,13 @@ export default function BookmarksPage() {
 						</AnimatePresence>
 					</div>
 				) : (
-					<div className="py-10">
+					// The extra room is the phone's (Figma, mobile first, owner
+					// 2026-12-04); md and up the empty state carries its own.
+					<div className="py-10 md:py-0">
 						<EmptyState
 							icon={Bookmark}
 							title="Save posts for later"
- caption="Tap the bookmark on any post and it lands here only you can see your bookmarks."
+							caption="Tap the bookmark on any post and it lands here only you can see your bookmarks."
 						/>
 					</div>
 				)}

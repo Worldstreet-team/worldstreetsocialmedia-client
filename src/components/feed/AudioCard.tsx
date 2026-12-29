@@ -129,7 +129,7 @@ export function AudioCard({
 	return (
 		<div
 			ref={rootRef}
-			className="pointer-events-auto relative z-10 mb-3 overflow-hidden rounded-xl border border-hairline"
+			className="pointer-events-auto relative z-10 mt-1 mb-1 overflow-hidden rounded-xl"
 		>
 			{/* eslint-disable-next-line jsx-a11y/media-has-caption */}
 			<audio ref={audioRef} src={audio.url} preload="metadata" />
@@ -144,16 +144,16 @@ export function AudioCard({
 					<span aria-hidden className="absolute inset-0 bg-page/60" />
 				</>
 			) : (
-				<span aria-hidden className="absolute inset-0 bg-sunken" />
+				<span aria-hidden className="absolute inset-0 bg-surface" />
 			)}
 
-			<div className="relative flex items-center gap-3 px-3.5 py-4">
+			<div className="relative flex items-center gap-3 px-4 py-4">
 				<motion.button
 					{...press}
 					type="button"
 					aria-label={playing ? "Pause voice note" : "Play voice note"}
 					onClick={toggle}
-					className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-pill bg-primary text-page transition-colors hover:opacity-90"
+					className="flex size-12 shrink-0 cursor-pointer items-center justify-center rounded-pill bg-primary text-page transition-colors hover:opacity-90 active:translate-y-px"
 				>
 					{/* The glyph rolls to the other state; the audio itself never
 					    waits on it. */}
@@ -199,7 +199,7 @@ export function AudioCard({
 					))}
 				</div>
 
-				<span className="shrink-0 font-sans text-[calc(12.5px*var(--ws-fs))] font-medium tabular-nums text-primary">
+				<span className="shrink-0 font-sans text-[calc(13px*var(--ws-fs))] font-medium tabular-nums text-primary">
 					{clock(shown)}
 				</span>
 			</div>

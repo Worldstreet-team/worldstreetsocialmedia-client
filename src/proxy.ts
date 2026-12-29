@@ -47,9 +47,28 @@ const isProtectedRoute = createRouteMatcher(["/(.*)"]);
 // Only `next dev` is local. A pk_test_ key is also staging's (a dev Clerk instance), and treating that as local
 // dev switched off the bridge and made the "Continue" button point at localhost:3000 (staging, 21 Dec).
 const isLocalDev = process.env.NODE_ENV === "development";
-const HUB_ORIGIN = "https://www.worldstreetgold.com";
+/**
+ * The hub lives on the bare domain. Since December 2026 www.worldstreetgold.com
+ * answers with a redirect to worldstreetgold.com, so a visitor the hub sends
+ * back here carries the bare origin as their referer. Checking only the www
+ * origin missed every one of them, the in-browser sign-in bridge never ran,
+ * and people bounced between the two sites until the hub gave up with
+ * "WorldSpace didn't pick up your sign-in" (Greg, 2026-12-15). Both origins
+ * still count as the hub: old links and cached pages use www.
+ */
+const HUB_ORIGIN = "https://worldstreetgold.com";
+const HUB_ORIGINS = new Set([HUB_ORIGIN, "https://www.worldstreetgold.com"]);
 const HUB_LOGIN_URL = `${HUB_ORIGIN}/login`;
-const HUB_REGISTER_URL = "https://www.worldstreetgold.com/register";
+const HUB_REGISTER_URL = `${HUB_ORIGIN}/register`;
+
+/** The origin of a referer or redirect URL, or "" when it does not parse. */
+function originOf(value: string, base?: string): string {
+	try {
+		return new URL(value, base).origin;
+	} catch {
+		return "";
+	}
+}
 
 /**
  * The address the visitor actually typed, for every redirect and link this
@@ -157,7 +176,7 @@ var r=a.reduceMotion;if(r==="on"||((r==null||r==="auto")&&window.matchMedia&&mat
 <style>
 :root{--page:#000000;--ink:#FFFFFF;--muted:rgba(255,255,255,.62);--subtle:rgba(255,255,255,.42);--line:rgba(255,255,255,.16);--wash:rgba(255,255,255,.05);--brand:#22B8D6;--brand-ink:#0C0A09;--focus:#EAB308;--doodle:.2;color-scheme:dark}
 html[data-mode="light"]{--page:#FFFFFF;--ink:#0C0A09;--muted:#6F6862;--subtle:#7A736D;--line:#E2DFDD;--wash:rgba(0,0,0,.04);--focus:#CA8A04;--doodle:.14;color-scheme:light}
-html{background:var(--page);color:var(--ink);font:15px/1.6 "Instrument Sans","Public Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+html{background:var(--page);color:var(--ink);font:15px/1.6 "Manrope",-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 [hidden]{display:none!important}
 body{margin:0;min-height:100dvh;display:grid;place-items:center;padding:32px 20px;box-sizing:border-box}
 body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--brand);opacity:var(--doodle);--clear:radial-gradient(ellipse 320px 300px at 50% 50%,transparent 60%,#000 100%);--art:url("/images/backgrounds/worldspace-doodle-mask.webp");-webkit-mask-image:var(--clear),var(--art);-webkit-mask-size:100% 100%,cover;-webkit-mask-position:center;-webkit-mask-repeat:no-repeat;-webkit-mask-composite:source-in;mask-image:var(--clear),var(--art);mask-size:100% 100%,cover;mask-position:center;mask-repeat:no-repeat;mask-composite:intersect}
@@ -360,7 +379,7 @@ const withClerk = clerkMiddleware(async (auth, req) => {
 		// is a fresh handshake; if the hub's session is real it succeeds, and
 		// if it is dead the hub finally shows its form instead of bouncing.
 		const referer = req.headers.get("referer") ?? "";
-		const fromHub = referer.startsWith(`${HUB_ORIGIN}/`);
+		const fromHub = HUB_ORIGINS.has(originOf(referer));
 		if (
 			!userId &&
 			!isSpeculative(req) &&
@@ -729,7 +748,7 @@ function isSignInTrip(location: string): boolean {
 		const url = new URL(location, PUBLIC_ORIGIN);
 		return (
 			url.host === CLERK_FAPI_HOST ||
-			(url.origin === HUB_ORIGIN &&
+			(HUB_ORIGINS.has(url.origin) &&
 				(url.pathname === "/login" || url.pathname === "/register"))
 		);
 	} catch {

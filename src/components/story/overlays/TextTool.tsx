@@ -179,7 +179,7 @@ export default function TextTool({
               onClick={() => setTab(t.id)}
               aria-pressed={tab === t.id}
               className={clsx(
-                "relative h-7 px-3 rounded-pill font-sans text-[calc(11px*var(--ws-fs))] font-semibold uppercase tracking-[0.08em] transition-colors cursor-pointer",
+                "relative h-8 px-3.5 rounded-pill font-sans text-[calc(13px*var(--ws-fs))] font-medium transition-colors cursor-pointer",
                 tab === t.id ? "text-[#0c0a09]" : "glass-ink-dim",
               )}
             >
@@ -241,7 +241,7 @@ export default function TextTool({
                   </span>
                   <span
                     className={clsx(
-                      "relative font-sans text-[calc(9px*var(--ws-fs))] font-semibold uppercase tracking-[0.08em] transition-colors",
+                      "relative font-sans text-[calc(11px*var(--ws-fs))] font-medium transition-colors",
                       active ? "text-[#0c0a09]/60" : "text-[#fafaf9]/40",
                     )}
                   >
@@ -288,7 +288,7 @@ export default function TextTool({
                   </span>
                   <span
                     className={clsx(
-                      "relative font-sans text-[calc(9px*var(--ws-fs))] font-semibold uppercase tracking-[0.08em] transition-colors",
+                      "relative font-sans text-[calc(11px*var(--ws-fs))] font-medium transition-colors",
                       active ? "text-[#0c0a09]/60" : "text-[#fafaf9]/40",
                     )}
                   >

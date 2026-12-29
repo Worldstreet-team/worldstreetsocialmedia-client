@@ -2,7 +2,7 @@
 
 import { usePostLayerOpen } from "@/components/feed/PostLayer";
 
-import { mainScroller, mainScrollTop } from "@/lib/utils";
+import { mainScroller } from "@/lib/utils";
 
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -18,7 +18,7 @@ import {
   Plus,
   CaretRight,
 } from "@phosphor-icons/react";
-import { HaloChip, HaloChips, HaloRow, haloGlass, haloPanel } from "@/components/ui/Halo";
+import { HaloChip, HaloChips, HaloRow, haloPanel } from "@/components/ui/Halo";
 import { VividOrb } from "@/components/vivid/VividOrb";
 import {
   GoLiveSheet,
@@ -35,8 +35,15 @@ import {
   storyStudioSignalAtom,
 } from "@/store/ui.atom";
 import { useT } from "@/i18n/client";
-import { press } from "@/lib/motion-presets";
+import { DUR, EASE, press, snappySpring } from "@/lib/motion-presets";
 import clsx from "clsx";
+import { navCollapsedAtom } from "@/components/MobileBottomNav";
+import {
+  fabShownAtom,
+  navShownAtom,
+  phoneDock,
+  roomPillShownAtom,
+} from "@/lib/phone-dock";
 
 /**
  * The create FAB — one floating entry point for everything you can make:
@@ -77,6 +84,13 @@ export function CreateFab() {
   const setComposeOpen = useSetAtom(composeOpenAtom);
   const setStorySignal = useSetAtom(storyStudioSignalAtom);
   const drafts = useAtomValue(draftsAtom);
+  // X's corner (owner 2026-12-05): on a phone the plus rides above the full
+  // tab bar (64px bar + a 12px gap) and drops level with the bar's folded
+  // circle when you scroll down.
+  const navCollapsed = useAtomValue(navCollapsedAtom);
+  const navShown = useAtomValue(navShownAtom);
+  const roomPill = useAtomValue(roomPillShownAtom);
+  const setFabShown = useSetAtom(fabShownAtom);
 
   // Routes that bring their own full-screen chrome — no floating create.
   // Reading a post, the button steps aside with the bottom bar.
@@ -98,26 +112,67 @@ export function CreateFab() {
     pathname.startsWith("/sign-up") ||
     pathname.startsWith("/onboarding");
 
+  // When the plus shows (owner 2026-12-03, prototype port, round 3: "bottom
+  // right shows only the Vivid button; the gold + appears once the feed
+  // composer has scrolled out of view"). The sidebar's Post button is gone,
+  // so the plus is the way to post from anywhere else:
+  // - a phone: always (it is THE create entry point there);
+  // - a page with the feed composer in its column (Home, a community): only
+  //   while that composer is out of view, watched with an
+  //   IntersectionObserver against #ws-main-scroll;
+  // - any other page: always.
+  // The composer mounts after the feed's first read, and a tab switch can
+  // remount it, so a MutationObserver re-finds it; the ComposeSheet's own
+  // composer is portalled outside the scroller and never counts.
   useEffect(() => {
-    const update = () => {
-      const past = mainScrollTop() > 500;
-      // Below md the FAB is THE create entry point (the bottom-nav duplicate
-      // FAB is gone and the header's Go Live pill is sm+ only), so it is
-      // always on; desktop keeps the scroll-reveal behavior.
-      const mobile = window.matchMedia("(max-width: 767px)").matches;
-      const show = past || mobile;
+    const mq = window.matchMedia("(max-width: 767px)");
+    let composerOut = true;
+    let watched: Element | null = null;
+    let io: IntersectionObserver | null = null;
+
+    const apply = () => {
+      const show = mq.matches || !watched || composerOut;
       setVisible(show);
       if (!show) setOpen(false);
     };
-    update();
-    // The app scrolls #ws-main-scroll, not the window: listening on the
-    // window meant the desktop FAB never saw a scroll and never appeared.
+
     const scroller = mainScroller();
-    scroller.addEventListener("scroll", update, { passive: true });
-    window.addEventListener("resize", update);
+    const root = scroller instanceof Window ? null : scroller;
+
+    const find = () => {
+      const el = root
+        ? root.querySelector("#post-composer-input")
+        : null;
+      if (el === watched) return;
+      io?.disconnect();
+      io = null;
+      watched = el;
+      composerOut = true;
+      if (el) {
+        io = new IntersectionObserver(
+          (entries) => {
+            const entry = entries[entries.length - 1];
+            composerOut = !entry.isIntersecting;
+            apply();
+          },
+          { root, threshold: 0 },
+        );
+        io.observe(el);
+        // Wait for the observer's first answer before showing anything,
+        // so the plus never flashes on at the top of Home.
+        composerOut = false;
+      }
+      apply();
+    };
+
+    find();
+    const mo = root ? new MutationObserver(find) : null;
+    if (root && mo) mo.observe(root, { childList: true, subtree: true });
+    mq.addEventListener("change", apply);
     return () => {
-      scroller.removeEventListener("scroll", update);
-      window.removeEventListener("resize", update);
+      mo?.disconnect();
+      io?.disconnect();
+      mq.removeEventListener("change", apply);
     };
   }, [pathname]);
 
@@ -133,6 +188,21 @@ export function CreateFab() {
     mq.addEventListener("change", sync);
     return () => mq.removeEventListener("change", sync);
   }, []);
+  // The phone bottom stack (lib/phone-dock, owner 2026-12-05): the + rides
+  // above the open bar, level with the minimised voice room's pill when one
+  // is showing (the pill leaves it a lane, so nothing overlaps), and drops
+  // level with the folded circle.
+  const fabOnPhone = phone && !immersive && visible;
+  useEffect(() => {
+    setFabShown(fabOnPhone);
+    return () => setFabShown(false);
+  }, [fabOnPhone, setFabShown]);
+  const dock = phoneDock({
+    navShown,
+    folded: navCollapsed,
+    fab: fabOnPhone,
+    room: roomPill,
+  });
   const closeFan = useCallback(() => setOpen(false), []);
   useOverlayDismiss(open, closeFan);
 
@@ -194,34 +264,27 @@ export function CreateFab() {
         )}
       </AnimatePresence>
 
-      <AnimatePresence>
-        {visible && !immersive && (
+      {/* The corner stack: Vivid always (outside the immersive routes and
+          Vivid itself), the gold plus only while `visible`. The stack is
+          bottom-anchored, so the plus appearing above Vivid on a desktop
+          never moves Vivid. */}
+      {!immersive && (
       <motion.div
-        key="create-fab"
-        initial={reduced ? { opacity: 0 } : { opacity: 0, y: 16, scale: 0.9 }}
-        animate={
-          reduced
-            ? { opacity: 1 }
-            : {
-                opacity: 1,
-                y: 0,
-                scale: 1,
-                transition: { type: "spring", stiffness: 520, damping: 32 },
-              }
-        }
-        exit={{
-          opacity: 0,
-          y: reduced ? 0 : 8,
-          scale: reduced ? 1 : 0.95,
-          transition: { duration: 0.12, ease: [0.2, 0, 0, 1] },
-        }}
-        // bottom-nav = the sanctioned clearance token over the mobile tab bar
-        // (64px bar + safe area + 16px), replacing the hardcoded bottom-24 guess.
+        initial={false}
+        animate={{ y: phone ? -dock.fabLift : 0 }}
+        transition={reduced ? { duration: 0 } : snappySpring}
+        // On a phone the plus sits 12px off the bottom edge above the safe
+        // area, lifted over the full tab bar and level with its folded
+        // circle (X's compose button, owner 2026-12-05).
         // The fan rides at z-modal while open so it clears the shared scrim
         // (also z-modal, but earlier in the DOM); closed, it drops back to
         // z-dropdown so real modals stack over it.
+        // Menus treat the + as an obstacle on a phone (lib/dropdown-place).
+        data-ws-dock={phone ? "" : undefined}
+        // And on a desktop, as a floating piece (lib/dropdown-place).
+        data-ws-float={phone ? undefined : ""}
         className={clsx(
-          "fixed bottom-nav right-4 md:bottom-6 md:right-6 flex flex-col items-end gap-3",
+          "fixed bottom-[calc(var(--ws-safe-bottom)+12px)] right-4 md:bottom-6 md:right-6 flex flex-col items-end gap-3",
           open ? "z-modal" : "z-dropdown",
         )}
       >
@@ -255,7 +318,7 @@ export function CreateFab() {
               className={clsx(haloPanel, "flex w-[min(358px,calc(100vw-32px))] flex-col gap-4")}
             >
               <div className="px-1">
-                <h2 className="font-display text-[calc(18px*var(--ws-fs))] font-semibold leading-tight text-primary">
+                <h2 className="font-display text-[calc(17px*var(--ws-fs))] font-semibold leading-tight text-primary md:text-[calc(18px*var(--ws-fs))]">
                   {t("fab.create")}
                 </h2>
                 <p className="mt-0.5 font-sans text-[calc(13px*var(--ws-fs))] text-muted">
@@ -288,13 +351,30 @@ export function CreateFab() {
           )}
         </AnimatePresence>
 
+        <AnimatePresence initial={false}>
+        {visible && (
         <motion.button
+          key="create-plus"
+          // Scale and fade on the DS curve (owner 2026-12-03, prototype
+          // port, round 3); reduced motion lands it instantly.
+          initial={{ opacity: 0, scale: reduced ? 1 : 0.6 }}
+          animate={{
+            opacity: 1,
+            scale: 1,
+            transition: reduced ? { duration: 0 } : { duration: DUR.base, ease: EASE },
+          }}
+          exit={{
+            opacity: 0,
+            scale: reduced ? 1 : 0.6,
+            transition: reduced ? { duration: 0 } : { duration: DUR.fast, ease: EASE },
+          }}
+          style={{ transformOrigin: "50% 50%" }}
           type="button"
           onClick={() => setOpen((v) => !v)}
           aria-expanded={open}
           aria-label={open ? t("fab.close") : t("fab.create")}
           {...press}
-          className="flex h-14 w-14 items-center justify-center rounded-pill bg-brand text-brand-on shadow-nav hover:bg-brand-active transition-colors cursor-pointer"
+          className="flex h-14 w-14 items-center justify-center rounded-pill bg-brand text-brand-on shadow-nav hover:bg-brand-active hover:glow-cta transition-[background-color,box-shadow] cursor-pointer"
         >
           <motion.span
             animate={{ rotate: open ? 45 : 0 }}
@@ -308,6 +388,8 @@ export function CreateFab() {
             <Plus size={26} weight="bold" />
           </motion.span>
         </motion.button>
+        )}
+        </AnimatePresence>
         {/* Vivid's orb turns just below the plus, never inside it, on a
             frosted chip that follows the theme: dark glass on dark, light
             glass on light (owner 2026-10-16). */}
@@ -317,14 +399,15 @@ export function CreateFab() {
             onClick={() => router.push("/vivid")}
             aria-label={t("fab.vivid")}
             title={t("fab.vivid")}
-            className="mr-1 flex h-12 w-12 cursor-pointer items-center justify-center rounded-pill glass-frost shadow-nav ring-1 ring-primary/[0.06] backdrop-blur-xl"
+            // Desktop only (owner 2026-12-05): on a phone Vivid is a tab in
+            // the bottom bar, so the corner holds just the plus, like X.
+            className="mr-1 hidden h-12 w-12 md:flex cursor-pointer items-center justify-center rounded-pill glass-frost shadow-nav ring-1 ring-primary/[0.06] backdrop-blur-xl md:order-none"
           >
             <VividOrb size={30} speed={0.7} />
           </button>
         )}
       </motion.div>
-        )}
-      </AnimatePresence>
+      )}
 
       {/* The phone drawer: a sheet from the bottom, one row per thing you
           can make with a line on what it is, Go Live included, Drafts last. */}
@@ -343,14 +426,12 @@ export function CreateFab() {
             onDragEnd={(_, info) => {
               if (info.offset.y > 80 || info.velocity.y > 500) closeFan();
             }}
-            className={clsx(
-              haloGlass,
-              "fixed inset-x-0 bottom-0 z-modal rounded-t-[28px] px-4 pt-2.5 pb-[calc(20px+var(--ws-safe-bottom))]",
-            )}
+            // The DS sheet: the surface step, 20px top corners, the xl shadow.
+            className="fixed inset-x-0 bottom-0 z-modal rounded-t-[20px] border-t border-hairline bg-surface px-4 pt-2.5 pb-[calc(20px+var(--ws-safe-bottom))] shadow-sheet"
           >
             <div className="mx-auto mb-3 h-1.5 w-10 rounded-pill bg-primary/20" />
             <div className="mb-2 flex items-center justify-between px-1">
-              <h2 className="font-display text-[calc(20px*var(--ws-fs))] font-medium text-primary">
+              <h2 className="font-display text-[calc(17px*var(--ws-fs))] font-bold text-primary md:text-[calc(20px*var(--ws-fs))] md:font-semibold">
                 {t("fab.create")}
               </h2>
               <button
@@ -369,11 +450,11 @@ export function CreateFab() {
                   type="button"
                   role="menuitem"
                   onClick={() => run(action.onClick)}
-                  className="flex cursor-pointer items-center gap-3.5 rounded-[18px] px-2 py-2.5 text-left transition-colors active:bg-primary/[0.06]"
+                  className="flex cursor-pointer items-center gap-3.5 rounded-xl px-2 py-2.5 text-left transition-colors active:bg-primary/10"
                 >
                   <span
                     className={clsx(
-                      "flex h-11 w-11 shrink-0 items-center justify-center rounded-pill bg-primary/[0.07]",
+                      "flex h-11 w-11 shrink-0 items-center justify-center rounded-pill bg-primary/5",
                       action.tone === "brand" ? "text-brand" : action.tone === "danger" ? "text-danger" : "text-primary",
                     )}
                   >
@@ -389,7 +470,7 @@ export function CreateFab() {
               <button
                 type="button"
                 onClick={() => run(() => setDraftsOpen(true))}
-                className="mt-2 flex cursor-pointer items-center gap-2.5 rounded-[16px] bg-primary/[0.05] px-3.5 py-3 text-left"
+                className="mt-2 flex cursor-pointer items-center gap-2.5 rounded-xl bg-primary/5 px-3.5 py-3 text-left"
               >
                 <NotePencil size={16} weight="fill" className="text-gold" />
                 <span className="font-sans text-[calc(14px*var(--ws-fs))] font-semibold text-primary">{t("fab.drafts")}</span>

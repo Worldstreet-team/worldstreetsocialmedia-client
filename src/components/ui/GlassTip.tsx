@@ -24,7 +24,7 @@ export function GlassTip({
 			<span
 				role="tooltip"
 				className={clsx(
-					"pointer-events-none absolute left-1/2 z-dropdown -translate-x-1/2 whitespace-nowrap rounded-pill bg-surface/85 px-2.5 py-1 font-sans text-[calc(12px*var(--ws-fs))] font-semibold text-primary opacity-0 shadow-pop backdrop-blur-xl transition-opacity duration-150",
+					"pointer-events-none absolute left-1/2 z-dropdown -translate-x-1/2 whitespace-nowrap rounded-pill bg-raised/90 px-3 py-1.5 font-sans text-[calc(12px*var(--ws-fs))] font-medium text-primary opacity-0 shadow-pop ring-1 ring-inset ring-hairline backdrop-blur-xl transition-opacity duration-150",
 					"group-hover/tip:opacity-100 group-hover/tip:delay-[400ms] group-focus-within/tip:opacity-100",
 					side === "bottom" ? "top-full mt-2" : "bottom-full mb-2",
 				)}

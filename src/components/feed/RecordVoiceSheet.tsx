@@ -245,7 +245,7 @@ export function RecordVoiceSheet({
 							{/* live meter while recording; in review the REAL card
 							    takes this spot */}
 							{phase !== "review" && (
-								<div className="flex h-16 w-full items-center justify-center gap-[3px] rounded-xl bg-sunken px-4">
+								<div className="flex h-16 w-full items-center justify-center gap-[3px] rounded-2xl bg-primary/5 px-4">
 									{phase === "denied" ? (
 										<p className="font-sans text-[calc(13px*var(--ws-fs))] text-muted">
 											Microphone access was refused — allow it in the
@@ -271,7 +271,7 @@ export function RecordVoiceSheet({
 							<div className="flex items-baseline gap-2 font-sans tabular-nums">
 								<span
 									className={clsx(
-										"text-[calc(26px*var(--ws-fs))] font-semibold",
+										"text-[calc(28px*var(--ws-fs))] font-medium",
 										nearCap ? "text-danger" : "text-primary",
 									)}
 								>
@@ -320,10 +320,10 @@ export function RecordVoiceSheet({
 												type="button"
 												onClick={() => setBlurBg(true)}
 												className={clsx(
-													"relative cursor-pointer rounded-pill px-3.5 py-1.5 font-sans text-[calc(12px*var(--ws-fs))] font-semibold transition-colors",
+													"relative h-8 cursor-pointer rounded-pill px-3.5 font-sans text-[calc(13px*var(--ws-fs))] font-medium transition-colors",
 													blurBg
 														? "text-brand-on"
-														: "bg-raised text-muted hover:bg-chip",
+														: "bg-primary/5 text-muted hover:bg-primary/10 hover:text-primary",
 												)}
 											>
 												{blurBg && (
@@ -340,10 +340,10 @@ export function RecordVoiceSheet({
 												type="button"
 												onClick={() => setBlurBg(false)}
 												className={clsx(
-													"relative cursor-pointer rounded-pill px-3.5 py-1.5 font-sans text-[calc(12px*var(--ws-fs))] font-semibold transition-colors",
+													"relative h-8 cursor-pointer rounded-pill px-3.5 font-sans text-[calc(13px*var(--ws-fs))] font-medium transition-colors",
 													!blurBg
 														? "text-brand-on"
-														: "bg-raised text-muted hover:bg-chip",
+														: "bg-primary/5 text-muted hover:bg-primary/10 hover:text-primary",
 												)}
 											>
 												{!blurBg && (
@@ -367,7 +367,7 @@ export function RecordVoiceSheet({
 											{...press}
 											type="button"
 											onClick={use}
-											className="h-12 cursor-pointer rounded-pill bg-brand px-7 font-sans text-[calc(14px*var(--ws-fs))] font-semibold text-brand-on transition-colors hover:opacity-90"
+											className="h-12 cursor-pointer rounded-pill bg-brand px-7 font-sans text-[calc(15px*var(--ws-fs))] font-semibold text-brand-on transition-[background-color,box-shadow] hover:glow-cta"
 										>
 											Use voice note
 										</motion.button>
@@ -384,7 +384,7 @@ export function RecordVoiceSheet({
 												elapsedRef.current = 0;
 												setPhase("idle");
 											}}
-											className="flex h-12 w-12 cursor-pointer items-center justify-center rounded-pill bg-raised text-muted transition-colors hover:bg-chip hover:text-primary"
+											className="flex h-12 w-12 cursor-pointer items-center justify-center rounded-pill bg-primary/5 text-muted ring-1 ring-inset ring-hairline transition-colors hover:bg-primary/10 hover:text-primary"
 										>
 											<ArrowCounterClockwise size={18} />
 										</button>
@@ -397,7 +397,7 @@ export function RecordVoiceSheet({
 											{...press}
 											type="button"
 											onClick={start}
-											className="flex h-14 cursor-pointer items-center gap-2.5 rounded-pill bg-danger px-7 font-sans text-[calc(14.5px*var(--ws-fs))] font-semibold text-white transition-colors hover:opacity-90"
+											className="flex h-14 cursor-pointer items-center gap-2.5 rounded-pill bg-danger px-7 font-sans text-[calc(15px*var(--ws-fs))] font-semibold text-white transition-colors hover:opacity-90"
 										>
 											<Microphone size={20} weight="fill" />
 											{phase === "denied" ? "Try again" : "Record"}
@@ -410,7 +410,7 @@ export function RecordVoiceSheet({
 													phase === "recording" ? "Pause recording" : "Resume"
 												}
 												onClick={pauseResume}
-												className="flex h-14 w-14 cursor-pointer items-center justify-center rounded-pill bg-raised text-primary transition-colors hover:bg-chip"
+												className="flex h-14 w-14 cursor-pointer items-center justify-center rounded-pill bg-primary/5 text-primary ring-1 ring-inset ring-hairline transition-colors hover:bg-primary/10"
 											>
 												{/* The person's own toggle: the glyph rolls
 												    instead of blinking to the other state. */}
@@ -435,7 +435,7 @@ export function RecordVoiceSheet({
 												type="button"
 												aria-label="Finish recording"
 												onClick={() => recRef.current?.stop()}
-												className="flex h-14 cursor-pointer items-center gap-2.5 rounded-pill bg-danger px-7 font-sans text-[calc(14.5px*var(--ws-fs))] font-semibold text-white transition-colors hover:opacity-90"
+												className="flex h-14 cursor-pointer items-center gap-2.5 rounded-pill bg-danger px-7 font-sans text-[calc(15px*var(--ws-fs))] font-semibold text-white transition-colors hover:opacity-90"
 											>
 												<Stop size={18} weight="fill" />
 												Finish

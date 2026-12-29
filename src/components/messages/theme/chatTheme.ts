@@ -214,7 +214,8 @@ export const THEIRS_PRESETS: { id: string; label: string; color: string }[] = [
  */
 export const SHAPES: Record<BubbleShape, { label: string; r: number; rin: number }> = {
 	// 22 with a 6 run corner (bubble catalogue, owner 2026-10-09; was 22/8).
-	rounded: { label: "Rounded", r: 22, rin: 6 },
+	// 20 with a 6 run corner (WorldStreet DS / Figma Message Bubble, 2026-12-02).
+	rounded: { label: "Rounded", r: 20, rin: 6 },
 	soft: { label: "Soft", r: 16, rin: 6 },
 	square: { label: "Square", r: 10, rin: 4 },
 };

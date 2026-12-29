@@ -1,5 +1,6 @@
 "use client";
 
+import { pickSide } from "@/lib/dropdown-place";
 import { platformName } from "@/lib/platform";
 import clsx from "clsx";
 import {
@@ -164,11 +165,11 @@ const KIND: Record<string, { glyph: any; key: string }> = {
  *  "Messages" title uses, so every block on the column reads as a header
  *  rather than a label (owner 2026-09-19). */
 const sectionTitle =
-	"mb-3 px-4 font-display text-[calc(20px*var(--ws-fs))] font-semibold leading-6 tracking-[-0.01em] text-primary";
+	"mb-3 px-4 font-display text-[calc(15px*var(--ws-fs))] font-semibold leading-6 tracking-[-0.01em] text-primary md:text-[calc(20px*var(--ws-fs))]";
 /** The same title without the row's own padding, for a header that shares
  *  its line with a control. */
 const sectionTitleBare =
-	"font-display text-[calc(20px*var(--ws-fs))] font-semibold leading-6 tracking-[-0.01em] text-primary";
+	"font-display text-[calc(15px*var(--ws-fs))] font-semibold leading-6 tracking-[-0.01em] text-primary md:text-[calc(20px*var(--ws-fs))]";
 
 /** A store that never changes; see `clientMount` in the list. */
 const subscribeNever = () => () => {};
@@ -187,7 +188,7 @@ function BackChip({ onBack }: { onBack: () => void }) {
 			type="button"
 			onClick={onBack}
 			aria-label="Back to all chats"
-			className="-ml-1.5 flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-pill text-muted transition-colors hover:bg-primary/5 hover:text-primary"
+			className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-pill bg-primary/5 text-primary ring-1 ring-inset ring-hairline transition-colors hover:bg-primary/10"
 		>
 			<RiArrowLeftSLine size={22} />
 		</button>
@@ -351,7 +352,7 @@ export function ConversationList({
 		// The stand-in is the real thing with its data missing (owner
 		// 2026-09-20: the old one did not match the layout). Same block, same
 		// heading, the faces rail, the thumb, and rows at the row's own
-		// geometry: 48px avatar, gap-3, px-3 py-2. Anything known is drawn
+		// geometry: 44px avatar, gap-3, px-2 py-3. Anything known is drawn
 		// for real; only what the network owes is grey.
 		return (
 			<div className="flex flex-col px-2">
@@ -379,20 +380,20 @@ export function ConversationList({
 					{[0, 1, 2, 3, 4, 5, 6].map((i) => (
 						<div
 							key={i}
-							className="flex w-full items-center gap-3 rounded-xl px-3 py-2"
+							className="flex w-full items-center gap-3 rounded-xl px-3 py-2 md:px-2 md:py-3"
 						>
-							<span className="skeleton h-12 w-12 shrink-0 rounded-pill" />
+							<span className="skeleton h-12 w-12 shrink-0 rounded-pill md:h-11 md:w-11" />
 							<span className="flex min-w-0 flex-1 flex-col gap-1.5">
 								<span
 									className="skeleton h-[15px] rounded-[4px]"
 									style={{ width: `${[46, 62, 38, 54, 44, 58, 40][i]}%` }}
 								/>
 								<span
-									className="skeleton h-[13px] rounded-[4px]"
+									className="skeleton h-[13px] rounded-[4px] md:h-[14px]"
 									style={{ width: `${[70, 52, 64, 44, 74, 48, 60][i]}%` }}
 								/>
 							</span>
-							<span className="skeleton h-[11px] w-7 shrink-0 rounded-[4px]" />
+							<span className="skeleton h-[11px] w-7 shrink-0 rounded-[4px] md:h-[12.5px]" />
 						</div>
 					))}
 				</div>
@@ -504,10 +505,10 @@ export function ConversationList({
 									</span>
 									<span
 										aria-hidden
-										className="ws-cue-online absolute bottom-0 right-0 h-2 w-2 rounded-pill bg-success ring-2 ring-sunken"
+										className="ws-cue-online absolute bottom-0 right-0 h-3 w-3 rounded-pill bg-success ring-2 ring-page"
 									/>
 								</span>
-								<span className="w-full truncate font-sans text-[calc(11px*var(--ws-fs))] font-medium text-muted">
+								<span className="w-full truncate font-sans text-[calc(11px*var(--ws-fs))] font-medium text-muted md:text-[calc(12px*var(--ws-fs))] md:font-normal md:text-primary/80">
 									{first}
 								</span>
 							</motion.button>
@@ -588,12 +589,18 @@ export function ConversationList({
 							// runs the whole row, inset from the block's edges but
 							// never short of the text (owner 2026-09-20).
 							// Softer, roomier rows (owner 2026-10-16, "more modern").
-							"group relative flex w-full cursor-pointer items-center gap-3.5 rounded-[18px] px-3 py-2.5 text-left transition-colors",
-							active ? "bg-primary/[0.09]" : "hover:bg-primary/[0.05]",
+							// WorldStreet DS (2026-12-02): a 16px chip, the selected
+							// wash and a resting hover one step under it.
+							// Prototype `.crow` spacing (owner 2026-12-03, round 3): 12px
+							// 16px from the column edge (the list's px-2 plus this px-2),
+							// a 44px face, 12px gap. md and up; phones keep the Figma
+							// row (mobile first, owner 2026-12-04).
+							"group relative flex w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors md:px-2 md:py-3",
+							active ? "bg-primary/10" : "hover:bg-primary/5",
 						)}
 					>
 						<span className="relative shrink-0">
-							<span className="relative flex h-[52px] w-[52px] items-center justify-center overflow-hidden rounded-pill bg-raised">
+							<span className="relative flex h-12 w-12 items-center justify-center overflow-hidden rounded-pill bg-raised md:h-11 md:w-11">
 								{isGroup && !identity.avatar ? (
 									<Users className="h-6 w-6 text-muted" />
 								) : (
@@ -609,7 +616,7 @@ export function ConversationList({
 										key="online"
 										{...pop}
 										aria-label="Online"
-										className="absolute bottom-0 right-0 h-2 w-2 rounded-pill bg-success ring-2 ring-sunken ws-cue-online"
+										className="absolute bottom-0 right-0 h-3 w-3 rounded-pill bg-success ring-2 ring-page ws-cue-online"
 									/>
 								)}
 							</AnimatePresence>
@@ -621,8 +628,8 @@ export function ConversationList({
 									className={clsx(
 										"truncate font-sans text-[calc(15px*var(--ws-fs))]",
 										unread
-											? "font-semibold text-primary"
-											: "font-medium text-primary",
+											? "font-semibold text-primary md:font-bold"
+											: "font-medium text-primary md:font-semibold",
 									)}
 								>
 									{identity.title}
@@ -667,7 +674,7 @@ export function ConversationList({
 
 							<span
 								className={clsx(
-									"mt-0.5 flex items-center gap-1 font-sans text-[calc(13px*var(--ws-fs))]",
+									"mt-0.5 flex items-center gap-1 font-sans text-[calc(14px*var(--ws-fs))] md:mt-0",
 									unread ? "font-medium text-primary" : "text-muted",
 								)}
 							>
@@ -722,30 +729,34 @@ export function ConversationList({
 												t("messages.noMessages")}
 								</PreviewRoll>
 								)}
-								{/* The time rides the preview line ("Heyy · 3d"),
-								    which frees the top line for the name alone. */}
-								{rowTime(conv) && (
-									<span className="shrink-0 tabular-nums text-subtle">
-										{"\u00b7 "}
-										{formatTimeAgo(rowTime(conv) as string)}
-									</span>
-								)}
 							</span>
 						</span>
-						{/* The house numeric badge on the trailing edge — how many
-						    is part of the signal, not just that. */}
-						<AnimatePresence initial={false}>
-							{unread && (
-								<motion.span
-									key="unread"
-									{...pop}
-									className="ml-2 flex shrink-0 items-center gap-1.5"
+						{/* Figma Conversation Row (2026-12-02): the time at the top of
+						    the trailing edge, brand while unread, the unread dot under it. */}
+						<span className="ml-1 flex shrink-0 flex-col items-end gap-1 self-stretch md:gap-[5px] justify-center">
+							{rowTime(conv) && (
+								<span
+									className={clsx(
+										"font-sans text-[calc(12px*var(--ws-fs))] tabular-nums md:text-[calc(12.5px*var(--ws-fs))]",
+										unread ? "font-medium text-gold" : "text-muted",
+									)}
 								>
-									{/* One signal (owner pick): a dot, the row already bolds. */}
-									<span aria-label={`${conv.unreadCount} unread`} className="h-2 w-2 rounded-pill bg-brand" />
-								</motion.span>
+									{formatTimeAgo(rowTime(conv) as string)}
+								</span>
 							)}
-						</AnimatePresence>
+							<AnimatePresence initial={false}>
+								{unread && (
+									// One signal (owner pick 2026-10-16): a gold dot, the
+									// row already bolds and the time turns gold.
+									<motion.span
+										key="unread"
+										{...pop}
+										aria-label={`${conv.unreadCount} unread`}
+										className="h-2.5 w-2.5 rounded-pill bg-brand"
+									/>
+								)}
+							</AnimatePresence>
+						</span>
 					</button>
 					</SwipeRow>
 					</CascadeRow>
@@ -1158,11 +1169,17 @@ function ChatRowMenu({
 	const rows =
 		1 + (identity?.kind !== "group" && username ? 1 : 0) + (onArchive ? 1 : 0) + (onDelete ? 1 : 0);
 	const need = rows * 44 + 20;
-	const below = rect ? window.innerHeight - rect.bottom : 0;
-	const flip = rect ? below < need + 12 : false;
+	// Under the held row unless the menu does not fit there and there is
+	// more room above (owner 2026-12-05, lib/dropdown-place).
+	// The held row is a snapshot, so a scroll closes the menu rather than
+	// following it (see the effect above); only the floating bars it would
+	// cross count against the room.
+	const flip = rect
+		? pickSide(rect, need, 8, "below", { span: { left: rect.left, right: rect.left + MENU_W } }) === "above"
+		: false;
 	const menuMotion = menuStagger(flip ? "bottom-left" : "top-left");
 	const item =
-		"flex min-h-[44px] w-full cursor-pointer items-center gap-3 rounded-xl px-3 text-left font-sans text-[calc(14px*var(--ws-fs))] font-medium transition-colors";
+		"flex min-h-[44px] w-full cursor-pointer items-center gap-3 rounded-[10px] px-3 text-left font-sans text-[calc(14px*var(--ws-fs))] font-medium transition-colors";
 
 	return createPortal(
 		<AnimatePresence>
@@ -1185,7 +1202,7 @@ function ChatRowMenu({
 					    step so it stands clear of the dimmed list. */}
 					<div
 						aria-hidden
-						className="pointer-events-none fixed overflow-hidden rounded-xl bg-raised shadow-nav [&>*]:!bg-transparent"
+						className="pointer-events-none fixed overflow-hidden rounded-xl bg-raised shadow-pop [&>*]:!bg-transparent"
 						style={{ left: rect.left, top: rect.top, width: rect.width, height: rect.height }}
 						// biome-ignore lint/security/noDangerouslySetInnerHtml: a snapshot of our own rendered row
 						dangerouslySetInnerHTML={{ __html: menu.html }}
@@ -1197,13 +1214,14 @@ function ChatRowMenu({
 						style={{
 							...menuMotion.style,
 							position: "fixed",
-							left: Math.min(rect.left, window.innerWidth - MENU_W - 12),
+							left: Math.max(12, Math.min(rect.left, window.innerWidth - MENU_W - 12)),
 							width: MENU_W,
 							...(flip
 								? { bottom: window.innerHeight - rect.top + 8 }
 								: { top: rect.bottom + 8 }),
 						}}
-						className="rounded-2xl p-1.5 shadow-nav glass-frost backdrop-blur-2xl"
+						// DS menu: the surface, 16px corners, the pop shadow.
+						className="rounded-xl bg-surface p-1.5 shadow-pop"
 					>
 						<motion.button
 							type="button"

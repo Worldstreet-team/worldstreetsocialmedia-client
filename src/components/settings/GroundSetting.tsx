@@ -42,21 +42,21 @@ export function GroundSetting() {
 							aria-label={`${g.label}. ${g.blurb}`}
 							title={g.label}
 							whileTap={{ scale: 0.94 }}
-							onClick={() => {
+							onClick={(e) => {
 								if (on) return;
-								withThemeTransition(() => setPrefs({ appearance: { ground: g.id } }));
+								withThemeTransition(() => setPrefs({ appearance: { ground: g.id } }), e);
 							}}
-							className="relative flex size-10 cursor-pointer items-center justify-center rounded-[12px]"
+							className="relative flex size-10 cursor-pointer items-center justify-center rounded-lg"
 						>
 							{on && (
 								<motion.span
 									layoutId="ground-ring"
 									transition={thumbSpring}
-									className="absolute inset-0 rounded-[12px] ring-[1.5px] ring-primary"
+									className="absolute inset-0 rounded-lg ring-[1.5px] ring-primary"
 								/>
 							)}
 							<span
-								className="relative flex size-8 flex-col justify-end gap-[3px] overflow-hidden rounded-[9px] p-[5px] shadow-card"
+								className="relative flex size-8 flex-col justify-end gap-[3px] overflow-hidden rounded-md p-[5px] ring-1 ring-inset ring-hairline"
 								style={{ background: sw.page }}
 							>
 								<span className="block h-[7px] w-full rounded-[3px]" style={{ background: sw.raised }} />

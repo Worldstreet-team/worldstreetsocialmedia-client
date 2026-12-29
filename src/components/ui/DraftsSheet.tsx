@@ -75,13 +75,13 @@ export function DraftsSheet() {
                 {...reveal()}
                 className="flex flex-col items-center gap-2 px-6 py-12 text-center"
               >
-                <span className="flex h-12 w-12 items-center justify-center rounded-pill bg-raised text-subtle">
+                <span className="flex h-12 w-12 items-center justify-center rounded-pill bg-primary/5 text-muted ring-1 ring-inset ring-hairline">
                   <NotePencil size={22} />
                 </span>
-                <p className="font-sans text-sm text-muted">
+                <p className="font-sans text-[calc(15px*var(--ws-fs))] font-medium text-primary">
                   {t("drafts.empty")}
                 </p>
-                <p className="font-sans text-[calc(12px*var(--ws-fs))] text-subtle">
+                <p className="font-sans text-[calc(13px*var(--ws-fs))] text-muted">
                   {t("drafts.emptyHint")}
                 </p>
               </motion.div>
@@ -92,7 +92,7 @@ export function DraftsSheet() {
                 variants={staggerParentFast}
                 initial="hidden"
                 animate="show"
-                className="flex flex-col"
+                className="flex flex-col gap-0.5 px-1.5 pb-1.5"
               >
                 {/* No `initial={false}` here: a presence that blocks its
                     first render blocks every motion child under it, and
@@ -106,21 +106,21 @@ export function DraftsSheet() {
                     <motion.li
                       key={draft.id}
                       exit={collapse.exit}
-                      className="overflow-hidden border-b border-hairline/60 last:border-0"
+                      className="overflow-hidden"
                     >
                       <motion.div
                         variants={i < CASCADE_ROWS ? staggerItem : undefined}
-                        className="flex items-start gap-3 px-4 py-3 hover:bg-raised/40 transition-colors"
+                        className="flex items-start gap-3 rounded-xl px-3 py-3 hover:bg-primary/5 transition-colors"
                       >
                         <button
                           type="button"
                           onClick={() => resume(draft.id, draft.content)}
                           className="flex-1 min-w-0 text-left cursor-pointer"
                         >
-                          <p className="font-sans text-[calc(14px*var(--ws-fs))] text-primary line-clamp-2 whitespace-pre-wrap">
+                          <p className="font-sans text-[calc(15px*var(--ws-fs))] leading-snug text-primary line-clamp-2 whitespace-pre-wrap">
                             {draft.content}
                           </p>
-                          <span className="font-sans text-[calc(12px*var(--ws-fs))] text-subtle tabular-nums">
+                          <span className="mt-1 block font-sans text-[calc(13px*var(--ws-fs))] text-muted tabular-nums">
                             {formatTimeAgo(
                               new Date(draft.updatedAt).toISOString(),
                             )}
@@ -136,9 +136,9 @@ export function DraftsSheet() {
                             )
                           }
                           aria-label={t("drafts.delete")}
-                          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-pill text-subtle hover:text-danger hover:bg-danger/10 transition-colors cursor-pointer"
+                          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-pill text-muted hover:text-danger hover:bg-danger/10 transition-colors cursor-pointer"
                         >
-                          <Trash size={16} />
+                          <Trash size={18} />
                         </button>
                       </motion.div>
                     </motion.li>

@@ -102,7 +102,7 @@ export function ChecklistWidget({ data, title, live }: Props<R>) {
 						>
 							<span
 								className={clsx(
-									"flex size-[22px] shrink-0 items-center justify-center rounded-[7px] transition-colors",
+									"flex size-[22px] shrink-0 items-center justify-center rounded-sm transition-colors",
 									done[i] ? "bg-brand text-brand-on" : "ring-[1.5px] ring-primary/30 ring-inset",
 								)}
 							>

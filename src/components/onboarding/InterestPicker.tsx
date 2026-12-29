@@ -54,7 +54,7 @@ export function InterestPicker({
 			<div className="relative">
 				<MagnifyingGlass
 					size={16}
-					className="absolute left-4 top-1/2 -translate-y-1/2 text-subtle pointer-events-none"
+					className="absolute left-4 top-1/2 -translate-y-1/2 text-muted pointer-events-none"
 				/>
 				<input
 					type="text"
@@ -66,7 +66,8 @@ export function InterestPicker({
 					placeholder="Search topics"
 					aria-label="Search topics"
 					// text-base on touch: a smaller field makes iOS zoom the card.
-					className="glass-tile w-full rounded-pill h-11 pl-10 pr-4 text-primary placeholder:text-subtle outline-none focus:ring-2 focus:ring-brand/40 font-sans text-base sm:text-sm transition-colors"
+					// The DS Search Input: pill, field wash and border, gold focus border and halo.
+					className="w-full rounded-pill h-11 border border-[color:var(--cx-field-border)] bg-[var(--cx-field)] pl-11 pr-4 text-primary placeholder:text-muted outline-none transition-[border-color,box-shadow,background-color] hover:bg-[var(--cx-field-hover)] focus:border-[color:var(--cx-focus-border)] focus:[box-shadow:var(--cx-focus-halo)] font-sans text-base sm:text-[calc(14px*var(--ws-fs))]"
 				/>
 			</div>
 
@@ -89,7 +90,7 @@ export function InterestPicker({
 						className="space-y-2"
 					>
 						<div className="px-0.5">
-							<h3 className="font-sans text-[calc(10px*var(--ws-fs))] font-semibold uppercase tracking-[0.14em] text-subtle">
+							<h3 className="font-sans text-[calc(13px*var(--ws-fs))] font-medium text-primary">
 								{vertical.label}
 							</h3>
 						</div>
@@ -108,17 +109,18 @@ export function InterestPicker({
 										disabled={locked}
 										{...press}
 										className={clsx(
-											"inline-flex items-center gap-1.5 min-h-9 px-3 rounded-pill font-sans text-[calc(13px*var(--ws-fs))] font-medium transition-colors",
+											// Figma chip: hairline wash pill; chosen = solid ink.
+											"inline-flex items-center gap-1.5 min-h-9 px-3.5 rounded-pill font-sans text-[calc(13px*var(--ws-fs))] font-medium ring-1 ring-inset transition-colors",
 											on
-												? "glass-tile glass-tile-on text-primary"
-												: "glass-tile text-muted hover:text-primary",
+												? "bg-primary text-page ring-transparent"
+												: "bg-primary/5 text-primary/85 ring-hairline hover:bg-primary/10 hover:text-primary",
 											locked && "opacity-40 cursor-not-allowed",
 											!locked && "cursor-pointer",
 										)}
 									>
 										{/* Their pick, so the tick lands. */}
 										{on && (
-											<motion.span {...pop} className="flex shrink-0 text-gold">
+											<motion.span {...pop} className="flex shrink-0">
 												<Check size={12} weight="bold" />
 											</motion.span>
 										)}
@@ -131,7 +133,7 @@ export function InterestPicker({
 				))}
 
 				{groups.length === 0 && (
-					<p className="text-muted text-sm font-sans py-6 text-center">
+					<p className="text-muted text-[calc(14px*var(--ws-fs))] font-sans py-6 text-center">
 						No topics match “{query}”.
 					</p>
 				)}

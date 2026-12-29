@@ -73,8 +73,8 @@ export function AudiencePicker({
         aria-label={t("community.audience.label")}
         {...press}
         className={clsx(
-          "flex h-7 max-w-[220px] items-center gap-1.5 overflow-hidden rounded-pill px-2.5 font-sans text-[calc(12.5px*var(--ws-fs))] font-semibold transition-colors",
-          value ? "bg-brand/15 text-gold" : "bg-raised text-muted",
+          "flex h-8 max-w-[240px] items-center gap-1.5 overflow-hidden rounded-pill px-3 font-sans text-[calc(13px*var(--ws-fs))] font-medium ring-1 ring-inset transition-colors",
+          value ? "bg-brand/10 text-gold ring-brand/30" : "bg-primary/5 text-muted ring-hairline",
           !locked && "cursor-pointer hover:text-primary",
         )}
       >
@@ -143,14 +143,14 @@ export function AudiencePicker({
                       setOpen(false);
                     }}
                     icon={
-                      <span className="flex h-7 w-7 items-center justify-center rounded-pill bg-raised text-muted">
-                        <Globe size={14} weight="bold" />
+                      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-pill bg-primary/5 text-primary ring-1 ring-inset ring-hairline">
+                        <Globe size={20} />
                       </span>
                     }
                     label={t("community.audience.everyone")}
                   />
 
-                  {communities.length > 0 && <div className="my-1.5 h-px bg-hairline" />}
+                  {communities.length > 0 && <div className="mx-3 my-2 h-px bg-hairline" />}
 
                   {communities.map((c) => (
                     <Option
@@ -161,11 +161,11 @@ export function AudiencePicker({
                         setOpen(false);
                       }}
                       icon={
-                        <span className="relative h-7 w-7 shrink-0 overflow-hidden rounded-lg bg-raised">
+                        <span className="relative h-11 w-11 shrink-0 overflow-hidden rounded-pill bg-raised ring-1 ring-inset ring-hairline">
                           {c.avatar ? (
-                            <SafeAvatar src={c.avatar} className="object-cover" sizes="28px" />
+                            <SafeAvatar src={c.avatar} className="object-cover" sizes="44px" />
                           ) : (
-                            <span className="flex h-full w-full items-center justify-center font-display text-[calc(12px*var(--ws-fs))] font-semibold text-gold">
+                            <span className="flex h-full w-full items-center justify-center font-display text-[calc(17px*var(--ws-fs))] font-semibold text-gold">
                               {c.name.charAt(0).toUpperCase()}
                             </span>
                           )}
@@ -202,15 +202,21 @@ function Option({
       aria-selected={selected}
       onClick={onSelect}
       variants={staggerItem}
-      className="flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-left transition-colors hover:bg-raised"
+      className={clsx(
+        "flex w-full cursor-pointer items-center gap-3 rounded-2xl px-3 py-2.5 text-left transition-colors",
+        // Figma F · Post to: the chosen destination wears a gold-lit card.
+        selected
+          ? "bg-brand/10 ring-1 ring-inset ring-brand/30"
+          : "hover:bg-primary/5",
+      )}
     >
       {icon}
-      <span className="min-w-0 flex-1 truncate font-sans text-[calc(13.5px*var(--ws-fs))] text-primary">
+      <span className="min-w-0 flex-1 truncate font-sans text-[calc(15px*var(--ws-fs))] font-medium text-primary md:text-[calc(16px*var(--ws-fs))]">
         {label}
       </span>
       {selected && (
         <motion.span variants={staggerPop} className="flex shrink-0 text-gold">
-          <Check size={14} weight="bold" />
+          <Check size={18} weight="bold" />
         </motion.span>
       )}
     </motion.button>
@@ -221,8 +227,8 @@ function Option({
 export function AudienceLock({ community }: { community: AudienceCommunity }) {
   const t = useT();
   return (
-    <span className="flex items-center gap-1.5 font-sans text-[calc(12.5px*var(--ws-fs))] text-muted">
-      <UsersThree size={13} weight="duotone" className="text-gold" />
+    <span className="flex items-center gap-1.5 font-sans text-[calc(13px*var(--ws-fs))] text-muted">
+      <UsersThree size={15} weight="duotone" className="text-gold" />
       {t("community.postingIn")}{" "}
       <span className="font-semibold text-primary">{community.name}</span>
     </span>

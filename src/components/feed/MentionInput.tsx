@@ -39,7 +39,7 @@ import {
  */
 
 const BADGE_CLASS =
-	"ws-mention inline-flex items-center gap-1 align-middle rounded-pill bg-raised border border-hairline pl-0.5 pr-2 py-[0.1em] text-[0.9em] font-semibold text-primary leading-none";
+	"ws-mention inline-flex items-center gap-1 align-middle rounded-pill bg-primary/10 pl-0.5 pr-2 py-[0.1em] text-[0.9em] font-medium text-primary leading-none";
 const BADGE_AVATAR_CLASS =
 	"h-[1.35em] w-[1.35em] rounded-pill object-cover bg-surface";
 /** Phosphor SealCheck (fill) — same glyph as VerifiedIcon, but this surface

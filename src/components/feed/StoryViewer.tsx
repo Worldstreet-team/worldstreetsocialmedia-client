@@ -1,7 +1,7 @@
 "use client";
 
 import { formatCompact } from "@/lib/utils";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import clsx from "clsx";
 import { Download, Eye, Send, Trash2, Volume2, VolumeX, X } from "@/components/ui/icons";
@@ -21,11 +21,18 @@ import { useT } from "@/i18n/client";
 import { useOverlayDismiss } from "@/components/ui/Overlay";
 import { SafeAvatar } from "@/components/ui/SafeAvatar";
 import {
+	EASE,
+	EASE_GROW,
+	EASE_IN,
+	OPEN_FROM,
+	cssEase,
 	press,
 	staggerItem,
 	staggerParentFast,
 	swap,
 } from "@/lib/motion-presets";
+import { motionReduced } from "@/lib/motion";
+import { cancelAnimations, liveRect, originTransform } from "@/lib/origin";
 
 /** Only the rows the viewers sheet can show at once cascade. */
 const CASCADE_VIEWERS = 8;
@@ -77,12 +84,106 @@ const STORY_MS = 5_000;
  */
 export function StoryViewer({
 	entry,
-	onClose,
+	onClose: closeNow,
+	origin,
 }: {
 	entry: RailEntry;
 	onClose: () => void;
+	/**
+	 * The ring this story was opened from (owner 2026-12-03, prototype port,
+	 * PROTOTYPE-NOTES 3.15): the card grows out of it and shrinks back into
+	 * it. Without one (or with the ring scrolled away) the card opens with
+	 * the plain fade and closes by dropping 40px.
+	 */
+	origin?: Element | null;
 }) {
 	const t = useT();
+	const backdropRef = useRef<HTMLDivElement | null>(null);
+	const cardRef = useRef<HTMLDivElement | null>(null);
+	const closingRef = useRef(false);
+
+	// Grow out of the ring: the card is laid over the ring (scaled on both
+	// axes, clipped to an ellipse that reads as the circle) and opens out to
+	// its own box and corners.
+	// biome-ignore lint/correctness/useExhaustiveDependencies: the entrance plays once, from the ring tapped to open it.
+	useLayoutEffect(() => {
+		const card = cardRef.current;
+		const from = liveRect(origin);
+		if (!card || !from || motionReduced()) return;
+		const to = card.getBoundingClientRect();
+		const radius = getComputedStyle(card).borderTopLeftRadius || "0px";
+		card.animate(
+			[
+				{
+					transform: originTransform(from, to).transform,
+					clipPath: "inset(0px round 50%)",
+					opacity: 0.4,
+				},
+				{ transform: "none", clipPath: `inset(0px round ${radius})`, opacity: 1 },
+			],
+			{ duration: OPEN_FROM.storyOpen, easing: cssEase(EASE_GROW) },
+		);
+	}, []);
+
+	// Every close goes back into the ring when it is still on screen, else
+	// drops away; the viewer unmounts when that lands.
+	const onClose = useCallback(() => {
+		if (closingRef.current) return;
+		closingRef.current = true;
+		const card = cardRef.current;
+		// The blurred backdrop fades on its own; fading the whole ground
+		// would take the card down with it before it reaches the ring.
+		const ground = backdropRef.current;
+		if (!card || !ground) {
+			closeNow();
+			return;
+		}
+		cancelAnimations(card, ground);
+		const reduced = motionReduced();
+		const into = reduced ? null : liveRect(origin);
+		const ms = reduced
+			? OPEN_FROM.fade
+			: into
+				? OPEN_FROM.storyClose
+				: OPEN_FROM.storyPlain;
+		ground.animate([{ opacity: 1 }, { opacity: 0 }], {
+			duration: ms,
+			easing: cssEase(EASE),
+			fill: "forwards",
+		});
+		let anim: Animation;
+		if (into) {
+			const from = card.getBoundingClientRect();
+			const radius = getComputedStyle(card).borderTopLeftRadius || "0px";
+			anim = card.animate(
+				[
+					{ transform: "none", clipPath: `inset(0px round ${radius})`, opacity: 1 },
+					{ opacity: 1, offset: 0.6 },
+					{
+						transform: originTransform(into, from).transform,
+						clipPath: "inset(0px round 50%)",
+						opacity: 0,
+					},
+				],
+				{ duration: ms, easing: cssEase(EASE), fill: "forwards" },
+			);
+		} else if (!reduced) {
+			anim = card.animate(
+				[
+					{ transform: "none", opacity: 1 },
+					{ transform: "translateY(40px) scale(0.92)", opacity: 0 },
+				],
+				{ duration: ms, easing: cssEase(EASE_IN), fill: "forwards" },
+			);
+		} else {
+			anim = card.animate([{ opacity: 1 }, { opacity: 0 }], {
+				duration: ms,
+				fill: "forwards",
+			});
+		}
+		const done = () => closeNow();
+		anim.finished.then(done, done);
+	}, [closeNow, origin]);
 	const { toast } = useToast();
 	// Screen-class surface: Android back / iOS swipe-back dismiss the viewer
 	// instead of leaving the app (mounted only while open, so `true`).
@@ -305,7 +406,7 @@ export function StoryViewer({
 				    same asset the frame is already showing, so it costs one
 				    extra paint and no extra fetch. Video falls back to a flat
 				    field rather than decoding a second stream. */}
-				<div aria-hidden className="absolute inset-0">
+				<div ref={backdropRef} aria-hidden className="absolute inset-0">
 					{story.media.type === "image" ? (
 						// eslint-disable-next-line @next/next/no-img-element
 						<img
@@ -321,6 +422,7 @@ export function StoryViewer({
 				</div>
 
 				<div
+					ref={cardRef}
 					className="relative h-full w-full select-none overflow-hidden bg-black sm:h-[86vh] sm:w-[420px] sm:rounded-2xl"
 					onClick={(e) => e.stopPropagation()}
 					onContextMenu={(e) => e.preventDefault()}
@@ -330,7 +432,7 @@ export function StoryViewer({
 						{entry.stories.map((s, i) => (
 							<div
 								key={s.id}
-								className="h-[3px] flex-1 overflow-hidden rounded-pill bg-white/30"
+								className="h-0.5 flex-1 overflow-hidden rounded-pill bg-white/30"
 							>
 								<div
 									className="h-full bg-white"
@@ -353,7 +455,7 @@ export function StoryViewer({
 
 					{/* header */}
 					<div className="absolute top-5 inset-x-0 z-20 flex items-center gap-2.5 px-3">
-						<div className="relative w-9 h-9 rounded-pill overflow-hidden shrink-0">
+						<div className="relative w-8 h-8 rounded-pill overflow-hidden shrink-0 ring-1 ring-white/20">
 							<SafeAvatar src={entry.author.avatar} className="object-cover" alt={entry.author.username} />
 						</div>
 						<span className="flex min-w-0 flex-col leading-tight">
@@ -368,7 +470,7 @@ export function StoryViewer({
 									size={13}
 								/>
 							</span>
-							<span className="font-sans text-[calc(11.5px*var(--ws-fs))] text-white/65">
+							<span className="font-sans text-[calc(12px*var(--ws-fs))] text-white/60">
 								@{entry.author.username}
 							</span>
 						</span>
@@ -496,7 +598,7 @@ export function StoryViewer({
 
 					{story.caption && (
 						<div className="absolute bottom-[74px] inset-x-0 z-20 px-4">
-							<p className="text-center text-sm text-primary font-sans bg-page/70 rounded-lg px-3 py-2">
+							<p className="text-center text-[calc(14px*var(--ws-fs))] text-white font-sans bg-black/55 rounded-xl px-3.5 py-2">
 								{story.caption}
 							</p>
 						</div>
@@ -521,7 +623,7 @@ export function StoryViewer({
 					    slides, and "who saw this" is the only thing you open your
 					    own story to find out. */}
 					{entry.isSelf && (
-						<div className="absolute inset-x-0 bottom-0 z-20 flex items-center gap-2 bg-gradient-to-t from-page via-page/80 to-transparent px-3 pb-3 pt-6">
+						<div className="absolute inset-x-0 bottom-0 z-20 flex items-center gap-2 bg-gradient-to-t from-black via-black/70 to-transparent px-3 pb-3 pt-6">
 							<button
 								type="button"
 								onClick={() => viewsCount > 0 && setViewersOpen(true)}
@@ -529,13 +631,13 @@ export function StoryViewer({
 								className={clsx(
 									"flex h-11 w-full items-center justify-center gap-2 rounded-pill font-sans text-[calc(14px*var(--ws-fs))] font-medium transition-colors",
 									viewsCount > 0
-										? "cursor-pointer bg-page/60 text-primary hover:bg-raised"
-										: "text-subtle",
+										? "cursor-pointer bg-white/10 text-white ring-1 ring-inset ring-white/20 hover:bg-white/15"
+										: "text-white/45",
 								)}
 							>
 								<Eye className="h-[18px] w-[18px]" />
 								{viewersLoading ? (
-									<span className="text-muted">{t("story.viewersLoading")}</span>
+									<span className="text-white/60">{t("story.viewersLoading")}</span>
 								) : (
 									<>
 										{/* tabular-nums: a count that changes as people watch. */}
@@ -555,7 +657,7 @@ export function StoryViewer({
 								onClick={() => setConfirmDelete(true)}
 								disabled={deleting}
 								aria-label={t("story.delete")}
-								className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-pill bg-page/60 text-muted transition-colors hover:bg-raised hover:text-danger disabled:cursor-default"
+								className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-pill bg-white/10 text-white/75 ring-1 ring-inset ring-white/20 transition-colors hover:bg-white/15 hover:text-danger disabled:cursor-default"
 							>
 								{deleting ? (
 									<span className="h-4 w-4 animate-spin rounded-pill border-2 border-current/30 border-t-current" />
@@ -602,7 +704,7 @@ export function StoryViewer({
 								>
 									<div className="glass-frost sticky top-0 flex items-center gap-2 px-4 pb-2 pt-4">
 										<Eye className="h-4 w-4 text-muted" />
-										<span className="font-sans text-[calc(14px*var(--ws-fs))] font-semibold text-primary">
+										<span className="font-sans text-[calc(15px*var(--ws-fs))] font-semibold text-primary">
 											<span className="tabular-nums">{formatCompact(viewsCount)}</span>{" "}
 											{viewsCount === 1 ? t("story.viewer") : t("story.viewers")}
 										</span>
@@ -619,7 +721,7 @@ export function StoryViewer({
 											key={v.id}
 											variants={i < CASCADE_VIEWERS ? staggerItem : undefined}
 											href={`/profile/${v.username}`}
-											className="flex items-center gap-3 px-4 py-2.5 transition-colors hover:bg-raised"
+											className="mx-1.5 flex items-center gap-3 rounded-[10px] px-2.5 py-2.5 transition-colors hover:bg-primary/5"
 										>
 											<span className="relative h-9 w-9 shrink-0 overflow-hidden rounded-pill bg-raised">
 												<SafeAvatar src={v.avatar} />
@@ -635,7 +737,7 @@ export function StoryViewer({
 														size={13}
 													/>
 												</span>
-												<span className="block truncate font-sans text-[calc(12.5px*var(--ws-fs))] text-muted">
+												<span className="block truncate font-sans text-[calc(13px*var(--ws-fs))] text-muted">
 													@{v.username}
 												</span>
 											</span>
@@ -657,7 +759,7 @@ export function StoryViewer({
 
 					{/* reply bar: a DM in place. Not shown on your own stories. */}
 					{!entry.isSelf && (
-						<div className="absolute bottom-0 inset-x-0 z-20 flex items-center gap-2 bg-gradient-to-t from-page via-page/80 to-transparent px-3 pb-3 pt-6">
+						<div className="absolute bottom-0 inset-x-0 z-20 flex items-center gap-2 bg-gradient-to-t from-black via-black/70 to-transparent px-3 pb-3 pt-6">
 							<input
 								value={reply}
 								onChange={(e) => setReply(e.target.value)}
@@ -668,7 +770,7 @@ export function StoryViewer({
 									e.stopPropagation();
 								}}
 								placeholder={t("story.replyPlaceholder").replace("{name}", name)}
-								className="h-11 min-w-0 flex-1 rounded-pill bg-[#fafaf9]/12 px-4 font-sans text-base text-[#fafaf9] outline-none backdrop-blur-md transition-colors placeholder:text-[#fafaf9]/45 focus:bg-[#fafaf9]/20 sm:text-[calc(14px*var(--ws-fs))]"
+								className="h-11 min-w-0 flex-1 rounded-pill bg-transparent px-4 font-sans text-base text-[#fafaf9] caret-[var(--ws-brand-primary)] outline-none ring-1 ring-inset ring-[#fafaf9]/45 transition-[box-shadow,background-color] placeholder:text-[#fafaf9]/70 focus:bg-[#fafaf9]/[0.06] focus:ring-[#fafaf9] sm:text-[calc(15px*var(--ws-fs))]"
 							/>
 							<motion.button
 								{...press}
@@ -678,8 +780,8 @@ export function StoryViewer({
 								aria-label={t("story.replySent")}
 								className={
 									reply.trim() && !replyBusy
-										? "flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-pill bg-primary text-page transition-colors hover:bg-muted"
-										: "flex h-11 w-11 shrink-0 items-center justify-center rounded-pill bg-raised text-subtle"
+										? "flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-pill bg-brand text-brand-on transition-[background-color,box-shadow] hover:glow-cta"
+										: "flex h-11 w-11 shrink-0 items-center justify-center rounded-pill bg-white/10 text-white/45"
 								}
 							>
 								{replyBusy ? (

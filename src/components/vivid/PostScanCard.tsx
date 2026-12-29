@@ -15,7 +15,7 @@ import s from "./vivid-scan.module.css";
  */
 export function PostScanCard({ post, scanning }: { post: VividPostRef; scanning: boolean }) {
 	return (
-		<div className="relative w-[min(320px,84%)] overflow-hidden rounded-[20px] bg-surface ring-1 ring-primary/[0.08]">
+		<div className="relative w-[min(320px,84%)] overflow-hidden rounded-2xl bg-surface ring-1 ring-inset ring-hairline">
 			<div className="flex items-center gap-2 px-3.5 pt-3">
 				<span className="relative h-6 w-6 shrink-0 overflow-hidden rounded-full bg-raised">
 					<SafeAvatar src={post.avatar} className="object-cover" eager />

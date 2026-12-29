@@ -7,7 +7,7 @@ function Skeleton({
 	return (
 		<div
 			className={cn(
-				"skeleton rounded-md",
+				"skeleton rounded-lg",
 				className,
 			)}
 			{...props}

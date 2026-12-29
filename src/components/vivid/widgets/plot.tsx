@@ -334,7 +334,7 @@ export function GraphPlotWidget({ data, title, live }: Props<R>) {
 				})}
 				{hx !== null && <span className={clsx(T.label, "tabular-nums")}>at x = {fmt(hx, 3)}</span>}
 			</div>
-			<div ref={box} className="relative overflow-hidden rounded-[13px] bg-[var(--vivid-well)]">
+			<div ref={box} className="relative overflow-hidden rounded-lg bg-[var(--vivid-well)]">
 				<svg
 					viewBox={`0 0 ${W} ${PH}`}
 					width={W}
@@ -566,7 +566,7 @@ export function DiagramWidget({ data, title, live }: Props<R>) {
 							"absolute flex items-center justify-center px-3 text-center font-sans text-[calc(13px*var(--ws-fs))] leading-snug",
 							n.kind === "start" && "rounded-pill bg-brand font-semibold text-brand-on",
 							n.kind === "end" && "rounded-pill bg-raised font-semibold text-primary ring-[1.5px] ring-primary/25 ring-inset",
-							n.kind === "step" && "rounded-[13px] bg-raised text-primary",
+							n.kind === "step" && "rounded-lg bg-raised text-primary",
 							dia && "text-primary",
 							ask && "cursor-pointer transition-[filter] hover:brightness-110",
 						);

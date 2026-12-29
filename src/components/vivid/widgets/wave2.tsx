@@ -87,7 +87,7 @@ export function ReplyIdeasWidget({ data, title, live }: Props<R>) {
 							onClick={() => insert(str(r.text))}
 							className={clsx(
 								T.body,
-								"cursor-pointer rounded-[18px] rounded-br-[6px] bg-[var(--vivid-well-press)] px-4 py-2.5 text-left transition-colors hover:bg-[var(--vivid-brand-wash)]",
+								"cursor-pointer rounded-xl rounded-br-sm bg-[var(--vivid-well-press)] px-4 py-2.5 text-left transition-colors hover:bg-[var(--vivid-brand-wash)]",
 							)}
 						>
 							{str(r.text)}
@@ -269,9 +269,9 @@ export function KnowledgePanelWidget({ data, title, live }: Props<R>) {
 			<div className="flex items-center gap-4">
 				{/^https?:\/\//.test(image) ? (
 					// biome-ignore lint/performance/noImgElement: a remote picture the model chose; no Next loader for arbitrary hosts
-					<img src={image} alt="" className="size-16 shrink-0 rounded-[13px] bg-[var(--vivid-well)] object-cover" />
+					<img src={image} alt="" className="size-16 shrink-0 rounded-lg bg-[var(--vivid-well)] object-cover" />
 				) : (
-					<span className="flex size-16 shrink-0 items-center justify-center rounded-[13px] bg-[var(--vivid-well-press)] font-display text-[24px] font-semibold text-primary">
+					<span className="flex size-16 shrink-0 items-center justify-center rounded-lg bg-[var(--vivid-well-press)] font-display text-[24px] font-semibold text-primary">
 						{name.slice(0, 1).toUpperCase()}
 					</span>
 				)}
@@ -341,7 +341,7 @@ export function PracticeProblemWidget({ data, title, live }: Props<R>) {
 				)}
 				{answer && (
 					<motion.div key="a" {...collapse} className="overflow-hidden">
-						<div className="mt-4 flex items-start gap-3 rounded-[13px] bg-[var(--vivid-brand-wash)] px-4 py-3.5">
+						<div className="mt-4 flex items-start gap-3 rounded-lg bg-[var(--vivid-brand-wash)] px-4 py-3.5">
 							<span className="mt-[3px] flex size-5 shrink-0 items-center justify-center rounded-full bg-brand text-brand-on">
 								<Check weight="bold" className="size-3" />
 							</span>
@@ -408,7 +408,7 @@ export function ScamCheckWidget({ data, title, live }: Props<R>) {
 				: { cls: "bg-[var(--vivid-well)] text-primary", icon: <ShieldCheck />, word: "No warning signs found" };
 	return (
 		<Frame title={title || "Scam check"} icon={<ShieldWarning />} live={live}>
-			<div className={clsx("flex items-center gap-3 rounded-[13px] px-4 py-3.5 [&>svg]:size-6 [&>svg]:shrink-0", band.cls)}>
+			<div className={clsx("flex items-center gap-3 rounded-lg px-4 py-3.5 [&>svg]:size-6 [&>svg]:shrink-0", band.cls)}>
 				{band.icon}
 				<span className="font-display text-[calc(18px*var(--ws-fs))] leading-snug font-semibold">{band.word}</span>
 			</div>
@@ -477,7 +477,7 @@ export function SecretWarningWidget({ data, title, live }: Props<R>) {
 	const advice = arr(data.advice).map(str).filter(Boolean);
 	return (
 		<Frame title={title || "Keep this private"} icon={<Key />} live={live}>
-			<div className="flex items-start gap-3 rounded-[13px] bg-[var(--vivid-danger-wash)] px-4 py-3.5 text-danger">
+			<div className="flex items-start gap-3 rounded-lg bg-[var(--vivid-danger-wash)] px-4 py-3.5 text-danger">
 				<ShieldWarning weight="fill" className="mt-0.5 size-6 shrink-0" />
 				<div className="flex min-w-0 flex-col gap-1">
 					<span className="font-display text-[calc(18px*var(--ws-fs))] leading-snug font-semibold">That looks like {what}</span>
@@ -503,7 +503,7 @@ export function DocSummaryWidget({ data, title, live }: Props<R>) {
 	return (
 		<Frame title={title || "Summary"} icon={<FileText />} live={live}>
 			<div className={clsx(well, "flex items-center gap-3 px-3 py-2.5")}>
-				<span className="flex size-10 shrink-0 items-center justify-center rounded-[10px] bg-[var(--vivid-well-press)] text-muted">
+				<span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-[var(--vivid-well-press)] text-muted">
 					<FileText className="size-5" />
 				</span>
 				<div className="flex min-w-0 flex-col">

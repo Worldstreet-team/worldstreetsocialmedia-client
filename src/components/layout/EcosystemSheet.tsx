@@ -47,11 +47,11 @@ export function EcosystemSheet({
 			{open && (
 				<OverlayPanel
 					key="ecosystem-panel"
-					dragClose={onClose} variant="anchored"
+					dragClose={onClose} variant="anchored" desktop="dialog"
 					label="More from WorldStreet"
 					// Sits ABOVE the bar it grew out of, and clears the home
 					// indicator via the same clearance token the bar uses.
-					className="md:hidden mx-2 mb-[var(--ws-nav-clearance)] rounded-2xl sm:mx-0 sm:mb-0"
+					className="md:hidden mx-2 mb-[var(--ws-nav-clearance)] rounded-2xl"
 				>
 					<OverlayHeader onClose={onClose} closeLabel="Close">
 						<Image

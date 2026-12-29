@@ -120,10 +120,10 @@ export default function StoryCreateSheet({
       >
         <OverlayHeader onClose={onClose}>
           <div className="min-w-0 flex-1 pt-1">
-            <h2 className="truncate font-display text-[calc(18px*var(--ws-fs))] font-semibold leading-tight text-primary">
+            <h2 className="truncate font-display text-[calc(20px*var(--ws-fs))] font-semibold leading-tight text-primary">
               New story
             </h2>
-            <p className="truncate font-sans text-[calc(12.5px*var(--ws-fs))] text-muted">
+            <p className="truncate font-sans text-[calc(13px*var(--ws-fs))] text-muted">
               Pick a lane. You can switch later.
             </p>
           </div>
@@ -148,37 +148,37 @@ export default function StoryCreateSheet({
                 // Carries its own transition so the press never inherits
                 // the entrance delay above.
                 whileTap={{ ...press.whileTap, transition: press.transition }}
-                className="group flex cursor-pointer items-center gap-4 rounded-[22px] bg-primary/[0.06] p-3 pr-4 text-left transition-colors hover:bg-primary/[0.1]"
+                className="group flex cursor-pointer items-center gap-4 rounded-2xl bg-primary/5 p-3 pr-4 text-left ring-1 ring-inset ring-hairline transition-colors hover:bg-primary/10"
               >
-                <span className="relative flex h-24 w-[72px] shrink-0 items-center justify-center overflow-hidden rounded-[14px]">
+                <span className="relative flex h-24 w-[72px] shrink-0 items-center justify-center overflow-hidden rounded-xl">
                   <LanePreview kind={kind} />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block font-display text-[calc(16px*var(--ws-fs))] font-semibold text-primary">
+                  <span className="block font-display text-[calc(17px*var(--ws-fs))] font-semibold text-primary">
                     {label}
                   </span>
-                  <span className="mt-0.5 block font-sans text-[calc(12.5px*var(--ws-fs))] leading-snug text-muted">
+                  <span className="mt-0.5 block font-sans text-[calc(13px*var(--ws-fs))] leading-snug text-muted">
                     {hint}
                   </span>
                   <span className="mt-2 flex flex-wrap gap-1.5">
                     {tags.map((tag) => (
                       <span
                         key={tag}
-                        className="rounded-pill bg-surface px-2.5 py-0.5 font-sans text-[calc(11px*var(--ws-fs))] font-semibold text-muted"
+                        className="rounded-pill bg-primary/10 px-2.5 py-0.5 font-sans text-[calc(12px*var(--ws-fs))] font-medium text-muted"
                       >
                         {tag}
                       </span>
                     ))}
                   </span>
                 </span>
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-pill bg-surface text-muted transition-colors group-hover:bg-brand group-hover:text-brand-on">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-pill bg-primary/5 text-muted ring-1 ring-inset ring-hairline transition-colors group-hover:bg-brand group-hover:text-brand-on group-hover:ring-transparent">
                   <CaretRight size={14} weight="bold" />
                 </span>
               </motion.button>
             ))}
           </div>
 
-          <p className="mt-4 flex items-center justify-center gap-1.5 font-sans text-[calc(11.5px*var(--ws-fs))] text-subtle">
+          <p className="mt-4 flex items-center justify-center gap-1.5 font-sans text-[calc(13px*var(--ws-fs))] text-subtle">
             <Clock size={13} weight="bold" />
             Stories disappear after 24 hours
           </p>

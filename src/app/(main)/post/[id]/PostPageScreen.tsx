@@ -16,13 +16,14 @@ import {
 } from "@/components/feed/CommentComposer";
 import { PostSkeleton, ReplySkeleton } from "@/components/feed/PostSkeleton";
 import { ArrowLeft, Search } from "@/components/ui/icons";
+import { MobileHeader } from "@/components/layout/MobileHeader";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { mapApiPost } from "@/lib/post-mapper";
 import { takeRepliesJump } from "@/components/feed/PostLayer";
+import { motionReduced } from "@/lib/motion";
 import { formatCompact, formatTimeAgo } from "@/lib/utils";
 import {
 	collapse,
-	press,
 	reveal,
 	staggerItem,
 	staggerParentFast,
@@ -36,16 +37,58 @@ import {
 	updateSinglePostCacheAtom,
 } from "@/store/postCache";
 
+/**
+ * X's post header (owner 2026-12-06, checked on x.com): ← | "Post" centred |
+ * nothing on the right. On a phone it is the GLOBAL bar (`MobileHeader`):
+ * its ← pops history, which is exactly what closes the PostLayer
+ * (`closePostLayer` is `history.back()`), so the layer needs no inline bar
+ * and there is never a second row under the phone bar. Also drawn by the
+ * route's loading.tsx so the bar is right from the first frame.
+ */
+export function PostPhoneBar() {
+	const t = useT();
+	return <MobileHeader back="/" title={t("post.title")} />;
+}
+
+/** md and up: X's 53px desktop bar, a bare ← and the title centred. Solid,
+ *  never blurred (house rule). A phone gets `PostPhoneBar` instead. */
+function PostBar({ phone, onBack }: { phone: boolean; onBack: () => void }) {
+	const t = useT();
+	return (
+		<>
+			{phone && <PostPhoneBar />}
+			<header className="relative hidden h-[53px] shrink-0 items-center bg-page px-4 md:flex">
+				<button
+					type="button"
+					aria-label={t("common.back")}
+					onClick={onBack}
+					className="-ml-1.5 flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-pill text-primary transition-colors hover:bg-primary/5 active:bg-primary/10"
+				>
+					<ArrowLeft className="size-5" strokeWidth={2.4} />
+				</button>
+				<h1 className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 font-display text-[calc(17px*var(--ws-fs))] font-bold leading-tight text-primary">
+					{t("post.title")}
+				</h1>
+			</header>
+		</>
+	);
+}
+
 export default function PostPageScreen({
 	postId,
 	onBack,
+	phoneBar = true,
 }: {
 	postId: string;
 	/** Set by PostLayer: back closes the layer (a history step). */
 	onBack?: () => void;
+	/** false: a layer copy that is under or leaving the open one; only the
+	 *  open post may claim the phone bar. */
+	phoneBar?: boolean;
 }) {
   const read = useGatewayRead();
 	const goBack = useBackWithFallback();
+	const back = () => (onBack ? onBack() : goBack("/"));
 	const t = useT();
 	const { toast } = useToast();
 
@@ -165,9 +208,27 @@ export default function PostPageScreen({
 	// Past the fold nothing cascades on first paint: row 40 must not wait on
 	// the 39 before it. A reply that lands later rises wherever it lands.
 	const repliesPaintedRef = useRef(false);
+	// The rows the cascade played for. Any row mounted after them must run
+	// its own entrance: a late child only INHERITS "hidden" from the stagger
+	// parent, which has already played "show" and never plays it again, so
+	// every reply that landed after first paint (your own included) stayed
+	// at opacity 0, an empty gap where it should be (2026-12-06).
+	const firstRowsRef = useRef<Set<string> | null>(null);
 	useEffect(() => {
 		if (comments.length > 0) repliesPaintedRef.current = true;
-	}, [comments.length]);
+		if (comments.length > 0 && !firstRowsRef.current)
+			firstRowsRef.current = new Set(comments.map((c) => c.id));
+	}, [comments]);
+	// Your own replies, newest first, held at the top of the thread for as
+	// long as it is open. The gateway lists replies by likes, so a reply
+	// you just sent came back LAST, under every other one and out of sight:
+	// it was saved, but the thread looked unchanged and read as "my reply
+	// didn't record" (owner 2026-12-06). `sentFromRef` is the thread as it
+	// stood when Reply was pressed; the next read pins what is new since.
+	const pinnedRef = useRef<string[]>([]);
+	const sentFromRef = useRef<Set<string> | null>(null);
+	const threadRef = useRef<HTMLDivElement>(null);
+	const [jumpTo, setJumpTo] = useState<{ id: string } | null>(null);
 
 	// Update local state if cache updates (e.g. from background fetch elsewhere)
 	useEffect(() => {
@@ -187,7 +248,32 @@ export default function PostPageScreen({
 		try {
 			const commentsRes = await read(`/api/posts/${postId}/comments`);
 			if (commentsRes.success && Array.isArray(commentsRes.data)) {
-				setComments(commentsRes.data.map((c: any) => toPostProps(c)));
+				const rows: PostProps[] = commentsRes.data.map((c: any) =>
+					toPostProps(c),
+				);
+				const before = sentFromRef.current;
+				sentFromRef.current = null;
+				if (before) {
+					const fresh = rows
+						.filter((r) => !before.has(r.id))
+						.map((r) => r.id);
+					if (fresh.length > 0) {
+						pinnedRef.current = [
+							...fresh,
+							...pinnedRef.current.filter((id) => !fresh.includes(id)),
+						];
+						setJumpTo({ id: fresh[0] });
+					}
+				}
+				const pinned = pinnedRef.current;
+				setComments(
+					pinned.length === 0
+						? rows
+						: [
+								...pinned.flatMap((id) => rows.filter((r) => r.id === id)),
+								...rows.filter((r) => !pinned.includes(r.id)),
+							],
+				);
 			} else {
 				setCommentsFailed(true);
 			}
@@ -265,28 +351,28 @@ export default function PostPageScreen({
 		return () => window.clearTimeout(id);
 	}, [loading]);
 
+	// A reply you just sent is brought into view in the thread's own
+	// scroller (never the document: it can hold a second, hidden copy).
+	useEffect(() => {
+		if (!jumpTo) return;
+		const raf = window.requestAnimationFrame(() => {
+			threadRef.current
+				?.querySelector(`[data-reply-id="${CSS.escape(jumpTo.id)}"]`)
+				?.scrollIntoView({
+					block: "nearest",
+					behavior: motionReduced() ? "auto" : "smooth",
+				});
+		});
+		return () => window.cancelAnimationFrame(raf);
+	}, [jumpTo]);
+
 	if (loading) {
 		return (
 			<div className="flex min-h-0 flex-1 flex-col">
-				<header className="shrink-0 bg-page border-b border-hairline px-4 py-2 flex items-center gap-6">
-					<motion.button
-						{...press}
-						className="rounded-pill h-11 w-11 sm:h-9 sm:w-9 shrink-0 hover:bg-raised flex items-center justify-center transition-colors cursor-pointer text-primary"
-						type="button"
-						aria-label="Go back"
-						onClick={() => (onBack ? onBack() : goBack("/"))}
-					>
-						<ArrowLeft className="w-5 h-5" />
-					</motion.button>
-					<h1 className="font-display text-lg font-semibold leading-5 text-primary">
-						{t("post.title")}
-					</h1>
-				</header>
-				<div className="min-h-0 flex-1 overflow-y-auto">
-					<div className="p-4">
-						<PostSkeleton />
-					</div>
-					<div className="p-4">
+				<PostBar phone={phoneBar} onBack={back} />
+				<div className="min-h-0 flex-1 overflow-y-auto pt-1">
+					<PostSkeleton />
+					<div className="pt-2">
 						<PostSkeleton />
 						<PostSkeleton />
 					</div>
@@ -298,18 +384,21 @@ export default function PostPageScreen({
 	if (!post) {
 		return (
 			<div className="flex min-h-0 flex-1 flex-col items-center justify-center">
+				{phoneBar && <PostPhoneBar />}
 				<EmptyState
 					icon={Search}
 					title="This post doesn't exist"
 					caption="It may have been deleted, or the link is wrong."
-					action={{ label: "Go back", onClick: () => (onBack ? onBack() : goBack("/")) }}
+					action={{ label: "Go back", onClick: back }}
 				/>
 			</div>
 		);
 	}
 
 	const handleCommentStart = (repliedTo: string) => {
-		if (repliedTo === postId) setIsAddingComment(true);
+		if (repliedTo !== postId) return;
+		setIsAddingComment(true);
+		sentFromRef.current = new Set(comments.map((c) => c.id));
 	};
 
 	const expectedReplies = post.stats.replies ?? 0;
@@ -331,21 +420,12 @@ export default function PostPageScreen({
 		// 2026-09-29: "it hangs at the top"). The phone tab bar is hidden on
 		// a post, so only the home indicator is cleared.
 		<div className="flex min-h-0 flex-1 flex-col">
-			<header className="shrink-0 bg-page border-b border-hairline px-2 sm:px-4 py-2 flex items-center gap-2 sm:gap-6">
-				<motion.button
-					{...press}
-					className="rounded-pill h-11 w-11 sm:h-9 sm:w-9 shrink-0 hover:bg-raised flex items-center justify-center transition-colors cursor-pointer text-primary"
-					type="button"
-					onClick={() => (onBack ? onBack() : goBack("/"))}
-				>
-					<ArrowLeft className="w-5 h-5" />
-				</motion.button>
-				<h1 className="font-display text-lg font-semibold leading-5 text-primary">
-					{t("post.title")}
-				</h1>
-			</header>
+			<PostBar phone={phoneBar} onBack={back} />
 
-			<div className="min-h-0 flex-1 overflow-y-auto overscroll-y-contain">
+			<div
+				ref={threadRef}
+				className="min-h-0 flex-1 overflow-y-auto overscroll-y-contain"
+			>
 			{/* Thread ancestry: the post being replied to sits above the focused
 			    one, joined by a vertical rule so the two read as one thread
 			    rather than two unrelated cards. Muted, because the reply is
@@ -366,7 +446,7 @@ export default function PostPageScreen({
 					</motion.div>
 					<span
 						aria-hidden
-						className="absolute left-[38px] bottom-0 h-4 w-0.5 translate-y-full bg-hairline"
+						className="absolute left-[51px] bottom-1 h-2 w-0.5 translate-y-full rounded-pill bg-hairline"
 					/>
 				</div>
 			)}
@@ -377,7 +457,7 @@ export default function PostPageScreen({
 
 			<div id="comments" className="scroll-mt-16" />
 
-			<div className="flex flex-1 flex-col">
+			<div className="flex flex-1 flex-col pb-3">
 				<AnimatePresence>
 					{isAddingComment && (
 						<motion.div
@@ -396,11 +476,11 @@ export default function PostPageScreen({
 					// The Instagram lead line (owner pick A + C, 2026-09-28).
 					// Shown while the replies load too, with the count the card
 					// already carried, so nothing below the post jumps.
-					<div className="flex items-baseline justify-between px-4 pb-1 pt-3">
-						<h2 className="font-sans text-[calc(13px*var(--ws-fs))] font-semibold text-primary">
+					<div className="flex items-baseline justify-between px-5 pb-2 pt-4">
+						<h2 className="font-sans text-[calc(15px*var(--ws-fs))] font-semibold text-primary">
 							Comments
 						</h2>
-						<span className="font-sans text-[calc(13px*var(--ws-fs))] tabular-nums text-subtle">
+						<span className="font-sans text-[calc(13px*var(--ws-fs))] tabular-nums text-muted">
 							{formatCompact(Math.max(post.stats.replies ?? 0, comments.length))}
 						</span>
 					</div>
@@ -417,7 +497,7 @@ export default function PostPageScreen({
 					</div>
 				)}
 				{commentsFailed && comments.length === 0 && (
-					<div className="flex items-center justify-center gap-3 px-4 py-10 font-sans text-[calc(14px*var(--ws-fs))] text-muted">
+					<div className="mx-3 my-1 flex items-center justify-center gap-3 rounded-2xl bg-sunken px-4 py-8 font-sans text-[calc(14px*var(--ws-fs))] text-muted">
 						<span>Couldn't load the replies.</span>
 						<button
 							type="button"
@@ -438,9 +518,15 @@ export default function PostPageScreen({
 						{comments.map((comment, i) => (
 							<motion.div
 								key={comment.id}
+								data-reply-id={comment.id}
 								variants={staggerItem}
 								initial={
 									!repliesPaintedRef.current && i >= 9 ? false : undefined
+								}
+								animate={
+									firstRowsRef.current && !firstRowsRef.current.has(comment.id)
+										? "show"
+										: undefined
 								}
 								className="relative"
 							>
@@ -463,7 +549,7 @@ export default function PostPageScreen({
 							key="no-comments"
 							{...reveal(0)}
 							exit={swap.exit}
-							className="p-12 text-center text-muted font-sans text-sm"
+							className="mx-3 my-1 rounded-2xl bg-sunken px-6 py-10 text-center text-muted font-sans text-[calc(14px*var(--ws-fs))]"
 						>
 							No comments yet. Be the first to reply!
 						</motion.div>
@@ -518,27 +604,57 @@ function ReplyThread({
 	// Clip only while the height moves: a row's menus hang outside it.
 	const [settled, setSettled] = useState(false);
 
-	const load = useCallback(async () => {
+	const load = useCallback(async (): Promise<PostProps[] | null> => {
 		setLoading(true);
 		setFailed(false);
 		const res = await read(`/api/posts/${reply.id}/comments`);
+		let mapped: PostProps[] | null = null;
 		if (res.success) {
 			const rows = Array.isArray(res.data) ? (res.data as any[]) : [];
-			setItems(rows.map((p) => mapApiPost(p)).reverse());
+			mapped = rows.map((p) => mapApiPost(p)).reverse();
+			setItems(mapped);
 		} else {
 			setFailed(true);
 		}
 		setLoading(false);
+		return mapped;
 	}, [read, reply.id]);
 
 	// A reply just posted to this one: open the fold with it in place. Keyed
 	// on the landing alone, so a new `load` identity can never re-fire it.
+	// The fold opens below the row you answered, often under the reply box,
+	// so the answer you just sent (the newest) is then brought into view:
+	// without that the thread looked unchanged (owner 2026-12-06).
 	const loadRef = useRef(load);
 	loadRef.current = load;
+	const answersRef = useRef<HTMLDivElement>(null);
+	const [jumpTo, setJumpTo] = useState<string | null>(null);
 	useEffect(() => {
 		if (!landed || landed.id !== reply.id) return;
-		void loadRef.current().then(() => setOpen(true));
+		void loadRef.current().then((rows) => {
+			setOpen(true);
+			const newest = rows?.reduce<PostProps | null>(
+				(a, b) =>
+					!a || String(b.createdAt ?? "") > String(a.createdAt ?? "") ? b : a,
+				null,
+			);
+			if (newest) setJumpTo(newest.id);
+		});
 	}, [landed, reply.id]);
+	// Measured once the fold has finished opening, never mid-animation.
+	useEffect(() => {
+		if (!jumpTo || !settled) return;
+		const raf = window.requestAnimationFrame(() => {
+			answersRef.current
+				?.querySelector(`[data-reply-id="${CSS.escape(jumpTo)}"]`)
+				?.scrollIntoView({
+					block: "nearest",
+					behavior: motionReduced() ? "auto" : "smooth",
+				});
+			setJumpTo(null);
+		});
+		return () => window.cancelAnimationFrame(raf);
+	}, [jumpTo, settled]);
 
 	const n = Math.max(reply.stats.replies ?? 0, items?.length ?? 0);
 
@@ -573,11 +689,11 @@ function ReplyThread({
 						setOpen(true);
 						if (items === null) void load();
 					}}
-					// Lines up with the row's text column: 16px gutter, 36px
-					// avatar, 12px gap.
-					className="-mt-1 flex h-9 cursor-pointer items-center gap-2.5 pl-16 font-sans text-[calc(13px*var(--ws-fs))] font-semibold text-muted transition-colors hover:text-primary"
+					// Lines up with the reply card's text edge: the 12px slot
+					// gutter plus the card's 14px padding.
+					className="flex h-9 cursor-pointer items-center gap-2.5 pl-[26px] font-sans text-[calc(13px*var(--ws-fs))] font-semibold text-muted transition-colors hover:text-primary"
 				>
-					<span aria-hidden className="h-px w-6 bg-subtle" />
+					<span aria-hidden className="h-px w-6 bg-hairline" />
 					{failed
 						? "Couldn't load the replies. Try again"
 						: open
@@ -590,7 +706,7 @@ function ReplyThread({
 				<div
 					role="status"
 					aria-label="Loading replies"
-					className={nested ? undefined : "pl-12"}
+					className={nested ? undefined : "pl-6"}
 				>
 					{Array.from({ length: Math.min(n, 3) }, (_, i) => (
 						<ReplySkeleton key={i} i={i + 1} />
@@ -605,16 +721,17 @@ function ReplyThread({
 						className={clsx(!settled && "overflow-hidden")}
 						onAnimationComplete={() => setSettled(true)}
 					>
-						<div className={nested ? undefined : "pl-12"}>
+						<div ref={answersRef} className={nested ? undefined : "pl-6"}>
 							{items.map((c, i) => (
-								<ReplyThread
-									key={c.id}
-									reply={c}
-									position={i}
-									onReply={onReply}
-									landed={landed}
-									nested
-								/>
+								<div key={c.id} data-reply-id={c.id}>
+									<ReplyThread
+										reply={c}
+										position={i}
+										onReply={onReply}
+										landed={landed}
+										nested
+									/>
+								</div>
 							))}
 						</div>
 					</motion.div>

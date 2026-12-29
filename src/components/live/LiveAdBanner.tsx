@@ -102,21 +102,21 @@ export function LiveAdBanner({
 				<motion.div
 					key="live-ad"
 					{...menu("bottom-left")}
-					className="pointer-events-auto absolute bottom-[132px] left-4 z-20 flex w-[290px] max-w-[calc(100%-96px)] items-center gap-2.5 rounded-xl glass-dock backdrop-blur-xl backdrop-saturate-150 p-2 pr-1.5"
+					className="pointer-events-auto absolute bottom-[132px] left-4 z-20 flex w-[290px] max-w-[calc(100%-96px)] items-center gap-2.5 rounded-2xl glass-dock backdrop-blur-xl backdrop-saturate-150 p-2 pr-1.5"
 				>
 					{thumb && (
 						// eslint-disable-next-line @next/next/no-img-element
 						<img
 							src={thumb}
 							alt=""
-							className="h-10 w-10 shrink-0 rounded-lg object-cover"
+							className="h-10 w-10 shrink-0 rounded-[10px] object-cover"
 						/>
 					)}
 					<span className="min-w-0 flex-1">
-						<span className="block font-sans text-[calc(10px*var(--ws-fs))] font-semibold uppercase tracking-[0.12em] text-white/50">
+						<span className="block font-sans text-[calc(11px*var(--ws-fs))] font-medium text-white/55">
 							Sponsored
 						</span>
-						<span className="block truncate font-sans text-[calc(12.5px*var(--ws-fs))] font-medium text-white/90">
+						<span className="block truncate font-sans text-[calc(13px*var(--ws-fs))] font-medium text-white/90">
 							@{slot?.advertiser?.username ?? "advertiser"}
 						</span>
 					</span>
@@ -126,7 +126,7 @@ export function LiveAdBanner({
 							onClick={visit}
 							target="_blank"
 							rel="sponsored noopener noreferrer"
-							className="flex h-8 shrink-0 items-center gap-1 rounded-pill bg-white px-3 font-sans text-[calc(12px*var(--ws-fs))] font-semibold text-black transition-colors hover:bg-white/85"
+							className="flex h-9 shrink-0 items-center gap-1 rounded-pill bg-white px-3.5 font-sans text-[calc(13px*var(--ws-fs))] font-semibold text-black transition-colors hover:bg-white/85"
 						>
 							Visit
 							<ArrowUpRight size={12} weight="bold" />

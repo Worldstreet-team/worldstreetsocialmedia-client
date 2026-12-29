@@ -419,7 +419,7 @@ export function AudienceStep({
           e.preventDefault();
           input.current?.focus();
         }}
-        className="flex min-h-12 w-full cursor-text flex-wrap items-center gap-1.5 rounded-xl bg-primary/10 py-1.5 pl-3.5 pr-2 transition-shadow focus-within:ring-2 focus-within:ring-gold"
+        className="flex min-h-12 w-full cursor-text flex-wrap items-center gap-1.5 rounded-xl border border-[var(--cx-field-border)] bg-[var(--cx-field)] py-1.5 pl-3.5 pr-2 transition-[border-color,box-shadow] focus-within:border-[var(--cx-focus-border)] focus-within:shadow-[var(--cx-focus-halo)]"
       >
         <span className={clsx(note, "mr-0.5")}>To</span>
         <FollowersToken />

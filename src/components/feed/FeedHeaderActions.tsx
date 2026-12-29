@@ -55,8 +55,8 @@ export function FeedHeaderActions({ compact = false }: { compact?: boolean }) {
 					{...pop}
 					initial={mountedLive.current ? false : pop.initial}
 					className={clsx(
-						"flex items-center gap-1.5 h-8 rounded-pill text-[calc(12px*var(--ws-fs))] font-bold font-sans text-danger border border-danger/40 bg-danger/10 select-none",
-						compact ? "px-2.5" : "px-3.5",
+						"flex items-center gap-1.5 h-9 rounded-pill text-[calc(13px*var(--ws-fs))] font-semibold font-sans text-danger border border-danger/40 bg-danger/10 select-none",
+						compact ? "px-3" : "px-4",
 					)}
 				>
 					<span className="relative flex h-1.5 w-1.5">
@@ -79,8 +79,8 @@ export function FeedHeaderActions({ compact = false }: { compact?: boolean }) {
 				onClick={() => setShowGoLive(true)}
 				aria-label={t("golive.entry")}
 				className={clsx(
-					"shine flex items-center justify-center gap-1.5 rounded-pill text-[calc(12px*var(--ws-fs))] font-semibold font-sans text-white bg-danger hover:opacity-90 transition-opacity cursor-pointer",
-					compact ? "h-9 w-9" : "h-8 px-3.5",
+					"shine flex items-center justify-center gap-1.5 rounded-pill text-[calc(13px*var(--ws-fs))] font-semibold font-sans text-white bg-danger hover:opacity-90 transition-opacity cursor-pointer",
+					compact ? "h-10 w-10" : "h-9 px-4",
 				)}
 			>
 				<Broadcast size={16} weight="fill" className="shrink-0" />

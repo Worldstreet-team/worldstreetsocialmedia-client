@@ -10,21 +10,21 @@ export default function NotFound() {
           eyebrow: a lost visitor should still see which app they are in. */}
       <BrandRitual size={28} wordSize={17} className="mb-8" />
 
-      <p className="font-display text-[calc(64px*var(--ws-fs))] font-semibold leading-none text-raised select-none tabular-nums">
+      <p className="font-display text-[calc(72px*var(--ws-fs))] font-medium leading-none tracking-[-0.04em] text-primary/15 select-none tabular-nums">
         404
       </p>
 
-      <h1 className="mt-4 font-display text-lg font-semibold text-primary">
+      <h1 className="mt-4 font-display text-[calc(22px*var(--ws-fs))] font-semibold tracking-[-0.01em] text-primary">
         This page doesn&apos;t exist
       </h1>
-      <p className="mt-2 max-w-[38ch] font-sans text-[calc(13px*var(--ws-fs))] leading-relaxed text-muted">
+      <p className="mt-2 max-w-[38ch] font-sans text-[calc(15px*var(--ws-fs))] leading-relaxed text-muted">
         The link may be broken, or the page may have been removed. Check the
         address, or head back to your feed.
       </p>
 
       <Link
         href="/"
-        className="mt-6 h-10 inline-flex items-center rounded-pill bg-brand px-5 font-sans text-[calc(13px*var(--ws-fs))] font-semibold text-brand-on transition-colors hover:bg-brand-active"
+        className="mt-6 h-12 inline-flex items-center rounded-pill bg-brand px-6 font-sans text-[calc(15px*var(--ws-fs))] font-medium text-brand-on transition-[background-color,box-shadow] hover:bg-brand-active hover:glow-cta active:translate-y-px"
       >
         Back to your feed
       </Link>

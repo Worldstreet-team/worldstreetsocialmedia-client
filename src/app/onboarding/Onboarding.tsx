@@ -305,26 +305,34 @@ export default function Onboarding({ initialUser }: { initialUser: any }) {
 		}
 	};
 
-	// One definition for both fields. Borderless by ruling: depth comes from the
-	// fill, and focus from a ring — an outline on top of a border is two edges
-	// saying the same thing. `text-base` on mobile is load-bearing: anything
-	// under 16px makes iOS zoom the card and hide the CTA.
+	// One definition for both fields: the DS Input (Figma "Inputs"), the field
+	// wash with its 1px field border, radius 16, the gold focus border and
+	// halo. `text-base` on mobile is load-bearing: anything under 16px makes
+	// iOS zoom the card and hide the CTA.
 	const fieldShell =
-		"w-full rounded-xl bg-primary/[0.06] px-4 font-sans text-base text-primary outline-none transition-[background-color,box-shadow] placeholder:text-subtle hover:bg-primary/[0.09] focus:bg-primary/[0.09] focus:ring-2 focus:ring-brand/50";
+		"w-full rounded-xl border border-[color:var(--cx-field-border)] bg-[var(--cx-field)] px-4 font-sans text-base text-primary outline-none transition-[border-color,box-shadow,background-color] placeholder:text-muted hover:bg-[var(--cx-field-hover)] focus:border-[color:var(--cx-focus-border)] focus:[box-shadow:var(--cx-focus-halo)] sm:text-[calc(15px*var(--ws-fs))]";
+	// The DS Field label: sentence case, primary ink, medium weight.
 	const fieldLabel =
-		"block text-left font-sans text-[calc(11px*var(--ws-fs))] font-semibold uppercase tracking-[0.12em] text-muted";
+		"block text-left font-sans text-[calc(14px*var(--ws-fs))] font-medium text-primary";
 
+	// The one gold primary on the card: a 48px pill, the DS glow on hover,
+	// pressed sinks 1px (never a scale).
 	const primaryBtn =
-		"group w-full bg-brand text-brand-on h-14 cursor-pointer py-3.5 px-6 rounded-pill flex items-center justify-center gap-2 hover:bg-brand-active transition-colors active:scale-[0.98] font-sans text-sm font-semibold disabled:opacity-60 disabled:cursor-not-allowed";
+		"group w-full bg-brand text-brand-on h-12 cursor-pointer px-6 rounded-pill flex items-center justify-center gap-2 transition-[background-color,box-shadow] hover:bg-brand-active hover:glow-cta active:translate-y-px font-sans text-[calc(15px*var(--ws-fs))] font-medium disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:shadow-none";
+	// Secondary: the neutral wash pill with a hairline rim.
 	const backBtn =
-		"glass-tile flex-1 h-14 rounded-pill text-muted font-semibold hover:text-primary transition-colors cursor-pointer font-sans text-sm";
+		"flex-1 h-12 rounded-pill bg-primary/5 text-primary/85 ring-1 ring-inset ring-hairline font-medium hover:bg-primary/10 hover:text-primary transition-colors cursor-pointer font-sans text-[calc(15px*var(--ws-fs))]";
+	const stepTitle =
+		"font-display text-[calc(24px*var(--ws-fs))] font-medium leading-tight tracking-[-0.02em] text-balance text-primary";
+	const stepCaption =
+		"font-sans text-[calc(14px*var(--ws-fs))] leading-relaxed text-muted";
 
 	return (
 		// Real artwork behind the glass, in a light and a dark cut. A blurred
 		// pane over a flat colour is just a grey box, which is what the radial
 		// `ambient-field` stand-in was compensating for.
 		<div className="onboarding-backdrop flex min-h-dvh items-center justify-center p-4 py-8">
-			<div className="animate-rise glass-card relative isolate w-full max-w-[420px] overflow-hidden rounded-xl p-6 shadow-sheet backdrop-blur-lg backdrop-saturate-150 sm:p-9">
+			<div className="animate-rise glass-card relative isolate w-full max-w-[420px] overflow-hidden rounded-2xl p-6 shadow-sheet ring-1 ring-inset ring-hairline backdrop-blur-lg backdrop-saturate-150 sm:p-8">
 				<div className="relative z-10 flex flex-col items-center gap-7 text-center">
 					<BrandRitual size={34} wordSize={18} />
 
@@ -371,7 +379,7 @@ export default function Onboarding({ initialUser }: { initialUser: any }) {
 								<div className="pb-7">
 									<p
 										role="alert"
-										className="w-full rounded-lg bg-danger/10 px-4 py-3 text-left font-sans text-[calc(13px*var(--ws-fs))] text-danger"
+										className="w-full rounded-xl bg-danger/10 px-4 py-3 text-left font-sans text-[calc(13px*var(--ws-fs))] text-danger ring-1 ring-inset ring-danger/25"
 									>
 										{error}
 									</p>
@@ -388,10 +396,10 @@ export default function Onboarding({ initialUser }: { initialUser: any }) {
 						{step === 1 && (
 							<motion.div key="step-1" {...swap} className="space-y-8 w-full">
 								<div className="space-y-2">
-									<h1 className="font-display text-2xl font-semibold text-primary">
+									<h1 className={stepTitle}>
 										Who are you?
 									</h1>
-									<p className="text-muted text-sm font-sans">
+									<p className={stepCaption}>
 										Pick a username and tell people what you're about.
 									</p>
 								</div>
@@ -405,7 +413,7 @@ export default function Onboarding({ initialUser }: { initialUser: any }) {
 											Username
 										</label>
 										<div className="relative">
-											<span className="absolute left-4 top-1/2 -translate-y-1/2 text-subtle font-medium font-sans">
+											<span className="absolute left-4 top-1/2 -translate-y-1/2 text-muted font-medium font-sans">
 												@
 											</span>
 											<input
@@ -421,7 +429,7 @@ export default function Onboarding({ initialUser }: { initialUser: any }) {
 												aria-invalid={
 													handleState === "taken" || handleState === "invalid"
 												}
-												className={clsx(fieldShell, "h-13 pl-8 font-medium")}
+												className={clsx(fieldShell, "h-12 pl-8 font-medium")}
 											/>
 										</div>
 										{/* Says WHY Continue is disabled. aria-live because this is
@@ -430,7 +438,7 @@ export default function Onboarding({ initialUser }: { initialUser: any }) {
 										<p
 											id="username-status"
 											aria-live="polite"
-											className="relative min-h-4 pl-4 font-sans text-[calc(12px*var(--ws-fs))]"
+											className="relative min-h-4 font-sans text-[calc(13px*var(--ws-fs))]"
 										>
 											<AnimatePresence mode="popLayout" initial={false}>
 												{handleState !== "idle" && (
@@ -469,8 +477,8 @@ export default function Onboarding({ initialUser }: { initialUser: any }) {
 											    A proportional counter jitters as it counts. */}
 											<span
 												className={clsx(
-													"font-sans text-[calc(11px*var(--ws-fs))] font-medium tabular-nums tracking-normal normal-case",
-													bio.length >= BIO_MAX ? "text-danger" : "text-subtle",
+													"font-sans text-[calc(13px*var(--ws-fs))] font-normal tabular-nums",
+													bio.length >= BIO_MAX ? "text-danger" : "text-muted",
 												)}
 											>
 												{bio.length}/{BIO_MAX}
@@ -509,10 +517,10 @@ export default function Onboarding({ initialUser }: { initialUser: any }) {
 						{step === 2 && (
 							<motion.div key="step-2" {...swap} className="space-y-8 w-full">
 								<div className="space-y-2">
-									<h1 className="font-display text-2xl font-semibold text-primary">
+									<h1 className={stepTitle}>
 										Where are you?
 									</h1>
-									<p className="text-muted text-sm font-sans">
+									<p className={stepCaption}>
 										We surface what's happening near you. This is separate from
 										your topics. You'll still see the world.
 									</p>
@@ -537,10 +545,10 @@ export default function Onboarding({ initialUser }: { initialUser: any }) {
 												}
 												aria-pressed={on}
 												className={clsx(
-													"min-h-12 px-3 rounded-lg font-sans text-[calc(13px*var(--ws-fs))] font-semibold transition-colors cursor-pointer",
+													"min-h-12 px-3 rounded-xl font-sans text-[calc(14px*var(--ws-fs))] font-medium ring-1 ring-inset transition-colors cursor-pointer",
 													on
-														? "glass-tile glass-tile-on text-primary"
-														: "glass-tile text-muted hover:text-primary",
+														? "bg-primary text-page ring-transparent"
+														: "bg-primary/5 text-primary/85 ring-hairline hover:bg-primary/10 hover:text-primary",
 												)}
 											>
 												{r.label}
@@ -574,10 +582,10 @@ export default function Onboarding({ initialUser }: { initialUser: any }) {
 						{step === 3 && (
 							<motion.div key="step-3" {...swap} className="space-y-6 w-full">
 								<div className="space-y-2">
-									<h1 className="font-display text-2xl font-semibold text-primary">
+									<h1 className={stepTitle}>
 										What are you into?
 									</h1>
-									<p className="text-muted text-sm font-sans">
+									<p className={stepCaption}>
 										Pick at least {MIN_INTERESTS}. These tune your feed and you
 										can change them any time.
 									</p>
@@ -588,7 +596,7 @@ export default function Onboarding({ initialUser }: { initialUser: any }) {
 									onToggle={toggleInterest}
 								/>
 
-								<p className="font-sans text-[calc(12px*var(--ws-fs))] text-subtle tabular-nums">
+								<p className="font-sans text-[calc(13px*var(--ws-fs))] text-muted tabular-nums">
 									<span className="relative inline-block">
 										<AnimatePresence mode="popLayout" initial={false}>
 											<motion.span
@@ -646,10 +654,10 @@ export default function Onboarding({ initialUser }: { initialUser: any }) {
 						{step === 4 && (
 							<motion.div key="step-4" {...swap} className="space-y-6 w-full">
 								<div className="space-y-2">
-									<h1 className="font-display text-2xl font-semibold text-primary">
+									<h1 className={stepTitle}>
 										The Space has a new look
 									</h1>
-									<p className="text-muted text-sm font-sans">
+									<p className={stepCaption}>
 										WorldStreet is more than a timeline now. Here's what's
 										waiting for you.
 									</p>
@@ -665,13 +673,13 @@ export default function Onboarding({ initialUser }: { initialUser: any }) {
 										<motion.div
 											key={f.title}
 											variants={staggerItem}
-											className="glass-tile rounded-lg p-3 flex items-start gap-3"
+											className="rounded-xl bg-primary/5 p-3 ring-1 ring-inset ring-hairline flex items-start gap-3"
 										>
-											<span className="shrink-0 flex h-9 w-9 items-center justify-center rounded-lg bg-brand/[0.13] text-gold">
+											<span className="shrink-0 flex h-10 w-10 items-center justify-center rounded-pill bg-primary/5 ring-1 ring-inset ring-hairline text-gold">
 												<f.icon size={18} weight="duotone" />
 											</span>
 											<div className="min-w-0">
-												<p className="font-sans text-[calc(14px*var(--ws-fs))] font-semibold text-primary">
+												<p className="font-sans text-[calc(14px*var(--ws-fs))] font-medium text-primary">
 													{f.title}
 												</p>
 												<p className="font-sans text-[calc(12.5px*var(--ws-fs))] text-muted leading-snug">
@@ -697,10 +705,10 @@ export default function Onboarding({ initialUser }: { initialUser: any }) {
 						{step === 5 && (
 							<motion.div key="step-5" {...swap} className="space-y-8 w-full">
 								<div className="space-y-2">
-									<h1 className="font-display text-2xl font-semibold text-primary">
+									<h1 className={stepTitle}>
 										Follow people
 									</h1>
-									<p className="text-muted text-sm font-sans">
+									<p className={stepCaption}>
 										Build your community.
 									</p>
 								</div>
@@ -710,7 +718,7 @@ export default function Onboarding({ initialUser }: { initialUser: any }) {
 										Array.from({ length: 3 }).map((_, i) => (
 											<div
 												key={i}
-												className="glass-tile flex items-center justify-between p-3 rounded-lg"
+												className="flex items-center justify-between rounded-xl bg-primary/5 p-3 ring-1 ring-inset ring-hairline"
 											>
 												<div className="flex items-center gap-3">
 													<div className="w-10 h-10 rounded-full skeleton" />
@@ -737,14 +745,14 @@ export default function Onboarding({ initialUser }: { initialUser: any }) {
 													<motion.div
 														key={user._id}
 														variants={staggerItem}
-														className="glass-tile flex items-center justify-between p-3 rounded-lg transition-colors"
+														className="flex items-center justify-between rounded-xl bg-primary/5 p-3 ring-1 ring-inset ring-hairline transition-colors"
 													>
 														<div className="flex items-center gap-3 min-w-0">
-															<div className="relative w-10 h-10 shrink-0 rounded-full overflow-hidden border border-hairline">
+															<div className="relative w-10 h-10 shrink-0 rounded-full overflow-hidden bg-raised ring-1 ring-hairline">
 																<SafeAvatar src={user.avatar} className="object-cover" alt={user.username} />
 															</div>
 															<div className="text-left min-w-0">
-																<p className="flex items-center gap-1 font-semibold text-primary text-sm font-sans truncate">
+																<p className="flex items-center gap-1 font-medium text-primary text-[calc(15px*var(--ws-fs))] font-sans truncate">
 																	<span className="min-w-0 truncate">{user.firstName}</span>
 																	<UserBadges
 																		isVerified={(user as any).isVerified}
@@ -753,7 +761,7 @@ export default function Onboarding({ initialUser }: { initialUser: any }) {
 																		size={13}
 																	/>
 																</p>
-																<p className="text-xs text-muted font-sans truncate">
+																<p className="text-[calc(13px*var(--ws-fs))] text-muted font-sans truncate">
 																	@{user.username}
 																</p>
 															</div>
@@ -762,10 +770,10 @@ export default function Onboarding({ initialUser }: { initialUser: any }) {
 															{...press}
 															onClick={() => handleFollow(user._id)}
 															className={clsx(
-																"relative shrink-0 px-4 h-10 rounded-pill text-xs font-semibold transition-colors font-sans cursor-pointer",
+																"relative shrink-0 px-4 h-9 rounded-pill text-[calc(13px*var(--ws-fs))] font-medium ring-1 ring-inset transition-colors font-sans cursor-pointer",
 																following
-																	? "bg-primary text-page"
-																	: "glass-tile text-primary",
+																	? "bg-primary/5 text-primary ring-hairline hover:bg-primary/10"
+																	: "bg-primary text-page ring-transparent hover:opacity-90",
 															)}
 															type="button"
 														>

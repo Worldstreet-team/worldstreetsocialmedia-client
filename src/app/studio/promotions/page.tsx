@@ -78,15 +78,15 @@ export default function StudioPromotions() {
 			{/* Promotion is LIVE and paid now — the banner states the money
 			    terms instead of the old "coming soon" that shipped beside
 			    working controls. */}
-			<div className="mb-3 flex items-start gap-3 rounded-2xl bg-primary/[0.04] p-4">
-				<span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-brand/[0.12] text-brand">
+			<div className="mb-3 flex items-start gap-3 rounded-2xl bg-surface p-5">
+				<span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-pill bg-primary/5 text-gold">
 					<Megaphone size={16} weight="bold" />
 				</span>
 				<div className="min-w-0">
-					<p className="font-sans text-[calc(13.5px*var(--ws-fs))] font-semibold glass-ink">
+					<p className="font-sans text-[calc(15px*var(--ws-fs))] font-medium glass-ink">
 						{t("studio.promo.soonTitle")}
 					</p>
-					<p className="mt-0.5 max-w-[70ch] font-sans text-[calc(12.5px*var(--ws-fs))] leading-relaxed glass-ink-dim">
+					<p className="mt-1 max-w-[70ch] font-sans text-[calc(14px*var(--ws-fs))] leading-relaxed glass-ink-dim">
 						{t("studio.promo.soonBody")}
 					</p>
 				</div>
@@ -95,21 +95,21 @@ export default function StudioPromotions() {
 			{loading ? (
 				<div className="space-y-3">
 					{[1, 2].map((i) => (
-						<div key={i} className="rounded-2xl h-24 bg-primary/[0.05] animate-pulse" />
+						<div key={i} className="skeleton h-24 rounded-2xl" />
 					))}
 				</div>
 			) : campaigns.length === 0 ? (
 				<motion.div
 					{...reveal(0)}
-					className="rounded-2xl bg-primary/[0.04] p-8 text-center"
+					className="rounded-2xl bg-surface p-8 text-center"
 				>
-					<span className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-pill bg-primary/[0.07] glass-ink-faint">
+					<span className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-pill bg-primary/5 glass-ink-dim">
 						<Megaphone size={22} />
 					</span>
-					<p className="font-sans text-sm glass-ink-dim">
+					<p className="font-sans text-[calc(15px*var(--ws-fs))] font-medium glass-ink">
 						{t("studio.promo.empty")}
 					</p>
-					<p className="font-sans text-[calc(12.5px*var(--ws-fs))] glass-ink-faint mt-1">
+					<p className="mt-1 font-sans text-[calc(14px*var(--ws-fs))] glass-ink-dim">
 						{t("studio.promo.emptyHint")}
 					</p>
 				</motion.div>
@@ -136,10 +136,10 @@ export default function StudioPromotions() {
 							<motion.div
 								key={c._id}
 								variants={staggerItem}
-								className="rounded-2xl bg-primary/[0.04] p-4"
+								className="rounded-2xl bg-surface p-5"
 							>
 								<div className="flex items-start justify-between gap-3">
-									<p className="font-sans text-[calc(14px*var(--ws-fs))] glass-ink line-clamp-1 min-w-0">
+									<p className="min-w-0 line-clamp-1 font-sans text-[calc(15px*var(--ws-fs))] glass-ink">
 										{c.post?.content || t("studio.mediaPost")}
 									</p>
 									<AnimatePresence mode="wait" initial={false}>
@@ -147,11 +147,11 @@ export default function StudioPromotions() {
 											key={c.status}
 											{...swap}
 											className={clsx(
-												"shrink-0 rounded-pill px-2.5 py-0.5 text-[calc(11px*var(--ws-fs))] font-bold uppercase tracking-wide font-sans",
+												"shrink-0 rounded-pill px-2.5 py-0.5 font-sans text-[calc(11px*var(--ws-fs))] font-semibold uppercase tracking-[0.04em]",
 												c.status === "active" &&
 													"bg-success/10 text-success",
 												c.status === "paused" &&
-													"bg-primary/[0.09] glass-ink-dim",
+													"bg-primary/10 glass-ink-dim",
 												c.status === "exhausted" &&
 													"bg-danger/10 text-danger",
 											)}
@@ -162,7 +162,7 @@ export default function StudioPromotions() {
 								</div>
 
 								<div className="mt-3">
-									<div className="flex items-center justify-between font-sans text-[calc(12.5px*var(--ws-fs))] glass-ink-dim mb-1 tabular-nums">
+									<div className="flex items-center justify-between mb-1.5 font-sans text-[calc(13px*var(--ws-fs))] glass-ink-dim tabular-nums">
 										<span>
 											{usd(c.spentUsdMinor)} / {usd(c.budgetUsdMinor)}
 										</span>
@@ -170,7 +170,7 @@ export default function StudioPromotions() {
 											{t("studio.promo.bid")} {usd(c.bidUsdMinor)}
 										</span>
 									</div>
-									<div className="h-1.5 rounded-pill bg-primary/[0.08] overflow-hidden">
+									<div className="h-1.5 overflow-hidden rounded-pill bg-primary/10">
 										{/* A full-width fill slid under the track's clip, not
 										    a width: a top-up now travels, on transform only,
 										    and the cap stays round. */}
@@ -179,7 +179,7 @@ export default function StudioPromotions() {
 												"h-full w-full rounded-pill",
 												c.status === "exhausted"
 													? "bg-danger/70"
-													: "bg-gradient-to-r from-gold/60 to-gold",
+													: "bg-brand",
 											)}
 											initial={false}
 											animate={{ x: `${pct - 100}%` }}
@@ -189,7 +189,7 @@ export default function StudioPromotions() {
 								</div>
 
 								<div className="flex items-center justify-between gap-3 mt-3 flex-wrap">
-									<div className="flex items-center gap-4 font-sans text-[calc(12.5px*var(--ws-fs))] glass-ink-dim tabular-nums">
+									<div className="flex items-center gap-4 font-sans text-[calc(13px*var(--ws-fs))] glass-ink-dim tabular-nums">
 										<span>
 											{fmt(c.stats.impressions)}{" "}
 											{t("studio.impressions").toLowerCase()}
@@ -216,7 +216,7 @@ export default function StudioPromotions() {
 																: "active",
 													})
 												}
-												className="h-8 px-3.5 rounded-pill bg-primary/[0.06] glass-ink-dim hover:glass-ink hover:bg-primary/[0.1] font-sans text-[calc(12.5px*var(--ws-fs))] font-semibold transition-colors cursor-pointer disabled:opacity-50"
+												className="h-9 px-4 rounded-pill border border-hairline glass-ink hover:bg-primary/5 font-sans text-[calc(13.5px*var(--ws-fs))] font-medium transition-colors cursor-pointer disabled:opacity-50"
 											>
 												<AnimatePresence mode="wait" initial={false}>
 													<motion.span
@@ -241,7 +241,7 @@ export default function StudioPromotions() {
 													confirmCharge: true,
 												})
 											}
-											className="h-8 px-3.5 rounded-pill bg-primary text-page hover:bg-primary/90 font-sans text-[calc(12.5px*var(--ws-fs))] font-semibold transition-colors cursor-pointer disabled:opacity-50 active:brightness-95"
+											className="h-9 px-4 rounded-pill bg-primary text-page hover:bg-primary/90 font-sans text-[calc(13.5px*var(--ws-fs))] font-medium transition-colors cursor-pointer disabled:opacity-50 active:brightness-95"
 										>
 											{t("studio.promo.topUp")}
 										</motion.button>

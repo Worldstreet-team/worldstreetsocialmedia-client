@@ -158,7 +158,7 @@ export const ThreadList = forwardRef<ThreadListHandle, ThreadListProps>(
 
 		const Footer = useCallback(
 			() => (
-				<div className="mx-auto flex h-11 w-full max-w-[44rem] items-end px-4 pb-1 sm:px-6">
+				<div className="mx-auto flex h-11 w-full max-w-[60rem] items-end px-4 pb-1 sm:px-6 lg:px-8">
 					{(peerTyping || peerRecording) && (
 						<div className="pl-[34px] animate-pop">
 							<TypingIndicator

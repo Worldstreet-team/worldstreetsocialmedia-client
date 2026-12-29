@@ -68,16 +68,16 @@ export function StoryPaywall({
 			animate={{ y: 0 }}
 			exit={{ y: "100%" }}
 			transition={{ duration: 0.32, ease: [0.2, 0, 0, 1] }}
-			className="absolute inset-x-0 bottom-0 z-30 rounded-t-2xl glass-dock backdrop-blur-xl backdrop-saturate-150 glass-ink"
+			className="absolute inset-x-0 bottom-0 z-30 rounded-t-2xl glass-dock backdrop-blur-xl backdrop-saturate-150 glass-ink shadow-sheet"
 			onClick={(e) => e.stopPropagation()}
 		>
 			<button
 				type="button"
 				onClick={onClose}
 				aria-label={t("common.cancel")}
-				className="absolute right-3 top-3 z-10 flex h-9 w-9 cursor-pointer items-center justify-center rounded-pill glass-chip transition-colors"
+				className="absolute right-3 top-3 z-10 flex h-10 w-10 cursor-pointer items-center justify-center rounded-pill glass-chip ring-1 ring-inset ring-white/15 transition-colors hover:bg-white/[0.14]"
 			>
-				<X size={14} weight="bold" />
+				<X size={18} />
 			</button>
 
 			{/* the orbit stage */}
@@ -151,10 +151,10 @@ export function StoryPaywall({
 			</div>
 
 			<div className="px-6 pb-6 pt-4 text-center">
-				<h3 className="font-display text-[calc(17px*var(--ws-fs))] font-semibold leading-tight">
+				<h3 className="font-display text-[calc(20px*var(--ws-fs))] font-semibold leading-tight">
 					{t("story.unlock.title")}
 				</h3>
-				<p className="mx-auto mt-1.5 max-w-[32ch] font-sans text-[calc(12.5px*var(--ws-fs))] leading-relaxed glass-ink-dim">
+				<p className="mx-auto mt-1.5 max-w-[32ch] font-sans text-[calc(13px*var(--ws-fs))] leading-relaxed glass-ink-dim">
 					{fromScreenshot
 						? t("story.unlock.screenshotSub")
 						: t("story.unlock.sub")}
@@ -181,8 +181,8 @@ export function StoryPaywall({
 					onClick={unlock}
 					disabled={busy}
 					className={clsx(
-						"mt-4 flex h-11 w-full items-center justify-center gap-2 rounded-pill font-sans text-[calc(14px*var(--ws-fs))] font-semibold transition-colors",
-						busy ? "cursor-not-allowed glass-chip opacity-60" : "cursor-pointer glass-cta",
+						"mt-5 flex h-12 w-full items-center justify-center gap-2 rounded-pill font-sans text-[calc(15px*var(--ws-fs))] font-semibold transition-[background-color,box-shadow]",
+						busy ? "cursor-not-allowed glass-chip opacity-60" : "cursor-pointer bg-brand text-brand-on hover:glow-cta",
 					)}
 				>
 					{busy && (

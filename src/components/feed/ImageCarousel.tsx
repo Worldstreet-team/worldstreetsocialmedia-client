@@ -31,7 +31,7 @@ export function ImageCarousel({
 	};
 
 	return (
-		<div className="relative mb-3 w-full overflow-hidden rounded-xl border border-hairline pointer-events-auto">
+		<div className="relative mb-1 w-full overflow-hidden rounded-lg border border-hairline pointer-events-auto">
 			<div
 				ref={trackRef}
 				onScroll={onScroll}
@@ -59,7 +59,7 @@ export function ImageCarousel({
 
 			{/* Where you are: counter chip up top, dots below. Tabular so the
 			    chip never jitters between pages. */}
-			<span className="absolute right-2 top-2 z-20 rounded-pill bg-black/60 px-2 py-0.5 font-sans text-[calc(11.5px*var(--ws-fs))] font-semibold tabular-nums text-white">
+			<span className="absolute right-3 top-3 z-20 rounded-pill bg-black/60 px-2.5 py-1 font-sans text-[calc(12px*var(--ws-fs))] font-medium tabular-nums text-white">
 				{page + 1}/{images.length}
 			</span>
 			<span className="pointer-events-none absolute inset-x-0 bottom-2 z-20 flex justify-center gap-1.5">

@@ -341,14 +341,14 @@ export function SettingsFeatureTour() {
                   type="button"
                   onClick={requestClose}
                   aria-label="Close what's new"
-                  className="absolute right-3 top-3 flex h-10 w-10 cursor-pointer items-center justify-center rounded-pill bg-page/80 text-primary shadow-nav transition-colors hover:bg-page"
+                  className="absolute right-3 top-3 flex h-10 w-10 cursor-pointer items-center justify-center rounded-pill bg-surface text-primary shadow-nav transition-colors hover:bg-raised"
                 >
-                  <X size={17} weight="bold" />
+                  <X size={18} />
                 </button>
               </motion.div>
 
               <div
-                className="relative -mt-7 min-h-[196px] rounded-t-[28px] bg-surface px-5 pb-6 pt-7 sm:px-8 sm:pt-8"
+                className="relative -mt-7 min-h-[196px] rounded-t-3xl bg-surface px-5 pb-6 pt-7 sm:px-8 sm:pt-8"
                 aria-live="polite"
               >
                 <AnimatePresence mode="wait" initial>
@@ -359,7 +359,7 @@ export function SettingsFeatureTour() {
                     animate={phase}
                     exit="leave"
                   >
-                    <h2 aria-label={current.title} className="max-w-[20ch] font-display text-[calc(28px*var(--ws-fs))] font-semibold leading-[1.15] tracking-[-0.035em] text-primary sm:text-[calc(32px*var(--ws-fs))]">
+                    <h2 aria-label={current.title} className="max-w-[20ch] font-display text-[calc(28px*var(--ws-fs))] font-semibold leading-[1.15] tracking-[-0.02em] text-primary sm:text-[calc(32px*var(--ws-fs))]">
                       {current.title.split(" ").map((w, i) => (
                         // biome-ignore lint/suspicious/noArrayIndexKey: words are positional
                         <span key={i} aria-hidden className={`${MASK} mr-[0.26em]`}>
@@ -369,7 +369,7 @@ export function SettingsFeatureTour() {
                         </span>
                       ))}
                     </h2>
-                    <motion.p variants={line} aria-label={current.body} className="mt-3 max-w-[54ch] font-sans text-[calc(14px*var(--ws-fs))] leading-relaxed text-muted">
+                    <motion.p variants={line} aria-label={current.body} className="mt-3 max-w-[54ch] font-sans text-[calc(15px*var(--ws-fs))] leading-relaxed text-muted">
                       {current.body.split(" ").map((w, i) => (
                         // biome-ignore lint/suspicious/noArrayIndexKey: words are positional
                         <span key={i} aria-hidden className={`${MASK} mr-[0.28em]`}>
@@ -405,10 +405,11 @@ export function SettingsFeatureTour() {
                               title={p.label}
                               variants={staggerPop}
                               whileTap={{ scale: 0.9 }}
-                              onClick={() => {
+                              onClick={(e) => {
                                 if (on) return;
-                                withThemeTransition(() =>
-                                  setPrefs({ appearance: { palette: p.id } }),
+                                withThemeTransition(
+                                  () => setPrefs({ appearance: { palette: p.id } }),
+                                  e,
                                 );
                               }}
                               className="relative flex size-10 cursor-pointer items-center justify-center rounded-pill"
@@ -445,13 +446,13 @@ export function SettingsFeatureTour() {
                 onClick={() => goTo(step - 1)}
                 disabled={step === 0}
                 aria-label="Previous feature"
-                className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-pill bg-primary/[0.045] text-muted transition-[background-color,color,opacity] duration-[320ms] hover:bg-primary/[0.08] hover:text-primary disabled:cursor-default disabled:opacity-30"
+                className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-pill bg-primary/5 text-primary ring-1 ring-inset ring-hairline transition-[background-color,color,opacity] duration-[240ms] hover:bg-primary/10 disabled:cursor-default disabled:opacity-30"
               >
                 <PhArrowLeft size={17} />
               </button>
 
               <output
-                className="flex flex-1 items-center font-sans text-[13px] tabular-nums text-muted"
+                className="flex flex-1 items-center font-sans text-[calc(13px*var(--ws-fs))] tabular-nums text-muted"
                 aria-label={`${step + 1} of ${SLIDES.length}`}
               >
                 <span
@@ -485,7 +486,7 @@ export function SettingsFeatureTour() {
                 type="button"
                 onClick={() => (isLast ? requestClose() : goTo(step + 1))}
                 transition={{ layout: { duration: 0.4, ease: EASE } }}
-                className="group flex h-11 min-w-32 cursor-pointer items-center justify-center gap-3 overflow-hidden rounded-pill bg-brand px-5 font-sans text-[calc(13px*var(--ws-fs))] font-semibold text-brand-on transition-colors hover:bg-brand-active"
+                className="group flex h-12 min-w-32 cursor-pointer items-center justify-center gap-3 overflow-hidden rounded-pill bg-brand px-6 font-sans text-[calc(15px*var(--ws-fs))] font-semibold text-brand-on transition-[box-shadow] hover:glow-cta active:translate-y-px"
               >
                 <span>{isLast ? "Let's go" : "Continue"}</span>
                 {!isLast && (

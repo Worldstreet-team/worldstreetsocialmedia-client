@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import clsx from "clsx";
-import { ImageSquare, VideoCamera, X } from "@phosphor-icons/react";
+import { ImageSquare, Quotes, VideoCamera, X } from "@phosphor-icons/react";
 import { useT } from "@/i18n/client";
 import { quotePostAction } from "@/lib/post.actions";
 import { useToast } from "@/components/ui/Toast/ToastContext";
@@ -150,7 +150,7 @@ export function QuoteModal({
 						placeholder={t("quote.placeholder")}
 						autoFocus
 						rows={3}
-						className="w-full resize-none rounded-xl bg-sunken px-3.5 py-3 font-sans text-base text-primary outline-none transition-colors placeholder:text-subtle focus:bg-raised sm:text-[calc(15px*var(--ws-fs))]"
+						className="w-full resize-none bg-transparent py-1 font-sans text-base leading-[1.6] text-primary caret-[var(--ws-brand-primary)] outline-none placeholder:text-muted sm:text-[calc(17px*var(--ws-fs))]"
 					/>
 
 					{/* The region opens rather than shoving the pinned original
@@ -181,7 +181,7 @@ export function QuoteModal({
 												initial="hidden"
 												animate="show"
 												exit="exit"
-												className="relative overflow-hidden rounded-xl bg-chip"
+												className="relative overflow-hidden rounded-xl bg-raised ring-1 ring-inset ring-hairline"
 											>
 												{a.kind === "video" ? (
 													// eslint-disable-next-line jsx-a11y/media-has-caption
@@ -217,26 +217,36 @@ export function QuoteModal({
 					</AnimatePresence>
 
 					{/* the original, pinned */}
-					<div className="mt-3 rounded-xl bg-chip p-3">
-						<div className="mb-1 flex items-center gap-2">
-							<span className="relative h-5 w-5 shrink-0 overflow-hidden rounded-pill">
+					{/* The quoted post, inset under the new words and
+					    attributed to its author (Figma 02, quote). */}
+					<div className="mt-3 rounded-2xl bg-sunken p-4 ring-1 ring-inset ring-hairline">
+						<div className="mb-2 flex items-center gap-2.5">
+							<Quotes
+								size={18}
+								weight="fill"
+								aria-hidden
+								className="shrink-0 text-muted"
+							/>
+							<span className="relative h-9 w-9 shrink-0 overflow-hidden rounded-pill bg-raised">
 								<SafeAvatar src={target.avatar} className="object-cover" />
 							</span>
-							<span className="flex min-w-0 items-center gap-1 truncate font-sans text-[calc(13px*var(--ws-fs))] font-semibold text-primary">
-								<span className="min-w-0 truncate">
-									{target.authorName}
+							<span className="flex min-w-0 flex-col">
+								<span className="flex min-w-0 items-center gap-1 font-sans text-[calc(14px*var(--ws-fs))] font-semibold text-primary">
+									<span className="min-w-0 truncate">
+										{target.authorName}
+									</span>
+									<UserBadges
+										isVerified={target.isVerified}
+										verification={target.verification}
+										size={13}
+									/>
 								</span>
-								<UserBadges
-									isVerified={target.isVerified}
-									verification={target.verification}
-									size={13}
-								/>
-							</span>
-							<span className="truncate font-sans text-[calc(12px*var(--ws-fs))] text-subtle">
-								@{target.username} · {target.timestamp}
+								<span className="truncate font-sans text-[calc(13px*var(--ws-fs))] text-muted">
+									@{target.username} · {target.timestamp}
+								</span>
 							</span>
 						</div>
-						<p className="line-clamp-3 whitespace-pre-wrap font-sans text-[calc(14px*var(--ws-fs))] text-muted">
+						<p className="line-clamp-3 whitespace-pre-wrap font-sans text-[calc(15px*var(--ws-fs))] leading-relaxed text-primary/85">
 							{target.content}
 						</p>
 					</div>
@@ -250,9 +260,9 @@ export function QuoteModal({
 							onClick={() => imageInputRef.current?.click()}
 							disabled={hasVideo || imageCount >= MAX_IMAGES}
 							aria-label={t("composer.media")}
-							className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-pill bg-chip text-muted transition-colors hover:text-primary disabled:cursor-not-allowed disabled:opacity-40"
+							className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-pill bg-primary/5 text-muted transition-colors hover:bg-primary/10 hover:text-primary disabled:cursor-not-allowed disabled:opacity-40"
 						>
-							<ImageSquare size={17} />
+							<ImageSquare size={20} />
 						</motion.button>
 						<motion.button
 							{...press}
@@ -260,9 +270,9 @@ export function QuoteModal({
 							onClick={() => videoInputRef.current?.click()}
 							disabled={imageCount > 0}
 							aria-label={t("composer.video")}
-							className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-pill bg-chip text-muted transition-colors hover:text-primary disabled:cursor-not-allowed disabled:opacity-40"
+							className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-pill bg-primary/5 text-muted transition-colors hover:bg-primary/10 hover:text-primary disabled:cursor-not-allowed disabled:opacity-40"
 						>
-							<VideoCamera size={17} />
+							<VideoCamera size={20} />
 						</motion.button>
 						<span
 							className={clsx(
@@ -279,7 +289,12 @@ export function QuoteModal({
 						type="button"
 						disabled={!canPost}
 						onClick={submit}
-						className="h-10 cursor-pointer rounded-pill bg-brand px-6 font-sans text-[calc(14px*var(--ws-fs))] font-semibold text-brand-on transition-colors hover:bg-brand-active disabled:cursor-not-allowed disabled:opacity-40"
+						className={clsx(
+							"h-10 cursor-pointer rounded-pill px-6 font-sans text-[calc(15px*var(--ws-fs))] font-semibold transition-[background-color,box-shadow,color] disabled:cursor-not-allowed",
+							busy
+								? "bg-brand text-brand-on"
+								: "bg-brand text-brand-on hover:glow-cta disabled:bg-primary/5 disabled:text-subtle disabled:ring-1 disabled:ring-inset disabled:ring-hairline",
+						)}
 					>
 						{busy ? t("quote.posting") : t("composer.post")}
 					</motion.button>

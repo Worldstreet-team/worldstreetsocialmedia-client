@@ -23,7 +23,7 @@ export interface BadgeProps {
 }
 
 const BASE_COUNT =
-  "pointer-events-none inline-flex items-center justify-center h-4 min-w-4 px-1 rounded-pill font-sans text-[calc(9px*var(--ws-fs))] font-bold leading-none tabular-nums";
+  "pointer-events-none inline-flex items-center justify-center h-[18px] min-w-[18px] px-[5px] rounded-pill font-sans text-[calc(10.5px*var(--ws-fs))] font-semibold leading-none tracking-[-0.01em] tabular-nums";
 
 const BASE_DOT = "pointer-events-none inline-block h-2 w-2 rounded-pill";
 
@@ -44,7 +44,9 @@ const TONE: Record<BadgeTone, string> = {
      platform draws this as white on red, and it is the same white in both
      themes because the badge fill does not change with the theme. */
   danger: "bg-danger text-white",
-  neutral: "bg-raised text-primary",
+  /* The DS neutral tone: the ink wash with a hairline rim, so it reads on
+     the page, on a surface and on a selected tab's thumb alike. */
+  neutral: "bg-primary/10 text-primary shadow-[inset_0_0_0_1px_var(--cx-hairline)]",
 };
 
 /**

@@ -87,7 +87,7 @@ export default function HostSpaceMenu({
           "flex h-10 w-10 items-center justify-center rounded-pill transition-colors cursor-pointer",
           tone === "light"
             ? "bg-[#fafaf9]/14 text-[#fafaf9] hover:bg-[#fafaf9]/24"
-            : "text-muted hover:bg-raised hover:text-primary",
+            : "bg-primary/5 text-primary ring-1 ring-inset ring-hairline hover:bg-primary/10",
         )}
       >
         <DotsThree size={20} weight="bold" />
@@ -100,7 +100,7 @@ export default function HostSpaceMenu({
             role="menu"
             // Opens upward from the overflow button, so it unfolds from there.
             {...menuStagger("bottom-right")}
-            className="absolute right-0 bottom-full z-dropdown mb-2 w-[184px] overflow-hidden rounded-xl border border-hairline bg-surface py-1 shadow-nav"
+            className="absolute right-0 bottom-full z-dropdown mb-2 w-[200px] overflow-hidden rounded-xl bg-surface p-1.5 shadow-pop ring-1 ring-inset ring-hairline"
           >
             {items.map((item) => (
               <motion.button
@@ -113,10 +113,10 @@ export default function HostSpaceMenu({
                   item.run();
                 }}
                 className={clsx(
-                  "flex w-full items-center gap-2.5 px-3.5 py-2.5 text-left font-sans text-[calc(13px*var(--ws-fs))] font-medium transition-colors cursor-pointer",
+                  "flex h-10 w-full items-center gap-2.5 rounded-[10px] px-3 text-left font-sans text-[calc(14px*var(--ws-fs))] font-medium transition-colors cursor-pointer",
                   item.danger
-                    ? "text-danger hover:bg-raised"
-                    : "text-primary hover:bg-raised",
+                    ? "text-danger hover:bg-danger/10"
+                    : "text-primary hover:bg-primary/5",
                 )}
               >
                 <item.icon size={15} weight="bold" />

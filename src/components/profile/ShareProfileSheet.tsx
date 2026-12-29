@@ -233,13 +233,13 @@ export function ShareProfileSheet({
 	};
 
 	const label13 =
-		"font-sans text-[calc(13px*var(--ws-fs))] font-semibold text-primary";
+		"font-sans text-[calc(15px*var(--ws-fs))] font-semibold text-primary";
 	const sendPill = (key: string) =>
 		clsx(
-			"flex h-8 shrink-0 items-center gap-1 rounded-pill px-3 font-sans text-[calc(13px*var(--ws-fs))] font-semibold transition-colors",
+			"flex h-9 shrink-0 items-center gap-1 rounded-pill px-4 font-sans text-[calc(14px*var(--ws-fs))] font-semibold transition-colors",
 			sent.has(key)
 				? "bg-primary/5 text-muted"
-				: "cursor-pointer bg-primary/10 text-primary hover:bg-primary/15",
+				: "cursor-pointer bg-primary text-page hover:bg-primary/85",
 			busy.has(key) && "opacity-60",
 		);
 	// Your own send: the label rolls over to "Sent".
@@ -281,7 +281,7 @@ export function ShareProfileSheet({
 
 						<div className="flex flex-col gap-5 overflow-y-auto px-4 pb-[calc(16px+var(--ws-safe-bottom))] pt-1">
 							{/* Who, and the link. */}
-							<div className="flex items-center gap-3 rounded-xl bg-primary/5 p-3">
+							<div className="flex items-center gap-3 rounded-2xl bg-primary/5 p-3 ring-1 ring-inset ring-hairline">
 								<span className="relative flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-pill bg-raised">
 									<SafeAvatar src={avatar} />
 								</span>
@@ -327,12 +327,12 @@ export function ShareProfileSheet({
 							<section>
 								<h3 className={label13}>{t("share.sendTo")}</h3>
 								<div className="relative mt-2">
-									<Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-subtle" />
+									<Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted sm:left-4 sm:h-[18px] sm:w-[18px]" />
 									<input
 										value={q}
 										onChange={(e) => setQ(e.target.value)}
 										placeholder={t("share.searchPeople")}
-										className="h-10 w-full rounded-pill bg-primary/5 pl-10 pr-4 text-base text-primary outline-none transition-colors placeholder:text-subtle focus:bg-primary/10 sm:text-[calc(14px*var(--ws-fs))]"
+										className="h-10 w-full rounded-pill border border-[var(--cx-field-border)] bg-[var(--cx-field)] pl-10 pr-4 text-base sm:h-12 sm:pl-11 text-primary outline-none transition-[border-color,box-shadow] placeholder:text-subtle focus:border-[var(--cx-focus-border)] focus:shadow-[var(--cx-focus-halo)] sm:text-[calc(15px*var(--ws-fs))]"
 									/>
 								</div>
 
@@ -341,7 +341,7 @@ export function ShareProfileSheet({
 										{matchingChats.map((c) => (
 											<div
 												key={c.id}
-												className="flex items-center gap-3 rounded-lg px-2 py-2"
+												className="flex items-center gap-3 rounded-xl px-2 py-2"
 											>
 												<span className="relative flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-pill bg-raised">
 													<SafeAvatar src={c.avatar} />
@@ -364,7 +364,7 @@ export function ShareProfileSheet({
 											return (
 												<div
 													key={u._id}
-													className="flex items-center gap-3 rounded-lg px-2 py-2"
+													className="flex items-center gap-3 rounded-xl px-2 py-2"
 												>
 													<span className="relative flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-pill bg-raised">
 														<SafeAvatar src={u.avatar} />
@@ -489,7 +489,7 @@ export function ShareProfileSheet({
 											onClick={() => void sharePost({ url, text: shareText })}
 											className="flex w-[68px] shrink-0 cursor-pointer flex-col items-center gap-1.5 rounded-lg px-1 py-1.5 transition-colors hover:bg-primary/5"
 										>
-											<span className="flex h-12 w-12 items-center justify-center rounded-pill bg-primary/5 text-primary">
+											<span className="flex h-12 w-12 items-center justify-center rounded-pill bg-primary/5 text-primary ring-1 ring-inset ring-hairline">
 												<PhExport weight="fill" size={20} />
 											</span>
 											<span className="w-full truncate text-center font-sans text-[calc(12px*var(--ws-fs))] text-primary">
@@ -506,7 +506,7 @@ export function ShareProfileSheet({
 											rel="noopener noreferrer"
 											className="flex w-[68px] shrink-0 cursor-pointer flex-col items-center gap-1.5 rounded-lg px-1 py-1.5 transition-colors hover:bg-primary/5"
 										>
-											<span className="flex h-12 w-12 items-center justify-center rounded-pill bg-primary/5 text-primary">
+											<span className="flex h-12 w-12 items-center justify-center rounded-pill bg-primary/5 text-primary ring-1 ring-inset ring-hairline">
 												<tgt.Icon size={20} />
 											</span>
 											<span className="w-full truncate text-center font-sans text-[calc(12px*var(--ws-fs))] text-primary">

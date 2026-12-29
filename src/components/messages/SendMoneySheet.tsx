@@ -314,7 +314,7 @@ export function SendMoneySheet({
 									onChange={(e) => setNote(e.target.value)}
 									maxLength={140}
 									placeholder="What's it for? (optional)"
-									className="mt-4 w-full rounded-pill bg-primary/5 px-4 py-2.5 font-sans text-[calc(13.5px*var(--ws-fs))] text-primary outline-none transition-colors placeholder:text-subtle focus:bg-primary/10"
+									className="mt-4 w-full rounded-pill bg-primary/5 px-3.5 py-2 md:px-4 md:py-2.5 font-sans text-[length:max(16px,calc(13.5px*var(--ws-fs)))] md:text-[calc(13.5px*var(--ws-fs))] text-primary outline-none transition-colors placeholder:text-subtle focus:bg-primary/10"
 								/>
 
 								<p className="mt-3 min-h-[18px] text-center font-sans text-[calc(12.5px*var(--ws-fs))]">

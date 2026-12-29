@@ -1176,7 +1176,7 @@ function MembersView({
 						value={q}
 						onChange={(e) => setQ(e.target.value)}
 						placeholder={`Search ${total || info.memberCount} members`}
-						className="w-full rounded-pill bg-primary/5 py-2 pl-10 pr-4 font-sans text-[calc(13px*var(--ws-fs))] text-primary outline-none transition-colors placeholder:text-subtle focus:bg-primary/10"
+						className="w-full rounded-pill bg-primary/5 py-2 pl-10 pr-4 font-sans text-[length:max(16px,calc(13px*var(--ws-fs)))] md:text-[calc(13px*var(--ws-fs))] text-primary outline-none transition-colors placeholder:text-subtle focus:bg-primary/10"
 					/>
 				</div>
 			</div>

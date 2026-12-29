@@ -552,12 +552,24 @@ export const VoiceMessage = ({
 				onClick={togglePlay}
 				aria-label={isPlaying ? "Pause voice message" : "Play voice message"}
 				// relative: the outgoing glyph is lifted out of flow against it.
-				className="relative flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-pill outline-none"
+				// Figma Voice Note: a solid disc of the bubble's ink with the
+				// glyph cut in the bubble's own colour (the accent on mine,
+				// their fill on theirs, both always plain colours).
+				className="relative flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-pill bg-current outline-none focus-visible:ring-2 focus-visible:ring-current/40"
 			>
 				{/* The glyph answers the tap. initial={false}: a note scrolled
 				    back into the virtualised thread paints at rest. */}
 				<AnimatePresence mode="popLayout" initial={false}>
-					<motion.span key={isPlaying ? "pause" : "play"} className="flex" {...pop}>
+					<motion.span
+						key={isPlaying ? "pause" : "play"}
+						className="flex"
+						style={{
+							color: isMe
+								? "var(--chat-accent, var(--ws-brand-primary))"
+								: "var(--chat-theirs, var(--ws-bg-raised))",
+						}}
+						{...pop}
+					>
 						{isPlaying ? <RiPauseFill size={19} /> : <RiPlayFill size={19} />}
 					</motion.span>
 				</AnimatePresence>
@@ -613,7 +625,13 @@ export const VoiceMessage = ({
 							ref={playedRef}
 							aria-hidden
 							className="pointer-events-none absolute inset-0 flex items-center justify-between"
-							style={{ clipPath: "inset(0 100% 0 0)" }}
+							// Theirs fills with the accent as it reads on their
+							// bubble (Figma: the waveform fills with brand); mine
+							// keeps the bubble's ink.
+							style={{
+								clipPath: "inset(0 100% 0 0)",
+								...(isMe ? {} : { color: "var(--chat-link-theirs, var(--ws-brand-gold-text))" }),
+							}}
 						>
 							{shownPeaks.map((peak, i) => (
 								<span

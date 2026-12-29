@@ -43,7 +43,9 @@ export function YourRoomBar({
   return (
     <section
       aria-label={manages ? t("voice.host") : "The room you're in"}
-      className="@container rounded-xl bg-surface p-3"
+      // 2026-12-04 redesign: the page's card language, radius 20 and a
+      // hairline, 16px in from md.
+      className="@container lit rounded-[20px] bg-surface p-3.5 ring-1 ring-inset ring-hairline md:p-4"
     >
       <div className="flex flex-wrap items-center gap-x-3 gap-y-3">
         <div className="flex min-w-0 flex-1 basis-[240px] items-center gap-3">
@@ -51,7 +53,7 @@ export function YourRoomBar({
             row={row}
             glyph={spaceArt(row) !== "photo"}
             glyphSize={18}
-            className="h-12 w-12 rounded-[10px]"
+            className="h-12 w-12 rounded-lg"
           />
           <div className="min-w-0 flex-1">
             <p className="flex min-w-0 flex-wrap items-center gap-x-1.5 font-sans text-[calc(12px*var(--ws-fs))] text-muted">
@@ -84,7 +86,7 @@ export function YourRoomBar({
                 </>
               )}
             </p>
-            <h3 className="mt-0.5 line-clamp-2 font-sans text-[calc(14.5px*var(--ws-fs))] font-semibold leading-snug text-primary">
+            <h3 className="mt-0.5 line-clamp-2 font-sans text-[calc(15px*var(--ws-fs))] font-semibold leading-snug text-primary">
               {row.title}
             </h3>
           </div>
@@ -98,7 +100,7 @@ export function YourRoomBar({
               {...press}
               type="button"
               onClick={onOpen}
-              className="flex h-10 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-pill bg-primary/10 px-4 font-sans text-[calc(13px*var(--ws-fs))] font-semibold text-primary transition-colors hover:bg-primary/15 @md:flex-none"
+              className="flex h-10 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-pill bg-primary/10 px-4 font-sans text-[calc(13px*var(--ws-fs))] font-semibold text-primary ring-1 ring-inset ring-hairline transition-colors hover:bg-primary/15 @md:flex-none"
             >
               <SlidersHorizontal size={15} />
               {t("voice.manage")}
@@ -109,7 +111,7 @@ export function YourRoomBar({
             type="button"
             onClick={onOpen}
             className={clsx(
-              "flex h-10 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-pill bg-brand px-4 font-sans text-[calc(13px*var(--ws-fs))] font-semibold text-brand-on transition-colors hover:bg-brand-active @md:flex-none",
+              "flex h-10 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-pill bg-brand px-5 font-sans text-[calc(13px*var(--ws-fs))] font-semibold text-brand-on transition-[background-color,box-shadow] hover:bg-brand-active hover:glow-cta @md:flex-none",
             )}
           >
             <Microphone size={15} weight="fill" />

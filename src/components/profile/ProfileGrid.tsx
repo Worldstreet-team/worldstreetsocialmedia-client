@@ -19,7 +19,7 @@ export function ProfileGrid({
   kind: "media" | "street";
 }) {
   return (
-    <div className="grid grid-cols-3 gap-0.5 sm:gap-1">
+    <div className="grid grid-cols-3 gap-1.5 px-4 pt-2 sm:gap-2">
       {posts.map((post) => {
         const video = post.videos?.[0];
         const image = post.images?.[0];
@@ -29,7 +29,7 @@ export function ProfileGrid({
           <Link
             key={post.id}
             href={href}
-            className="group relative block aspect-square overflow-hidden bg-raised sm:rounded-sm"
+            className="group relative block aspect-square overflow-hidden rounded-lg bg-raised"
           >
             {video ? (
               <video

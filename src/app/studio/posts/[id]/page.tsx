@@ -1,8 +1,6 @@
 "use client";
 
-import Link from "next/link";
 import { use, useState } from "react";
-import { ArrowLeft } from "@phosphor-icons/react";
 import { useT } from "@/i18n/client";
 import { PostStats } from "@/components/studio/PostStats";
 
@@ -19,17 +17,12 @@ export default function StudioPostDrilldown({
 
 	return (
 		<div>
-			<div className="mb-4 flex items-center gap-2">
-				<Link
-					href="/studio/posts"
-					aria-label={t("studio.back")}
-					className="flex h-9 w-9 shrink-0 items-center justify-center rounded-pill bg-primary/[0.06] glass-ink-dim transition-colors hover:glass-ink hover:bg-primary/[0.1]"
-				>
-					<ArrowLeft size={16} />
-				</Link>
-				<h1 className="max-w-[48ch] truncate font-sans text-[calc(15px*var(--ws-fs))] font-semibold glass-ink">
+			<div className="mb-5 flex items-center gap-3">
+				{/* The back arrow lives in the shell's header bar now (X's
+				    header, owner 2026-12-06); this is the post's name. */}
+				<h2 className="max-w-[48ch] truncate font-display text-[calc(18px*var(--ws-fs))] font-semibold glass-ink">
 					{title || t("studio.mediaPost")}
-				</h1>
+				</h2>
 			</div>
 			<PostStats id={id} onTitle={setTitle} />
 		</div>

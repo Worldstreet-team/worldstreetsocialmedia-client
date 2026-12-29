@@ -113,7 +113,7 @@ export function StepsWidget({ data, title, live }: Props<R>) {
 				</div>
 			) : null}
 			{result && (
-				<div className="mt-4 flex items-start gap-3 rounded-[13px] bg-[var(--vivid-brand-wash)] px-4 py-3.5">
+				<div className="mt-4 flex items-start gap-3 rounded-lg bg-[var(--vivid-brand-wash)] px-4 py-3.5">
 					<span className="mt-[3px] flex size-5 shrink-0 items-center justify-center rounded-full bg-brand text-brand-on">
 						<Check weight="bold" className="size-3" />
 					</span>
@@ -309,7 +309,7 @@ export function QuizWidget({ data, title, live }: Props<R>) {
 											disabled={pick !== null}
 											onClick={() => setPicks((p) => p.map((x, j) => (j === at ? i : x)))}
 											className={clsx(
-												"flex min-h-[48px] items-center gap-3 rounded-[13px] px-3.5 py-2.5 text-left transition-colors",
+												"flex min-h-[48px] items-center gap-3 rounded-lg px-3.5 py-2.5 text-left transition-colors",
 												T.body,
 												right
 													? "bg-[var(--vivid-credit-wash)] ring-[1.5px] ring-credit ring-inset"
@@ -383,7 +383,7 @@ export function FlashcardsWidget({ data, title, live }: Props<R>) {
 		>
 			<div className="relative pb-2 [perspective:1400px]">
 				{/* The next card, peeking under this one: the deck has depth without a shadow. */}
-				{cards.length > 1 && <span aria-hidden className="absolute inset-x-4 top-2 bottom-0 rounded-[13px] bg-[var(--vivid-well)]" />}
+				{cards.length > 1 && <span aria-hidden className="absolute inset-x-4 top-2 bottom-0 rounded-lg bg-[var(--vivid-well)]" />}
 				<AnimatePresence mode="popLayout" initial={false} custom={dir}>
 					<motion.button
 						key={at}
@@ -438,7 +438,7 @@ function Face({ side, text }: { side: "front" | "back"; text: unknown }) {
 			className={clsx(
 				css.face,
 				side === "back" && css.back,
-				"absolute inset-0 flex items-center justify-center overflow-y-auto rounded-[13px] px-6 py-5 text-center",
+				"absolute inset-0 flex items-center justify-center overflow-y-auto rounded-lg px-6 py-5 text-center",
 				// The card is opaque so the deck under it never reads through.
 				side === "front" ? "bg-raised" : "bg-raised ring-[1.5px] ring-brand ring-inset",
 			)}
@@ -621,7 +621,7 @@ export function CodeWidget({ data, title, live }: Props<R>) {
 			live={live}
 			flush
 		>
-			<div className="mx-2 mb-2 overflow-x-auto rounded-[13px] bg-[var(--vivid-well)]">
+			<div className="mx-2 mb-2 overflow-x-auto rounded-lg bg-[var(--vivid-well)]">
 				<pre className="flex min-w-fit py-3.5 font-mono text-[calc(13px*var(--ws-fs))] leading-[1.7]">
 					<span aria-hidden className="select-none pr-4 pl-4 text-right text-muted/70 tabular-nums">
 						{lines.map((_, i) => (

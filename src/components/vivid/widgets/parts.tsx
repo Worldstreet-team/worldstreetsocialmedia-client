@@ -92,7 +92,7 @@ export const T = {
 } as const;
 
 /** A well inside the card. */
-export const well = "rounded-[13px] bg-[var(--vivid-well)]";
+export const well = "rounded-lg bg-[var(--vivid-well)]";
 
 /* ---- the shell ---- */
 
@@ -121,7 +121,7 @@ export function Frame({
 	return (
 		<motion.section
 			aria-label={name ?? (typeof title === "string" ? title : undefined)}
-			className={clsx(s.root, "overflow-hidden")}
+			className={clsx(s.root, "lit overflow-hidden")}
 			variants={staggerItem}
 			initial={still ? false : "hidden"}
 			animate="show"
@@ -129,7 +129,7 @@ export function Frame({
 			{head && (
 				<header className="flex min-h-[40px] items-center gap-2.5 pt-2.5 pr-2.5 pl-4 sm:pl-5">
 					{icon && <span className="flex shrink-0 text-muted [&>svg]:size-[calc(18px*var(--ws-fs))]">{icon}</span>}
-					<h3 className="min-w-0 flex-1 truncate font-sans text-[calc(14px*var(--ws-fs))] font-semibold text-primary">
+					<h3 className="min-w-0 flex-1 truncate font-sans text-[calc(14px*var(--ws-fs))] font-medium text-primary">
 						{typeof title === "string" ? <Txt text={title} /> : title}
 					</h3>
 					{action && <div className="flex shrink-0 items-center gap-1">{action}</div>}

@@ -1,9 +1,9 @@
 "use client";
 
 import { Check, Microphone, MicrophoneSlash, X } from "@phosphor-icons/react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotionConfig } from "framer-motion";
 import { useAtom, useAtomValue, useSetAtom } from "jotai";
-import { useEffect, useState } from "react";
+import { type CSSProperties, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { useRealtime } from "@/components/providers/RealtimeProvider";
 import ConfirmModalPortal from "@/components/ui/ConfirmModalPortal";
@@ -32,7 +32,7 @@ import { useSpaceAudio } from "@/hooks/useSpaceAudio";
 import { useSpaceHeartbeat } from "@/hooks/useSpaceHeartbeat";
 import { useSpaceRoom } from "@/hooks/useSpaceRoom";
 import { isDemoId } from "@/lib/demoSeed";
-import { press, swap } from "@/lib/motion-presets";
+import { press, snappySpring, swap } from "@/lib/motion-presets";
 import { formatCompact } from "@/lib/utils";
 import {
   endSpaceAction,
@@ -42,6 +42,14 @@ import {
 } from "@/lib/space.actions";
 import { followUserAction } from "@/lib/user.actions";
 import { followingIdsAtom } from "@/store/ui.atom";
+import { navCollapsedAtom } from "@/components/MobileBottomNav";
+import {
+  fabShownAtom,
+  navShownAtom,
+  phoneDock,
+  roomPillShownAtom,
+} from "@/lib/phone-dock";
+
 import { userAtom } from "@/store/user.atom";
 import { voiceRefreshAtom, voiceSessionAtom } from "@/store/voice.atom";
 
@@ -99,6 +107,36 @@ export default function VoiceRoomHost() {
       window.removeEventListener("resize", find);
     };
   }, [pathname, session?.minimized]);
+
+  // The phone pill's place in the bottom stack (lib/phone-dock, owner
+  // 2026-12-05): 8px over the tab bar (or its folded circle), inset 16px,
+  // leaving the + its lane when they share a row.
+  const [phone, setPhone] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 767px)");
+    const sync = () => setPhone(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
+  const reduced = useReducedMotionConfig();
+  const navShown = useAtomValue(navShownAtom);
+  const navFolded = useAtomValue(navCollapsedAtom);
+  const fabShown = useAtomValue(fabShownAtom);
+  const setRoomPill = useSetAtom(roomPillShownAtom);
+  const pillOnPhone = Boolean(
+    mounted && session?.minimized && phone && !(railSlot && railSlot.isConnected),
+  );
+  useEffect(() => {
+    setRoomPill(pillOnPhone);
+    return () => setRoomPill(false);
+  }, [pillOnPhone, setRoomPill]);
+  const dock = phoneDock({
+    navShown,
+    folded: navFolded,
+    fab: fabShown,
+    room: true,
+  });
 
   // Hooks can't sit behind the early return below, so the heartbeat reads the
   // session defensively and simply does nothing when there isn't one.
@@ -308,7 +346,7 @@ export default function VoiceRoomHost() {
                           <SafeAvatar src={session?.row.host.avatar} />
                         </span>
                       </span>
-                      <h2 className="font-display text-[calc(19px*var(--ws-fs))] font-semibold text-primary">
+                      <h2 className="font-display text-[calc(21px*var(--ws-fs))] font-semibold tracking-[-0.01em] text-primary">
                         {tf("voice.inviteTitle", "Invited to speak")}
                       </h2>
                       <p className="max-w-[30ch] font-sans text-[calc(14px*var(--ws-fs))] leading-relaxed text-muted">
@@ -328,7 +366,7 @@ export default function VoiceRoomHost() {
                             toast(res.message || tf("voice.inviteGone", "That invitation is gone"), { type: "error" });
                           }
                         }}
-                        className="mt-2 flex h-12 w-full cursor-pointer items-center justify-center rounded-pill bg-brand font-sans text-[calc(14px*var(--ws-fs))] font-bold text-brand-on transition-colors hover:bg-brand-active"
+                        className="mt-2 flex h-12 w-full cursor-pointer items-center justify-center rounded-pill bg-brand font-sans text-[calc(15px*var(--ws-fs))] font-semibold text-brand-on transition-[background-color,box-shadow] hover:bg-brand-active hover:glow-cta active:translate-y-px"
                       >
                         {tf("voice.accept", "Join the stage")}
                       </button>
@@ -339,7 +377,7 @@ export default function VoiceRoomHost() {
                           setInvite(null);
                           void respondInviteAction(inv.spaceId, false);
                         }}
-                        className="flex h-11 w-full cursor-pointer items-center justify-center rounded-pill bg-primary/[0.06] font-sans text-[calc(14px*var(--ws-fs))] font-semibold text-primary transition-colors hover:bg-primary/[0.1]"
+                        className="flex h-11 w-full cursor-pointer items-center justify-center rounded-pill bg-primary/5 font-sans text-[calc(14px*var(--ws-fs))] font-semibold text-primary ring-1 ring-inset ring-hairline transition-colors hover:bg-primary/10"
                       >
                         {tf("voice.notNow", "Not now")}
                       </button>
@@ -418,7 +456,7 @@ export default function VoiceRoomHost() {
                   <button
                     type="button"
                     onClick={() => setEndedRow(null)}
-                    className="mt-5 h-10 w-full rounded-pill bg-chip font-sans text-[calc(13px*var(--ws-fs))] font-semibold text-primary transition-colors hover:bg-raised cursor-pointer"
+                    className="mt-5 h-11 w-full rounded-pill bg-primary/5 font-sans text-[calc(14px*var(--ws-fs))] font-semibold text-primary ring-1 ring-inset ring-hairline transition-colors hover:bg-primary/10 cursor-pointer"
                   >
                     {t("common.close")}
                   </button>
@@ -494,29 +532,47 @@ export default function VoiceRoomHost() {
     <>
       {createPortal(
         <motion.div
-          initial={swap.initial}
-          animate={swap.animate}
-          // On a phone the room docks ONTO the bottom nav (owner
-          // 2026-10-16, the third rail's mobile form): full width, flush to
-          // the bar, rounded only on top, like a mini player. From md up it
-          // is the floating pill where no rail is showing.
-          className="fixed inset-x-0 bottom-nav z-sticky md:inset-x-auto md:right-4 md:bottom-4 md:z-toast"
+          initial={{ opacity: 0, y: (phone ? -dock.roomLift : 0) + 6 }}
+          animate={
+            phone
+              ? { opacity: 1, y: -dock.roomLift, right: dock.roomRight }
+              : { opacity: 1, y: 0, right: 16 }
+          }
+          transition={
+            reduced
+              ? { duration: 0 }
+              : { ...snappySpring, opacity: swap.animate.transition }
+          }
+          // Menus keep clear of it on a phone (lib/dropdown-place).
+          data-ws-dock={phone ? "" : undefined}
+          // And on a desktop, as a floating piece (lib/dropdown-place).
+          data-ws-float={phone ? undefined : ""}
+          // On a phone the room is a floating pill like the tab bar (owner
+          // 2026-12-05, replacing the 2026-10-16 edge-to-edge mini player:
+          // "it should be all rounded like the fixed nav, and it shouldn't
+          // be touching the edge, also it should not be too far from the
+          // fixed nav"). Inset 16px, 8px over the bar, following it when it
+          // folds; lib/phone-dock places it beside the +, never under it.
+          // From md up it is the floating pill where no rail is showing.
+          className="fixed bottom-[calc(var(--ws-safe-bottom)+12px)] left-4 z-sticky md:left-auto md:bottom-4 md:z-toast"
         >
           {/* The live bar (owner pick, Space Voice on a phone): faces of who's
               in the room, the title and count, and the two controls that
               matter while you're elsewhere in the app. */}
           <div
-            className="ws-on-dark relative overflow-hidden rounded-t-[22px] md:w-[360px] md:rounded-pill md:shadow-pop"
-            style={{ background: spaceBackground(row) }}
+            // Phone: the tab bar's own glass and hairline. md+: the room's
+            // cover under the theme's surface, frosted (owner 2026-10-13),
+            // following the theme (owner 2026-12-04); only the open room
+            // stays fixed dark.
+            className="relative overflow-hidden rounded-pill ring-1 ring-inset ring-hairline max-md:bg-surface/80 max-md:shadow-nav max-md:backdrop-blur-[40px] max-md:backdrop-saturate-[1.8] md:w-[360px] md:shadow-pop md:[background:var(--room-cover)]"
+            style={{ "--room-cover": spaceBackground(row) } as CSSProperties}
           >
-          {/* The room's cover under a deep wash, frosted (owner 2026-10-13):
-              the collapsed room keeps the room's colour, dark in both themes. */}
-          <div className="flex items-center gap-2.5 bg-[#04060a]/80 py-2 pl-3 pr-2 backdrop-blur-2xl backdrop-saturate-150 md:py-1.5 md:pl-1.5 md:pr-1.5">
+          <div className="flex h-14 items-center gap-2 pl-2.5 pr-2 md:h-auto md:gap-2.5 md:bg-surface/[0.82] md:py-1.5 md:pl-1.5 md:pr-1.5 md:backdrop-blur-2xl md:backdrop-saturate-150">
             <button
               type="button"
               onClick={() => setSession({ row, minimized: false })}
               aria-label={t("voice.expandRoom")}
-              className="flex min-w-0 flex-1 cursor-pointer items-center gap-2.5 text-left"
+              className="flex min-w-0 flex-1 cursor-pointer items-center gap-3 text-left md:gap-2.5"
             >
               <span className="flex shrink-0 -space-x-2.5">
                 {[row.host.avatar, ...roomLive.members.filter((m) => m.username !== row.host.username).slice(0, 2).map((m) => m.avatar)].map((src, i) => (
@@ -524,15 +580,16 @@ export default function VoiceRoomHost() {
                     // biome-ignore lint/suspicious/noArrayIndexKey: positional faces
                     key={i}
                     // Positioned: SafeAvatar fills its nearest positioned
-                    // box, which without this was the whole pill.
-                    className="relative block h-9 w-9 overflow-hidden rounded-pill bg-raised ring-2 ring-surface"
+                    // box, which without this was the whole pill. Two faces
+                    // on a phone, so the title keeps its room.
+                    className={`relative block h-9 w-9 overflow-hidden rounded-pill bg-raised ring-2 ring-surface${i === 2 ? " max-md:hidden" : ""}`}
                   >
                     <SafeAvatar src={src} />
                   </span>
                 ))}
               </span>
-              <span className="flex min-w-0 flex-col">
-                <span className="truncate font-sans text-[calc(13.5px*var(--ws-fs))] font-semibold text-primary">
+              <span className="flex min-w-0 flex-col gap-0.5 md:gap-0">
+                <span className="truncate font-sans text-[calc(13.5px*var(--ws-fs))] font-semibold leading-tight text-primary">
                   {row.title}
                 </span>
                 <span className="flex items-center gap-1.5 font-sans text-[calc(11.5px*var(--ws-fs))] text-muted tabular-nums">

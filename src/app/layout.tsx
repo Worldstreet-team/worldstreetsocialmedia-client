@@ -10,7 +10,7 @@ import {
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import { PreferencesProvider } from "@/components/providers/PreferencesProvider";
-import { PREPAINT_PREFS } from "@/lib/preferences-prepaint";
+import { PREPAINT_PREFS, PREPAINT_THEME } from "@/lib/preferences-prepaint";
 import { ToastProvider } from "@/components/ui/Toast/ToastContext";
 import NextTopLoader from "nextjs-toploader";
 import JotaiHydrator from "./JotaiHydrator";
@@ -32,6 +32,7 @@ import VoiceRoomHost from "@/components/voice/VoiceRoomHost";
 import { LiveDock } from "@/components/live/LiveDock";
 import { NotificationCountSync } from "@/components/providers/NotificationCountSync";
 import { NotificationIsland } from "@/components/notifications/NotificationIsland";
+import { LivePulse } from "@/components/voice/LivePulse";
 import { PwaSync } from "@/components/providers/PwaSync";
 import { ThemeColorSync } from "@/components/providers/ThemeColorSync";
 import { NavHistoryTracker } from "@/lib/nav";
@@ -42,25 +43,18 @@ import { MessageCountSync } from "@/components/providers/MessageCountSync";
 import { BmCountSync } from "@/components/providers/BmCountSync";
 import { EngagementSync } from "@/components/providers/EngagementSync";
 
-import {
-    Geist,
-    Instrument_Serif,
-    JetBrains_Mono,
-    Manrope,
-} from "next/font/google";
+import { Instrument_Serif, JetBrains_Mono, Manrope } from "next/font/google";
 
-// Joshua Miller's WorldStreet design system: Geist for the UI, Manrope for the display headings. The DS's
-// type tokens read --font-geist / --font-manrope, and globals.css points --ws-font-ui / --ws-font-display at
-// them. Self-hosted through next/font, on <html> (see the note there).
-const geist = Geist({
-    subsets: ["latin"],
-    variable: "--font-geist",
-    display: "swap",
-});
-
+// The WorldStreet design system's one face (adopted 2026-12-02): Manrope for
+// display and UI alike; headings take their weight from size. It replaces
+// Poppins (display), Instrument Sans (UI) and Public Sans (fallback). It
+// feeds --ws-font-display / --ws-font-ui (globals.css) and --cx-font
+// (ws-ds.css). Self-hosted through next/font, so it is the same face on
+// every device, and a variable font, so one file covers 200 to 800.
 const manrope = Manrope({
     subsets: ["latin"],
     variable: "--font-manrope",
+    display: "swap",
 });
 
 // The editorial voice. It is a story face, but the feed's stories rail
@@ -116,8 +110,8 @@ const satelliteProps = (
     process.env.NODE_ENV === "development"
         ? {}
         : {
-              signInUrl: "https://www.worldstreetgold.com/login",
-              signUpUrl: "https://www.worldstreetgold.com/register",
+              signInUrl: "https://worldstreetgold.com/login",
+              signUpUrl: "https://worldstreetgold.com/register",
               signInFallbackRedirectUrl: "https://social.worldstreetgold.com/",
               signUpFallbackRedirectUrl:
                   "https://social.worldstreetgold.com/onboarding",
@@ -208,15 +202,11 @@ export default async function RootLayout({
                 the whole app rendered in the device's own system font. That
                 is San Francisco on a Mac, which hid it, and whatever the
                 handset ships on a phone, which did not. */}
-            {/* data-platform="worldspace" gives Joshua Miller's DS its WorldSpace brand. The DS switches on
-                html.dark, which follows data-ws-theme: "dark" here for the server render (dark is the
-                default), the pre-paint script below for a stored choice, and theme-provider.tsx after. */}
             <html
                 lang={locale}
                 data-ws-theme="platform"
-                data-platform="worldspace"
                 suppressHydrationWarning
-                className={`dark ${geist.variable} ${manrope.variable} ${instrumentSerif.variable} ${jetbrainsMono.variable}`}
+                className={`${manrope.variable} ${instrumentSerif.variable} ${jetbrainsMono.variable}`}
             >
                 <body
                     className={`antialiased`}
@@ -230,7 +220,7 @@ export default async function RootLayout({
                         render settled (globals.css: html.ws-intro-done). */}
                     <script
                         dangerouslySetInnerHTML={{
-                            __html: PREPAINT_PREFS + `try{document.documentElement.classList.toggle("dark",localStorage.getItem("theme")!=="light")}catch(e){}` + `try{var k="ws-intro-played",h=document.documentElement;if(sessionStorage.getItem(k)){h.classList.add("ws-intro-done")}else{setTimeout(function(){try{sessionStorage.setItem(k,"1")}catch(e){}h.classList.add("ws-intro-done")},1600)}}catch(e){}`,
+                            __html: PREPAINT_PREFS + `try{var k="ws-intro-played",h=document.documentElement;if(sessionStorage.getItem(k)){h.classList.add("ws-intro-done")}else{setTimeout(function(){try{sessionStorage.setItem(k,"1")}catch(e){}h.classList.add("ws-intro-done")},1600)}}catch(e){}`,
                         }}
                     />
                     {/* Keyboard users jump the nav rails straight to the timeline. */}
@@ -240,7 +230,7 @@ export default async function RootLayout({
                     >
                         Skip to content
                     </a>
-                    {/* Route-progress bar in the brand colour (default blue is
+                    {/* Route-progress bar in brand gold (default blue is
                         off-palette). var() so a theme switch re-resolves it. */}
                 <NextTopLoader
                     color="var(--ws-brand-primary)"
@@ -250,14 +240,21 @@ export default async function RootLayout({
 
                     {/* Platform theme is dark-first; light is an explicit opt-in
                         via the sidebar toggle. next-themes drives data-ws-theme
-                        directly ("dark" -> platform, "light" -> platform-light);
-                        the DS's html.dark follows it (theme-provider.tsx). */}
+                        directly ("dark" -> platform, "light" -> the canonical
+                        platform-light block in ws-tokens.css). */}
                     <ThemeProvider
                         attribute="data-ws-theme"
                         defaultTheme="dark"
                         enableSystem={false}
                         value={{ dark: "platform", light: "platform-light" }}
                     >
+                        {/* MUST be the provider's first child: next-themes
+                            renders its own inline script just before its
+                            children, and this one corrects what it stamped
+                            (see PREPAINT_THEME) before the first paint. */}
+                        <script
+                            dangerouslySetInnerHTML={{ __html: PREPAINT_THEME }}
+                        />
                         <LocaleProvider locale={locale}>
                         <JotaiHydrator user={parsedUser}>
                             <RealtimeProvider>
@@ -270,6 +267,7 @@ export default async function RootLayout({
                                         <GlobalMessageListener />
                                         <NotificationCountSync />
                                         <NotificationIsland />
+                                        <LivePulse />
                                         <PwaSync />
                                         <ThemeColorSync />
                                         <NavHistoryTracker />

@@ -45,7 +45,7 @@ export function SpaceLiveBar() {
           <button
             type="button"
             onClick={() => setSession({ row, minimized: false })}
-            className="flex w-full items-center gap-3 border-b border-hairline px-4 py-2.5 text-left transition-colors hover:bg-raised cursor-pointer"
+            className="flex w-full items-center gap-3 border-b border-hairline px-4 py-2.5 text-left transition-colors hover:bg-primary/5 cursor-pointer"
           >
             <SpaceThumb row={row} glyphSize={14} className="h-9 w-9 rounded-lg" />
             <span className="flex min-w-0 flex-1 flex-col">
@@ -55,7 +55,7 @@ export function SpaceLiveBar() {
                   {row.title}
                 </span>
               </span>
-              <span className="truncate font-sans text-[calc(11.5px*var(--ws-fs))] text-muted tabular-nums">
+              <span className="truncate font-sans text-[calc(12px*var(--ws-fs))] text-muted tabular-nums">
                 {hostName(row.host)} ·{" "}
                 <AnimatePresence mode="wait" initial={false}>
                   <motion.span
@@ -71,7 +71,7 @@ export function SpaceLiveBar() {
                   ` · +${others} ${tf("voice.moreRooms", "more live")}`}
               </span>
             </span>
-            <span className="shrink-0 rounded-pill bg-primary px-3.5 py-1.5 font-sans text-[calc(12px*var(--ws-fs))] font-semibold text-page">
+            <span className="flex h-8 shrink-0 items-center rounded-pill bg-primary px-4 font-sans text-[calc(13px*var(--ws-fs))] font-semibold text-page">
               {t("voice.join")}
             </span>
           </button>

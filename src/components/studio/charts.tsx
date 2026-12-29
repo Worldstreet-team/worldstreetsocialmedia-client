@@ -255,10 +255,10 @@ export function TrendChart({
 
 			{hover !== null && hovered && (
 				<div
-					className="pointer-events-none absolute top-1 -translate-x-1/2 rounded-lg bg-primary/[0.08] px-3 py-2 font-sans whitespace-nowrap shadow-nav"
+					className="pointer-events-none absolute top-1 -translate-x-1/2 rounded-lg bg-raised px-3 py-2 font-sans whitespace-nowrap shadow-pop"
 					style={{ left: tipLeft }}
 				>
-					<p className="text-[calc(11px*var(--ws-fs))] glass-ink-faint mb-0.5">
+					<p className="mb-0.5 text-[calc(11.5px*var(--ws-fs))] glass-ink-dim">
 						{dateLabel(hovered.date)}
 					</p>
 					<p className="text-[calc(12px*var(--ws-fs))] glass-ink tabular-nums">
@@ -406,8 +406,11 @@ export function DonutChart({
 	const GAP = 2.5; // px of ring left blank between slices
 
 	return (
-		<div className="flex items-center gap-6">
-			<div className="relative shrink-0" style={{ width: size, height: size }}>
+		// A phone stacks the legend under the ring (mobile round 2026-12-05):
+		// beside it, the legend had ~100px and "United Kingdom" and "United
+		// States" both truncated to "United ...".
+		<div className="flex flex-col items-stretch gap-5 sm:flex-row sm:items-center sm:gap-6">
+			<div className="relative shrink-0 self-center" style={{ width: size, height: size }}>
 				<svg width={size} height={size} className="-rotate-90">
 					{slices.map((s, i) => {
 						const frac = s.value / total;
@@ -430,7 +433,7 @@ export function DonutChart({
 					})}
 				</svg>
 				<div className="absolute inset-0 flex flex-col items-center justify-center">
-					<span className="relative font-display text-[calc(24px*var(--ws-fs))] font-semibold leading-none glass-ink tabular-nums">
+					<span className="relative font-display text-[calc(24px*var(--ws-fs))] font-medium leading-none glass-ink tabular-nums">
 						{/* Rolls when the window changes; still on first paint. */}
 						<AnimatePresence mode="popLayout" initial={false}>
 							<motion.span
@@ -442,7 +445,7 @@ export function DonutChart({
 							</motion.span>
 						</AnimatePresence>
 					</span>
-					<span className="mt-1 font-sans text-[calc(10px*var(--ws-fs))] uppercase tracking-[0.1em] glass-ink-faint">
+					<span className="mt-1 font-sans text-[calc(12px*var(--ws-fs))] font-medium glass-ink-dim">
 						{centerLabel}
 					</span>
 				</div>
@@ -466,7 +469,7 @@ export function DonutChart({
 						<span className="min-w-0 flex-1 truncate glass-ink-dim">
 							{s.label || unknownLabel || s.key}
 						</span>
-						<span className="shrink-0 font-semibold glass-ink tabular-nums">
+						<span className="shrink-0 font-medium glass-ink tabular-nums">
 							{fmt(s.value)}
 						</span>
 					</div>

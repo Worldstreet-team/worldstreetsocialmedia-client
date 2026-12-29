@@ -170,13 +170,13 @@ export function AccountLifecycle() {
 								closeLabel={t("common.cancel")}
 							/>
 							<div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-[calc(20px+var(--ws-safe-bottom))]">
-								<p className="font-sans text-[calc(13.5px*var(--ws-fs))] leading-relaxed text-muted">
+								<p className="font-sans text-[calc(14px*var(--ws-fs))] leading-relaxed text-muted">
 									{t("settings.delete.confirm")}
 								</p>
 
 								<label
 									htmlFor="delete-confirm"
-									className="mt-4 block font-sans text-[calc(11px*var(--ws-fs))] font-bold uppercase tracking-[0.14em] text-subtle"
+									className="mt-5 block font-sans text-[calc(14px*var(--ws-fs))] font-medium text-primary"
 								>
 									{t("settings.delete.typeLabel").replace(
 										"{username}",
@@ -188,15 +188,15 @@ export function AccountLifecycle() {
 									value={confirmText}
 									onChange={(e) => setConfirmText(e.target.value)}
 									autoComplete="off"
-									className="mt-1.5 w-full rounded-xl bg-sunken px-3.5 py-3 font-sans text-[calc(15px*var(--ws-fs))] text-primary outline-none placeholder:text-subtle"
+									className="mt-2 h-10 w-full rounded-xl border border-[var(--cx-field-border)] bg-[var(--cx-field)] px-3.5 font-sans text-base md:h-12 md:px-4 md:text-[calc(15px*var(--ws-fs))] text-primary outline-none transition-[border-color,box-shadow] placeholder:text-muted focus:border-[var(--cx-focus-border)] focus:shadow-[var(--cx-focus-halo)]"
 									placeholder={user?.username ?? ""}
 								/>
 
-								<div className="mt-5 flex gap-2">
+								<div className="mt-6 flex gap-2">
 									<button
 										type="button"
 										onClick={closeDelete}
-										className="h-10 flex-1 cursor-pointer rounded-pill bg-chip font-sans text-[calc(13px*var(--ws-fs))] font-semibold text-primary transition-colors hover:bg-raised"
+										className="h-11 flex-1 cursor-pointer rounded-pill border border-hairline bg-primary/5 font-sans text-[calc(14px*var(--ws-fs))] font-medium text-primary transition-colors hover:bg-primary/10 active:translate-y-px"
 									>
 										{t("common.cancel")}
 									</button>
@@ -204,7 +204,7 @@ export function AccountLifecycle() {
 										type="button"
 										onClick={remove}
 										disabled={!confirmMatches || deleting}
-										className="h-10 flex-1 cursor-pointer rounded-pill bg-danger font-sans text-[calc(13px*var(--ws-fs))] font-semibold text-page transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+										className="h-11 flex-1 cursor-pointer rounded-pill bg-danger font-sans text-[calc(14px*var(--ws-fs))] font-semibold text-page transition-opacity hover:opacity-90 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-40"
 									>
 										{deleting
 											? t("settings.delete.deleting")
@@ -240,25 +240,25 @@ function Action({
 	return (
 		// An Inspector row (settings/inspector.tsx): name, what it does, the
 		// action at the right edge. No icon; the red title carries the warning.
-		<div className="grid min-h-[52px] grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 border-b border-hairline py-2 first:border-t">
+		<div className="grid min-h-[56px] grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 border-b border-hairline py-2.5 first:border-t md:gap-x-3.5 md:py-3.5">
 			<span
-				className={`font-sans text-[calc(13.5px*var(--ws-fs))] font-medium ${
+				className={`font-sans text-[calc(15px*var(--ws-fs))] font-medium md:font-semibold ${
 					destructive ? "text-danger" : "text-primary"
 				}`}
 			>
 				{title}
 			</span>
-			<span className="col-start-1 row-start-2 font-sans text-[calc(12.5px*var(--ws-fs))] leading-snug text-muted">
+			<span className="col-start-1 row-start-2 pt-0.5 font-sans text-[calc(13px*var(--ws-fs))] leading-snug text-muted md:text-[calc(13.5px*var(--ws-fs))]">
 				{caption}
 			</span>
 			<button
 				type="button"
 				onClick={onClick}
 				disabled={disabled}
-				className={`col-start-2 row-span-2 row-start-1 h-10 shrink-0 cursor-pointer rounded-pill px-4 font-sans text-[calc(13px*var(--ws-fs))] font-semibold transition-colors disabled:opacity-50 ${
+				className={`col-start-2 row-span-2 row-start-1 h-10 shrink-0 cursor-pointer rounded-pill border px-4 font-sans text-[calc(13.5px*var(--ws-fs))] font-medium transition-colors active:translate-y-px disabled:opacity-50 ${
 					destructive
-						? "bg-danger/10 text-danger hover:bg-danger/15"
-						: "bg-primary/5 text-primary hover:bg-primary/10"
+						? "border-danger/25 bg-danger/10 text-danger hover:bg-danger/15"
+						: "border-hairline bg-primary/5 text-primary hover:bg-primary/10"
 				}`}
 			>
 				{/* Download to Building…: the label rolls so the button visibly

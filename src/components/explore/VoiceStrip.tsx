@@ -44,7 +44,7 @@ export function VoiceStrip({
       {loading ? (
         <div className="grid gap-3 sm:grid-cols-2">
           {[0, 1].map((i) => (
-            <div key={i} className="skeleton h-[168px] rounded-xl" />
+            <div key={i} className="skeleton h-[168px] rounded-2xl" />
           ))}
         </div>
       ) : (

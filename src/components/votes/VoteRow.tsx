@@ -79,7 +79,7 @@ export function VoteRow() {
 	return (
 		<Link
 			href="/votes"
-			className="flex items-center gap-3 rounded-xl px-3 py-2 transition-colors hover:bg-primary/5"
+			className="flex items-center gap-2.5 rounded-[12px] p-2 transition-colors hover:bg-primary/5"
 		>
 			<span className="flex size-9 shrink-0 items-center justify-center text-primary">
 				<VoteBox open={open} ballotKey={ballot} size={20} />
@@ -91,7 +91,7 @@ export function VoteRow() {
 				{left === null ? (
 					<span className="skeleton mt-1 h-3 w-36 rounded" />
 				) : (
-					<span className="font-sans text-[calc(12px*var(--ws-fs))] tabular-nums text-muted">
+					<span className="font-sans text-[calc(12.5px*var(--ws-fs))] tabular-nums text-muted">
 						{left > 0
 							? `Closes ${closes} · ${leftText(left)} left`
 							: "Voting closed, winner incoming"}

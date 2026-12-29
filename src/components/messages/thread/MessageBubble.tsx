@@ -244,14 +244,17 @@ export interface BubbleLift {
 	mine: boolean;
 }
 
-const R = "var(--chat-r, 22px)";
+// Prototype `.bub` radius 20 from md up (owner 2026-12-03, round 3); phones
+// keep the Figma 22 (mobile first, owner 2026-12-04) through `--ws-bub-r`,
+// set per breakpoint on the bubble. A theme's own `--chat-r` still wins.
+const R = "var(--chat-r, var(--ws-bub-r, 22px))";
 const RIN = "var(--chat-r-in, 6px)";
 // Exported so the composer's send disc wears the same fill. The fallback is
 // the brand token into its own deeper step with the brand's ink: it used to
 // end on a literal indigo under white, which no app palette could move.
 // Solid by default (owner 2026-10-09); the fallback is the house Tide.
-export const MINE_FILL = "var(--chat-mine, #087A94)";
-export const MINE_INK = "var(--chat-mine-ink, #FFFFFF)";
+export const MINE_FILL = "var(--chat-mine, var(--ws-brand-primary))";
+export const MINE_INK = "var(--chat-mine-ink, var(--ws-brand-on-primary))";
 const THEIRS_FILL = "var(--chat-theirs, var(--ws-bg-raised))";
 const THEIRS_INK = "var(--chat-theirs-ink, var(--ws-text-primary))";
 
@@ -290,7 +293,7 @@ function ReactionChip({
 			animate={enter.animate}
 			exit={pop.exit}
 			{...press}
-			className="relative flex cursor-pointer items-center gap-1 rounded-pill px-1.5 py-0.5 font-sans text-[calc(13px*var(--ws-fs))] ring-2 transition-opacity hover:opacity-85"
+			className="relative flex cursor-pointer items-center gap-1 rounded-pill border-[1.5px] px-2 py-0.5 font-sans text-[calc(13px*var(--ws-fs))] tabular-nums ring-2 transition-opacity hover:opacity-85"
 			// Opaque chips in the ground's own step (audit 2026-09-25): a 5%
 			// wash vanished on every photograph, and the ring was the page
 			// colour, a black halo on a pale picture.
@@ -303,6 +306,11 @@ function ReactionChip({
 					color: mine
 						? "var(--chat-reaction-mine-ink, var(--ws-text-primary))"
 						: "var(--chat-reaction-ink, var(--ws-text-muted))",
+					// Selected = you reacted (Figma Reaction Chip): the tinted
+					// fill gains a ring of the accent.
+					borderColor: mine
+						? "color-mix(in srgb, var(--chat-accent, var(--ws-brand-primary)) 65%, transparent)"
+						: "transparent",
 				} as React.CSSProperties
 			}
 		>
@@ -519,7 +527,7 @@ export const MessageBubble = memo(function MessageBubble({
 		if (!copy) return null;
 		const actorAvatar = (m.sender as { avatar?: string })?.avatar;
 		return (
-			<div className="mx-auto flex w-full max-w-[44rem] justify-center px-4 py-1.5">
+			<div className="mx-auto flex w-full max-w-[60rem] justify-center px-4 py-1.5">
 				<span
 					className="inline-flex items-center gap-1.5 rounded-pill px-3 py-1 text-center font-sans text-[calc(12.5px*var(--ws-fs))] font-medium"
 					style={{ background: PILL_BG, color: PILL_INK }}
@@ -562,7 +570,7 @@ export const MessageBubble = memo(function MessageBubble({
 			// The same reading column as every bubble — without it the money
 			// card ignored the centred max-width and gutters and sat on the
 			// pane's raw edge, visibly outside the bubble grammar.
-			<div className="mx-auto w-full max-w-[44rem] px-4 sm:px-6">
+			<div className="mx-auto w-full max-w-[60rem] px-4 sm:px-6 lg:px-8">
 				<PaymentBubble
 					amountMinor={m.amountMinor ?? 0}
 					note={m.content}
@@ -581,7 +589,7 @@ export const MessageBubble = memo(function MessageBubble({
 	}
 	if (m.type === "call") {
 		return (
-			<div className="mx-auto w-full max-w-[44rem]">
+			<div className="mx-auto w-full max-w-[60rem]">
 				<CallLogRow
 					content={m.content}
 					at={m.createdAt}
@@ -597,7 +605,9 @@ export const MessageBubble = memo(function MessageBubble({
 		<>
 			{showUnreadDivider && (
 				// Telegram's rule (owner pick): the thread opens here.
-				<div className="mx-auto flex w-full max-w-[44rem] items-center gap-3 px-4 py-3 sm:px-6">
+				<div className="mx-auto flex w-full max-w-[60rem] items-center gap-3 px-4 py-3 sm:px-6 lg:px-8">
+					{/* Label between rules (Figma Chat Divider), in the theme's
+					    contrast-walked accent so it reads on any wallpaper. */}
 					<span className="h-px flex-1" style={{ background: ACCENT_40 }} />
 					<span className="font-sans text-[calc(12px*var(--ws-fs))] font-semibold" style={{ color: "var(--chat-accent-on-ground, var(--ws-brand-primary))" }}>
 						{unreadLabel && unreadLabel > 1
@@ -608,7 +618,9 @@ export const MessageBubble = memo(function MessageBubble({
 				</div>
 			)}
 			{showDay && (
-				<div className="flex justify-center pb-2 pt-5">
+				<div className="flex items-center justify-center gap-3 pb-2 pt-5">
+					{/* Day break: the label between two short hairlines. */}
+					<span aria-hidden className="h-px w-10 bg-hairline" />
 					<span
 						className="rounded-pill px-2.5 py-0.5 font-sans text-[calc(12px*var(--ws-fs))] font-medium tabular-nums"
 						style={{
@@ -618,6 +630,7 @@ export const MessageBubble = memo(function MessageBubble({
 					>
 						{dayLabel(m.createdAt)}
 					</span>
+					<span aria-hidden className="h-px w-10 bg-hairline" />
 				</div>
 			)}
 			<motion.div
@@ -675,7 +688,9 @@ export const MessageBubble = memo(function MessageBubble({
 					// A reading column, not a wall: real gutters so bubbles never
 					// kiss the viewport edge, and a centered max-width on wide
 					// panes — every messenger does this (owner, 2026-09-02).
-					"group/msg relative mx-auto flex w-full max-w-[44rem] flex-col scroll-mt-24 touch-pan-y px-4 sm:px-6",
+					// 60rem, not 44 (owner 2026-12-04: "too centred"): theirs
+					// sit near the pane's left, mine near its right.
+					"group/msg relative mx-auto flex w-full max-w-[60rem] flex-col scroll-mt-24 touch-pan-y px-4 sm:px-6 lg:px-8",
 					// Three tiers (audit #5; bubble catalogue 2026-10-09): 3px
 					// inside a run, 14px between runs, the centred stamp
 					// carries the big gap.
@@ -745,8 +760,11 @@ export const MessageBubble = memo(function MessageBubble({
 								// face leads an incoming message (owner 2026-09-02;
 								// the old row-reverse painted it backwards).
 								isMe ? "order-1" : "order-3",
-								// Phones only: desktop gets the hover bar below.
-								"-mx-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-pill text-subtle transition hover:bg-primary/5 hover:text-muted md:hidden",
+								// Narrow windows with a mouse only: desktop gets the
+								// hover bar below, and a touch phone replies by swiping
+								// right or from the hold menu, so the 40px glyph beside
+								// every bubble was clutter there (owner 2026-12-05).
+								"-mx-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-pill text-subtle transition hover:bg-primary/5 hover:text-muted pointer-coarse:hidden md:hidden",
 							)}
 						>
 							<RiReplyLine size={14} />
@@ -868,10 +886,12 @@ export const MessageBubble = memo(function MessageBubble({
 						className={clsx(
 							// chat-bubble-ink: app ink classes inside mean the bubble's
 							// own ink (the embedded post, a failed upload's Retry).
-							"chat-bubble-ink relative min-w-0 max-w-full overflow-hidden",
+							"chat-bubble-ink relative min-w-0 max-w-full overflow-hidden [--ws-bub-r:22px] md:[--ws-bub-r:20px]",
 							// A GIF/photo-only bubble has no fill of its own, and
 							// neither do one to three emoji.
-							unfilled ? "p-0 text-primary" : "px-[14px] py-[9px]",
+							// Prototype `.bub` padding: 9px 13px 7px (round 3), md
+							// and up; phones keep 9px 14px.
+							unfilled ? "p-0 text-primary" : "px-[14px] py-[9px] md:px-[13px] md:pb-[7px] md:pt-[9px]",
 						)}
 						// Fill, ink and corners come from the thread's theme
 						// variables (theme pack 2026-09-10); the fallbacks are

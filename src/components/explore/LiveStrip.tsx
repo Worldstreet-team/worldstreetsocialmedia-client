@@ -30,8 +30,8 @@ export function LiveStrip({ delay }: { delay: number }) {
       <Rail>
         {!loaded
           ? [0, 1, 2].map((i) => (
-              <div key={i} className="flex w-[68px] shrink-0 flex-col items-center gap-1.5">
-                <div className="skeleton h-16 w-16 rounded-pill" />
+              <div key={i} className="flex w-[76px] shrink-0 flex-col items-center gap-1.5 pt-1">
+                <div className="skeleton h-[72px] w-[72px] rounded-pill" />
                 <div className="skeleton h-3 w-12 rounded-sm" />
               </div>
             ))
@@ -49,10 +49,10 @@ export function LiveStrip({ delay }: { delay: number }) {
               <motion.div key={row.id} variants={staggerItem} className="shrink-0">
               <Link
                 href={`/live?tab=live&s=${row.id}`}
-                className="flex w-[68px] flex-col items-center gap-1.5"
+                className="flex w-[76px] flex-col items-center gap-1.5 pt-1"
                 title={row.title}
               >
-                <span className="relative block h-16 w-16 rounded-pill p-[3px] ring-2 ring-danger">
+                <span className="relative block h-[72px] w-[72px] rounded-pill p-[3px] ring-2 ring-danger">
                   <StageAvatar
                     avatar={row.avatar}
                     stage={(row as any).stage}
@@ -63,13 +63,13 @@ export function LiveStrip({ delay }: { delay: number }) {
                       rings, so the word stays. */}
                   <motion.span
                     variants={staggerPop}
-                    className="absolute -bottom-1 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-[4px] bg-danger px-1.5 py-px font-sans text-[calc(9px*var(--ws-fs))] font-bold tracking-wide text-white"
+                    className="absolute -bottom-1.5 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-pill bg-danger px-1.5 py-px font-sans text-[calc(9px*var(--ws-fs))] font-semibold tracking-wide text-white"
                   >
                     <span className="h-1 w-1 animate-pulse rounded-pill bg-white" />
                     {t("live.badge")}
                   </motion.span>
                 </span>
-                <span className="block w-full truncate text-center font-sans text-[calc(12px*var(--ws-fs))] font-medium text-muted">
+                <span className="block w-full truncate text-center font-sans text-[calc(13px*var(--ws-fs))] font-medium text-primary/85">
                   @{row.username}
                 </span>
               </Link>

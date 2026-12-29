@@ -72,10 +72,18 @@ export function PaletteSetting() {
 		<SettingRow
 			label="Colour"
 			hint={customOn ? "From your picture." : `${active.label}. ${active.blurb}`}
+			stack
 		>
 			{/* The dot is 16px; the button around it is the 40px target. They
-			    overlap by a hair (-mx-1) so seven fit a phone row. */}
-			<div role="radiogroup" aria-label="App colour" className="-mr-3 flex">
+			    overlap by a hair (-mx-1) so seven fit a phone row. On a phone the
+			    row stacks (SettingRow `stack`): the dots take the card's full
+			    width under the name, left-aligned, and only wrap when even
+			    that is too narrow. */}
+			<div
+				role="radiogroup"
+				aria-label="App colour"
+				className="-ml-1 flex flex-wrap justify-start lg:-mr-3 lg:ml-0 lg:justify-end"
+			>
 				{PALETTES.map((p) => {
 					const on = p.id === current;
 					const sw = p[mode];
@@ -88,10 +96,11 @@ export function PaletteSetting() {
 							aria-label={`${p.label}. ${p.blurb}`}
 							title={p.label}
 							whileTap={{ scale: 0.92 }}
-							onClick={() => {
+							onClick={(e) => {
 								if (on) return;
-								withThemeTransition(() =>
-									setPrefs({ appearance: { palette: p.id } }),
+								withThemeTransition(
+									() => setPrefs({ appearance: { palette: p.id } }),
+									e,
 								);
 							}}
 							className="relative -mx-1 flex size-10 cursor-pointer items-center justify-center rounded-pill"

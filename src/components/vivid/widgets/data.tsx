@@ -116,7 +116,7 @@ export function CompareWidget({ data, title, live }: Props<R>) {
 						<div key={`h${i}`} className={cell(i, "flex flex-col gap-2 rounded-t-[13px] pt-3 pb-3")}>
 							{str(it.image) && (
 								// biome-ignore lint/performance/noImgElement: a remote picture the model chose; no Next loader for arbitrary hosts
-								<img src={str(it.image)} alt="" className="aspect-[4/3] w-full rounded-[10px] bg-[var(--vivid-well)] object-cover" />
+								<img src={str(it.image)} alt="" className="aspect-[4/3] w-full rounded-md bg-[var(--vivid-well)] object-cover" />
 							)}
 							<div className="flex min-h-[44px] flex-col gap-0.5">
 								<span className="flex items-center gap-1.5">
@@ -576,7 +576,7 @@ function Ring({
 							onPointerLeave={() => setSel(null)}
 							aria-pressed={sel === i}
 							className={clsx(
-								"-mx-2 flex min-h-[40px] w-[calc(100%+16px)] cursor-pointer items-center gap-2.5 rounded-[10px] px-2 text-left transition-colors",
+								"-mx-2 flex min-h-[40px] w-[calc(100%+16px)] cursor-pointer items-center gap-2.5 rounded-md px-2 text-left transition-colors",
 								sel === i && "bg-[var(--vivid-well)]",
 							)}
 						>
@@ -799,7 +799,7 @@ export function PaletteWidget({ data, title, live }: Props<R>) {
 			action={<CopyBtn text={colors.map((c) => str(c.hex)).join(", ")} label="Copy all colours" icon />}
 			live={live}
 		>
-			<div className="flex h-20 overflow-hidden rounded-[13px]">
+			<div className="flex h-20 overflow-hidden rounded-lg">
 				{colors.map((c, i) => (
 					<button
 						// biome-ignore lint/suspicious/noArrayIndexKey: swatches in order
@@ -823,9 +823,9 @@ export function PaletteWidget({ data, title, live }: Props<R>) {
 						<button
 							type="button"
 							onClick={() => copy(i)}
-							className="-mx-2 flex min-h-[44px] w-[calc(100%+16px)] cursor-pointer items-center gap-2.5 rounded-[10px] px-2 text-left transition-colors hover:bg-[var(--vivid-well)]"
+							className="-mx-2 flex min-h-[44px] w-[calc(100%+16px)] cursor-pointer items-center gap-2.5 rounded-md px-2 text-left transition-colors hover:bg-[var(--vivid-well)]"
 						>
-							<span className="size-7 shrink-0 rounded-[7px] ring-1 ring-primary/10 ring-inset" style={{ background: str(c.hex) }} />
+							<span className="size-7 shrink-0 rounded-sm ring-1 ring-primary/10 ring-inset" style={{ background: str(c.hex) }} />
 							<span className="flex min-w-0 flex-col">
 								<span className={clsx(T.head, "truncate")}>{str(c.name) || str(c.hex).toUpperCase()}</span>
 								{str(c.name) && <span className="font-mono text-[calc(12.5px*var(--ws-fs))] text-muted uppercase">{str(c.hex)}</span>}

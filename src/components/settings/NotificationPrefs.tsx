@@ -131,20 +131,24 @@ function Toggle({
 			onClick={onChange}
 			// The Inspector row (settings/inspector.tsx), as one switch button:
 			// name, what it does, the control at the right edge.
-			className="grid min-h-[52px] cursor-pointer grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 border-b border-hairline py-2 text-left first:border-t disabled:opacity-60"
+			className="group grid min-h-[56px] cursor-pointer grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 border-b border-hairline py-2.5 text-left md:gap-x-3.5 md:py-3.5 first:border-t disabled:opacity-60"
 		>
-			<span className="font-sans text-[calc(13.5px*var(--ws-fs))] font-medium text-primary">
+			<span className="font-sans text-[calc(15px*var(--ws-fs))] font-medium text-primary md:font-semibold">
 				{label}
 			</span>
-			<span className="col-start-1 row-start-2 font-sans text-[calc(12.5px*var(--ws-fs))] leading-snug text-muted">
+			<span className="col-start-1 row-start-2 pt-0.5 font-sans text-[calc(13px*var(--ws-fs))] leading-snug text-muted md:text-[calc(13.5px*var(--ws-fs))]">
 				{caption}
 			</span>
 			{/* Track + knob. No scale on press — the surface ladder does state. */}
 			<span
 				aria-hidden="true"
 				className={clsx(
-					"relative col-start-2 row-span-2 row-start-1 h-6 w-10 shrink-0 rounded-pill transition-colors",
-					checked ? "bg-brand" : "bg-chip",
+					"relative col-start-2 row-span-2 row-start-1 h-[26px] w-[46px] shrink-0 rounded-pill transition-colors",
+					// Same track as ui/Switch: gold when on, the ink wash with
+					// a hairline rim when off.
+					checked
+						? "bg-brand"
+						: "bg-primary/10 ring-1 ring-inset ring-hairline group-hover:bg-primary/15",
 				)}
 			>
 				{/* Rides x, not left, so the slide never touches layout; the
@@ -154,11 +158,11 @@ function Toggle({
 				    initial={false}: a pref that loads on is on. */}
 				<motion.span
 					initial={false}
-					animate={{ x: checked ? 16 : 0 }}
+					animate={{ x: checked ? 20 : 0 }}
 					transition={snappySpring}
 					className={clsx(
-						"absolute left-1 top-1 h-4 w-4 rounded-pill transition-colors",
-						checked ? "bg-brand-on" : "bg-muted",
+						"absolute left-[3px] top-[3px] h-5 w-5 rounded-pill shadow-[var(--cx-thumb-shadow)] transition-colors",
+						checked ? "bg-brand-on" : "bg-primary",
 					)}
 				/>
 			</span>

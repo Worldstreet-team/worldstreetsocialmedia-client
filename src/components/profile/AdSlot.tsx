@@ -255,7 +255,7 @@ export function AdSlot({
 				{upcomingMine.map((u) => (
 					<div
 						key={u._id}
-						className="flex items-center gap-2 rounded-[10px] bg-sunken px-3 py-2"
+						className="flex items-center gap-2 rounded-xl bg-primary/5 px-3 py-2"
 					>
 						<CalendarBlank
 							size={13}
@@ -357,7 +357,7 @@ export function AdSlot({
 				<button
 					type="button"
 					onClick={() => setRatesOpen(true)}
-					className="group/slot relative mt-2 flex w-full cursor-pointer items-center gap-3 overflow-hidden rounded-xl px-4 py-3.5 text-left"
+					className="group/slot relative mt-2 flex w-full cursor-pointer items-center gap-3 overflow-hidden rounded-2xl px-4 py-4 text-left"
 				>
 					{/* The onboarding backdrop, blurred into a ground — the same
 					    image that welcomed them, now underneath the thing their
@@ -415,7 +415,7 @@ export function AdSlot({
 			<motion.div {...reveal()}>
 			<Link
 				href={`/bm?book=${encodeURIComponent(username)}`}
-				className="group/slot relative mt-2 flex w-full items-center gap-3 overflow-hidden rounded-xl px-4 py-3.5"
+				className="group/slot relative mt-2 flex w-full items-center gap-3 overflow-hidden rounded-2xl px-4 py-4"
 			>
 				{/* Same ground as the owner's card — the space should look like
 				    the same product from both sides of the counter. */}
@@ -484,14 +484,16 @@ function SponsoredCard({
 			<div className="mb-2 flex items-center gap-2">
 				{/* The label is part of the slot, not the creative — it cannot be
 				    designed away, which is the entire point of it. */}
-				<h3 className="flex-1 font-sans text-[calc(11px*var(--ws-fs))] font-semibold uppercase tracking-[0.14em] text-subtle">
+				<h3 className="flex-1 font-sans text-[calc(15px*var(--ws-fs))] font-semibold text-primary">
 					Sponsored
 					{slot.advertiser?.username && (
 						<>
 							{" · "}
 							<Link
 								href={`/profile/${slot.advertiser.username}`}
-								className="normal-case tracking-normal text-muted hover:text-primary hover:underline"
+								// A ::before reaches past the 16px line so the tap
+								// target meets the 40px floor on a phone.
+								className="relative text-[calc(13px*var(--ws-fs))] font-normal text-muted before:absolute before:-inset-x-1.5 before:-inset-y-3 before:content-[''] hover:text-primary hover:underline"
 							>
 								@{slot.advertiser.username}
 							</Link>
@@ -505,7 +507,7 @@ function SponsoredCard({
 						    stats sheet already open (/bm?deal=). */}
 						<Link
 							href={`/bm?deal=${slot._id}`}
-							className="shrink-0 font-sans text-[calc(11px*var(--ws-fs))] text-subtle tabular-nums transition-colors hover:text-primary hover:underline"
+							className="shrink-0 font-sans text-[calc(13px*var(--ws-fs))] text-muted tabular-nums transition-colors hover:text-primary hover:underline"
 						>
 							{(slot.impressions ?? 0).toLocaleString()} views ·{" "}
 							{(slot.clicks ?? 0).toLocaleString()} clicks
@@ -513,7 +515,7 @@ function SponsoredCard({
 						<button
 							type="button"
 							onClick={onEnd}
-							className="shrink-0 cursor-pointer font-sans text-[calc(11px*var(--ws-fs))] font-semibold text-danger hover:underline"
+							className="shrink-0 cursor-pointer font-sans text-[calc(13px*var(--ws-fs))] font-semibold text-danger hover:underline"
 						>
 							End
 						</button>
@@ -521,7 +523,7 @@ function SponsoredCard({
 				)}
 			</div>
 
-			<div className="overflow-hidden rounded-xl bg-sunken">
+			<div className="overflow-hidden rounded-2xl bg-primary/5 ring-1 ring-inset ring-hairline">
 				<CreativeMedia slot={slot} />
 				{slot.creative.linkUrl && (
 					<div className="flex items-center justify-between gap-3 px-3.5 py-2.5">
@@ -538,7 +540,7 @@ function SponsoredCard({
 							// `sponsored` is the honest rel for paid placement; noopener
 							// because the destination is someone else's site.
 							rel="sponsored noopener noreferrer"
-							className="flex h-8 shrink-0 items-center gap-1 rounded-pill bg-primary px-3.5 font-sans text-[calc(12.5px*var(--ws-fs))] font-semibold text-page transition-colors hover:opacity-90"
+							className="flex h-10 shrink-0 items-center gap-1 rounded-pill bg-primary px-4 font-sans text-[calc(13px*var(--ws-fs))] font-semibold text-page transition-colors hover:opacity-90 md:h-8 md:px-3.5 md:text-[calc(12.5px*var(--ws-fs))]"
 						>
 							Visit
 							<ArrowUpRight size={13} weight="bold" />
@@ -568,17 +570,17 @@ export function AdSlotPreview({
 	return (
 		<div>
 			<div className="mb-2 flex items-center gap-2">
-				<h3 className="flex-1 font-sans text-[calc(11px*var(--ws-fs))] font-semibold uppercase tracking-[0.14em] text-subtle">
+				<h3 className="flex-1 font-sans text-[calc(15px*var(--ws-fs))] font-semibold text-primary">
 					Sponsored
 					{advertiserUsername && (
-						<span className="normal-case tracking-normal text-muted">
+						<span className="text-[calc(13px*var(--ws-fs))] font-normal text-muted">
 							{" · @"}
 							{advertiserUsername}
 						</span>
 					)}
 				</h3>
 			</div>
-			<div className="overflow-hidden rounded-xl bg-sunken">
+			<div className="overflow-hidden rounded-2xl bg-primary/5 ring-1 ring-inset ring-hairline">
 				<CreativeMedia
 					slot={{ _id: "preview", format, creative, startAt: "", endAt: "" }}
 				/>
@@ -657,7 +659,9 @@ function CreativeMedia({ slot }: { slot: SlotCampaign }) {
 			<img
 				src={creative.url}
 				alt="Sponsored"
-				className="max-h-[220px] w-full object-cover"
+				// Shorter on a phone so the profile's tabs are not pushed a
+				// whole screen down by the ad (mobile round 2026-12-05).
+				className="max-h-[176px] w-full object-cover md:max-h-[220px]"
 			/>
 		);
 	}
@@ -906,7 +910,7 @@ function RatesSheet({
 							<motion.div key={row.format} variants={staggerItem}>
 							<div
 								className={clsx(
-									"overflow-hidden rounded-xl transition-colors",
+									"overflow-hidden rounded-2xl transition-colors",
 									row.enabled ? "bg-raised" : "bg-surface/60 opacity-75",
 								)}
 							>

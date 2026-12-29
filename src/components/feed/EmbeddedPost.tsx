@@ -96,7 +96,7 @@ export function EmbeddedPost({ postId }: { postId: string }) {
 
 	if (data === "loading") {
 		return (
-			<div className="relative z-10 mt-3 min-h-[76px] rounded-xl border border-hairline p-3 pointer-events-auto">
+			<div className="relative z-10 mt-3 mb-1 min-h-[84px] rounded-xl bg-page p-4 pointer-events-auto">
 				<div className="skeleton mb-2 h-3.5 w-1/3 rounded-sm" />
 				<div className="skeleton h-3 w-2/3 rounded-sm" />
 			</div>
@@ -107,12 +107,12 @@ export function EmbeddedPost({ postId }: { postId: string }) {
 		<Link
 			href={`/post/${postId}`}
 			onClick={(e) => e.stopPropagation()}
-			className="relative z-10 mt-3 block overflow-hidden rounded-xl border border-hairline transition-colors hover:bg-surface pointer-events-auto"
+			className="relative z-10 mt-3 mb-1 block overflow-hidden rounded-xl bg-page transition-colors hover:bg-primary/5 pointer-events-auto"
 		>
-			<div className="flex gap-3 p-3">
+			<div className="flex gap-3 p-4">
 				<div className="min-w-0 flex-1">
-					<span className="flex items-center gap-1 font-sans text-[calc(13.5px*var(--ws-fs))] leading-snug">
-						<span className="relative h-5 w-5 shrink-0 overflow-hidden rounded-pill bg-raised">
+					<span className="flex items-center gap-1 font-sans text-[calc(14px*var(--ws-fs))] leading-snug">
+						<span className="relative mr-1 size-8 shrink-0 overflow-hidden rounded-pill bg-raised">
 							<SafeAvatar src={data.avatar} />
 						</span>
 						<span className="ml-0.5 truncate font-semibold text-primary">
@@ -125,29 +125,29 @@ export function EmbeddedPost({ postId }: { postId: string }) {
 							size={12}
 						/>
 						{data.username && (
-							<span className="truncate text-subtle">
+							<span className="truncate text-muted">
 								@{data.username}
 							</span>
 						)}
 						{data.createdAt && (
-							<span className="shrink-0 text-subtle">
+							<span className="shrink-0 text-muted">
 								· {formatTimeAgo(data.createdAt)}
 							</span>
 						)}
 					</span>
-					<p className="mt-1 font-sans text-[calc(13.5px*var(--ws-fs))] leading-snug text-primary [display:-webkit-box] [-webkit-box-orient:vertical] [-webkit-line-clamp:3] overflow-hidden whitespace-pre-line">
+					<p className="mt-2.5 font-sans text-[calc(15px*var(--ws-fs))] leading-[1.5] text-primary [display:-webkit-box] [-webkit-box-orient:vertical] [-webkit-line-clamp:3] overflow-hidden whitespace-pre-line">
 						{data.locked && !data.content
 							? "Paid post"
 							: data.content || (data.image ? "" : "View post")}
 					</p>
 				</div>
 				{data.image && (
-					<span className="relative h-16 w-16 shrink-0 overflow-hidden rounded-lg bg-raised">
+					<span className="relative size-[72px] shrink-0 overflow-hidden rounded-lg bg-raised">
 						<Image
 							src={data.image}
 							alt=""
 							fill
-							sizes="64px"
+							sizes="72px"
 							className="object-cover"
 						/>
 					</span>

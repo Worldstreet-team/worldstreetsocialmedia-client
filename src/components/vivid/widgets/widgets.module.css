@@ -4,7 +4,9 @@
  * phone and on bg-surface on a desktop, and a wash reads one step up from
  * whichever is behind it, in both modes, with no border. Wells inside step
  * up again the same way. Only the shell uses the 20px radius (owner ask for
- * Vivid); everything inside stays on the 13 / 10 / 7 / pill ladder.
+ * Vivid); everything inside stays on the DS 12 / 8 / 6 / pill ladder. The
+ * DS corner-lit edge (`lit`) rides the shell; on paper it takes a hairline
+ * too, the way the DS card does.
  */
 
 .root {
@@ -28,6 +30,7 @@ html[data-ws-theme="platform-light"] .root {
 	--vivid-well-press: color-mix(in srgb, var(--ws-text-primary) 8%, transparent);
 	--vivid-track: color-mix(in srgb, var(--ws-text-primary) 8%, transparent);
 	--vivid-brand-wash: color-mix(in srgb, var(--ws-brand-primary) 11%, transparent);
+	box-shadow: inset 0 0 0 1px var(--cx-hairline);
 }
 
 /* A sideways strip shows that it continues: the far edge fades out. */
